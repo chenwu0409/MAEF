@@ -1,0 +1,36 @@
+{
+  "schema_version": "0.1.0",
+  "project_id": "maef",
+  "name": "MAEF",
+  "root": ".",
+  "created_at": "2026-11-15T00:00:00+08:00",
+  "framework_version": "0.1.0-proposed",
+  "vibe_sop": {
+    "repository": "https://github.com/chenwu0409/vibe-coding-sop",
+    "version": "0.3.7",
+    "commit": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "runtime": ".sop/runtime/sop.py",
+    "task_state": ".sop/tasks.json"
+  },
+  "execution": {
+    "current_mode": "simple",
+    "target_default_concurrency": 2,
+    "target_max_concurrency": 3
+  },
+  "adapter": {
+    "name": "opencode",
+    "binary_version": "UNVERIFIED",
+    "client_version": "UNVERIFIED",
+    "openapi_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "compatibility": "not_run"
+  },
+  "security": {
+    "default_deny": true,
+    "production_access": false,
+    "deploy": false,
+    "publish": false,
+    "git_push": false,
+    "secrets_to_model": false,
+    "data": "synthetic_only"
+  }
+}

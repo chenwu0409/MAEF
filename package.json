@@ -1,0 +1,16 @@
+{
+  "name": "maef",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MAEF preparation skeleton; application implementation not yet authorized.",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {},
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.19.2"
+  }
+}

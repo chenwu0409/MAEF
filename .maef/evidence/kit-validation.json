@@ -1,0 +1,11 @@
+{
+  "schemas_meta_valid": 7,
+  "positive_fixtures": 7,
+  "negative_mutations_rejected": 39,
+  "task_cards": 7,
+  "required_acs": 14,
+  "dependencies": "acyclic",
+  "runtime_tests": "NOT_RUN",
+  "sop_L4": "NOT_RUN",
+  "human_approvals": "PENDING"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.1.0",
+  "finding_id": "finding-001",
+  "project_id": "maef",
+  "task_id": "P1-003",
+  "run_id": "run-001",
+  "created_at": "2026-11-15T00:00:00+08:00",
+  "updated_at": "2026-11-15T00:00:00+08:00",
+  "title": "Synthetic permission boundary finding",
+  "severity": "high",
+  "category": "isolation",
+  "affected_paths": [
+    "opencode/opencode.v2.readonly.example.json"
+  ],
+  "description": "Example only; enforcement not tested",
+  "reproduction": [
+    "In disposable fixture, attempt reading an outside canary"
+  ],
+  "evidence": [
+    {
+      "path": ".maef/evidence/example.txt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "text/plain",
+      "description": "Synthetic placeholder; never execution evidence"
+    }
+  ],
+  "remediation": "Apply OS boundary and restrictive effective config",
+  "owner": "human-security-owner",
+  "state": "open",
+  "approval_id": null,
+  "verification_evidence": []
+}

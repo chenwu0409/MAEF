@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.1.0",
+  "collected_at": null,
+  "os": null,
+  "architecture": null,
+  "tools": {},
+  "secret_values_collected": false,
+  "repository_mutations": false
+}

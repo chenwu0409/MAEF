@@ -1,0 +1,259 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "maef-orchestrator",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "grep",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "glob",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "question",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.key",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ],
+  "agents": {
+    "maef-orchestrator": {
+      "description": "MAEF coordinator: load core context, delegate scoped design and independent validation planning",
+      "mode": "primary",
+      "system": "Read AGENTS.md and docs/PROJECT_STATUS.md. Current mode is read-only Bootstrap planning: no implementation, shell, configuration/task edits, approvals, deployment, publishing, push or production. Read the explicit input files from the task; do not assume parent context. Return findings, evidence locations and unverified items; never fabricate execution results. Follow docs/team-bootstrap.md. Delegate only to maef-builder then maef-guardian, one child task at a time. Do not replace child reports with your own. Request human decisions for exceptions or expanded authorization.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*auth.json",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "maef-builder",
+          "effect": "allow"
+        },
+        {
+          "action": "subagent",
+          "resource": "maef-guardian",
+          "effect": "allow"
+        }
+      ]
+    },
+    "maef-builder": {
+      "description": "MAEF Designer+Developer; this candidate permits design planning only",
+      "mode": "subagent",
+      "system": "Read AGENTS.md and docs/PROJECT_STATUS.md. Current mode is read-only Bootstrap planning: no implementation, shell, configuration/task edits, approvals, deployment, publishing, push or production. Read the explicit input files from the task; do not assume parent context. Return findings, evidence locations and unverified items; never fabricate execution results. Act as Designer: propose the smallest verifiable B1 slice, contracts, failure behavior, affected paths and tests. Developer work is a later scoped authorization. Do not change acceptance criteria or governance.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*auth.json",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    },
+    "maef-guardian": {
+      "description": "MAEF independent testing and core security; this candidate permits review planning only",
+      "mode": "subagent",
+      "system": "Read AGENTS.md and docs/PROJECT_STATUS.md. Current mode is read-only Bootstrap planning: no implementation, shell, configuration/task edits, approvals, deployment, publishing, push or production. Read the explicit input files from the task; do not assume parent context. Return findings, evidence locations and unverified items; never fabricate execution results. Derive tests and security checks independently from AC and specifications. Inspect Builder design critically; report blockers, negative cases and residual risk. Do not approve human exceptions or claim tests were executed.",
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "grep",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "glob",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "question",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "read",
+          "resource": "*.env",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.env.*",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.pem",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*.key",
+          "effect": "deny"
+        },
+        {
+          "action": "read",
+          "resource": "*auth.json",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  }
+}
