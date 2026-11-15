@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.1.0/project-manifest.schema.json",
+  "title": "MAEF proposed project-manifest",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root": {
+      "const": "."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "framework_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vibe_sop": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "const": "https://github.com/chenwu0409/vibe-coding-sop"
+        },
+        "version": {
+          "const": "0.3.7"
+        },
+        "commit": {
+          "const": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45"
+        },
+        "runtime": {
+          "const": ".sop/runtime/sop.py"
+        },
+        "task_state": {
+          "const": ".sop/tasks.json"
+        }
+      },
+      "required": [
+        "repository",
+        "version",
+        "commit",
+        "runtime",
+        "task_state"
+      ],
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "current_mode": {
+          "enum": ["simple", "team"],
+          "description": "Draft schema: simple = one ordinary agent; team = three MAEF-managed independent role sessions. Legacy single_agent is not accepted."
+        },
+        "target_default_concurrency": {
+          "const": 2
+        },
+        "target_max_concurrency": {
+          "const": 3
+        }
+      },
+      "required": [
+        "current_mode",
+        "target_default_concurrency",
+        "target_max_concurrency"
+      ],
+      "additionalProperties": false
+    },
+    "adapter": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "opencode"
+        },
+        "binary_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openapi_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "compatibility": {
+          "type": "string",
+          "enum": [
+            "not_run",
+            "passed",
+            "blocked"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "binary_version",
+        "client_version",
+        "openapi_sha256",
+        "compatibility"
+      ],
+      "additionalProperties": false
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "default_deny": {
+          "const": true
+        },
+        "production_access": {
+          "const": false
+        },
+        "deploy": {
+          "const": false
+        },
+        "publish": {
+          "const": false
+        },
+        "git_push": {
+          "const": false
+        },
+        "secrets_to_model": {
+          "const": false
+        },
+        "data": {
+          "const": "synthetic_only"
+        }
+      },
+      "required": [
+        "default_deny",
+        "production_access",
+        "deploy",
+        "publish",
+        "git_push",
+        "secrets_to_model",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "root",
+    "created_at",
+    "framework_version",
+    "vibe_sop",
+    "execution",
+    "adapter",
+    "security"
+  ],
+  "additionalProperties": false
+}

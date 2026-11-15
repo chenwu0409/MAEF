@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-16",
+  "task": "B1-00",
+  "scope": "Contract revision and pending story description only; no application/test/script code, no .sop/tasks.json changes, no Git, no dependency install, no service/model probes.",
+  "file_changes": [
+    {
+      "path": "schemas/project-manifest.schema.json",
+      "change": "execution.current_mode changed from const single_agent to enum [simple, team]; description added; other constraints preserved"
+    },
+    {
+      "path": "examples/project-manifest.json",
+      "change": "current_mode synchronized to simple (final restored value)"
+    },
+    {
+      "path": "opencode/team-bootstrap/README.md",
+      "change": "Marked native subagent route as exited mainline / historical candidate; configuration JSON left unmodified and inactive"
+    },
+    {
+      "path": "docs/tasks/B1-S1.md",
+      "change": "Created pending story description (not a signed runtime contract, no task completion status)"
+    },
+    {
+      "path": "docs/plans/B1-team-initialization-revised.md",
+      "change": "Synced clarifications from B1-revised-plan-disposition section 1 (unknown creation result, state/idempotency priority, project-level activity instance uniqueness, two service identities)"
+    }
+  ],
+  "validation": {
+    "validate_kit_py": {
+      "command": "python scripts/validate-kit.py",
+      "result": "PASS",
+      "output_summary": "schemas_meta_valid=7, positive_fixtures=7, negative_mutations_rejected=39, task_cards=7, required_acs=14, dependencies=acyclic, runtime_tests=NOT_RUN, sop_L4=NOT_RUN, human_approvals=PENDING"
+    },
+    "schema_regression_cycle": {
+      "team": "PASS (validate-kit exit 0)",
+      "single_agent": "REJECTED (enum violation)",
+      "unknown": "REJECTED (enum violation)",
+      "simple_restored": "PASS (validate-kit exit 0)"
+    },
+    "inline_jsonschema_check": {
+      "simple": "VALID",
+      "team": "VALID",
+      "single_agent": "REJECTED",
+      "unknown": "REJECTED"
+    }
+  },
+  "unverified_items": [
+    "Runtime integration, adapter behavior, clean dependency install, OpenCode service identity",
+    "Core process lifecycle, SQLite recovery, lock crash behavior",
+    "GUI/CLI dual-entry consistency",
+    "No application code generated or executed"
+  ],
+  "next_authorization_needed": [
+    "B1-S1 first implementation segment: local Git baseline and fixed SOP intake",
+    "Dependency pinning and clean install verification",
+    "Minimal Core/Adapter/GUI/CLI implementation within approved file/command/network/budget/stop conditions"
+  ],
+  "prohibited_actions_performed": "none"
+}

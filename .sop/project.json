@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "sop_version": "0.3.7",
+  "name": "MAEF",
+  "profile": "L",
+  "risk": "high",
+  "stack": "full-stack",
+  "modules": [
+    "research",
+    "regression",
+    "development"
+  ],
+  "timeout_seconds": 300,
+  "commands": {
+    "test": [],
+    "build": [],
+    "lint": [],
+    "security": [],
+    "integration": []
+  },
+  "platform": {
+    "required": false,
+    "name": ""
+  },
+  "environments": {
+    "required": true,
+    "delivery": "local-dev",
+    "required_checks": [
+      "database_connectivity",
+      "database_migration",
+      "api_smoke"
+    ]
+  },
+  "test_lifecycle": {
+    "setup": [],
+    "cleanup": []
+  },
+  "doctor_checks": {},
+  "release_gates": [
+    "test",
+    "build",
+    "lint",
+    "security",
+    "integration"
+  ]
+}

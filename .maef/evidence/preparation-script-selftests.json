@@ -1,0 +1,36 @@
+{
+  "scope": "Synthetic preparation-script tests only; not OpenCode conformance",
+  "cases": [
+    {
+      "case": "missing snapshots fail closed",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "case": "V1 snapshots rejected",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "case": "synthetic V2 shape observed without runtime PASS",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "case": "existing report cannot be overwritten",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "case": "inventory output cannot escape kit",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "case": "remote schema ref blocked without network retrieval",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    }
+  ],
+  "opencode_runtime": "NOT_RUN"
+}

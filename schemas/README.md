@@ -1,0 +1,4 @@
+# MAEF proposed contracts 0.1.0
+Seven independent JSON Schema 2020-12 contracts. These are MAEF design proposals, not OpenCode native payloads. `$id` uses the reserved `.invalid` domain and validation is offline. Unknown properties are rejected; explicit `runtime.observed` payload is only a redacted summary and digest, never an unrestricted native object. Breaking changes require a new schema_version; reject unsupported versions rather than silently coercing fields.
+
+Schemas validate structure, enums, formats and selected conditional requirements. They do NOT authenticate humans, enforce expiry, bind real files, prevent path traversal after symlinks, enforce uniqueness across records, authorize commands, or advance SOP tasks. The implementation must enforce those semantics; see docs/protocols.md. Example timestamps/digests and UNVERIFIED versions are fixtures only. Never copy them into live records.

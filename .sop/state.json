@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "target_stage": "L0",
+  "last_sync": null,
+  "git": {
+    "required": true,
+    "baseline": ""
+  },
+  "reviews": {
+    "constitution": {
+      "status": "pending",
+      "reviewer": "",
+      "decision": "",
+      "evidence": "",
+      "sha256": ""
+    },
+    "requirements": {
+      "status": "pending",
+      "reviewer": "",
+      "decision": "",
+      "evidence": "",
+      "sha256": ""
+    },
+    "design": {
+      "status": "pending",
+      "reviewer": "",
+      "decision": "",
+      "evidence": "",
+      "sha256": ""
+    },
+    "acceptance": {
+      "status": "pending",
+      "reviewer": "",
+      "decision": "",
+      "evidence": "",
+      "sha256": ""
+    },
+    "release": {
+      "status": "pending",
+      "reviewer": "",
+      "decision": "",
+      "evidence": "",
+      "sha256": ""
+    }
+  }
+}
