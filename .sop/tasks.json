@@ -603,7 +603,7 @@
           "redacted_log"
         ]
       },
-      "status_note": "Registered by B1-S1-A preparation; not implemented; no done/passed claim."
+      "status_note": "Registered by B1-S1-A preparation; outside current release (maef-preparation-p0-p1). Depends on P1-004 (planned) and B1-S1-A baseline/environment completion (Git HEAD 33f0502, SOP baseline registered). Task scope excludes application source; AC-015..AC-031 pending. No done/passed claim."
     }
   ]
 }
