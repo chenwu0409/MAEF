@@ -3,7 +3,7 @@
   "$id": "https://maef.local/schemas/control-api.schema.json",
   "type": "object",
   "required": ["api_version"],
-  "properties": { "api_version": { "const": "1.0.0" } },
+  "properties": { "api_version": { "const": "1.1.0" } },
   "additionalProperties": false,
   "definitions": {
     "registerProject": {
@@ -27,10 +27,22 @@
       "type": "object", "additionalProperties": false, "required": ["projectId", "root", "name", "createdAt"],
       "properties": { "projectId": { "type": "string" }, "root": { "type": "string" }, "name": { "type": "string" }, "createdAt": { "type": "string" } }
     },
+    "datastoreIdentity": {
+      "type": "object", "additionalProperties": false, "required": ["status"],
+      "properties": { "status": { "const": "unproven" }, "detail": { "type": "string" } }
+    },
     "session": {
       "type": "object", "additionalProperties": false,
-      "required": ["sessionId", "agent", "directory", "dataInstanceId"],
-      "properties": { "sessionId": { "type": "string" }, "agent": { "type": "string" }, "directory": { "type": "string" }, "dataInstanceId": { "type": "string" }, "parentId": { "type": ["string", "null"] } }
+      "required": ["sessionId", "agent", "directory", "bindingStatus"],
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1 },
+        "agent": { "type": "string" },
+        "directory": { "type": "string" },
+        "parentId": { "type": ["string", "null"] },
+        "nativeProjectId": { "type": ["string", "null"] },
+        "nativeCreatedAt": { "type": ["string", "null"] },
+        "bindingStatus": { "enum": ["verified", "unverified"] }
+      }
     },
     "operation": {
       "type": ["object", "null"], "additionalProperties": false,
@@ -42,7 +54,14 @@
         "status": { "enum": ["pending", "in_progress", "succeeded", "partial", "failed", "reconciliation_required"] },
         "steps": { "type": "array", "items": {
           "type": "object", "additionalProperties": false, "required": ["role", "status", "updatedAt"],
-          "properties": { "role": { "enum": ["ordinary_agent", "orchestrator", "builder", "guardian"] }, "status": { "enum": ["not_started", "in_progress", "completed", "explicitly_failed", "unknown"] }, "sessionId": { "type": ["string", "null"] }, "error": { "type": ["string", "null"] }, "updatedAt": { "type": "string" } }
+          "properties": {
+            "role": { "enum": ["ordinary_agent", "orchestrator", "builder", "guardian"] },
+            "status": { "enum": ["not_started", "in_progress", "completed", "explicitly_failed", "unknown"] },
+            "nativeSessionId": { "type": ["string", "null"] },
+            "sessionId": { "type": ["string", "null"] },
+            "error": { "type": ["string", "null"] },
+            "updatedAt": { "type": "string" }
+          }
         } }
       }
     },
@@ -58,26 +77,26 @@
     },
     "registerResponse": {
       "type": "object", "required": ["api_version", "project"], "additionalProperties": false,
-      "properties": { "api_version": { "const": "1.0.0" }, "project": { "$ref": "#/definitions/project" } }
+      "properties": { "api_version": { "const": "1.1.0" }, "project": { "$ref": "#/definitions/project" } }
     },
     "queryResponse": {
       "type": "object", "required": ["api_version", "operation", "binding"], "additionalProperties": false,
-      "properties": { "api_version": { "const": "1.0.0" }, "operation": { "$ref": "#/definitions/operation" }, "binding": { "$ref": "#/definitions/instance" }, "reused": { "type": "boolean" } }
+      "properties": { "api_version": { "const": "1.1.0" }, "operation": { "$ref": "#/definitions/operation" }, "binding": { "$ref": "#/definitions/instance" }, "reused": { "type": "boolean" } }
     },
     "reconcileResponse": {
       "type": "object", "required": ["api_version", "instance", "verified", "problems"], "additionalProperties": false,
-      "properties": { "api_version": { "const": "1.0.0" }, "instance": { "$ref": "#/definitions/instance" }, "verified": { "type": "object", "additionalProperties": { "type": "boolean" } }, "problems": { "type": "array", "items": { "type": "string" } } }
+      "properties": { "api_version": { "const": "1.1.0" }, "instance": { "$ref": "#/definitions/instance" }, "verified": { "type": "object", "additionalProperties": { "type": "boolean" } }, "problems": { "type": "array", "items": { "type": "string" } } }
     },
     "infoResponse": {
       "type": "object", "required": ["api_version", "storeId", "executionEpoch", "schemaVersion", "adapter"], "additionalProperties": false,
       "properties": {
-        "api_version": { "const": "1.0.0" }, "storeId": { "type": "string" }, "executionEpoch": { "type": "string" }, "schemaVersion": { "type": "integer" },
-        "adapter": { "type": "object", "required": ["name", "version", "dataInstanceId"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "dataInstanceId": { "type": "string" } } }
+        "api_version": { "const": "1.1.0" }, "storeId": { "type": "string" }, "executionEpoch": { "type": "string" }, "schemaVersion": { "type": "integer" },
+        "adapter": { "type": "object", "required": ["name", "version", "datastoreIdentity"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "datastoreIdentity": { "$ref": "#/definitions/datastoreIdentity" } } }
       }
     },
     "stopResponse": {
       "type": "object", "required": ["api_version", "stopping"], "additionalProperties": false,
-      "properties": { "api_version": { "const": "1.0.0" }, "stopping": { "const": true } }
+      "properties": { "api_version": { "const": "1.1.0" }, "stopping": { "const": true } }
     },
     "operationParams": {
       "type": "object", "required": ["projectId", "operationId"], "additionalProperties": false,

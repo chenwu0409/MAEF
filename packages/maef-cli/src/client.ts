@@ -50,13 +50,24 @@ export function resolveCore(options?: { runDir?: string }): CoreEndpoint {
   };
 }
 
-/** Native OpenCode runtime credentials for the adapter (read locally, never logged). */
+/**
+ * Native OpenCode runtime credentials for the adapter (read locally, never logged).
+ *
+ * An explicitly provided password wins. When it is set, the shared service
+ * credentials are not read at all, so an isolated runtime can be used without
+ * touching the user's daily service configuration.
+ */
 export interface NativeRuntimeConfig {
   baseUrl: string;
   password?: string;
 }
 
 export function readNativeRuntimeConfig(options?: { configDir?: string }): NativeRuntimeConfig {
+  const baseUrl = process.env.MAEF_OPENCODE_URL ?? "http://127.0.0.1:28894";
+  const explicit = process.env.MAEF_OPENCODE_PASSWORD;
+  if (typeof explicit === "string" && explicit !== "") {
+    return { baseUrl, password: explicit };
+  }
   const configDir =
     options?.configDir ??
     process.env.OPENCODE_CONFIG_DIR ??
@@ -69,7 +80,6 @@ export function readNativeRuntimeConfig(options?: { configDir?: string }): Nativ
   } catch {
     password = undefined;
   }
-  const baseUrl = process.env.MAEF_OPENCODE_URL ?? "http://127.0.0.1:28894";
   return { baseUrl, password };
 }
 

@@ -1,5 +1,13 @@
 # MAEF 当前项目状态
 
+本轮更新（2026-11-16，OpenCode 普通 Build 会话，范围=负责人转交的 `docs/tasks/B1-session-binding-execution.md`）：原生身份缺口按负责人决定重构为**会话绑定**，不再声称也不伪造持久数据实例身份。实现侧：每个角色在创建前生成唯一原生会话 ID（`ses_` 前缀、随机、不含凭据）并随 intent 原子落盘（Core store schema v2）；创建后先与 intent 比对返回记录（固定 2.3.0 的重复 ID 创建返回既有记录、不保证采用新参数），再做精确回读，只有角色/目录/顶层关系/互异 ID 全部相符才提交绑定；未知步骤只按已落盘 ID 回读收敛（存在且一致才算确认，404/异常/不符保持 reconciliation_required）；Core 与原生运行时重启后按原 ID 重连，重复初始化不新增会话；遗留无回读证据的绑定保持 unverified，不被静默信任。Adapter 不再伪造身份，只报 `datastoreIdentity: unproven`；根契约 `schemas/control-api.schema.json` 升到 `api_version` 1.1.0，显式区分会话绑定证据与未提供的持久数据实例身份。
+
+验证侧：`pnpm test` 74 项通过（10 个文件）、typecheck/lint/build/security 退出码 0、`scripts/validate-kit.py` 8 schema/8 正例/42 反例。真实原生验证在隔离实验 `scripts/b1-session-binding-lab.mjs`（自建 OpenCode 2.3.0，隔离 XDG/OPENCODE_DB/合成密码/回环端口，不读写用户日常服务与配置，不发送提示词、不调用模型或工具）：17/17 项检查通过，覆盖创建+回读、重复初始化不增会话、Core 重启与原生重启后按原 ID 重连、重复 ID 创建返回既有记录且不新建、换数据域 404 且不新建；证据 `.sop/evidence/b1-session-binding/2026-11-16T08-39-33-849Z-37fcd1.json`，隔离目录在取证后已删除。本轮共创建 5 个原生会话 ID：实验体内 4 个（simple 1 + team 3，符合配额），另有实验前 API 形状预检 1 个（`ses_labprobe0001`，位于一次性数据根，已随该目录删除，不属于任何 MAEF 绑定）；此前的原生探针同样实际创建过 1 个会话（位于已删除的一次性临时数据根），两次偏差均如实记录，不追认为已授权。
+
+更正记录：`docs/plans/B1-native-identity-options.md` 与 `docs/reviews/B1-S1-B-opencode-receipt.md` 的过强结论按评审 R1…R8 更正（原记录保留不删），接收记录中“Adapter 以 NATIVE_DATA_IDENTITY_UNAVAILABLE 失败关闭”的描述已标注为历史事实。持久数据实例身份（完整 DB 复制/备份还原/历史回滚）按负责人决定**明确未证明**，本地开发阶段不承诺检测，也不得延伸到生产/发布。B1-S1 仍为 blocked/blocked：AC-025 双入口、独立产品 Guardian、L3/L4 与整故事验收未完成。本地提交、不 push。
+
+接收更新（2026-11-16，OpenCode 普通 Build 会话）：已完成本轮接收核验——HEAD `3cb63e9`，`2c70bd0`/`3cb63e9` 均为其祖先，工作区干净，基线到 HEAD 只有文档差异；交付证据（60 项测试 / 4 项集成 / build / lint / security）与本轮在当前 HEAD 上的独立复跑一致，L2 audit/sync/check/guard 通过。原生身份缺口已只读复核：公开 2.3.0 契约与本机二进制均无持久数据实例身份（失败关闭保留），但确认原生数据域可由 `XDG_DATA_HOME` 重定向、`session.create` 接受调用方指定 Session ID、换库可由回读 404 检出。方案提案见 `docs/plans/B1-native-identity-options.md`（推荐“会话归属级证明”，仅提案未实现未批准），接收记录见 `docs/reviews/B1-S1-B-opencode-receipt.md`。B1-S1 仍为 blocked/blocked，任务状态与验收未改动；GUI/B2、模型兜底与自动 handover 未进入。本轮未提交 Git。
+
 移交更新（2026-11-16）：临时修复已保存为本地提交 2c70bd0，本助手结束 Coding 接管，交回 OpenCode 执行。当前接收范围为修复证据核验与原生身份策略提案；以 docs/handoffs/B1-S1-B-model-switch-handoff.md 当前有效章节及同目录 OPENCODE-B1-S1-B-RESUME-PROMPT.md 为准。B1-S1 保持 blocked，不自动进入 GUI/B2。
 
 更新：2026-11-16。用户因模型额度耗尽明确允许本助手临时接管现有 B1-S1-B 修复。接管前“12 项全修复、37 测试通过”仅是实施者声明，复核发现锁、身份与恢复仍有缺陷；已继续修复与补测。OpenCode 2.3.0 公开契约未提供可证明的持久数据实例身份，Adapter 现失败关闭，不再使用地址、PID 或项目 ID 假冒；真实原生初始化/恢复保持阻塞。GUI/B2、完整 B1 验收与独立产品 Guardian 未完成，不进入下一段。详见 docs/reviews/B1-S1-B-takeover-result.md 及当前真实 SOP 证据。
