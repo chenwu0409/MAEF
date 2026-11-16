@@ -1,18 +1,23 @@
 {
   "schema_version": 1,
   "target_stage": "L0",
-  "last_sync": null,
+  "last_sync": {
+    "stage": "L0",
+    "fingerprint": "fa304b67a447800f255d8ec3cc315a53f6d13afaa192da36572ce2398da50263",
+    "synced_at": "2026-11-16T01:58:16.629518+00:00"
+  },
   "git": {
     "required": true,
     "baseline": "d348c31c8080895be4832a10d1a8afdf684256f1"
   },
   "reviews": {
     "constitution": {
-      "status": "pending",
-      "reviewer": "",
-      "decision": "",
-      "evidence": "",
-      "sha256": ""
+      "status": "approved",
+      "reviewer": "用户（MAEF 项目负责人）",
+      "decision": "确认宪法 0.2",
+      "evidence": ".sop/reviews/constitution.md",
+      "sha256": "fcd584546bd5490a3a5295871470e5e4de10cfc624e7961e281cf9fe598a717d",
+      "scope_sha256": "370680e34b709f272218fc59c2877cc1bb1f4e8f0718d91ea6492e0d839aac2a"
     },
     "requirements": {
       "status": "pending",
