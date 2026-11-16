@@ -1,5 +1,44 @@
 # B1-S1-B 模型切换续接说明
 
+## 本次移交给 OpenCode（当前有效，2026-11-16）
+
+### 接收入口
+
+- 项目：`F:/projects/MAEF`，分支 `b1-dev`。继续原普通 OpenCode Build 会话；原会话不可用时在同项目新建普通 Build 会话。不要使用 MAEF-lab、合成 fixture 或三个历史探针会话。
+- 执行者：OpenCode；本助手的临时 Coding 接管已交付结束，恢复需求、规约与评审协作。
+- 本轮目标：接收并核验修复结果，研究原生身份能力缺口并提交具体设计选项。不是直接进入 GUI/B2，也不是再次从头实现 B1。
+- 本次允许：只读检查项目与官方资料、在合成环境复跑已有检查、写接收记录与身份策略提案；不新增应用/测试/脚本实现、依赖、真实 Session 或全局配置。原修复授权不自动批准新的身份架构。
+
+### 已交付的基线和证据
+
+- 代码交付基线：本地提交 `2c70bd0`。交接整理可能产生后续纯文档/同步提交，因此不要求当前 HEAD 字符串恰好等于该值；检查它是否为当前 HEAD 的祖先，并审阅后续差异。
+- 移交准备开始时工作区干净。接收时以实际 `git status --short` 为准，不 reset/clean 或覆盖新改动，不直接提交历史暂存快照。
+- 本轮修复：锁绑定实际 store、跨进程竞争与退出释放、安全停止、Windows ACL、Origin、项目/角色/目录绑定、未知结果与崩溃恢复、严格控制契约、真实 CLI 集成。根 Schema 现为 8 份，旧七份仍保留。
+- 代码基线通过：构建、lint、60 项测试（包含 4 项集成）、安全门，以及固定 SOP 全量 verify；准备材料校验为 8 正例、42 反例拒绝、8 任务卡、17 required AC。
+- 原始验证：`.sop/evidence/20261116T063427-de9d107c/report.json` 及同目录 build/lint/test/security/integration 日志；汇总 `.sop/evidence/b1-s1-b/result.json`。这些是本机忽略的运行证据，不保证在另一份 clone 内存在；缺失时报告缺失，不能照抄 passed。
+- 上述完整 verify 的源摘要为 `74fdb5e2ff40a12301b87a51ade25e3b9e99f6e458c37c6c4da920169e04bcb3`，对应交付时源文件，**不覆盖随后新增的交接文档**。文档更新不使过去的测试事实消失，也不能把旧摘要写成当前全量验证。
+- L2 材料 audit/sync/check 与 doctor 曾通过。接收时按当前输入检查；L2 通过不代表 B1 完成、L4 通过或人工验收。
+- 临时接管期间模型调用 0，真实原生 Session 创建 0；没有停止/重启用户共享 OpenCode 服务、修改全局配置、push、发布、部署或访问生产。
+
+### 当前阻塞：必须保留
+
+唯一工程账本 `.sop/tasks.json` 中 B1-S1 为 `blocked/blocked`。原生数据实例身份、GUI/AC-025、独立产品 Guardian 和完整故事验收未通过。两个审查调用共享模型与工作区，不等同产品 Guardian 验收。
+
+已核验 OpenCode 2.3.0 公开 ServerInfo/Session/Project 契约，没有满足当前设计的持久数据实例身份。URL、端口、PID、hostname、版本、Project ID 以及自行写入的 metadata UUID 都不能擅自当成证明。Adapter 现在故意 fail-closed：即使版本正确，probe 也会报告 `NATIVE_DATA_IDENTITY_UNAVAILABLE`；创建/读取路径不绕过身份前置条件。这不是此次移交需要直接移除的“报错”。固定官方来源见 `docs/reviews/B1-S1-B-takeover-result.md`。
+
+### 接收顺序与交付
+
+1. 读 `AGENTS.md`、`SOP-AGENTS.md`、本节、`docs/reviews/B1-S1-B-takeover-result.md`、原评审 `docs/reviews/B1-S1-B-ce34a41-review.md`，再读当前任务与 `.sop/docs/` 权威需求/设计及真实复核记录；不要以根历史准备稿覆盖当前正文。
+2. 只读检查目录/分支/HEAD、`git merge-base --is-ancestor 2c70bd0 HEAD`、已提交后续差异、暂存与未暂存改动，确认无旧执行器继续写入。发现差异先保留并解释。
+3. 运行固定 `guard --stage L2 --json` 定位当前情况；核对上述原始证据。没有代码变化、没有证据冲突时不反复跑全套；如需独立复跑，使用既有命令与合成测试，不连接日常服务做破坏性探针。测试前确认依赖/构建前提，不安装或升级依赖。
+4. 只读核对身份缺口，提出 2–3 个具体选项。每项写明信任边界、公开证据、需要的新能力/权限、对崩溃/重启/换库的影响、失败关闭与可验证场景、兼容/维护成本；明确推荐及需要负责人决定的事项。无足够证据就保留缺口，不声称原生完全不可能，也不发明接口。
+5. 输出 `docs/reviews/B1-S1-B-opencode-receipt.md` 与 `docs/plans/B1-native-identity-options.md`。新运行证据放 `.sop/evidence/b1-s1-b/handover-*`。接收记录逐项区分已确认、未运行、证据缺失和提案；保留真实的 B1 阻塞。
+6. 仅为新增材料运行适用的 L2 audit/sync/check，允许固定 sync 更新自身生成记录及 state；不手工修改审批、宪法、release scope 或任务完成状态。方案涉及需求/设计/安全边界调整时提交明确提案，**不自行批准或实现**。本轮完成后交回负责人评审，不继续 GUI/B2。
+
+禁止 push、发布、部署、生产访问、修改 OpenCode 本体/其他仓库、读取输出凭据、自动新增 Session、重放未知创建，以及将模型兜底/自动 handover 产品夹带入本段。本交接只移交执行权，不扩大这些边界。
+
+## 历史续接记录（仅追溯中断现场；不作为当前状态）
+
 观测日期：2026-11-16。用途：当前 B1-S1-B 修复过程中更换模型/执行会话时恢复上下文；是人工整理的研发交接，不是新增 MAEF 产品功能、授权、任务账本或验收结论。
 
 后续接管更新：用户在本对话明确回复“允许临时接管现有修复”，本助手已接管当前修复与测试；下述第 3 节保留为接管前现场快照。最新交付以 `docs/reviews/B1-S1-B-takeover-result.md` 和真实 SOP 证据为准，不再据旧快照假设当前 HEAD/暂存状态或模型分工。接管仅覆盖原 B1-S1-B，不代表整体研发角色永久变更。
