@@ -4,7 +4,7 @@
   "last_sync": {
     "stage": "L2",
     "fingerprint": "169772ac98e3812c3aaf85ff78b06959b1c39effd9f0806f69de0a680a8bfaf8",
-    "synced_at": "2026-11-16T08:46:30.221150+00:00"
+    "synced_at": "2026-11-16T08:50:32.156847+00:00"
   },
   "git": {
     "required": true,
@@ -22,18 +22,18 @@
     "requirements": {
       "status": "approved",
       "reviewer": "用户（MAEF 项目负责人）",
-      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）",
+      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）；2026-11-16 范围变更依据负责人转交的决定 docs/tasks/B1-session-binding-execution.md 第 2 节（会话绑定为 B1 原生侧保证；持久数据实例身份未证明且本地开发阶段不承诺检测换库/还原/回滚；未知结果只按已落盘 ID 回读收敛）。变更细节与新 SHA 见 .sop/reviews/requirements.md",
       "evidence": ".sop/reviews/requirements.md",
-      "sha256": "21b611f20faa7aaae8185b9d82c5ef5205ea4881a74d1e6fb6eb1eb5e459673c",
-      "scope_sha256": "6e30c333695dbd88918bc09f600583795a02c1741cf853f44231a65f920e477a"
+      "sha256": "46b4ecf7aa07c90d9880f512f15d73e2f384f1f2afda7fe6362b6eced76f9bf5",
+      "scope_sha256": "2ad5a81d3ee38e5b987b1a688c6104905218c66b1933697e1f4bff0a8249d280"
     },
     "design": {
       "status": "approved",
       "reviewer": "用户（MAEF 项目负责人）",
-      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）",
+      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）；2026-11-16 范围变更依据负责人转交的决定 docs/tasks/B1-session-binding-execution.md 第 2 节（会话绑定为 B1 原生侧保证；持久数据实例身份未证明且本地开发阶段不承诺检测换库/还原/回滚；未知结果只按已落盘 ID 回读收敛）。变更细节与新 SHA 见 .sop/reviews/design.md",
       "evidence": ".sop/reviews/design.md",
-      "sha256": "d133823eb41e8060d7336cddd250826ce4922b33af4751f65bd523b7e65fffda",
-      "scope_sha256": "63f4009458cfab386bf1a4caa93d6812205be51fdbd74662a215ba6dce06eaf7"
+      "sha256": "3262dfd54ab3172e004dd5d7e5e1abe05c7db85a49c45b705bb27d7b163362c2",
+      "scope_sha256": "ed85c23116b2be7b7f5668f206b30f8612f9d3f47b9a3940ac0b6bc45d35a706"
     },
     "acceptance": {
       "status": "pending",

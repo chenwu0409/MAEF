@@ -6,6 +6,8 @@
 
 更正记录：`docs/plans/B1-native-identity-options.md` 与 `docs/reviews/B1-S1-B-opencode-receipt.md` 的过强结论按评审 R1…R8 更正（原记录保留不删），接收记录中“Adapter 以 NATIVE_DATA_IDENTITY_UNAVAILABLE 失败关闭”的描述已标注为历史事实。持久数据实例身份（完整 DB 复制/备份还原/历史回滚）按负责人决定**明确未证明**，本地开发阶段不承诺检测，也不得延伸到生产/发布。B1-S1 仍为 blocked/blocked：AC-025 双入口、独立产品 Guardian、L3/L4 与整故事验收未完成。本地提交、不 push。
 
+SOP 复核范围变更登记（2026-11-16）：本轮对 `.sop/docs/requirements.md`、`design.md`、`glossary.md`、`architecture.md`、`api-contract.md`、`data-migrations.md`、`risk.md` 的改动，使固定 SOP 记录的 requirements/design 复核 scope 发生变化，`check`/`guard` 因此按规则阻塞并要求登记新范围。登记由 OpenCode 执行者按固定 SOP 格式完成，依据是负责人实际转交的决定（`docs/tasks/B1-session-binding-execution.md` 第 2 节的 4 条产品边界），变更明细与新 SHA 逐条列在 `.sop/reviews/requirements.md` 与 `.sop/reviews/design.md`；acceptance/release 复核保持 pending，未授予 GUI/B2、push、发布、部署与生产访问。登记后 L2 `doctor`/`audit`/`sync`/`check`/`guard` 与固定 SOP `verify`（build/lint/test/security/integration 全跑）均为退出码 0。
+
 接收更新（2026-11-16，OpenCode 普通 Build 会话）：已完成本轮接收核验——HEAD `3cb63e9`，`2c70bd0`/`3cb63e9` 均为其祖先，工作区干净，基线到 HEAD 只有文档差异；交付证据（60 项测试 / 4 项集成 / build / lint / security）与本轮在当前 HEAD 上的独立复跑一致，L2 audit/sync/check/guard 通过。原生身份缺口已只读复核：公开 2.3.0 契约与本机二进制均无持久数据实例身份（失败关闭保留），但确认原生数据域可由 `XDG_DATA_HOME` 重定向、`session.create` 接受调用方指定 Session ID、换库可由回读 404 检出。方案提案见 `docs/plans/B1-native-identity-options.md`（推荐“会话归属级证明”，仅提案未实现未批准），接收记录见 `docs/reviews/B1-S1-B-opencode-receipt.md`。B1-S1 仍为 blocked/blocked，任务状态与验收未改动；GUI/B2、模型兜底与自动 handover 未进入。本轮未提交 Git。
 
 移交更新（2026-11-16）：临时修复已保存为本地提交 2c70bd0，本助手结束 Coding 接管，交回 OpenCode 执行。当前接收范围为修复证据核验与原生身份策略提案；以 docs/handoffs/B1-S1-B-model-switch-handoff.md 当前有效章节及同目录 OPENCODE-B1-S1-B-RESUME-PROMPT.md 为准。B1-S1 保持 blocked，不自动进入 GUI/B2。
