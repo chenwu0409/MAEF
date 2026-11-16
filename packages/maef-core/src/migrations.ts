@@ -96,6 +96,38 @@ CREATE TABLE IF NOT EXISTS core_epochs (
 );
 `,
   },
+  {
+    version: 2,
+    name: "session-binding-evidence",
+    sql: `
+-- The native session id is generated once per intent and persisted with it.
+ALTER TABLE steps ADD COLUMN native_session_id TEXT;
+
+-- role_bindings now carries bounded session binding evidence instead of a
+-- claimed datastore identity. Legacy rows keep the status 'unverified': a
+-- binding that predates this migration must not be silently trusted.
+CREATE TABLE role_bindings_v2 (
+  operation_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  agent TEXT NOT NULL,
+  directory TEXT NOT NULL,
+  parent_id TEXT,
+  native_project_id TEXT,
+  native_created_at TEXT,
+  binding_status TEXT NOT NULL,
+  PRIMARY KEY (operation_id, role)
+);
+
+INSERT INTO role_bindings_v2
+  (operation_id, role, session_id, agent, directory, parent_id, native_project_id, native_created_at, binding_status)
+SELECT operation_id, role, session_id, agent, directory, parent_id, NULL, NULL, 'unverified'
+FROM role_bindings;
+
+DROP TABLE role_bindings;
+ALTER TABLE role_bindings_v2 RENAME TO role_bindings;
+`,
+  },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;

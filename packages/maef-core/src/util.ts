@@ -24,6 +24,19 @@ export function newId(prefix: string): string {
   return `${prefix}_${randomUUID().replace(/-/g, "")}`;
 }
 
+/**
+ * Generate a native-compatible session id.
+ *
+ * The pinned OpenCode 2.3.0 schema only requires a session id to start with
+ * `ses` (`packages/schema/src/session-id.ts`). The value is random, carries no
+ * credential and is not an authenticator: it is the lookup key that lets MAEF
+ * reconnect to the session it created after an interruption or a restart.
+ * It is generated once per intent and never regenerated.
+ */
+export function newNativeSessionId(): string {
+  return `ses_${randomBytes(12).toString("hex")}`;
+}
+
 export function nowIso(): string {
   return new Date().toISOString();
 }

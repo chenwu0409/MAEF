@@ -34,17 +34,23 @@ it("an intent transaction failure rolls back the project slot before any native 
   expect(adapter.sideEffectCount).toBe(0);
 });
 
-it("a binding commit failure preserves one external side effect and blocks resume", async () => {
+it("a binding commit failure keeps one external side effect and converges by read-back", async () => {
   const projectId = project();
   vi.spyOn(store, "commitSessionBinding").mockImplementationOnce(() => { throw new Error("synthetic commit failure"); });
   const created = await core.initialize({ projectId, mode: "simple", clientRequestId: "a" });
   expect(created.operation.status).toBe("reconciliation_required");
   await expect(core.resume(created.operation.operationId)).rejects.toMatchObject({ code: "RECONCILIATION_REQUIRED" });
   expect(adapter.sideEffectCount).toBe(1);
-  expect((await core.reconcile(projectId)).problems.length).toBeGreaterThan(0);
+  // The record exists and matches the intent, so the read-back converges the
+  // unknown step without creating anything new.
+  const reconciliation = await core.reconcile(projectId);
+  expect(reconciliation.problems).toEqual([]);
+  expect(reconciliation.verified.ordinary_agent).toBe(true);
+  expect(adapter.sideEffectCount).toBe(1);
+  expect(core.getOperation(created.operation.operationId).operation.status).toBe("succeeded");
 });
 
-it.each(["directory", "agent", "parentId", "dataInstanceId"])("bad %s after creation never permits a second create", async (field) => {
+it.each(["directory", "agent", "parentId", "sessionId"])("bad %s after creation never permits a second create", async (field) => {
   const original = adapter.createTopLevelSession.bind(adapter);
   vi.spyOn(adapter, "createTopLevelSession").mockImplementation(async (input) => ({ ...await original(input), [field]: "wrong" }));
   const created = await core.initialize({ projectId: project(), mode: "simple", clientRequestId: "a" });
@@ -95,11 +101,20 @@ it("reconcile rejects a changed role, parent or digest rather than verifying a s
 it("a failed live check blocks success-shaped query/reuse, and explicit verification can restore the binding", async () => {
   const projectId = project();
   const created = await core.initialize({ projectId, mode: "simple", clientRequestId: "a" });
-  const saved = adapter.created.splice(0);
+  const sessionId = created.binding!.bindings.ordinary_agent!.sessionId;
+  adapter.remove(sessionId);
   expect((await core.reconcile(projectId)).problems.length).toBeGreaterThan(0);
   expect(() => core.getOperation(created.operation.operationId)).toThrow(/reconcile/);
   await expect(core.initialize({ projectId, mode: "simple", clientRequestId: "a" })).rejects.toMatchObject({ code: "RECONCILIATION_REQUIRED" });
-  adapter.created.push(...saved);
+  adapter.add({
+    sessionId,
+    agent: "build",
+    directory: root,
+    parentId: null,
+    nativeProjectId: "fake-project",
+    nativeCreatedAt: "2026-11-16T00:00:01.000Z",
+    bindingStatus: "unverified",
+  });
   expect((await core.reconcile(projectId)).problems).toEqual([]);
   expect(core.getOperation(created.operation.operationId).operation.status).toBe("succeeded");
   expect(adapter.sideEffectCount).toBe(1);

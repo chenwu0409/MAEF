@@ -209,6 +209,7 @@ export class CoreStore {
       role: string;
       status: string;
       session_id: string | null;
+      native_session_id: string | null;
       error: string | null;
       updated_at: string;
     }[];
@@ -248,7 +249,9 @@ export class CoreStore {
       agent: string;
       directory: string;
       parent_id: string | null;
-      data_instance_id: string;
+      native_project_id: string | null;
+      native_created_at: string | null;
+      binding_status: string;
     }[];
     const bindings: Record<string, NativeSessionRef> = {};
     for (const binding of bindingRows) {
@@ -257,7 +260,9 @@ export class CoreStore {
         agent: binding.agent,
         directory: binding.directory,
         parentId: binding.parent_id,
-        dataInstanceId: binding.data_instance_id,
+        nativeProjectId: binding.native_project_id,
+        nativeCreatedAt: binding.native_created_at,
+        bindingStatus: binding.binding_status === "verified" ? "verified" : "unverified",
       };
     }
     return {
@@ -318,7 +323,13 @@ export class CoreStore {
       .run(bindingDigest, nowIso(), projectId);
   }
 
-  /** Create the operation row, the intent step rows and the request row atomically. */
+  /**
+   * Create the operation row, the intent step rows and the request row atomically.
+   *
+   * Each step carries the native session id that was generated for it. The id
+   * is persisted together with the intent, before any native call, and is
+   * never regenerated afterwards.
+   */
   createOperationWithIntents(input: {
     operationId: string;
     projectId: string;
@@ -327,6 +338,7 @@ export class CoreStore {
     requestDigest: string;
     executionEpoch: string;
     roles: Role[];
+    nativeSessionIds: Record<string, string>;
   }): void {
     const run = this.db.transaction(() => {
       const timestamp = nowIso();
@@ -347,12 +359,16 @@ export class CoreStore {
           timestamp,
         );
       for (const role of input.roles) {
+        const nativeSessionId = input.nativeSessionIds[role];
+        if (!nativeSessionId) {
+          throw new MaefError("INTERNAL", `no native session id was generated for role ${role}`);
+        }
         this.db
           .prepare(
-            `INSERT INTO steps (operation_id, role, status, session_id, error, updated_at)
-             VALUES (?, ?, 'not_started', NULL, NULL, ?)`,
+            `INSERT INTO steps (operation_id, role, status, session_id, native_session_id, error, updated_at)
+             VALUES (?, ?, 'not_started', NULL, ?, NULL, ?)`,
           )
-          .run(input.operationId, role, timestamp);
+          .run(input.operationId, role, nativeSessionId, timestamp);
       }
       this.db
         .prepare(
@@ -397,14 +413,16 @@ export class CoreStore {
       this.db
         .prepare(
           `INSERT INTO role_bindings
-             (operation_id, role, session_id, agent, directory, parent_id, data_instance_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
+             (operation_id, role, session_id, agent, directory, parent_id, native_project_id, native_created_at, binding_status)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(operation_id, role) DO UPDATE SET
              session_id = excluded.session_id,
              agent = excluded.agent,
              directory = excluded.directory,
              parent_id = excluded.parent_id,
-             data_instance_id = excluded.data_instance_id`,
+             native_project_id = excluded.native_project_id,
+             native_created_at = excluded.native_created_at,
+             binding_status = excluded.binding_status`,
         )
         .run(
           input.operationId,
@@ -413,7 +431,9 @@ export class CoreStore {
           input.session.agent,
           input.session.directory,
           input.session.parentId ?? null,
-          input.session.dataInstanceId,
+          input.session.nativeProjectId ?? null,
+          input.session.nativeCreatedAt ?? null,
+          input.session.bindingStatus,
         );
       this.db
         .prepare(
@@ -494,7 +514,7 @@ export class CoreStore {
   computeBindingDigest(operationId: string): string {
     const rows = this.db
       .prepare(
-        `SELECT role, session_id, agent, directory, parent_id, data_instance_id
+        `SELECT role, session_id, agent, directory, parent_id, native_project_id, native_created_at, binding_status
          FROM role_bindings WHERE operation_id = ? ORDER BY role ASC`,
       )
       .all(operationId) as {
@@ -503,7 +523,9 @@ export class CoreStore {
       agent: string;
       directory: string;
       parent_id: string | null;
-      data_instance_id: string;
+      native_project_id: string | null;
+      native_created_at: string | null;
+      binding_status: string;
     }[];
     return sha256(
       stableStringify(
@@ -513,7 +535,9 @@ export class CoreStore {
           agent: row.agent,
           directory: row.directory,
           parentId: row.parent_id,
-          dataInstanceId: row.data_instance_id,
+          nativeProjectId: row.native_project_id,
+          nativeCreatedAt: row.native_created_at,
+          bindingStatus: row.binding_status,
         })),
       ),
     );
@@ -567,12 +591,14 @@ function toStep(row: {
   role: string;
   status: string;
   session_id: string | null;
+  native_session_id: string | null;
   error: string | null;
   updated_at: string;
 }): RoleStep {
   return {
     role: row.role as Role,
     status: row.status as StepStatus,
+    nativeSessionId: row.native_session_id,
     sessionId: row.session_id,
     error: row.error,
     updatedAt: row.updated_at,

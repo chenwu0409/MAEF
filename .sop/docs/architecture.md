@@ -6,7 +6,7 @@
 
 设计提案 2026-11-16，未实现。独立 Node MAEF Core 仅回环 HTTP、拥有本地 SQLite 与初始化执行；CLI/后段 Desktop GUI 为客户端；OpenCode Server 为既有原生执行环境。源码拟在 packages/maef-core、maef-adapter-opencode、maef-cli、后段 maef-gui。完整 Interface/状态定义见 design.md。
 
-项目注册是显式用户动作，允许合法新合成根；未注册窗口不得读取其他项目。Core 运行目录/端点可配置，身份以持久存储 ID/启动代次和原生归属分别验证，不能按当前固定端口猜测。
+项目注册是显式用户动作，允许合法新合成根；未注册窗口不得读取其他项目。Core 运行目录/端点可配置，身份以持久存储 ID/启动代次和原生归属分别验证，不能按当前固定端口猜测。原生侧的“归属”当前只到会话记录级：按创建前落盘的唯一会话 ID 精确回读并核对角色/目录/顶层关系；公开契约不提供持久数据实例身份，该项恒记为未证明（BR-08），不与 Core store_id、启动代次混用。
 
 ## 组件职责与调用方向
 
@@ -19,3 +19,5 @@ GUI/CLI→Core（验证/授权/去重/事务）→Adapter（原生协议转换�
 ## 跨组件切片与验证
 
 首段 CLI→实际回环 API→初始化逻辑→SQLite→Adapter→真实 OpenCode 顶层 Session→持久绑定→CLI 查询；后段 GUI 用同样 API/operation 验证。重启 Core 后仍能找到同一实例；并发重复不建第二组；实际副作用未知明确阻塞。Fake 用于失败窗口，不替代真实跨层测试。B0 GUI 探针只是可行性依据，不是正式产品验收。
+
+2026-11-16 已用隔离原生运行时实测首段跨层切片（真实 CLI→HTTP→Core→SQLite→OpenCode 2.3.0）：会话 ID 落盘且互异、重复初始化不增会话、Core 与原生分别重启后按原 ID 重连、重复 ID 创建不新建记录、换数据域 404 不新建。后段 GUI 切片与独立 Guardian 复核仍未实现。

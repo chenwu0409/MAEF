@@ -594,7 +594,8 @@
         "tests/integration"
       ],
       "evidence": [
-        ".sop/evidence/b1-s1-b/result.json"
+        ".sop/evidence/b1-s1-b/result.json",
+        ".sop/evidence/b1-session-binding/2026-11-16T08-39-33-849Z-37fcd1.json"
       ],
       "verification": "blocked",
       "checklist": [
@@ -609,6 +610,14 @@
         {
           "item": "B1-S1-B repairs: local regression verification; native datastore identity remains blocked",
           "status": "in_progress"
+        },
+        {
+          "item": "B1-S1-B session binding slice: per-role native id persisted with the intent, create + exact read-back before commit, unknown converges only by read-back, schema v2 migration, datastoreIdentity=unproven",
+          "status": "completed"
+        },
+        {
+          "item": "Isolated native lab (scripts/b1-session-binding-lab.mjs): create/read-back/repeat/restart/duplicate-id/other-data-domain checks against a real OpenCode 2.3.0 runtime, 4 native sessions",
+          "status": "completed"
         },
         {
           "item": "B1-S1-C thin GUI on same Core (AC-025)",
@@ -637,6 +646,7 @@
           ".sop/tasks.json",
           ".sop/docs/**",
           ".sop/evidence/b1-s1-b/**",
+          ".sop/evidence/b1-session-binding/**",
           "docs/**"
         ],
         "excluded": [
@@ -666,9 +676,9 @@
           "unverified_items"
         ]
       },
-      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. OpenCode 2.3.0 public API lacks reliable persistent datastore identity: Adapter fails closed; native initialization/recovery remains blocked. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim.",
-      "defer_reason": "OpenCode 2.3.0 public API cannot attest persistent native datastore identity; native init/recovery fail closed. GUI and product Guardian are incomplete.",
-      "next_action": "Review the native identity capability gap and choose an explicitly approved design; do not invent an identity or start GUI/B2.",
+      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. 2026-11-16 (this round, owner-forwarded scope in docs/tasks/B1-session-binding-execution.md): the native datastore identity gap was reframed as session binding. Each role now gets a unique native session id generated once and persisted with the intent (schema v2); creation is followed by a comparison of the returned record and an exact read-back before the binding is committed; an unknown step converges only by read-back (found + consistent = confirmed; 404/error/mismatch stays reconciliation_required); the adapter reports datastoreIdentity=unproven and no identity is derived from URL/PID/version/project id/session id. 74 unit/integration tests pass; an isolated real OpenCode 2.3.0 lab (scripts/b1-session-binding-lab.mjs, 17/17 checks, 4 native sessions, evidence .sop/evidence/b1-session-binding/) proved create/read-back, no duplicate on repeat, reconnect after Core and native restart, duplicate-id create answers with the pre-existing record, and 404 in another data domain. Persistent datastore identity (copy/restore/rollback) is explicitly NOT proven and is recorded as a non-guarantee per the owner's decision. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim.",
+      "defer_reason": "Persistent native datastore identity (full DB copy / backup restore / history rollback) is unproven by the pinned public 2.3.0 contract and is explicitly out of scope for the local dev stage by the owner's decision; it must never be claimed. GUI (AC-025), the independent product Guardian re-run, L3/L4 and the full B1-S1 acceptance remain incomplete.",
+      "next_action": "Owner review of the session-binding slice and the native lab evidence (docs/reviews/B1-session-binding-lab-result.md); then decide whether to start the thin GUI slice on the same Core. Do not extend the datastore-identity non-guarantee to production/release, do not fabricate an identity, and do not start B2.",
       "delivery_disposition": "backlog"
     }
   ],

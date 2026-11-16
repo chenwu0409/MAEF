@@ -252,7 +252,7 @@ describe("query and reconcile", () => {
     const projectId = registerProject();
     const result = await core.initialize({ projectId, mode: "simple", clientRequestId: "r1" });
     // Simulate the native session disappearing from the runtime.
-    adapter.created.length = 0;
+    adapter.remove(result.binding!.bindings.ordinary_agent!.sessionId);
     const reconciliation = await core.reconcile(projectId);
     expect(reconciliation.problems.length).toBeGreaterThan(0);
     expect(core.getActiveInstance(projectId)!.status).toBe("reconciliation_required");

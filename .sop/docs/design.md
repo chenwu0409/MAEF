@@ -13,8 +13,8 @@ Core Interface 只暴露项目注册、初始化、查询、对账/显式恢复�
 | 接口/行为 | 输入及约束 | 成功输出 | 错误/权限 | 副作用/幂等/兼容性 | AC/权威定义 |
 |---|---|---|---|---|---|
 | registerProject | 已认证、用户确认允许的绝对目录，realpath/权限校验 | project_id 与根绑定 | PATH_INVALID/POLICY_DENIED | 只登记，不调用 OpenCode | AC-027…029 |
-| initialize | project_id、simple/team、client_request_id | 原/新 operation 与实例及步骤 | CONFLICT/MODE_CONFLICT/CAPABILITY_UNAVAILABLE | intent 先落盘，再调用 Adapter；同项目唯一活动名额 | AC-015…022 |
-| get/reconcile/resume | 已授权项目/操作；resume 为显式动作 | 已知结果或明确待对账 | 绑定/摘要/身份不符拒绝 | 未知结果不重发，恢复只续明确未成功步 | AC-021…024 |
+| initialize | project_id、simple/team、client_request_id | 原/新 operation 与实例及步骤 | CONFLICT/MODE_CONFLICT/CAPABILITY_UNAVAILABLE | intent 先落盘（含每角色唯一原生会话 ID），再调用 Adapter；同项目唯一活动名额 | AC-015…022 |
+| get/reconcile/resume | 已授权项目/操作；resume 为显式动作 | 已知结果或明确待对账 | 绑定/摘要/证据不符拒绝 | 未知结果不重发，只按已落盘 ID 精确回读收敛；恢复只续明确未成功步 | AC-021…024 |
 | info/stop | 本 Core 身份/认证、显式停止 | 持久身份/启动代次、安全退出结果 | 错令牌/错实例拒绝 | 不停止 OpenCode、不删除 Session/DB | AC-031 |
 
 表中是 MAEF 自有行为，不是同名原生 API。实施者在根 schemas 为命令/响应建立必要契约；已有七份提案 Schema 不等于已实现状态机。
@@ -28,14 +28,14 @@ Core Interface 只暴露项目注册、初始化、查询、对账/显式恢复�
 
 单 Core 写入与执行初始化队列，加 DB 唯一约束和 Core 单实例锁，不能只用单进程内存互斥。SQLite 不假定有 PostgreSQL 式行锁；外部网络调用不长期占用写事务。更新核对操作/启动代次，防止旧执行者晚到响应覆盖恢复结果。
 
-创建前原子记录 intent/in_progress，拿到 ID 后原子保存绑定与 completed。未确认 intent 崩溃后即为未知，除非可靠证明未发出；过期租约不等于可重发。原生关联/幂等能力要核对 2.3.0，无法唯一确认则保持 reconciliation_required 并提供人工对账，禁止同名猜测。
+创建前原子记录 intent/in_progress，每个角色同时生成并落盘一个唯一原生会话 ID（`ses_` 前缀、随机、不含凭据），再调用 Adapter 以该 ID 创建；拿到返回后先核对返回记录本身（重复 ID 会返回既有记录，不保证采用新参数），再做精确回读，只有角色、目录、顶层关系、互异 ID 全部相符才原子提交绑定与 completed。未确认 intent 崩溃后即为未知，除非可靠证明未发出；过期租约不等于可重发。未知步骤只能按已落盘 ID 回读收敛（存在且一致才算确认）；找不到、不可用或不一致一律保持 reconciliation_required。原生关联/幂等能力已按 2.3.0 固定源码与隔离实测核对：重复 ID 创建返回既有记录。禁止同名猜测。
 
-迁移首先仅面向新合成 DB。区分 Core store_id、每次启动 epoch、OpenCode Session 数据实例。URL/版本/PID 不当永久身份；原生数据归属无法核实就拒绝旧绑定恢复。binding_digest 只做一致性核对，不提供来源认证。
+迁移首先仅面向新合成 DB。区分 Core store_id、每次启动 epoch、OpenCode Session 数据实例。URL/版本/PID 不当永久身份；原生数据归属无法核实就拒绝旧绑定恢复。binding_digest 只做一致性核对，不提供来源认证。本地开发阶段不承诺检测完整数据库复制、备份还原或历史回滚（BR-08），根契约显式区分“会话绑定证据”与“未提供的持久数据实例身份”，后者状态恒为 `unproven`。
 
 ## 外部依赖
 | 依赖/用途 | 官方契约/版本/核验日期 | 鉴权配置名 | 超时/限额 | 重试条件/幂等/降级 | 实测与未验证 |
 |---|---|---|---|---|---|
-| OpenCode 2.3.0 | 官方 /api、本机类型及 B0 实测 | 受控运行时认证，不复制/输出密码 | 每步超时、操作总预算 | 查询可有限重试；未知创建不重试、不降级 subagent | 独立 Session 实验通过，正式 Adapter 未实现 |
+| OpenCode 2.3.0 | 官方 /api、本机类型及 B0 实测；会话 ID 约束与重复 ID 语义按固定上游源码核对（`packages/schema/src/session-id.ts`、`packages/core/src/session.ts`），并由 2026-11-16 隔离实验实测复现 | 受控运行时认证，不复制/输出密码 | 每步超时、操作总预算 | 查询可有限重试；未知创建不重试、不降级 subagent | 隔离实例实测：创建/回读/重复 ID/换库 404 均已复现；GUI 段仍未实现 |
 | Fastify 候选 | 官方当前受维护且兼容 Node 的精确版本 | MAEF 控制令牌 | 大小/超时限制、仅回环 | 未认证拒绝，不凭 localhost 授权 | 安装与真实入口待验证 |
 | SQLite/better-sqlite3 候选 | 官方维护/修复版本与 Windows/Node 支持核验后精确锁 | 本地 OS 权限 | 有界 busy/事务 | 迁移失败停止，不静默退回实验 node:sqlite | 驱动、嵌入 SQLite 版本、恢复未实测 |
 | TS/Node/pnpm 与测试/契约库 | 已观测 5.9.3/24.13.0/9.15.9；新增库官方兼容后固定 | 无应用凭据 | 冻结安装不改锁 | 不全局升级绕过问题 | 仅最小 TS 环境已冻结安装 |
@@ -64,6 +64,8 @@ Core 使用任务指定的运行目录保存发现信息/私有令牌，访问�
 | 交付可信 | 外部复跑、范围/来源绑定 | 类型检查、单元/契约/集成、冻结安装与产物/证据摘要 | 实测数量/失败/跳过/范围齐全；最终全量 verify |
 
 Fake 可模拟“创建成功响应丢失”和本地提交失败，但需证明 Fake 已产生一次外部副作用、重试被禁止。真实 OpenCode 集成至少覆盖实际创建/查询/绑定；不故障注入日常服务、不删除已有 Session。详细威胁见 risk.md。
+
+真实原生验证在 `scripts/b1-session-binding-lab.mjs`：自建隔离运行时（独立 XDG/OPENCODE_DB/合成密码/回环端口）跑真实 CLI→HTTP→Core→SQLite→OpenCode 链路，断言 ID 已落盘且互异、重复初始化不增会话、Core 与原生重启后按原 ID 重连、重复 ID 创建不新建记录、换数据域 404 不新建。证据在 `.sop/evidence/b1-session-binding/`，会话总数上限 4。
 
 ## 决策与宪法对照
 ADR-0002 本轮选择建议：沿用 Node/TS/pnpm，用独立回环控制进程与本地 SQLite，采用维护中的非实验驱动候选；执行者核实精确依赖与修复版本并测试后锁定。不把 node:sqlite 实验导入当批准依据。Fastify/SQLite 比纯文件增加依赖，换取统一控制入口与事务恢复；无法兼容安装先报告，不擅改架构。

@@ -10,13 +10,15 @@ import {
   type InitializationOperation,
   type InstanceBinding,
   type Mode,
+  type NativeSessionRef,
   type OperationStatus,
   type Project,
   type QueryResult,
   type Role,
+  type RoleStep,
   type SessionAdapter,
 } from "./types.js";
-import { newId, sha256, stableStringify } from "./util.js";
+import { newId, newNativeSessionId, sha256, stableStringify } from "./util.js";
 
 export interface CoreOptions {
   store: CoreStore;
@@ -183,6 +185,11 @@ export class Core {
 
     const roles = rolesFor(mode);
     const operationId = newId("op");
+    // The native session id is generated once per intent and persisted with it
+    // before any native call. It is the lookup key used to reconnect to the
+    // original session after an interruption or a restart.
+    const nativeSessionIds: Record<string, string> = {};
+    for (const role of roles) nativeSessionIds[role] = newNativeSessionId();
     const claimed = this.store.transaction(() => {
       const won = this.store.claimActiveSlot({
       projectId: project.projectId,
@@ -192,7 +199,7 @@ export class Core {
       });
       if (won) this.store.createOperationWithIntents({
         operationId, projectId: project.projectId, mode, clientRequestId: input.clientRequestId,
-        requestDigest, executionEpoch: this.executionEpoch, roles,
+        requestDigest, executionEpoch: this.executionEpoch, roles, nativeSessionIds,
       });
       return won;
     });
@@ -226,8 +233,9 @@ export class Core {
   /**
    * Execute (or resume) the steps of an operation.
    *
-   * Steps that are already `completed` are never repeated. Steps that are
-   * `unknown` are never retried automatically.
+   * Steps that are already `completed` are never repeated. Steps whose
+   * outcome is `unknown` are never re-sent: the only way out is an exact
+   * read-back of the session id that was persisted with the intent.
    */
   private async executeOperation(input: {
     operationId: string;
@@ -243,18 +251,50 @@ export class Core {
       const step = operation.steps.find((item) => item.role === role);
       if (!step) continue;
       if (step.status === "completed") continue;
-      if (step.status === "unknown") {
-        // Unknown outcome blocks the operation; never auto-resend.
+      if (step.status === "unknown" || step.status === "in_progress") {
+        // The outcome of an earlier create is not confirmed. The native call
+        // is never re-sent; the step can only converge through an exact
+        // read-back of the persisted session id.
+        const converged = await this.convergeByReadBack({
+          operationId,
+          project,
+          role,
+          step,
+        });
+        if (!converged) {
+          this.store.setOperationStatus({
+            operationId,
+            status: "reconciliation_required",
+            executionEpoch: this.executionEpoch,
+          });
+          this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
+          break;
+        }
+        continue;
+      }
+      if (step.status === "explicitly_failed") {
+        // Only an explicit resume may continue past a confirmed failure.
+        break;
+      }
+
+      const nativeSessionId = step.nativeSessionId;
+      if (!nativeSessionId) {
+        // A legacy intent without a persisted session id cannot be identified
+        // in the native runtime. It is never given a fresh id and never
+        // silently trusted: the operation stays pending manual reconciliation.
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: "intent has no persisted native session id; manual reconciliation required",
+          executionEpoch: this.executionEpoch,
+        });
         this.store.setOperationStatus({
           operationId,
           status: "reconciliation_required",
           executionEpoch: this.executionEpoch,
         });
         this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
-        break;
-      }
-      if (step.status === "explicitly_failed") {
-        // Only an explicit resume may continue past a confirmed failure.
         break;
       }
 
@@ -265,10 +305,11 @@ export class Core {
         executionEpoch: this.executionEpoch,
       });
 
-      const agentName = role === SIMPLE_ROLE ? "build" : role;
-      let session;
+      const agentName = agentForRole(role);
+      let session: NativeSessionRef;
       try {
         session = await this.adapter.createTopLevelSession({
+          sessionId: nativeSessionId,
           directory: project.root,
           agent: agentName,
           title: `maef ${mode} ${role} ${project.projectId}`,
@@ -306,21 +347,99 @@ export class Core {
         break;
       }
 
-      const expectedDataInstance = this.adapter.describe().dataInstanceId;
-      const existingBindings = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
-      if (!session.sessionId || session.parentId || session.agent !== agentName ||
-        session.directory !== project.root || !expectedDataInstance || expectedDataInstance === "unresolved" ||
-        session.dataInstanceId !== expectedDataInstance ||
-        Object.values(existingBindings).some((bound) => bound.sessionId === session.sessionId)) {
-        // A native create already happened. Never classify a bad returned
-        // binding as "nothing was created" and allow resume to create another.
+      // The runtime answers a create with the record it holds under the
+      // requested id. A duplicate id returns the pre-existing record instead
+      // of applying the new request, so the returned object is compared with
+      // the intent instead of being taken at face value.
+      const returnedProblem = bindingProblem(session, {
+        sessionId: nativeSessionId,
+        agent: agentName,
+        directory: project.root,
+      });
+      if (returnedProblem) {
         this.store.setStepStatus({
           operationId,
           role,
           status: "unknown",
-          error: "created session failed role/project/identity/uniqueness verification",
+          error: `created session failed verification: ${returnedProblem}`,
           executionEpoch: this.executionEpoch,
         });
+        this.store.setOperationStatus({
+          operationId,
+          status: "reconciliation_required",
+          executionEpoch: this.executionEpoch,
+        });
+        this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
+        this.store.audit({
+          projectId: project.projectId,
+          operationId,
+          event: "init.created_record_rejected",
+          detail: { role, problem: returnedProblem },
+        });
+        break;
+      }
+
+      // Exact read-back by the persisted id. This is the binding evidence:
+      // the record must exist and match the role, the project directory and
+      // the top-level shape.
+      let live: NativeSessionRef | null = null;
+      try {
+        live = await this.adapter.getSession(nativeSessionId);
+      } catch (error) {
+        live = null;
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: `native read-back failed: ${redact((error as Error).message)}`,
+          executionEpoch: this.executionEpoch,
+        });
+      }
+      if (live) {
+        const liveProblem = bindingProblem(live, {
+          sessionId: nativeSessionId,
+          agent: agentName,
+          directory: project.root,
+        });
+        if (liveProblem) {
+          live = null;
+          this.store.setStepStatus({
+            operationId,
+            role,
+            status: "unknown",
+            error: `native read-back failed verification: ${liveProblem}`,
+            executionEpoch: this.executionEpoch,
+          });
+        }
+      } else if (!this.stepIsUnknown(operationId, role)) {
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: "native session id was not found in the current data domain",
+          executionEpoch: this.executionEpoch,
+        });
+      }
+
+      const existingBindings = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
+      if (live && Object.values(existingBindings).some((bound) => bound.sessionId === live!.sessionId)) {
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: "native session id is already bound to another role",
+          executionEpoch: this.executionEpoch,
+        });
+        live = null;
+      }
+
+      if (!live) {
+        this.store.setOperationStatus({
+          operationId,
+          status: "reconciliation_required",
+          executionEpoch: this.executionEpoch,
+        });
+        this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
         break;
       }
 
@@ -328,7 +447,7 @@ export class Core {
         this.store.commitSessionBinding({
           operationId,
           role,
-          session,
+          session: verifiedBinding(live, nativeSessionId),
           executionEpoch: this.executionEpoch,
         });
       } catch (error) {
@@ -371,6 +490,121 @@ export class Core {
     return { operation: this.store.getOperation(operationId)!, binding, reused: false };
   }
 
+  /**
+   * Converge an unconfirmed step by an exact read-back of its persisted id.
+   *
+   * The native create is never re-sent. The step only becomes `completed`
+   * when the record exists and matches the role, the project directory and
+   * the top-level shape. A missing record, a failed query or a mismatch keeps
+   * the step unconfirmed: one "not found" never proves that the original
+   * create request did not run.
+   */
+  private async convergeByReadBack(input: {
+    operationId: string;
+    project: Project;
+    role: Role;
+    step: RoleStep;
+  }): Promise<boolean> {
+    const { operationId, project, role, step } = input;
+    const nativeSessionId = step.nativeSessionId;
+    if (!nativeSessionId) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: "intent has no persisted native session id; manual reconciliation required",
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    const owner = this.store.getOperation(operationId);
+    if (!owner || owner.executionEpoch !== this.executionEpoch) {
+      // Another execution epoch still owns the operation. Its state is not
+      // rewritten here; recovery fences the previous epoch first.
+      return false;
+    }
+    const agentName = agentForRole(role);
+    let live: NativeSessionRef | null = null;
+    try {
+      live = await this.adapter.getSession(nativeSessionId);
+    } catch (error) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: `native read-back failed: ${redact((error as Error).message)}`,
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    if (!live) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: "native session id was not found in the current data domain",
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    const problem = bindingProblem(live, {
+      sessionId: nativeSessionId,
+      agent: agentName,
+      directory: project.root,
+    });
+    if (problem) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: `native read-back does not match the intent: ${problem}`,
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    const existing = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
+    if (Object.values(existing).some((bound) => bound.sessionId === nativeSessionId)) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: "native session id is already bound to another role",
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    try {
+      this.store.commitSessionBinding({
+        operationId,
+        role,
+        session: verifiedBinding(live, nativeSessionId),
+        executionEpoch: this.executionEpoch,
+      });
+    } catch (error) {
+      this.store.setStepStatus({
+        operationId,
+        role,
+        status: "unknown",
+        error: redact((error as Error).message),
+        executionEpoch: this.executionEpoch,
+      });
+      return false;
+    }
+    this.store.audit({
+      projectId: project.projectId,
+      operationId,
+      event: "init.converged_by_read_back",
+      detail: { role, nativeSessionId },
+    });
+    return true;
+  }
+
+  /** True when the persisted step is already in the `unknown` state. */
+  private stepIsUnknown(operationId: string, role: Role): boolean {
+    const operation = this.store.getOperation(operationId);
+    return operation?.steps.find((step) => step.role === role)?.status === "unknown";
+  }
+
   // ------------------------------------------------------------------ query
 
   getOperation(operationId: string): QueryResult {
@@ -384,14 +618,23 @@ export class Core {
     }
     if (binding) {
       const badDigest = binding.bindingDigest && binding.bindingDigest !== this.store.computeBindingDigest(operationId);
-      const nativeIdentity = this.adapter.describe().dataInstanceId;
-      const badIdentity = Object.values(binding.bindings).some((session) => !nativeIdentity || nativeIdentity === "unresolved" || session.dataInstanceId !== nativeIdentity);
       const entries = Object.entries(binding.bindings);
+      // A binding is only trusted when it carries read-back evidence for the
+      // id that was persisted with the intent. Legacy bindings without that
+      // evidence stay pending reconciliation.
       const badShape = entries.some(([role, session]) => !rolesFor(operation.mode).includes(role as Role) ||
-        session.directory !== project.root || session.agent !== (role === SIMPLE_ROLE ? "build" : role) || !!session.parentId) ||
+        !sameDirectory(session.directory, project.root) || session.agent !== agentForRole(role as Role) ||
+        !!session.parentId || session.bindingStatus !== "verified") ||
         new Set(entries.map(([, session]) => session.sessionId)).size !== entries.length ||
         (operation.status === "succeeded" && entries.length !== rolesFor(operation.mode).length);
-      if (badDigest || badIdentity || badShape || (operation.status === "succeeded" &&
+      const badSteps = operation.steps.some((step) => {
+        if (step.status !== "completed") return false;
+        const bound = binding.bindings[step.role];
+        if (!bound) return true;
+        if (!step.nativeSessionId) return true;
+        return bound.sessionId !== step.nativeSessionId;
+      });
+      if (badDigest || badShape || badSteps || (operation.status === "succeeded" &&
         (!binding.bindingDigest || binding.status !== "succeeded"))) {
         this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
         throw new MaefError("RECONCILIATION_REQUIRED", "persisted initialization outcome is not current binding verification; reconcile required");
@@ -407,8 +650,10 @@ export class Core {
   /**
    * Verify persisted bindings against the native runtime.
    *
-   * A session that cannot be confirmed is reported as `reconciliation_required`;
-   * the Core never guesses a replacement binding.
+   * A step whose outcome is not confirmed is only converged by an exact
+   * read-back of the id that was persisted with its intent. A session that
+   * cannot be confirmed is reported as `reconciliation_required`; the Core
+   * never guesses a replacement binding.
    */
   reconcile(projectId: string) {
     return this.exclusive(() => this.reconcileInternal(projectId));
@@ -429,42 +674,81 @@ export class Core {
     const problems: string[] = [];
     const operation = this.store.getOperation(instance.operationId);
     if (!operation) problems.push("active instance has no operation");
-    for (const step of operation?.steps ?? []) {
-      if (step.status === "unknown" || step.status === "in_progress") {
-        problems.push(`${step.role}: step outcome is not confirmed`);
+
+    // Converge unconfirmed steps by reading the persisted id back. No native
+    // create is issued here: a step that cannot be confirmed stays pending.
+    if (operation) {
+      for (const step of operation.steps) {
+        if (step.status === "unknown" || step.status === "in_progress") {
+          const converged = await this.convergeByReadBack({
+            operationId: operation.operationId,
+            project,
+            role: step.role,
+            step,
+          });
+          if (!converged) problems.push(`${step.role}: step outcome is not confirmed`);
+        }
       }
-      if (step.status === "completed" && !instance.bindings[step.role]) {
+    }
+
+    const current = this.store.getActiveInstance(projectId) ?? instance;
+    const refreshed = this.store.getOperation(instance.operationId);
+    for (const step of refreshed?.steps ?? []) {
+      if (step.status === "completed" && !current.bindings[step.role]) {
         problems.push(`${step.role}: completed step has no binding`);
       }
     }
-    if ((operation?.status === "succeeded" && !instance.bindingDigest) ||
-      (instance.bindingDigest && instance.bindingDigest !== this.store.computeBindingDigest(instance.operationId))) {
+    if ((refreshed?.status === "succeeded" && !current.bindingDigest) ||
+      (current.bindingDigest && current.bindingDigest !== this.store.computeBindingDigest(instance.operationId))) {
       problems.push("binding digest mismatch");
     }
     const ids = new Set<string>();
-    for (const [role, session] of Object.entries(instance.bindings)) {
-      let live;
+    for (const [role, session] of Object.entries(current.bindings)) {
+      let live: NativeSessionRef | null = null;
       try {
         live = await this.adapter.getSession(session.sessionId);
       } catch (error) {
         live = null;
         problems.push(`${role}: native query failed (${redact((error as Error).message)})`);
       }
+      const problem = live
+        ? bindingProblem(live, {
+            sessionId: session.sessionId,
+            agent: agentForRole(role as Role),
+            directory: project.root,
+          })
+        : "native session not found";
       const ok =
         live !== null &&
-        live.sessionId === session.sessionId &&
-        live.directory === project.root && session.directory === project.root &&
-        live.agent === (role === SIMPLE_ROLE ? "build" : role) && live.agent === session.agent &&
-        !live.parentId && !session.parentId && !ids.has(session.sessionId) &&
-        live.dataInstanceId === session.dataInstanceId &&
-        live.dataInstanceId === this.adapter.describe().dataInstanceId;
+        problem === null &&
+        !ids.has(session.sessionId) &&
+        session.bindingStatus === "verified" &&
+        live.agent === session.agent &&
+        sameDirectory(live.directory, session.directory);
       ids.add(session.sessionId);
       verified[role] = ok;
       if (!ok) problems.push(`${role}: native session could not be confirmed`);
     }
+
+    const finalOperation = this.store.getOperation(instance.operationId);
+    let finalStatus = finalOperation?.status;
+    if (finalOperation) {
+      const status = deriveStatus(finalOperation);
+      finalStatus = status;
+      if (status !== finalOperation.status && finalOperation.executionEpoch === this.executionEpoch) {
+        this.store.setOperationStatus({
+          operationId: finalOperation.operationId,
+          status,
+          executionEpoch: this.executionEpoch,
+        });
+      }
+      if (problems.length === 0 && status === "succeeded") {
+        this.store.updateInstanceBinding(projectId, this.store.computeBindingDigest(finalOperation.operationId));
+      }
+    }
     if (problems.length > 0) {
       this.store.updateInstanceStatus(projectId, "reconciliation_required");
-    } else if (operation?.status === "succeeded") {
+    } else if (finalStatus === "succeeded") {
       // The original successful creation remains history. Explicit successful
       // live verification releases the current binding hold, not a new create.
       this.store.updateInstanceStatus(projectId, "succeeded");
@@ -579,7 +863,11 @@ export class Core {
     storeId: string;
     executionEpoch: string;
     schemaVersion: number;
-    adapter: { name: string; version: string; dataInstanceId: string };
+    adapter: {
+      name: string;
+      version: string;
+      datastoreIdentity: { status: "unproven"; detail?: string };
+    };
   } {
     const identity = this.store.storeIdentity();
     const description = this.adapter.describe();
@@ -590,10 +878,64 @@ export class Core {
       adapter: {
         name: description.name,
         version: description.version,
-        dataInstanceId: description.dataInstanceId,
+        datastoreIdentity: description.datastoreIdentity,
       },
     };
   }
+}
+
+/** The native agent that carries a MAEF role. */
+export function agentForRole(role: Role): string {
+  return role === SIMPLE_ROLE ? "build" : role;
+}
+
+/**
+ * Compare a native directory with the registered project root.
+ *
+ * Both sides are canonicalized first: the native runtime may report a
+ * canonical form of the same directory.
+ */
+export function sameDirectory(left: string, right: string): boolean {
+  if (!left || !right) return false;
+  return canonicalize(left) === canonicalize(right);
+}
+
+/**
+ * Check a native record against the intent that created it.
+ *
+ * Returns a human readable problem, or null when the record is consistent.
+ * A duplicate id create answers with the pre-existing record, so the returned
+ * object must be compared instead of being taken at face value.
+ */
+export function bindingProblem(
+  session: NativeSessionRef,
+  intent: { sessionId: string; agent: string; directory: string },
+): string | null {
+  if (!session.sessionId) return "native record has no session id";
+  if (session.sessionId !== intent.sessionId) {
+    return "native record id does not match the persisted session id";
+  }
+  if (!session.agent) return "native record reports no agent";
+  if (session.agent !== intent.agent) return "native record agent does not match the role";
+  if (!session.directory) return "native record reports no directory";
+  if (!sameDirectory(session.directory, intent.directory)) {
+    return "native record directory does not match the project";
+  }
+  if (session.parentId) return "native record is not a top-level session";
+  return null;
+}
+
+/** Build the persisted binding from a record that passed the verification. */
+export function verifiedBinding(session: NativeSessionRef, sessionId: string): NativeSessionRef {
+  return {
+    sessionId,
+    agent: session.agent,
+    directory: session.directory,
+    parentId: session.parentId ?? null,
+    nativeProjectId: session.nativeProjectId ?? null,
+    nativeCreatedAt: session.nativeCreatedAt ?? null,
+    bindingStatus: "verified",
+  };
 }
 
 export function requestDigestOf(mode: Mode, content: Record<string, unknown>): string {
