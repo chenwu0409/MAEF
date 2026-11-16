@@ -57,6 +57,9 @@ importers:
       '@maef/core':
         specifier: workspace:*
         version: link:../maef-core
+      '@maef/gui':
+        specifier: workspace:*
+        version: link:../maef-gui
 
   packages/maef-core:
     dependencies:
@@ -66,6 +69,8 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+
+  packages/maef-gui: {}
 
 packages:
 

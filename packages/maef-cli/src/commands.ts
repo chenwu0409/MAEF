@@ -1,4 +1,12 @@
 import { CoreClient, resolveCore, type CoreEndpoint } from "./client.js";
+import {
+  buildStatusView,
+  renderStatusView,
+  type StatusAdapter,
+  type StatusOperation,
+  type StatusBinding,
+  type StatusProject,
+} from "@maef/gui";
 
 export interface CommandOutput {
   exitCode: number;
@@ -13,6 +21,9 @@ export interface CommandContext {
   stdout?: (text: string) => void;
   stderr?: (text: string) => void;
 }
+
+/** The output format of a command. */
+export type OutputFormat = "json" | "text";
 
 /**
  * CLI commands.
@@ -61,21 +72,38 @@ export const commands = {
 
   async status(
     context: CommandContext,
-    args: { projectId: string; operationId?: string },
+    args: { projectId: string; operationId?: string; format?: OutputFormat },
   ): Promise<CommandOutput> {
     const { client, out } = await prepare(context);
-    if (args.operationId) {
-      const response = await client.call<Record<string, unknown>>(
+    const path = args.operationId
+      ? `/v1/projects/${encodeURIComponent(args.projectId)}/initializations/${encodeURIComponent(args.operationId)}`
+      : `/v1/projects/${encodeURIComponent(args.projectId)}/initializations/`;
+    if (args.format === "text") {
+      // The text format is rendered from the same read model and the same
+      // renderer as the GUI panel: both surfaces show the same facts.
+      const info = await client.call<{ storeId: string; executionEpoch: string; adapter?: StatusAdapter }>(
         "GET",
-        `/v1/projects/${encodeURIComponent(args.projectId)}/initializations/${encodeURIComponent(args.operationId)}`,
+        "/v1/info",
       );
-      out(JSON.stringify(response, null, 2));
+      const projects = await client.call<{ projects: StatusProject[] }>("GET", "/v1/projects");
+      const query = await client.call<{ operation: StatusOperation | null; binding: StatusBinding | null }>(
+        "GET",
+        path,
+      );
+      const view = buildStatusView({
+        project: projects.projects?.find((entry) => entry.projectId === args.projectId) ?? null,
+        operation: query.operation ?? null,
+        binding: query.binding ?? null,
+        core: {
+          storeId: info.storeId,
+          executionEpoch: info.executionEpoch,
+          adapter: info.adapter ?? undefined,
+        },
+      });
+      out(renderStatusView(view).trimEnd());
       return { exitCode: 0, stdout: "", stderr: "" };
     }
-    const response = await client.call<Record<string, unknown>>(
-      "GET",
-      `/v1/projects/${encodeURIComponent(args.projectId)}/initializations/`,
-    );
+    const response = await client.call<Record<string, unknown>>("GET", path);
     out(JSON.stringify(response, null, 2));
     return { exitCode: 0, stdout: "", stderr: "" };
   },
@@ -106,7 +134,9 @@ export const commands = {
 
 async function prepare(context: CommandContext) {
   const out = context.stdout ?? ((text: string) => process.stdout.write(`${text}\n`));
-  const endpoint = context.endpoint ?? resolveCore(context.runDir ? { runDir: context.runDir } : undefined);
-  const client = context.client ?? new CoreClient(endpoint);
+  // A caller that brings its own client does not need a discovery record.
+  const client =
+    context.client ??
+    new CoreClient(context.endpoint ?? resolveCore(context.runDir ? { runDir: context.runDir } : undefined));
   return { client, out };
 }

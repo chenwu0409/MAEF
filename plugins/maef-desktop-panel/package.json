@@ -1,0 +1,24 @@
+{
+  "name": "maef-desktop-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@opencode/plugin": "2.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "solid-js": "1.9.19",
+    "vite": "8.3.8",
+    "vite-plugin-solid": "2.11.16"
+  },
+  "overrides": {
+    "@babel/helper-module-imports": "7.29.7"
+  }
+}

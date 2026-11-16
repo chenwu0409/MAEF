@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@maef/adapter-opencode": "workspace:*",
-    "@maef/core": "workspace:*"
+    "@maef/core": "workspace:*",
+    "@maef/gui": "workspace:*"
   }
 }
