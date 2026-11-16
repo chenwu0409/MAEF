@@ -159,3 +159,67 @@ describe("reconnect after a restart", () => {
     expect(losing.sideEffectCount).toBe(0);
   });
 });
+
+describe("a binding that was already committed", () => {
+  it("converges the own binding instead of refusing it as a foreign id", async () => {
+    const projectId = project();
+    // The local commit really happens; only the caller learns about it
+    // afterwards. This is the window where the binding of the own role must
+    // not be mistaken for an id that belongs to somebody else.
+    const original = store.commitSessionBinding.bind(store);
+    vi.spyOn(store, "commitSessionBinding").mockImplementationOnce((input) => {
+      original(input);
+      throw new Error("synthetic failure after the commit");
+    });
+
+    const created = await core.initialize({ projectId, mode: "simple", clientRequestId: "a" });
+    expect(created.operation.status).toBe("reconciliation_required");
+    expect(created.operation.steps[0]!.status).toBe("unknown");
+    // The binding is there: the commit really took effect.
+    expect(core.getActiveInstance(projectId)!.bindings.ordinary_agent!.sessionId)
+      .toBe(created.operation.steps[0]!.nativeSessionId);
+    expect(adapter.sideEffectCount).toBe(1);
+
+    const reconciliation = await core.reconcile(projectId);
+    expect(reconciliation.problems).toEqual([]);
+    expect(reconciliation.verified.ordinary_agent).toBe(true);
+    // The recovery is a read-back only: no second native session.
+    expect(adapter.sideEffectCount).toBe(1);
+    expect(adapter.calls.filter((call) => call.startsWith("create:"))).toHaveLength(1);
+    expect(core.getOperation(created.operation.operationId).operation.status).toBe("succeeded");
+  });
+
+  it("still refuses an id that another role owns", async () => {
+    const projectId = project();
+    const created = await core.initialize({ projectId, mode: "team", clientRequestId: "a" });
+    const steps = created.operation.steps;
+    const [first, second] = steps;
+    // The second role takes over the id of the first role.
+    store.commitSessionBinding({
+      operationId: created.operation.operationId,
+      role: second!.role,
+      session: {
+        sessionId: first!.nativeSessionId!,
+        agent: second!.role,
+        directory: workspace,
+        parentId: null,
+        nativeProjectId: "fake-project-foreign",
+        nativeCreatedAt: "2026-11-16T00:00:09.000Z",
+        bindingStatus: "verified",
+      },
+      executionEpoch: "epoch_one",
+    });
+    store.setStepStatus({
+      operationId: created.operation.operationId,
+      role: first!.role,
+      status: "unknown",
+      error: "synthetic unknown outcome",
+      executionEpoch: "epoch_one",
+    });
+
+    const reconciliation = await core.reconcile(projectId);
+    expect(reconciliation.verified[first!.role]).toBe(false);
+    expect(reconciliation.problems.length).toBeGreaterThan(0);
+    expect(adapter.sideEffectCount).toBe(3);
+  });
+});

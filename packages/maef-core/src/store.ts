@@ -476,6 +476,42 @@ export class CoreStore {
     run();
   }
 
+  /**
+   * Mark a step as completed without touching the binding.
+   *
+   * Used when the binding of the same role already holds the native session
+   * id: the local commit happened, only the step status was still open.
+   */
+  markStepCompleted(input: {
+    operationId: string;
+    role: Role;
+    sessionId: string;
+    executionEpoch: string;
+  }): void {
+    const run = this.db.transaction(() => {
+      const operation = this.db
+        .prepare("SELECT execution_epoch FROM operations WHERE operation_id = ?")
+        .get(input.operationId) as { execution_epoch: string } | undefined;
+      if (!operation) {
+        throw new MaefError("NOT_FOUND", `operation ${input.operationId} not found`);
+      }
+      if (operation.execution_epoch !== input.executionEpoch) {
+        throw new MaefError(
+          "CONFLICT",
+          "operation was taken over by another execution epoch; refusing late write",
+          { expected: operation.execution_epoch, actual: input.executionEpoch },
+        );
+      }
+      this.db
+        .prepare(
+          `UPDATE steps SET status = 'completed', session_id = ?, error = NULL, updated_at = ?
+           WHERE operation_id = ? AND role = ?`,
+        )
+        .run(input.sessionId, nowIso(), input.operationId, input.role);
+    });
+    run();
+  }
+
   /** Transfer ownership of an operation to a new execution epoch (resume path). */
   takeOverEpoch(operationId: string, newEpoch: string, expectedEpoch: string): void {
     const result = this.db

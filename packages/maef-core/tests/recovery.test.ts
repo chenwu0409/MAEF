@@ -101,22 +101,48 @@ it("reconcile rejects a changed role, parent or digest rather than verifying a s
 it("a failed live check blocks success-shaped query/reuse, and explicit verification can restore the binding", async () => {
   const projectId = project();
   const created = await core.initialize({ projectId, mode: "simple", clientRequestId: "a" });
-  const sessionId = created.binding!.bindings.ordinary_agent!.sessionId;
+  const binding = created.binding!.bindings.ordinary_agent!;
+  const sessionId = binding.sessionId;
   adapter.remove(sessionId);
   expect((await core.reconcile(projectId)).problems.length).toBeGreaterThan(0);
   expect(() => core.getOperation(created.operation.operationId)).toThrow(/reconcile/);
   await expect(core.initialize({ projectId, mode: "simple", clientRequestId: "a" })).rejects.toMatchObject({ code: "RECONCILIATION_REQUIRED" });
+  // The record comes back with exactly the evidence that was confirmed
+  // before, so the binding can be restored.
   adapter.add({
     sessionId,
     agent: "build",
     directory: root,
     parentId: null,
-    nativeProjectId: "fake-project",
-    nativeCreatedAt: "2026-11-16T00:00:01.000Z",
+    nativeProjectId: binding.nativeProjectId,
+    nativeCreatedAt: binding.nativeCreatedAt,
     bindingStatus: "unverified",
   });
   expect((await core.reconcile(projectId)).problems).toEqual([]);
   expect(core.getOperation(created.operation.operationId).operation.status).toBe("succeeded");
+  expect(adapter.sideEffectCount).toBe(1);
+});
+
+it("a record that reappears with a changed project id or creation time stays pending", async () => {
+  const projectId = project();
+  const created = await core.initialize({ projectId, mode: "simple", clientRequestId: "a" });
+  const binding = created.binding!.bindings.ordinary_agent!;
+  const sessionId = binding.sessionId;
+  adapter.remove(sessionId);
+  // The same id is used again, but the record carries a different project id
+  // and a different creation time: an observable change that must not pass.
+  adapter.add({
+    sessionId,
+    agent: "build",
+    directory: root,
+    parentId: null,
+    nativeProjectId: "fake-project-somewhere-else",
+    nativeCreatedAt: "2026-11-17T00:00:00.000Z",
+    bindingStatus: "unverified",
+  });
+  const reconciliation = await core.reconcile(projectId);
+  expect(reconciliation.verified.ordinary_agent).toBe(false);
+  expect(reconciliation.problems.length).toBeGreaterThan(0);
   expect(adapter.sideEffectCount).toBe(1);
 });
 

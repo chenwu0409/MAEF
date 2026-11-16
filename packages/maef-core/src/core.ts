@@ -422,15 +422,39 @@ export class Core {
       }
 
       const existingBindings = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
-      if (live && Object.values(existingBindings).some((bound) => bound.sessionId === live!.sessionId)) {
-        this.store.setStepStatus({
-          operationId,
-          role,
-          status: "unknown",
-          error: "native session id is already bound to another role",
-          executionEpoch: this.executionEpoch,
-        });
-        live = null;
+      if (live) {
+        const holder = Object.entries(existingBindings).find(
+          ([, bound]) => bound.sessionId === live!.sessionId,
+        );
+        if (holder && holder[0] !== role) {
+          // The id belongs to another role: the binding is refused.
+          this.store.setStepStatus({
+            operationId,
+            role,
+            status: "unknown",
+            error: "native session id is already bound to another role",
+            executionEpoch: this.executionEpoch,
+          });
+          live = null;
+        } else if (holder) {
+          // The id is already bound to this very role. The persisted binding is
+          // the baseline and must still match the live record.
+          const ownProblem = this.persistedBindingProblem(holder[1], live, {
+            sessionId: nativeSessionId,
+            agent: agentName,
+            directory: project.root,
+          });
+          if (ownProblem) {
+            this.store.setStepStatus({
+              operationId,
+              role,
+              status: "unknown",
+              error: `persisted binding does not match the native record: ${ownProblem}`,
+              executionEpoch: this.executionEpoch,
+            });
+            live = null;
+          }
+        }
       }
 
       if (!live) {
@@ -563,7 +587,10 @@ export class Core {
       return false;
     }
     const existing = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
-    if (Object.values(existing).some((bound) => bound.sessionId === nativeSessionId)) {
+    const holder = Object.entries(existing).find(([, bound]) => bound.sessionId === nativeSessionId);
+    if (holder && holder[0] !== role) {
+      // Another role already owns this native id. That is a real conflict and
+      // the step stays pending: the id is never taken over.
       this.store.setStepStatus({
         operationId,
         role,
@@ -572,6 +599,52 @@ export class Core {
         executionEpoch: this.executionEpoch,
       });
       return false;
+    }
+    if (holder) {
+      // The binding of this very role already holds the id. That is not a
+      // conflict: the local commit happened and the caller only learned about
+      // it afterwards. The persisted binding is verified against the live
+      // record - including the bounded evidence that was stored with it - and
+      // the step is completed without creating anything again.
+      const ownProblem = this.persistedBindingProblem(holder[1], live, {
+        sessionId: nativeSessionId,
+        agent: agentName,
+        directory: project.root,
+      });
+      if (ownProblem) {
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: `persisted binding does not match the native record: ${ownProblem}`,
+          executionEpoch: this.executionEpoch,
+        });
+        return false;
+      }
+      try {
+        this.store.markStepCompleted({
+          operationId,
+          role,
+          sessionId: nativeSessionId,
+          executionEpoch: this.executionEpoch,
+        });
+      } catch (error) {
+        this.store.setStepStatus({
+          operationId,
+          role,
+          status: "unknown",
+          error: redact((error as Error).message),
+          executionEpoch: this.executionEpoch,
+        });
+        return false;
+      }
+      this.store.audit({
+        projectId: project.projectId,
+        operationId,
+        event: "init.converged_by_existing_binding",
+        detail: { role, nativeSessionId },
+      });
+      return true;
     }
     try {
       this.store.commitSessionBinding({
@@ -597,6 +670,38 @@ export class Core {
       detail: { role, nativeSessionId },
     });
     return true;
+  }
+
+  /**
+   * Compare an already persisted binding with the live native record.
+   *
+   * The persisted binding is the baseline: its bounded evidence (native
+   * project id, creation time) was confirmed earlier, so a later record that
+   * reports a different value is an observable change and keeps the step
+   * pending.
+   */
+  private persistedBindingProblem(
+    bound: NativeSessionRef,
+    live: NativeSessionRef,
+    intent: { sessionId: string; agent: string; directory: string },
+  ): string | null {
+    if (bound.sessionId !== intent.sessionId) {
+      return "persisted binding id does not match the persisted session id";
+    }
+    if (bound.agent !== live.agent) {
+      return "persisted binding agent differs from the native record";
+    }
+    if (!sameDirectory(bound.directory, live.directory)) {
+      return "persisted binding directory differs from the native record";
+    }
+    if (bound.bindingStatus !== "verified") return "persisted binding is not verified";
+    return bindingProblem(live, {
+      ...intent,
+      baseline: {
+        nativeProjectId: bound.nativeProjectId ?? null,
+        nativeCreatedAt: bound.nativeCreatedAt ?? null,
+      },
+    });
   }
 
   /** True when the persisted step is already in the `unknown` state. */
@@ -712,7 +817,7 @@ export class Core {
         problems.push(`${role}: native query failed (${redact((error as Error).message)})`);
       }
       const problem = live
-        ? bindingProblem(live, {
+        ? this.persistedBindingProblem(session, live, {
             sessionId: session.sessionId,
             agent: agentForRole(role as Role),
             directory: project.root,
@@ -906,10 +1011,22 @@ export function sameDirectory(left: string, right: string): boolean {
  * Returns a human readable problem, or null when the record is consistent.
  * A duplicate id create answers with the pre-existing record, so the returned
  * object must be compared instead of being taken at face value.
+ *
+ * `intent.baseline` carries the bounded evidence that was persisted with an
+ * earlier confirmation. When a baseline value exists and is not empty, the
+ * later record must report the same value: a changed or vanished project id or
+ * creation time is an observable change and keeps the binding pending
+ * reconciliation. Without a baseline (the first unknown create has none) no
+ * value is invented.
  */
 export function bindingProblem(
   session: NativeSessionRef,
-  intent: { sessionId: string; agent: string; directory: string },
+  intent: {
+    sessionId: string;
+    agent: string;
+    directory: string;
+    baseline?: { nativeProjectId?: string | null; nativeCreatedAt?: string | null } | null;
+  },
 ): string | null {
   if (!session.sessionId) return "native record has no session id";
   if (session.sessionId !== intent.sessionId) {
@@ -922,6 +1039,23 @@ export function bindingProblem(
     return "native record directory does not match the project";
   }
   if (session.parentId) return "native record is not a top-level session";
+  const baseline = intent.baseline ?? null;
+  if (baseline) {
+    const baselineProjectId = baseline.nativeProjectId ?? null;
+    if (baselineProjectId) {
+      if (!session.nativeProjectId) return "native record no longer reports the project id";
+      if (session.nativeProjectId !== baselineProjectId) {
+        return "native record project id changed";
+      }
+    }
+    const baselineCreatedAt = baseline.nativeCreatedAt ?? null;
+    if (baselineCreatedAt) {
+      if (!session.nativeCreatedAt) return "native record no longer reports the creation time";
+      if (session.nativeCreatedAt !== baselineCreatedAt) {
+        return "native record creation time changed";
+      }
+    }
+  }
   return null;
 }
 
