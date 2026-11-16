@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/maef-core" },
     { "path": "./packages/maef-adapter-opencode" },
+    { "path": "./packages/maef-gui" },
     { "path": "./packages/maef-cli" }
   ]
 }

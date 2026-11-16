@@ -8,6 +8,9 @@
  * native runtime.
  */
 
+import { lstatSync, realpathSync } from "node:fs";
+import { join, resolve } from "node:path";
+
 /**
  * Environment entries a lab child may inherit.
  *
@@ -166,6 +169,71 @@ export function labExitCode({
   return LAB_EXIT.ok;
 }
 
+/**
+ * The authoritative native session budget ceiling of this round.
+ *
+ * The value is hard coded on purpose: it is the boundary that only a new
+ * explicit authorization of the owner may raise. Nothing in the environment,
+ * in a ledger file or in a command line argument can raise it.
+ */
+export const AUTHORITATIVE_BUDGET_CEILING = 4;
+
+/**
+ * Cap a requested budget limit to the authoritative ceiling.
+ *
+ * A limit that is not a usable number falls back to the ceiling; a limit that
+ * is lower than the ceiling is kept, so a test can work with a smaller
+ * budget. A limit that is higher is capped and reported by the caller.
+ */
+export function capBudgetLimit({ requested, ceiling = AUTHORITATIVE_BUDGET_CEILING } = {}) {
+  const parsed = Number.parseInt(String(requested ?? ""), 10);
+  if (!Number.isInteger(parsed)) return { limit: ceiling, capped: false, requested: null };
+  if (parsed < 0) return { limit: 0, capped: false, requested: parsed };
+  if (parsed > ceiling) return { limit: ceiling, capped: true, requested: parsed };
+  return { limit: parsed, capped: false, requested: parsed };
+}
+
+/**
+ * Resolve the evidence directory, the budget file and the budget limit.
+ *
+ * The environment may only redirect the evidence directory, the budget file
+ * and the limit in the non-native mode (preflight and tests). A normal run
+ * always uses the authoritative paths of the project and can never raise the
+ * limit above the hard coded ceiling, so a run cannot swap the ledger or buy
+ * itself a larger budget through configuration.
+ */
+export function resolveLabSettings({ env = {}, root, preflight = false, ceiling = AUTHORITATIVE_BUDGET_CEILING } = {}) {
+  const authoritativeEvidenceDir = join(root, ".sop", "evidence", "b1-session-binding");
+  const ignoredOverrides = [];
+  let evidenceDir = authoritativeEvidenceDir;
+  let budgetFile = join(authoritativeEvidenceDir, "budget.json");
+  if (preflight) {
+    if (typeof env.MAEF_LAB_EVIDENCE_DIR === "string" && env.MAEF_LAB_EVIDENCE_DIR !== "") {
+      evidenceDir = resolve(env.MAEF_LAB_EVIDENCE_DIR);
+      budgetFile = join(evidenceDir, "budget.json");
+    }
+    if (typeof env.MAEF_LAB_BUDGET_FILE === "string" && env.MAEF_LAB_BUDGET_FILE !== "") {
+      budgetFile = resolve(env.MAEF_LAB_BUDGET_FILE);
+    }
+  } else {
+    for (const key of ["MAEF_LAB_EVIDENCE_DIR", "MAEF_LAB_BUDGET_FILE", "MAEF_LAB_BUDGET_LIMIT"]) {
+      if (env[key] !== undefined && env[key] !== "") ignoredOverrides.push(key);
+    }
+  }
+  const requestedLimit = preflight ? env.MAEF_LAB_BUDGET_LIMIT : undefined;
+  const capped = capBudgetLimit({ requested: requestedLimit, ceiling });
+  return {
+    evidenceDir,
+    budgetFile,
+    limit: capped.limit,
+    ceiling,
+    limitCapped: capped.capped,
+    requestedLimit: capped.requested,
+    overridesIgnored: ignoredOverrides,
+    preflight,
+  };
+}
+
 export const BUDGET_SCHEMA_VERSION = 1;
 
 /** A fresh, empty budget ledger. */
@@ -322,4 +390,94 @@ export function isLabRootInside({ root, labRoot, runId }) {
   if (normalizedLab.toLowerCase() !== expected.toLowerCase()) return false;
   const parent = `${resolvedRoot}\\build\\b1-session-binding-lab`.replace(/\//g, "\\");
   return normalizedLab.toLowerCase().startsWith(`${parent.toLowerCase()}\\`);
+}
+
+/** Normalize a path for comparison on Windows and on POSIX. */
+function normalizeRealPath(value) {
+  return String(value).replace(/\//g, "\\").replace(/[\\]+$/, "").toLowerCase();
+}
+
+/**
+ * Verify the on-disk path of the lab root before it may be deleted.
+ *
+ * The string comparison of `isLabRootInside` is not enough: a link or a
+ * junction on the path would make the deletion target differ from the
+ * verified path. Every element of the chain is inspected with `lstat` (so a
+ * link is detected) and the real path of the lab root must stay inside the
+ * real path of the project root.
+ */
+export function verifyLabRootOnDisk({ root, labRoot, runId }) {
+  if (!isLabRootInside({ root, labRoot, runId })) {
+    return { ok: false, reason: "the lab root is not the resolved directory of this run", realPath: null };
+  }
+  const chain = [
+    root,
+    join(root, "build"),
+    join(root, "build", "b1-session-binding-lab"),
+    join(root, "build", "b1-session-binding-lab", String(runId)),
+  ];
+  for (const element of chain) {
+    let stat;
+    try {
+      stat = lstatSync(element);
+    } catch (error) {
+      return {
+        ok: false,
+        reason: `the path ${element} cannot be inspected: ${String(error?.message ?? error)}`,
+        realPath: null,
+      };
+    }
+    if (stat.isSymbolicLink()) {
+      return {
+        ok: false,
+        reason: `the path ${element} is a link; the deletion target would differ from the verified path`,
+        realPath: null,
+      };
+    }
+    if (!stat.isDirectory()) {
+      return { ok: false, reason: `the path ${element} is not a directory`, realPath: null };
+    }
+  }
+  let realRoot;
+  let realLab;
+  try {
+    realRoot = realpathSync(root);
+    realLab = realpathSync(chain[3]);
+  } catch (error) {
+    return {
+      ok: false,
+      reason: `the real path of the lab root cannot be resolved: ${String(error?.message ?? error)}`,
+      realPath: null,
+    };
+  }
+  if (!normalizeRealPath(realLab).startsWith(`${normalizeRealPath(realRoot)}\\`)) {
+    return {
+      ok: false,
+      reason: `the real path ${realLab} is outside the project root ${realRoot}`,
+      realPath: realLab,
+    };
+  }
+  return { ok: true, reason: null, realPath: realLab };
+}
+
+/**
+ * Decide whether the lab root may be deleted.
+ *
+ * Both conditions must hold: the on-disk path was verified and every process
+ * the lab started confirmed its exit. An unknown process state keeps the data
+ * on disk and is reported.
+ */
+export function mayRemoveLabRoot({ pathVerified = false, unconfirmedProcesses = [] } = {}) {
+  if (!pathVerified) {
+    return { allowed: false, reason: "the on-disk path of the lab root was not verified" };
+  }
+  const unconfirmed = Array.isArray(unconfirmedProcesses) ? unconfirmedProcesses : [];
+  if (unconfirmed.length > 0) {
+    const labels = unconfirmed.map((entry) => String(entry?.label ?? entry)).join(", ");
+    return {
+      allowed: false,
+      reason: `${unconfirmed.length} self-started process(es) did not confirm their exit: ${labels}`,
+    };
+  }
+  return { allowed: true, reason: null };
 }

@@ -6,5 +6,9 @@
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
   "include": ["src/**/*.ts"],
-  "references": [{ "path": "../maef-core" }, { "path": "../maef-adapter-opencode" }]
+  "references": [
+    { "path": "../maef-core" },
+    { "path": "../maef-adapter-opencode" },
+    { "path": "../maef-gui" }
+  ]
 }

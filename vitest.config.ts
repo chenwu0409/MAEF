@@ -5,12 +5,14 @@ const coreSrc = fileURLToPath(new URL("./packages/maef-core/src/index.ts", impor
 const adapterSrc = fileURLToPath(
   new URL("./packages/maef-adapter-opencode/src/index.ts", import.meta.url),
 );
+const guiSrc = fileURLToPath(new URL("./packages/maef-gui/src/index.ts", import.meta.url));
 
 export default defineConfig({
   resolve: {
     alias: {
       "@maef/core": coreSrc,
       "@maef/adapter-opencode": adapterSrc,
+      "@maef/gui": guiSrc,
     },
   },
   test: {

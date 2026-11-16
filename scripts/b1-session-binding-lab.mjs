@@ -43,34 +43,49 @@ import { fileURLToPath } from "node:url";
 import {
   assertChildEnv,
   auditChildEnv,
+  AUTHORITATIVE_BUDGET_CEILING,
   budgetUsage,
   buildChildEnv,
   BudgetError,
+  capBudgetLimit,
   collectEvidenceSessionIds,
   createBudget,
-  isLabRootInside,
   LAB_EXIT,
   labExitCode,
+  mayRemoveLabRoot,
   parseBudget,
   recordCreatedSessions,
   reserveBudget,
+  resolveLabSettings,
+  verifyLabRootOnDisk,
 } from "./lib/lab-support.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 const RUN_ID = new Date().toISOString().replace(/[:.]/g, "-") + "-" + randomBytes(3).toString("hex");
 const LAB = join(ROOT, "build", "b1-session-binding-lab", RUN_ID);
-const EVIDENCE_DIR = process.env.MAEF_LAB_EVIDENCE_DIR
-  ? resolve(process.env.MAEF_LAB_EVIDENCE_DIR)
-  : join(ROOT, ".sop", "evidence", "b1-session-binding");
-const BUDGET_FILE = process.env.MAEF_LAB_BUDGET_FILE
-  ? resolve(process.env.MAEF_LAB_BUDGET_FILE)
-  : join(EVIDENCE_DIR, "budget.json");
+const PREFLIGHT_ONLY = process.argv.includes("--preflight");
+/**
+ * The evidence directory, the budget file and the budget limit of this run.
+ *
+ * Only the non-native mode (preflight and tests) may redirect them through
+ * the environment. A normal run always uses the authoritative paths of the
+ * project and the hard coded ceiling, so no configuration can swap the
+ * ledger or raise the limit.
+ */
+const SETTINGS = resolveLabSettings({
+  env: process.env,
+  root: ROOT,
+  preflight: PREFLIGHT_ONLY,
+});
+const EVIDENCE_DIR = SETTINGS.evidenceDir;
+const BUDGET_FILE = SETTINGS.budgetFile;
 /**
  * The native session budget of this round. It is a hard limit across all runs
- * and all data roots; a failed run does not refund it.
+ * and all data roots; a failed run does not refund it. The value can only be
+ * lower than the authoritative ceiling, never higher.
  */
-const NATIVE_SESSION_BUDGET = Number.parseInt(process.env.MAEF_LAB_BUDGET_LIMIT ?? "4", 10);
+const NATIVE_SESSION_BUDGET = SETTINGS.limit;
 /**
  * Native sessions that were created before the budget ledger existed. They
  * are counted so that the ledger starts from the truth. The pre-check probe
@@ -80,7 +95,6 @@ const KNOWN_PRECHECK_IDS = ["ses_labprobe0001"];
 // A synthetic password for the isolated runtime only. It is generated per run
 // and never stored: the evidence file records it as [REDACTED].
 const PASSWORD = `lab-${randomBytes(12).toString("hex")}`;
-const PREFLIGHT_ONLY = process.argv.includes("--preflight");
 
 const OPENCODE_EXE = join(
   process.env.APPDATA ?? join(process.env.USERPROFILE ?? "", "AppData", "Roaming"),
@@ -283,7 +297,9 @@ function isolationProblems(env) {
  *
  * A missing ledger is seeded from the evidence of the earlier runs so that
  * the count starts at the truth. A ledger that exists but cannot be read is
- * an error: the lab fails closed instead of starting a fresh count.
+ * an error: the lab fails closed instead of starting a fresh count. A ledger
+ * that claims a larger limit than the authoritative ceiling is capped: the
+ * file cannot buy a bigger budget.
  */
 function readBudgetLedger() {
   if (!existsSync(BUDGET_FILE)) {
@@ -323,7 +339,15 @@ function readBudgetLedger() {
     writeBudgetLedger(ledger);
     return ledger;
   }
-  return parseBudget(readFileSync(BUDGET_FILE, "utf8"));
+  const ledger = parseBudget(readFileSync(BUDGET_FILE, "utf8"));
+  const capped = capBudgetLimit({ requested: ledger.limit, ceiling: AUTHORITATIVE_BUDGET_CEILING });
+  if (capped.capped) {
+    note(
+      `the budget ledger claims limit ${String(capped.requested)}; it is capped to the authoritative ceiling ${capped.limit}`,
+    );
+    ledger.limit = capped.limit;
+  }
+  return ledger;
 }
 
 /** Persist the budget ledger atomically. */
@@ -435,6 +459,15 @@ function preflight() {
     finishedAt: new Date().toISOString(),
     isolation: { environmentProblems: problems },
     budget: usage,
+    labSettings: {
+      preflight: SETTINGS.preflight,
+      budgetCeiling: SETTINGS.ceiling,
+      requestedLimit: SETTINGS.requestedLimit,
+      limitCapped: SETTINGS.limitCapped,
+      overridesIgnored: SETTINGS.overridesIgnored,
+      evidenceDir: EVIDENCE_DIR,
+      budgetFile: BUDGET_FILE,
+    },
     refusal,
     result: problems.length === 0 && refusal === null ? "preflight-ok" : "preflight-refused",
   };
@@ -457,6 +490,11 @@ async function main() {
   const budget = readBudgetLedger();
   const usage = budgetUsage(budget);
   note(`native session budget: ${usage.used}/${usage.limit} used (created ${usage.created}, reserved ${usage.reserved})`);
+  if (SETTINGS.overridesIgnored.length > 0) {
+    note(
+      `the environment entries ${SETTINGS.overridesIgnored.join(", ")} are ignored in a normal run; the authoritative paths and the ceiling ${SETTINGS.ceiling} apply`,
+    );
+  }
   if (usage.used >= usage.limit) {
     throw new BudgetError(
       "exceeded",
@@ -772,6 +810,15 @@ async function main() {
       finalCountInRuntimeA: (afterDuplicate.body?.data?.length ?? 0),
     },
     budget: budgetUsage(budget),
+    labSettings: {
+      preflight: SETTINGS.preflight,
+      budgetCeiling: SETTINGS.ceiling,
+      requestedLimit: SETTINGS.requestedLimit,
+      limitCapped: SETTINGS.limitCapped,
+      overridesIgnored: SETTINGS.overridesIgnored,
+      evidenceDir: EVIDENCE_DIR,
+      budgetFile: BUDGET_FILE,
+    },
     checks,
     commands,
     nativeCalls,
@@ -783,9 +830,20 @@ async function main() {
     },
   };
 
-  // The lab root is removed only when its absolute path was verified and the
-  // deletion really happened. The conclusion is written afterwards.
-  if (isLabRootInside({ root: ROOT, labRoot: LAB, runId: RUN_ID })) {
+  // The lab root is removed only when its on-disk path was verified and every
+  // self-started process confirmed its exit. Otherwise the data stays on disk
+  // and the reason is reported.
+  const pathVerification = verifyLabRootOnDisk({ root: ROOT, labRoot: LAB, runId: RUN_ID });
+  const removal = mayRemoveLabRoot({
+    pathVerified: pathVerification.ok,
+    unconfirmedProcesses: unconfirmed,
+  });
+  summary.cleanup.labRootPathVerification = {
+    verified: pathVerification.ok,
+    reason: pathVerification.reason,
+    realPath: pathVerification.realPath,
+  };
+  if (removal.allowed) {
     summary.cleanup.labRootRemoval.attempted = true;
     try {
       rmSync(LAB, { recursive: true, force: true });
@@ -797,7 +855,7 @@ async function main() {
       summary.cleanup.labRootRemoval.reason = String(error?.message ?? error);
     }
   } else {
-    summary.cleanup.labRootRemoval.reason = "the lab root path was not verified; it was not deleted";
+    summary.cleanup.labRootRemoval.reason = removal.reason;
   }
   summary.cleanup.labRootAbsolutePath = LAB;
 
@@ -855,6 +913,15 @@ main()
         commands,
         nativeCalls,
         notes,
+        labSettings: {
+          preflight: SETTINGS.preflight,
+          budgetCeiling: SETTINGS.ceiling,
+          requestedLimit: SETTINGS.requestedLimit,
+          limitCapped: SETTINGS.limitCapped,
+          overridesIgnored: SETTINGS.overridesIgnored,
+          evidenceDir: EVIDENCE_DIR,
+          budgetFile: BUDGET_FILE,
+        },
         cleanup: {
           processes: stopped,
           allProcessesStopped: stopped.every((entry) => entry.stopped),

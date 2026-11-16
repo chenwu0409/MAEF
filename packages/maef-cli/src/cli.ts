@@ -16,7 +16,7 @@ Usage:
   maef info
   maef register --root <absolute-path> [--name <name>]
   maef init --project <projectId> --mode simple|team --request-id <id>
-  maef status --project <projectId> [--operation <operationId>]
+  maef status --project <projectId> [--operation <operationId>] [--format json|text]
   maef reconcile --project <projectId>
   maef resume --project <projectId> --operation <operationId>
 
@@ -119,6 +119,7 @@ async function main(): Promise<number> {
       await commands.status(context, {
         projectId: required(flags, "project"),
         operationId: flags.operation,
+        format: flags.format === "text" ? "text" : "json",
       });
       return 0;
     case "reconcile":
