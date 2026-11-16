@@ -3,8 +3,8 @@
   "target_stage": "L0",
   "last_sync": {
     "stage": "L2",
-    "fingerprint": "c0182e7933876f3f52da8922ca376d5835af8d93e6f5116eebe2b1d0941857a2",
-    "synced_at": "2026-11-16T09:41:08.333727+00:00"
+    "fingerprint": "9e764aa86329b0e73af1ed296f91527c95430ea9ea69d419fcc1c0b458087581",
+    "synced_at": "2026-11-16T11:04:48.888800+00:00"
   },
   "git": {
     "required": true,
@@ -30,10 +30,10 @@
     "design": {
       "status": "approved",
       "reviewer": "用户（MAEF 项目负责人）",
-      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）；2026-11-16 范围变更依据负责人转交的决定 docs/tasks/B1-session-binding-execution.md 第 2 节（会话绑定为 B1 原生侧保证；持久数据实例身份未证明且本地开发阶段不承诺检测换库/还原/回滚；未知结果只按已落盘 ID 回读收敛）；2026-11-16 评审修复轮范围变更依据负责人转交的修复交接 docs/tasks/B1-session-binding-review-fixes.md（评审 docs/reviews/B1-session-binding-b1cc141-review.md 的 S1-S4/R1-R2），只补记已实现的实验预算/退出码/清理/环境白名单控制与未知收敛的占用区分，不新增架构方向、不放宽安全边界。变更细节与新 SHA 见 .sop/reviews/design.md",
+      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）；2026-11-16 范围变更依据负责人转交的决定 docs/tasks/B1-session-binding-execution.md 第 2 节（会话绑定为 B1 原生侧保证；持久数据实例身份未证明且本地开发阶段不承诺检测换库/还原/回滚；未知结果只按已落盘 ID 回读收敛）；2026-11-16 评审修复轮范围变更依据负责人转交的修复交接 docs/tasks/B1-session-binding-review-fixes.md（评审 docs/reviews/B1-session-binding-b1cc141-review.md 的 S1-S4/R1-R2），只补记已实现的实验预算/退出码/清理/环境白名单控制与未知收敛的占用区分，不新增架构方向、不放宽安全边界。变更细节与新 SHA 见 .sop/reviews/design.md；2026-11-16 评审修复轮二与薄 GUI 切片范围变更依据负责人转交的评审 docs/reviews/B1-session-binding-b0e8ef4-review.md（两项 P2 实验工具意见）与负责人明确批准的薄 GUI 切片（packages/maef-gui + plugins/maef-desktop-panel），只补记已实现的删除前真实路径/进程门禁、预算不可由配置替换或提高、以及只读 GUI 切片与共用渲染器，不新增架构方向、不放宽安全边界、不批准全局插件注册或整故事验收。变更细节与新 SHA 见 .sop/reviews/design.md",
       "evidence": ".sop/reviews/design.md",
-      "sha256": "f224160d59068dfc92514e36e092ab2592489b1442f684df69d0f79e4cb0f586",
-      "scope_sha256": "0754da9cb4da6bfbc1afb0b048449713f46fc4dca5e203250387ce007623ac7a"
+      "sha256": "112e1f284c37d22bbf2c01e14186d091837f6aa8447bc20b38687e44c7b453f8",
+      "scope_sha256": "c4ad39567a06f74cefb88cd78d6842dc3a5c573fd87ebb1e61c8bb8137aea4e0"
     },
     "acceptance": {
       "status": "pending",

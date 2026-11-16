@@ -585,13 +585,17 @@
         "packages/maef-adapter-opencode",
         "packages/maef-cli",
         "schemas",
-        "tests/integration"
+        "tests/integration",
+        "packages/maef-gui",
+        "plugins/maef-desktop-panel"
       ],
       "tests": [
         "packages/maef-core/tests",
         "packages/maef-adapter-opencode/tests",
         "tests/integration/cli-process.test.ts",
-        "tests/integration"
+        "tests/integration",
+        "packages/maef-gui/tests",
+        "tests/integration/gui-parity.test.ts"
       ],
       "evidence": [
         ".sop/evidence/b1-s1-b/result.json",
@@ -599,7 +603,8 @@
         ".sop/evidence/b1-session-binding/2026-11-16T08-38-19-801Z-7121ab.failed.json",
         ".sop/evidence/b1-session-binding/budget.json",
         ".sop/evidence/b1-session-binding/2026-11-16T09-32-25-398Z-e80025.preflight.json",
-        ".sop/evidence/b1-session-binding/2026-11-16T09-32-32-929Z-bbdbe1.failed.json"
+        ".sop/evidence/b1-session-binding/2026-11-16T09-32-32-929Z-bbdbe1.failed.json",
+        "docs/reviews/B1-session-binding-gui-slice-result.md"
       ],
       "verification": "blocked",
       "checklist": [
@@ -628,12 +633,16 @@
           "status": "completed"
         },
         {
-          "item": "B1-S1-C thin GUI on same Core (AC-025)",
-          "status": "planned"
+          "item": "B1-S1-C thin GUI slice (AC-025): shared read model + read-only Core reader + shared renderer; CLI maef status --format text and the desktop panel render the same text; desktop panel load into the user OpenCode Desktop NOT run (needs global plugin registration approval)",
+          "status": "in_progress"
         },
         {
           "item": "Independent Guardian/external re-run of B1-S1",
           "status": "planned"
+        },
+        {
+          "item": "B1-S1-B review-fix round 2 (review of b0e8ef4): the lab verifies the on-disk path (per-level lstat, no link/junction, realpath inside the project root) and requires every self-started process to confirm its exit before deleting; a normal run ignores the environment overrides of the evidence dir, the ledger file and the limit and caps every claimed limit to the hard-coded ceiling 4; stand-in tests only, native lab NOT re-executed",
+          "status": "completed"
         }
       ],
       "implementation_scope": {
@@ -655,7 +664,9 @@
           ".sop/docs/**",
           ".sop/evidence/b1-s1-b/**",
           ".sop/evidence/b1-session-binding/**",
-          "docs/**"
+          "docs/**",
+          "packages/maef-gui/**",
+          "plugins/maef-desktop-panel/**"
         ],
         "excluded": [
           "MAEF GUI plugin implementation",
@@ -684,9 +695,9 @@
           "unverified_items"
         ]
       },
-      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. 2026-11-16 (this round, owner-forwarded scope in docs/tasks/B1-session-binding-execution.md): the native datastore identity gap was reframed as session binding. Each role now gets a unique native session id generated once and persisted with the intent (schema v2); creation is followed by a comparison of the returned record and an exact read-back before the binding is committed; an unknown step converges only by read-back (found + consistent = confirmed; 404/error/mismatch stays reconciliation_required); the adapter reports datastoreIdentity=unproven and no identity is derived from URL/PID/version/project id/session id. 74 unit/integration tests pass; an isolated real OpenCode 2.3.0 lab (scripts/b1-session-binding-lab.mjs, 17/17 checks, 4 native sessions, evidence .sop/evidence/b1-session-binding/) proved create/read-back, no duplicate on repeat, reconnect after Core and native restart, duplicate-id create answers with the pre-existing record, and 404 in another data domain. Persistent datastore identity (copy/restore/rollback) is explicitly NOT proven and is recorded as a non-guarantee per the owner's decision. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim. 2026-11-16 (review-fix round, owner-forwarded scope docs/tasks/B1-session-binding-review-fixes.md, fixed review docs/reviews/B1-session-binding-b1cc141-review.md): no native session was created, no native lab was re-run, no native model or tool call was made. Standards fixes: the lab keeps a persistent native-session budget ledger (.sop/evidence/b1-session-binding/budget.json) across run ids and failures, reserves the quota before the first native write, never refunds it on cleanup, and refuses any native write when the budget is exhausted, unknown or corrupt (exit code 3); failed checks, exceptions and unconfirmed cleanup exit non-zero (0 ok / 1 checks failed / 2 cleanup unconfirmed / 3 refused) and the outer wrapper no longer overwrites the failure code; the lab confirms real process exit and verifies the resolved absolute path and realpath boundary before deleting, and writes success only after a confirmed deletion; the child environment is restricted to an allowlist and the fixed native configuration/authentication entry points are excluded, verified with stand-ins only. Spec fixes: the Core distinguishes a foreign role holding the native id from the role own already persisted binding (the own binding converges by read-back after verification, with no extra side effect), and the confirmed non-empty nativeProjectId/nativeCreatedAt baseline participates in later comparison (changed or missing stays reconciliation_required; the first unknown create never fabricates a baseline). Count correction: this round created at least 9 unique native sessions (failed run 4 + successful run 4 + pre-check 1) against a limit of 4; the deviation is recorded, not ratified, and the old evidence is preserved. The revised lab script was NOT re-executed; the old 17 checks remain observations of the previous script version only. 88 unit/integration tests pass (11 files), typecheck/lint/build/security/integration exit code 0, validate-kit 8 schemas/8 positives/42 negatives. No done/passed claim.",
+      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. 2026-11-16 (this round, owner-forwarded scope in docs/tasks/B1-session-binding-execution.md): the native datastore identity gap was reframed as session binding. Each role now gets a unique native session id generated once and persisted with the intent (schema v2); creation is followed by a comparison of the returned record and an exact read-back before the binding is committed; an unknown step converges only by read-back (found + consistent = confirmed; 404/error/mismatch stays reconciliation_required); the adapter reports datastoreIdentity=unproven and no identity is derived from URL/PID/version/project id/session id. 74 unit/integration tests pass; an isolated real OpenCode 2.3.0 lab (scripts/b1-session-binding-lab.mjs, 17/17 checks, 4 native sessions, evidence .sop/evidence/b1-session-binding/) proved create/read-back, no duplicate on repeat, reconnect after Core and native restart, duplicate-id create answers with the pre-existing record, and 404 in another data domain. Persistent datastore identity (copy/restore/rollback) is explicitly NOT proven and is recorded as a non-guarantee per the owner's decision. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim. 2026-11-16 (review-fix round, owner-forwarded scope docs/tasks/B1-session-binding-review-fixes.md, fixed review docs/reviews/B1-session-binding-b1cc141-review.md): no native session was created, no native lab was re-run, no native model or tool call was made. Standards fixes: the lab keeps a persistent native-session budget ledger (.sop/evidence/b1-session-binding/budget.json) across run ids and failures, reserves the quota before the first native write, never refunds it on cleanup, and refuses any native write when the budget is exhausted, unknown or corrupt (exit code 3); failed checks, exceptions and unconfirmed cleanup exit non-zero (0 ok / 1 checks failed / 2 cleanup unconfirmed / 3 refused) and the outer wrapper no longer overwrites the failure code; the lab confirms real process exit and verifies the resolved absolute path and realpath boundary before deleting, and writes success only after a confirmed deletion; the child environment is restricted to an allowlist and the fixed native configuration/authentication entry points are excluded, verified with stand-ins only. Spec fixes: the Core distinguishes a foreign role holding the native id from the role own already persisted binding (the own binding converges by read-back after verification, with no extra side effect), and the confirmed non-empty nativeProjectId/nativeCreatedAt baseline participates in later comparison (changed or missing stays reconciliation_required; the first unknown create never fabricates a baseline). Count correction: this round created at least 9 unique native sessions (failed run 4 + successful run 4 + pre-check 1) against a limit of 4; the deviation is recorded, not ratified, and the old evidence is preserved. The revised lab script was NOT re-executed; the old 17 checks remain observations of the previous script version only. 88 unit/integration tests pass (11 files), typecheck/lint/build/security/integration exit code 0, validate-kit 8 schemas/8 positives/42 negatives. No done/passed claim. 2026-11-16 (review-fix round 2, owner-forwarded scope: docs/reviews/B1-session-binding-b0e8ef4-review.md plus the owner-approved thin GUI slice; no native session was created, no native lab was re-run, no native model or tool call was made): the two remaining lab-tool gaps are closed with stand-in tests only. (1) Cleanup gate: before the lab directory is deleted, scripts/lib/lab-support.mjs verifies the on-disk path level by level with lstat (root -> build -> build/b1-session-binding-lab -> the run directory); a link or junction on the chain is refused, the realpath must stay inside the realpath of the project root, and every self-started process must have confirmed its exit; otherwise the data stays on disk, the reason is recorded in the evidence and the run exits with code 2. (2) Budget: AUTHORITATIVE_BUDGET_CEILING = 4 is hard coded; MAEF_LAB_EVIDENCE_DIR / MAEF_LAB_BUDGET_FILE / MAEF_LAB_BUDGET_LIMIT are honored only in the non-native mode (preflight and tests), a normal run always uses the authoritative evidence dir and ledger of the project, and a ledger or environment that claims a larger limit is capped to 4 in memory (the file itself is not rewritten); the cap, the requested limit and the ignored overrides are written into the evidence as labSettings. The thin GUI slice is implemented: packages/maef-gui holds a dependency-free pure read model (view-model.ts), a read-only Core reader (reader.ts, GET only, verifies the discovery record store/epoch against /v1/info and refuses a stale record) and a shared renderer (render.ts); maef status --format text renders the same read model with the same renderer, so the GUI and the CLI cannot drift apart; the desktop panel plugin plugins/maef-desktop-panel (Solid JSX + @opencode/plugin/gui 2.3.0, built with the official gui() vite plugin to dist/gui-experimental.cjs) is read-only: it hosts no Core, creates no session, dispatches no task and writes nothing. Verification: 111 unit/integration tests in 13 files pass (11 synthetic view-model tests, 20 lab-tool tests, 3 GUI/CLI parity tests against a real Core), typecheck/lint/security-gate/integration exit code 0. NOT_RUN: loading the panel into the user OpenCode Desktop (needs the owner to approve the global plugin registration), the GUI acceptance of a real team creation (needs an explicit instance and a new native budget), and any re-run of the revised lab script against a real native runtime. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian re-run, L3/L4 and the full story acceptance are incomplete. No done/passed claim.",
       "defer_reason": "Persistent native datastore identity (full DB copy / backup restore / history rollback) is unproven by the pinned public 2.3.0 contract and is explicitly out of scope for the local dev stage by the owner's decision; it must never be claimed. GUI (AC-025), the independent product Guardian re-run, L3/L4 and the full B1-S1 acceptance remain incomplete.",
-      "next_action": "Owner review of the review-fix round (docs/reviews/B1-session-binding-review-fixes-result.md) and of the corrected count/deviation record (docs/reviews/B1-session-binding-lab-result.md section 4). The native session budget of this round is exhausted (9 created against a limit of 4): any further real lab run needs an explicit new budget from the owner. Do not extend the datastore-identity non-guarantee to production/release, do not fabricate an identity, and do not start B2.",
+      "next_action": "Owner review of this round: docs/reviews/B1-session-binding-gui-slice-result.md (thin GUI slice) and docs/reviews/B1-session-binding-review-fixes-result.md (lab-tool fixes of both review rounds). The native session budget of this round is exhausted (9 created against a limit of 4): any further real lab run needs an explicit new budget from the owner. The desktop panel needs the owner to approve the global plugin registration before it can be loaded and accepted. Do not extend the datastore-identity non-guarantee to production/release, do not fabricate an identity, do not mark B1-S1 as a completed story and do not start B2.",
       "delivery_disposition": "backlog"
     }
   ],
