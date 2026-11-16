@@ -1,6 +1,6 @@
 # MAEF 当前项目状态
 
-更新：2026-11-16。阶段：B1-S1-B Core/Adapter/CLI 实现完成（34 测试通过、真实 simple 1 Session + team 3 Session 创建并持久化、Core 重启恢复、模式冲突/重复/未知结果覆盖）；L0 门禁通过；GUI/AC-025 与独立 Guardian 复跑仍待下一段。
+更新：2026-11-16。阶段：B1-S1-B 外部评审完成，发现 Standards 5 项 + Spec 7 项基础性缺陷；修复任务已落盘 docs/tasks/B1-S1-B-fix.md。不进入 GUI/B2，等待 OpenCode 执行修复。L2 门禁通过。
 
 2026-11-15 基线：本地准备与需求评审；尚未授权应用编码。
 
