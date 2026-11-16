@@ -75,3 +75,35 @@ Fastify 候选、SQLite/better-sqlite3 候选、TS/Node/pnpm）、目标平台�
 - design `ed85c23116b2be7b7f5668f206b30f8612f9d3f47b9a3940ac0b6bc45d35a706`
 
 本次登记明确不包含：acceptance 复核、release 复核、push/发布/部署/生产访问、GUI 或 B2、模型兜底、整故事验收批准；也不表示已证明原生持久数据实例身份（BR-08 明确其未证明）。执行者对实现与实测的主张另见 `docs/reviews/B1-session-binding-lab-result.md`，不构成本复核的批准内容。
+
+## 范围变更登记（2026-11-16，评审修复轮）
+
+变更依据：负责人实际转交的修复交接 `docs/tasks/B1-session-binding-review-fixes.md`（修复对象为评审 `docs/reviews/B1-session-binding-b1cc141-review.md` 的 Standards S1…S4 与 Spec R1/R2）。该交接第 7 行明确允许“当前 Core/相关测试、原生 lab 脚本及其 fake/执行器替身测试、相关 docs 和真实 SOP 证据的必要修改”。本节由 OpenCode 执行者按固定 SOP 实际格式登记；登记依据是负责人的转交原文，**不是**助手自述，也**不是**该任务文件本身构成批准。
+
+本次范围变化对应的正文变更（逐项列出，未夹带其他改动）：
+
+- `design.md`：数据与迁移段补写未知收敛的两种占用区分——同一原生 ID 已绑定到**其他角色**时拒绝接管、保持待对账；已是**本角色自己的绑定**时以已落盘绑定为基线与 live 记录逐项核对（含已确认且非空的 `nativeProjectId`/`nativeCreatedAt`），核对通过后只回读收敛、不重建、不新增副作用，首次未知创建无基线时不捏造基线。质量与验证段把原先单句的“会话总数上限 4”改写为该实验脚本自身受四项约束（跨运行持久的会话预算账本与创建前占额度/清理不退还/耗尽即拒绝、失败检查与异常与未确认清理的非零退出且外层不覆盖失败码、进程真实退出与绝对路径/realpath 边界核对后才删除并确认后才写成功、子进程环境白名单与固定原生配置/认证入口排除），并声明该脚本版本未被重跑、旧 17 项检查只是旧脚本版本的观察。
+- `risk.md`：风险表新增三行——“自己已提交的绑定被当成他人占用”（控制：区分其他角色占用与本角色已有绑定）、“实验预算被重置/失败轮不继承”（控制：持久账本、创建意图先占额度、清理不退还、耗尽/未知/损坏即拒绝原生写入）、“验证结论失真”（控制：失败检查/异常/未确认清理一律非零退出且外层不覆盖，删除与退出确认后才写成功，未知如实记录）。验证与残余风险段补记本轮实际累计至少 9 个原生会话的计数更正、超过整轮上限 4 的偏差事实（不追认为已授权）、以及修订后脚本未重跑的适用范围。
+- `requirements.md`、`glossary.md`、`architecture.md`、`api-contract.md`、`data-migrations.md`、`constitution.md`、`research.md`：未改动，SHA256 沿用上文登记值。
+
+改动只转述已转交修复范围内已实现并已由替身测试覆盖的控制与已发生的计数事实，未新增架构方向、未放宽安全边界、未声称任何未证明的原生身份能力；“明确未授予的权限”一节仍然成立。
+
+复核时文件 SHA256（本次变更后）：
+
+- design.md `54764605322bf75e8cbe9a34bbc241926f7b5d80af5ea02025486513eef0c8ec`
+- risk.md `2ece624660a8870c7d524137c25383beb717375810635c484c90690666a614f4`
+- requirements.md `adaa41fbadfe50eb4b20afd9fdac49594791cf02fd9a5bb51f2cd1771d63efd8`（沿用，未改动）
+- glossary.md `9d178418127d6d333ac28e4baa219e61d63af165754d357cd11c4285c858a78a`（沿用，未改动）
+- architecture.md `323a125c1810b53941d4d7a5730cb2a8418534136deb16e86c14b5a7d37e5286`（沿用，未改动）
+- api-contract.md `17964ebdcd3347b6b4882d0f786b96d058aafbecdb6ca2a2b3522a0f4ade07d9`（沿用，未改动）
+- data-migrations.md `6c974128ef4e829afd906e7629e342b5156823b4940f6ecb2d517839e4b5c9f8`（沿用，未改动）
+- constitution.md `c53222072a46b7098fd4e2ca67c7b3e6bd69b45593c9b66e7124d46580900c09`（沿用，未改动）
+- research.md `d798233ec0a6b8cdef77b4d015cfd0706a7ffbd94fa1d69b5483d6ae4125afb9`（沿用，未改动）
+
+固定 SOP 输出的 design scope_sha256（本次变更后）：
+
+- design `0754da9cb4da6bfbc1afb0b048449713f46fc4dca5e203250387ce007623ac7a`
+
+requirements 复核范围未变（scope_sha256 `2ad5a81d3ee38e5b987b1a688c6104905218c66b1933697e1f4bff0a8249d280` 沿用）。
+
+本次登记明确不包含：acceptance 复核、release 复核、push/发布/部署/生产访问、GUI 或 B2、模型兜底、整故事验收批准；不追认本轮原生会话超额（至少 9 个 vs 上限 4），也不表示已证明原生持久数据实例身份（BR-08 明确其未证明）。执行者对实现与实测的主张另见 `docs/reviews/B1-session-binding-review-fixes-result.md`，不构成本复核的批准内容。
