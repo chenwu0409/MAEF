@@ -20,24 +20,67 @@
  *
  * No session is prompted, no model or tool is invoked.
  *
- * Usage: node scripts/b1-session-binding-lab.mjs
+ * Safety rules that are part of the script, not of the caller:
+ *   - a native session budget is persisted across runs and failures; the
+ *     reservation is written before the first native write and a cleanup
+ *     never refunds it;
+ *   - a failed check, an exception or an unconfirmed cleanup ends the run
+ *     with a non-zero exit code;
+ *   - the lab root is removed only after its absolute path was verified and
+ *     only after the deletion actually happened.
+ *
+ * Usage:
+ *   node scripts/b1-session-binding-lab.mjs            # full run
+ *   node scripts/b1-session-binding-lab.mjs --preflight # no native write
  */
 
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  assertChildEnv,
+  auditChildEnv,
+  budgetUsage,
+  buildChildEnv,
+  BudgetError,
+  collectEvidenceSessionIds,
+  createBudget,
+  isLabRootInside,
+  LAB_EXIT,
+  labExitCode,
+  parseBudget,
+  recordCreatedSessions,
+  reserveBudget,
+} from "./lib/lab-support.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
 const RUN_ID = new Date().toISOString().replace(/[:.]/g, "-") + "-" + randomBytes(3).toString("hex");
 const LAB = join(ROOT, "build", "b1-session-binding-lab", RUN_ID);
-const EVIDENCE_DIR = join(ROOT, ".sop", "evidence", "b1-session-binding");
+const EVIDENCE_DIR = process.env.MAEF_LAB_EVIDENCE_DIR
+  ? resolve(process.env.MAEF_LAB_EVIDENCE_DIR)
+  : join(ROOT, ".sop", "evidence", "b1-session-binding");
+const BUDGET_FILE = process.env.MAEF_LAB_BUDGET_FILE
+  ? resolve(process.env.MAEF_LAB_BUDGET_FILE)
+  : join(EVIDENCE_DIR, "budget.json");
+/**
+ * The native session budget of this round. It is a hard limit across all runs
+ * and all data roots; a failed run does not refund it.
+ */
+const NATIVE_SESSION_BUDGET = Number.parseInt(process.env.MAEF_LAB_BUDGET_LIMIT ?? "4", 10);
+/**
+ * Native sessions that were created before the budget ledger existed. They
+ * are counted so that the ledger starts from the truth. The pre-check probe
+ * is documented in docs/reviews/B1-session-binding-b1cc141-review.md.
+ */
+const KNOWN_PRECHECK_IDS = ["ses_labprobe0001"];
 // A synthetic password for the isolated runtime only. It is generated per run
 // and never stored: the evidence file records it as [REDACTED].
 const PASSWORD = `lab-${randomBytes(12).toString("hex")}`;
+const PREFLIGHT_ONLY = process.argv.includes("--preflight");
 
 const OPENCODE_EXE = join(
   process.env.APPDATA ?? join(process.env.USERPROFILE ?? "", "AppData", "Roaming"),
@@ -56,7 +99,6 @@ const notes = [];
 const children = [];
 
 const LOG_FILE = join(LAB, "lab.log");
-mkdirSync(LAB, { recursive: true });
 
 function log(line) {
   process.stdout.write(`${line}\n`);
@@ -135,7 +177,7 @@ async function runCli(args, options = {}) {
   const result = await new Promise((done) => {
     const child = spawn(command, cliArgs, {
       cwd: ROOT,
-      env: { ...process.env, ...(options.env ?? {}) },
+      env: labChildEnv(options.env ?? {}),
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -218,6 +260,80 @@ function nativeEnv(root, dbFile) {
   };
 }
 
+/**
+ * Build the environment of a lab child.
+ *
+ * The parent environment is not inherited as a whole: only plain system
+ * entries pass, so the isolated runtime cannot reach the user's daily
+ * configuration, credentials or session through the environment.
+ */
+function labChildEnv(overrides = {}) {
+  const env = buildChildEnv(process.env, overrides);
+  assertChildEnv(env, ["OPENCODE_PASSWORD", "MAEF_OPENCODE_PASSWORD"]);
+  return env;
+}
+
+/** The isolation problems of a candidate environment (used by the preflight). */
+function isolationProblems(env) {
+  return auditChildEnv(env, ["OPENCODE_PASSWORD", "MAEF_OPENCODE_PASSWORD"]);
+}
+
+/**
+ * Read the persistent native session budget.
+ *
+ * A missing ledger is seeded from the evidence of the earlier runs so that
+ * the count starts at the truth. A ledger that exists but cannot be read is
+ * an error: the lab fails closed instead of starting a fresh count.
+ */
+function readBudgetLedger() {
+  if (!existsSync(BUDGET_FILE)) {
+    const files = [];
+    if (existsSync(EVIDENCE_DIR)) {
+      for (const name of readdirSync(EVIDENCE_DIR)) {
+        if (!name.endsWith(".json") || name === "budget.json") continue;
+        try {
+          files.push({ text: readFileSync(join(EVIDENCE_DIR, name), "utf8") });
+        } catch {
+          /* an unreadable evidence file cannot add to the count */
+        }
+      }
+    }
+    const ids = collectEvidenceSessionIds(files);
+    const now = new Date().toISOString();
+    const ledger = createBudget({ limit: NATIVE_SESSION_BUDGET, now });
+    for (const id of ids) {
+      ledger.entries.push({
+        kind: "created",
+        id,
+        runId: "recorded-in-evidence",
+        purpose: "native session created by an earlier run of this round",
+        at: now,
+      });
+    }
+    for (const id of KNOWN_PRECHECK_IDS) {
+      if (ids.includes(id)) continue;
+      ledger.entries.push({
+        kind: "created",
+        id,
+        runId: "api-shape-precheck",
+        purpose: "pre-check probe before the budget ledger existed",
+        at: now,
+      });
+    }
+    writeBudgetLedger(ledger);
+    return ledger;
+  }
+  return parseBudget(readFileSync(BUDGET_FILE, "utf8"));
+}
+
+/** Persist the budget ledger atomically. */
+function writeBudgetLedger(ledger) {
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  const tmp = `${BUDGET_FILE}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify(ledger, null, 2)}\n`, "utf8");
+  renameSync(tmp, BUDGET_FILE);
+}
+
 async function startNative(root, port) {
   const env = nativeEnv(root, join(root, "native", "opencode.db"));
   for (const dir of [env.XDG_DATA_HOME, env.XDG_CONFIG_HOME, env.XDG_STATE_HOME, env.XDG_CACHE_HOME, env.OPENCODE_CONFIG_DIR, join(root, "native")]) {
@@ -225,7 +341,7 @@ async function startNative(root, port) {
   }
   const child = spawnDetached(OPENCODE_EXE, ["serve", "--hostname", "127.0.0.1", "--port", String(port)], {
     cwd: root,
-    env: { ...process.env, ...env },
+    env: labChildEnv(env),
   });
   const baseUrl = `http://127.0.0.1:${port}`;
   await waitFor(`native runtime on ${baseUrl}`, async () => {
@@ -265,10 +381,104 @@ async function waitForExit(child, label, timeoutMs = 30_000) {
   if (!result) throw new Error(`timed out waiting for ${label} to exit`);
 }
 
+/** Exit codes of the lab. */
+const EXIT_OK = LAB_EXIT.ok;
+const EXIT_CHECKS_FAILED = LAB_EXIT.checksFailed;
+const EXIT_CLEANUP_UNCONFIRMED = LAB_EXIT.cleanupUnconfirmed;
+const EXIT_REFUSED = LAB_EXIT.refused;
+
+/**
+ * Stop a child and confirm that it really exited.
+ *
+ * The result says what actually happened: an unknown state is never reported
+ * as a successful cleanup.
+ */
+async function stopAndConfirm(child, label) {
+  if (!child) return { label, stopped: true, detail: "no process was started" };
+  stopProcess(child);
+  try {
+    await waitForExit(child, label);
+    return { label, stopped: true, detail: "the process exited" };
+  } catch (error) {
+    return { label, stopped: false, detail: String(error?.message ?? error) };
+  }
+}
+
+/**
+ * Preflight: audit the environment and the budget without any native write.
+ *
+ * It starts no native process and creates no native session; it only proves
+ * that the run would be refused or allowed.
+ */
+function preflight() {
+  const problems = [];
+  const env = buildChildEnv(process.env, {
+    ...nativeEnv(join(ROOT, "build", "b1-session-binding-lab", "preflight"), join(ROOT, "build", "b1-session-binding-lab", "preflight", "opencode.db")),
+  });
+  problems.push(...isolationProblems(env));
+  let usage = null;
+  let refusal = null;
+  try {
+    const ledger = readBudgetLedger();
+    usage = budgetUsage(ledger);
+    if (usage.used >= usage.limit) {
+      refusal = `native session budget exhausted: ${usage.used}/${usage.limit}; refusing any native write`;
+    }
+  } catch (error) {
+    refusal = `the native session budget could not be read: ${String(error?.message ?? error)}`;
+  }
+  const summary = {
+    runId: RUN_ID,
+    mode: "preflight",
+    nativeWrite: false,
+    nativeSessionsCreated: 0,
+    finishedAt: new Date().toISOString(),
+    isolation: { environmentProblems: problems },
+    budget: usage,
+    refusal,
+    result: problems.length === 0 && refusal === null ? "preflight-ok" : "preflight-refused",
+  };
+  mkdirSync(EVIDENCE_DIR, { recursive: true });
+  writeFileSync(join(EVIDENCE_DIR, `${RUN_ID}.preflight.json`), `${JSON.stringify(summary, null, 2)}\n`, "utf8");
+  process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
+  // The preflight starts no process and removes no directory: it has no
+  // cleanup to confirm.
+  return labExitCode({
+    refused: problems.length > 0 || refusal !== null,
+    cleanupRequired: false,
+  });
+}
+
 async function main() {
+  if (PREFLIGHT_ONLY) return preflight();
+
+  // The native session budget is checked before anything native happens: an
+  // exhausted or unreadable budget refuses the run, it does not reset it.
+  const budget = readBudgetLedger();
+  const usage = budgetUsage(budget);
+  note(`native session budget: ${usage.used}/${usage.limit} used (created ${usage.created}, reserved ${usage.reserved})`);
+  if (usage.used >= usage.limit) {
+    throw new BudgetError(
+      "exceeded",
+      `native session budget exhausted: ${usage.used}/${usage.limit}; refusing any native write`,
+    );
+  }
+  // The reservation is persisted before the first native write, so a failed
+  // run still consumes the budget.
+  reserveBudget({
+    ledger: budget,
+    runId: RUN_ID,
+    purpose: "simple and team initialization (1 + 3)",
+    count: 4,
+    now: new Date().toISOString(),
+  });
+  writeBudgetLedger(budget);
+
   if (!existsSync(OPENCODE_EXE)) {
     throw new Error(`native runtime not found at ${OPENCODE_EXE}`);
   }
+
+  mkdirSync(LAB, { recursive: true });
 
   const nativeRoot = join(LAB, "native-a");
   const coreDir = join(LAB, "core");
@@ -311,7 +521,7 @@ async function main() {
       "--allowed-root",
       projectsRoot,
     ],
-    { cwd: ROOT, env: { ...process.env, ...coreEnv } },
+    { cwd: ROOT, env: labChildEnv(coreEnv) },
   );
   const discoveryFile = join(runDir, "core.json");
   await waitFor("MAEF Core discovery record", () => (existsSync(discoveryFile) ? true : null));
@@ -417,7 +627,7 @@ async function main() {
       "--allowed-root",
       projectsRoot,
     ],
-    { cwd: ROOT, env: { ...process.env, ...coreEnv } },
+    { cwd: ROOT, env: labChildEnv(coreEnv) },
   );
   await waitFor("MAEF Core discovery record after restart", async () => {
     if (!existsSync(discoveryFile)) return null;
@@ -524,19 +734,34 @@ async function main() {
   await waitForExit(other.child, "second native runtime");
 
   // ------------------------------------------------------------------ cleanup
-  stopProcess(core);
-  stopProcess(native.child);
-  await waitForExit(core, "MAEF Core").catch(() => {});
-  await waitForExit(native.child, "native runtime").catch(() => {});
+  // Every stop is confirmed: an unknown state is reported as unknown, never
+  // as a successful cleanup.
+  const stopped = [];
+  stopped.push(await stopAndConfirm(core, "MAEF Core"));
+  stopped.push(await stopAndConfirm(native.child, "native runtime A"));
+  stopped.push(await stopAndConfirm(other.child, "native runtime B"));
+  const unconfirmed = stopped.filter((entry) => !entry.stopped);
 
+  // The native session ids of this run are recorded in the budget ledger.
+  recordCreatedSessions({
+    ledger: budget,
+    runId: RUN_ID,
+    ids: [simpleSessionId, ...teamIds],
+    now: new Date().toISOString(),
+  });
+  writeBudgetLedger(budget);
+
+  const failed = checks.filter((entry) => !entry.passed);
   const summary = {
     runId: RUN_ID,
     labRoot: LAB,
     finishedAt: new Date().toISOString(),
     nativeVersion: "2.3.0",
     nativeRuntimeExe: OPENCODE_EXE,
+    result: failed.length === 0 && unconfirmed.length === 0 ? "passed" : "failed",
     isolation: {
       isolatedDirectories: ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "OPENCODE_CONFIG_DIR", "OPENCODE_DB"],
+      inheritedEnvironment: "allowlist only (scripts/lib/lab-support.mjs)",
       syntheticPassword: "[REDACTED]",
       loopbackOnly: true,
       userServiceUntouched: true,
@@ -546,52 +771,103 @@ async function main() {
       count: 4,
       finalCountInRuntimeA: (afterDuplicate.body?.data?.length ?? 0),
     },
+    budget: budgetUsage(budget),
     checks,
     commands,
     nativeCalls,
     notes,
     cleanup: {
-      stoppedProcesses: ["MAEF Core", "native runtime A", "native runtime B"],
-      labRootRemoved: false,
+      processes: stopped,
+      allProcessesStopped: unconfirmed.length === 0,
+      labRootRemoval: { attempted: false, removed: false, reason: null },
     },
   };
+
+  // The lab root is removed only when its absolute path was verified and the
+  // deletion really happened. The conclusion is written afterwards.
+  if (isLabRootInside({ root: ROOT, labRoot: LAB, runId: RUN_ID })) {
+    summary.cleanup.labRootRemoval.attempted = true;
+    try {
+      rmSync(LAB, { recursive: true, force: true });
+      summary.cleanup.labRootRemoval.removed = !existsSync(LAB);
+      if (!summary.cleanup.labRootRemoval.removed) {
+        summary.cleanup.labRootRemoval.reason = "the directory still exists after the deletion";
+      }
+    } catch (error) {
+      summary.cleanup.labRootRemoval.reason = String(error?.message ?? error);
+    }
+  } else {
+    summary.cleanup.labRootRemoval.reason = "the lab root path was not verified; it was not deleted";
+  }
+  summary.cleanup.labRootAbsolutePath = LAB;
 
   mkdirSync(EVIDENCE_DIR, { recursive: true });
   writeFileSync(join(EVIDENCE_DIR, `${RUN_ID}.json`), `${JSON.stringify(summary, null, 2)}\n`, "utf8");
 
-  const failed = checks.filter((entry) => !entry.passed);
   process.stdout.write(`\n${checks.length - failed.length}/${checks.length} checks passed\n`);
   process.stdout.write(`evidence: ${join(EVIDENCE_DIR, `${RUN_ID}.json`)}\n`);
   if (failed.length > 0) {
     process.stdout.write(`failed checks: ${failed.map((entry) => entry.name).join(", ")}\n`);
-    process.exitCode = 1;
   }
-  // The lab owns everything it created: the isolated data roots are removed
-  // after the evidence copy, and their absolute path is recorded in it.
-  const labRoot = summary.labRoot;
-  summary.cleanup.labRootRemoved = true;
-  summary.cleanup.removedAfterEvidenceCopy = true;
-  writeFileSync(join(EVIDENCE_DIR, `${RUN_ID}.json`), `${JSON.stringify(summary, null, 2)}\n`, "utf8");
-  rmSync(labRoot, { recursive: true, force: true });
-  process.stdout.write(`lab root removed: ${labRoot}\n`);
-}
+  if (unconfirmed.length > 0) {
+    process.stdout.write(`cleanup not confirmed: ${unconfirmed.map((entry) => entry.label).join(", ")}\n`);
+  }
+  if (summary.cleanup.labRootRemoval.removed) {
+    process.stdout.write(`lab root removed: ${LAB}\n`);
+  } else {
+    process.stdout.write(`lab root kept: ${LAB} (${summary.cleanup.labRootRemoval.reason})\n`);
+  }
 
+  const code = labExitCode({
+    failedChecks: failed.length,
+    unconfirmedProcesses: unconfirmed.length,
+    labRootRemoved: summary.cleanup.labRootRemoval.removed,
+  });
+  if (code !== EXIT_OK) {
+    process.stdout.write(`lab exit code: ${code}\n`);
+  }
+  return code;
+}
 main()
   .then((code) => {
-    process.exitCode = code ?? 0;
+    // The exit code of the run is the exit code of the process: a failed
+    // check, an exception or an unconfirmed cleanup is never reported as a
+    // success.
+    process.exitCode = typeof code === "number" ? code : EXIT_CHECKS_FAILED;
   })
-  .catch((error) => {
+  .catch(async (error) => {
     process.stderr.write(`${String(error?.stack ?? error)}\n`);
+    const refused = error instanceof BudgetError;
+    // A failed run reports what it could confirm about its own cleanup.
+    const stopped = [];
+    for (const child of children) {
+      stopped.push(await stopAndConfirm(child, "lab child"));
+    }
     try {
       mkdirSync(EVIDENCE_DIR, { recursive: true });
-      writeFileSync(join(EVIDENCE_DIR, `${RUN_ID}.failed.json`), `${JSON.stringify({ runId: RUN_ID, labRoot: LAB, error: String(error?.stack ?? error), checks, commands, nativeCalls, notes }, null, 2)}\n`, "utf8");
+      writeFileSync(join(EVIDENCE_DIR, `${RUN_ID}.failed.json`), `${JSON.stringify({
+        runId: RUN_ID,
+        labRoot: LAB,
+        result: refused ? "refused" : "failed",
+        error: String(error?.stack ?? error),
+        code: refused ? error.code : "error",
+        checks,
+        commands,
+        nativeCalls,
+        notes,
+        cleanup: {
+          processes: stopped,
+          allProcessesStopped: stopped.every((entry) => entry.stopped),
+          labRootRemoval: { attempted: false, removed: false, reason: "the run failed before the cleanup" },
+        },
+      }, null, 2)}\n`, "utf8");
     } catch {
       /* best effort */
     }
-    process.exitCode = 1;
+    process.exitCode = refused ? EXIT_REFUSED : EXIT_CHECKS_FAILED;
   })
   .finally(() => {
     for (const child of children) stopProcess(child);
     // Children keep the event loop alive; the lab owns every process it started.
-    setTimeout(() => process.exit(process.exitCode ?? 0), 2000).unref();
+    setTimeout(() => process.exit(process.exitCode ?? EXIT_CHECKS_FAILED), 2000).unref();
   });
