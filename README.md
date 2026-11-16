@@ -1,5 +1,9 @@
 # MAEF implementation starter kit — 2026-11-15
 
+> 2026-11-16 当前研发说明：本项目已有 Core/Adapter/CLI 实现，以下启动包文字是历史准备记录。用户已允许本助手临时接管 B1-S1-B 修复，见 [续接说明](docs/handoffs/B1-S1-B-model-switch-handoff.md) 与 [本轮修复结果](docs/reviews/B1-S1-B-takeover-result.md)。目前原生 OpenCode 数据实例身份无法通过已核验公开 API 可靠确认，Adapter 会明确阻塞，不能把 native 初始化标为通过；GUI/B2 尚未进入。
+
+当前本地验证命令（项目目录执行）：`pnpm run verify`、`python scripts/validate-kit.py`。测试仅创建临时合成 Core/进程，不调用模型或共享 OpenCode。`node packages/maef-cli/dist/cli.js --help` 查看真实 CLI；正式 native `core start` 当前会报告身份能力缺口，不应绕过。
+
 > **当前操作入口：** [启动与研发推进 SOP](docs/EXECUTION_SOP.md)。用户准备环境，助手只推进需求/规约与交付评估，全部 Coding 由 OpenCode 承担。主线是三个独立角色 Session、GUI 首选/Terminal 兜底；旧 subagent 配置不激活。先使用官方安装版与独立插件，不先改 OpenCode 本体。当前根目录校验清单对应此前阶段快照，不代表本轮文档更新后的全目录摘要。
 
 > **最新方向：** 先建立最小 MAEF Bootstrap，由 Orchestrator 主角色组织 Builder（Designer+Developer）和 Guardian（测试+核心安全），我们验证协调与交付。当前方案见 [团队启动](docs/team-bootstrap.md)，未激活的只读规划配置见 `opencode/team-bootstrap/`。旧版单 Agent/假 Runtime 优先顺序已修订，当前尚未运行 OpenCode 团队。

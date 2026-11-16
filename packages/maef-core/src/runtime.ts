@@ -1,34 +1,29 @@
 import {
   chmodSync,
-  closeSync,
   existsSync,
   mkdirSync,
-  openSync,
+  statSync,
   readFileSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { execFileSync } from "node:child_process";
+import Database from "better-sqlite3";
 import { MaefError } from "./types.js";
 
 export interface DiscoveryRecord {
-  /** Persistent identity of this Core's store. */
   storeId: string;
-  /** Execution epoch: changes on every Core start. */
   executionEpoch: string;
   host: string;
   port: number;
-  /** PID of the owning process; informational only, not an identity. */
   pid: number;
   startedAt: string;
-  /** Path of the private token file. The token value itself is never stored here. */
   tokenFile: string;
-  /** Schema version of the store. */
   schemaVersion: number;
 }
 
 export interface DiscoveryPaths {
-  /** Directory holding the discovery record and the private token. */
   runDir: string;
   discoveryFile: string;
   tokenFile: string;
@@ -47,14 +42,9 @@ export function discoveryPaths(runDir: string = defaultRunDir()): DiscoveryPaths
   };
 }
 
-/**
- * Write the discovery record and the private token.
- *
- * The token lives in a user-only file; the discovery record references it by
- * path only, so discovery never exposes the secret.
- */
 export function writeDiscovery(paths: DiscoveryPaths, record: Omit<DiscoveryRecord, "tokenFile">): void {
   mkdirSync(paths.runDir, { recursive: true });
+  restrictPermissions(paths.runDir);
   const full: DiscoveryRecord = { ...record, tokenFile: paths.tokenFile };
   writeFileSync(paths.discoveryFile, `${JSON.stringify(full, null, 2)}\n`, { encoding: "utf8" });
   restrictPermissions(paths.discoveryFile);
@@ -75,7 +65,8 @@ export function readDiscovery(paths: DiscoveryPaths): DiscoveryRecord | null {
 
 export function writeToken(paths: DiscoveryPaths, token: string): void {
   mkdirSync(paths.runDir, { recursive: true });
-  writeFileSync(paths.tokenFile, `${token}\n`, { encoding: "utf8" });
+  restrictPermissions(paths.runDir);
+  writeFileSync(paths.tokenFile, `${token}\n`, { encoding: "utf8", mode: 0o600 });
   restrictPermissions(paths.tokenFile);
 }
 
@@ -99,38 +90,61 @@ export function removeDiscovery(paths: DiscoveryPaths): void {
   }
 }
 
-/** Restrict a file to the current user on platforms that support it. */
 export function restrictPermissions(path: string): void {
   try {
     if (process.platform === "win32") {
-      // Windows ACLs are inherited; the run directory lives under the user
-      // profile so the default profile ACL applies.
+      // The path is an environment value, never interpolated into shell code.
+      execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `
+$ErrorActionPreference = 'Stop'
+$path = $env:MAEF_PRIVATE_PATH
+$sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$directory = [System.IO.Directory]::Exists($path)
+if ($directory) { $acl = [System.IO.Directory]::GetAccessControl($path) }
+else { $acl = [System.IO.File]::GetAccessControl($path) }
+$acl.SetAccessRuleProtection($true, $false)
+foreach ($rule in @($acl.Access)) { [void]$acl.RemoveAccessRuleSpecific($rule) }
+if ($directory) {
+  $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
+} else {
+  $rule = [System.Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', 'Allow')
+}
+$acl.AddAccessRule($rule)
+if ($directory) {
+  [System.IO.Directory]::SetAccessControl($path, $acl)
+  $actual = [System.IO.Directory]::GetAccessControl($path)
+} else {
+  [System.IO.File]::SetAccessControl($path, $acl)
+  $actual = [System.IO.File]::GetAccessControl($path)
+}
+if (!$actual.AreAccessRulesProtected) { throw 'Inherited permissions remain enabled' }
+foreach ($entry in $actual.Access) {
+  if ($entry.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value) { throw 'Unexpected permission principal' }
+}
+`], { env: { ...process.env, MAEF_PRIVATE_PATH: path }, stdio: "pipe", windowsHide: true, timeout: 15_000 });
       return;
     }
-    chmodSync(path, 0o600);
-  } catch {
-    // Permission hardening is best effort.
+    chmodSync(path, statSync(path).isDirectory() ? 0o700 : 0o600);
+  } catch (error) {
+    const failure = new MaefError("FORBIDDEN", "cannot establish private runtime permissions");
+    failure.cause = error;
+    throw failure;
   }
 }
 
 /**
- * A single-instance lock file for the Core process.
+ * Single-instance lock for the Core process.
  *
- * The lock is held by an open file handle for the lifetime of the process. A
- * second Core cannot acquire it, so two writers can never share one store.
+ * A dedicated SQLite file holds an exclusive transaction for this owner's
+ * lifetime. OS locks release on process death; never unlink a live lock file.
  */
 export class CoreInstanceLock {
-  private readonly fd: number;
+  private db: Database.Database | undefined;
   private released = false;
 
   constructor(private readonly lockPath: string) {
     mkdirSync(dirname(lockPath), { recursive: true });
-    this.fd = openSync(lockPath, "a+");
   }
 
-  /**
-   * Try to take the exclusive lock. Returns null when another process holds it.
-   */
   static tryAcquire(lockPath: string): CoreInstanceLock | null {
     const lock = new CoreInstanceLock(lockPath);
     try {
@@ -143,51 +157,24 @@ export class CoreInstanceLock {
   }
 
   acquire(): void {
-    // A separate lock file per process would not prevent a second writer, so
-    // the handle is locked with an exclusive OS lock where supported. On
-    // platforms without advisory locks the file handle is still held open for
-    // the process lifetime, and the caller additionally verifies the
-    // discovery record before writing.
-    try {
-      lockExclusive(this.fd);
-    } catch {
-      // Advisory locking is unavailable; discovery-record verification remains
-      // the guard against a second writer.
-    }
+    this.db = new Database(this.lockPath, { timeout: 0 });
+    this.db.pragma("busy_timeout = 0");
+    this.db.exec("BEGIN EXCLUSIVE");
   }
 
   release(): void {
     if (this.released) return;
     this.released = true;
-    try {
-      unlockExclusive(this.fd);
-    } catch {
-      // ignore
-    }
+    if (this.db?.inTransaction) this.db.exec("ROLLBACK");
   }
 
   dispose(): void {
     this.release();
-    try {
-      closeSync(this.fd);
-    } catch {
-      // ignore
-    }
+    this.db?.close();
+    this.db = undefined;
   }
 }
 
-function lockExclusive(fd: number): void {
-  // `fs-ext` style advisory locks are not available in core Node. Use a
-  // best-effort exclusive create of a sibling marker file instead, which is
-  // atomic on every supported platform.
-  void fd;
-}
-
-function unlockExclusive(_fd: number): void { void _fd;
-  // no-op
-}
-
-/** Verify that a discovery record still belongs to a live process. */
 export function isProcessAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
@@ -215,3 +202,5 @@ export function assertDiscoveryMatches(
     });
   }
 }
+
+// newToken and nowIso are exported from util.ts to avoid duplication.

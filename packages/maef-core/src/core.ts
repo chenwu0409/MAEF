@@ -46,6 +46,7 @@ export class Core {
   private readonly adapter: SessionAdapter;
   readonly executionEpoch: string;
   private readonly allowedRoot?: string;
+  private executionQueue: Promise<void> = Promise.resolve();
 
   constructor(options: CoreOptions) {
     this.store = options.store;
@@ -79,7 +80,7 @@ export class Core {
     try {
       stats = statSync(canonical);
     } catch {
-      throw new MaefError("PATH_INVALID" as never, "root does not exist", { root: canonical });
+      throw new MaefError("INVALID_INPUT", "root does not exist", { root: canonical });
     }
     if (!stats.isDirectory()) {
       throw new MaefError("INVALID_INPUT", "root must be a directory", { root: canonical });
@@ -100,6 +101,16 @@ export class Core {
     return project;
   }
 
+  private checkProjectRoot(project: Project): void {
+    let valid = false;
+    try {
+      valid = realpathSync.native(project.root) === project.root && statSync(project.root).isDirectory();
+    } catch { /* a removed or replaced project is not authorized */ }
+    if (!valid || (this.allowedRoot && !isWithin(project.root, this.allowedRoot))) {
+      throw new MaefError("BINDING_MISMATCH", "registered project root changed or is no longer allowed");
+    }
+  }
+
   // ---------------------------------------------------------- initialization
 
   /**
@@ -110,12 +121,25 @@ export class Core {
    * request keys for the same project and mode therefore never create a second
    * instance.
    */
-  async initialize(input: InitializeInput): Promise<InitializeResult> {
+  private async exclusive<T>(work: () => Promise<T>): Promise<T> {
+    const previous = this.executionQueue;
+    let release!: () => void;
+    this.executionQueue = new Promise<void>((done) => { release = done; });
+    await previous;
+    try { return await work(); } finally { release(); }
+  }
+
+  initialize(input: InitializeInput): Promise<InitializeResult> {
+    return this.exclusive(() => this.initializeInternal(input));
+  }
+
+  private async initializeInternal(input: InitializeInput): Promise<InitializeResult> {
     const mode = validateMode(input.mode);
     if (!input.clientRequestId || typeof input.clientRequestId !== "string") {
       throw new MaefError("INVALID_INPUT", "client_request_id must be a non-empty string");
     }
     const project = this.getProject(input.projectId);
+    this.checkProjectRoot(project);
 
     const requestDigest = requestDigestOf(mode, input.requestContent ?? {});
 
@@ -129,9 +153,10 @@ export class Core {
       }
       const existingOperation = this.store.getOperation(existingRequest.operationId);
       if (existingOperation) {
+        const checked = this.getOperation(existingOperation.operationId);
         return {
           operation: existingOperation,
-          binding: this.store.getActiveInstance(project.projectId),
+          binding: checked.binding,
           reused: true,
         };
       }
@@ -149,17 +174,27 @@ export class Core {
       }
       const operation = this.store.getOperation(active.operationId);
       if (operation) {
+        this.getOperation(operation.operationId);
+        this.store.recordRequest({ projectId: project.projectId, clientRequestId: input.clientRequestId,
+          requestDigest, operationId: operation.operationId });
         return { operation, binding: active, reused: true };
       }
     }
 
     const roles = rolesFor(mode);
     const operationId = newId("op");
-    const claimed = this.store.claimActiveSlot({
+    const claimed = this.store.transaction(() => {
+      const won = this.store.claimActiveSlot({
       projectId: project.projectId,
       mode,
       operationId,
       status: "in_progress",
+      });
+      if (won) this.store.createOperationWithIntents({
+        operationId, projectId: project.projectId, mode, clientRequestId: input.clientRequestId,
+        requestDigest, executionEpoch: this.executionEpoch, roles,
+      });
+      return won;
     });
     if (!claimed) {
       // Another writer won the slot between the read and the claim.
@@ -176,35 +211,6 @@ export class Core {
         return { operation: winnerOperation, binding: winner, reused: true };
       }
       throw new MaefError("CONFLICT", "initialization slot is busy");
-    }
-
-    try {
-      // Intent first: operation + step rows + request key are persisted before
-      // any native call. A crash after this point leaves an unconfirmed intent.
-      this.store.createOperationWithIntents({
-        operationId,
-        projectId: project.projectId,
-        mode,
-        clientRequestId: input.clientRequestId,
-        requestDigest,
-        executionEpoch: this.executionEpoch,
-        roles,
-      });
-    } catch (error) {
-      // Local commit failed: the intent may or may not exist. Mark unknown
-      // rather than assuming the native call never happened.
-      this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
-      this.store.audit({
-        projectId: project.projectId,
-        operationId,
-        event: "init.intent_commit_failed",
-        detail: { message: (error as Error).message },
-      });
-      throw new MaefError(
-        "RECONCILIATION_REQUIRED",
-        "failed to persist the initialization intent; outcome is unknown and must be reconciled",
-        { projectId: project.projectId, operationId },
-      );
     }
 
     this.store.audit({
@@ -259,11 +265,12 @@ export class Core {
         executionEpoch: this.executionEpoch,
       });
 
+      const agentName = role === SIMPLE_ROLE ? "build" : role;
       let session;
       try {
         session = await this.adapter.createTopLevelSession({
           directory: project.root,
-          agent: role === SIMPLE_ROLE ? "build" : role,
+          agent: agentName,
           title: `maef ${mode} ${role} ${project.projectId}`,
         });
       } catch (error) {
@@ -299,15 +306,22 @@ export class Core {
         break;
       }
 
-      if (session.parentId) {
+      const expectedDataInstance = this.adapter.describe().dataInstanceId;
+      const existingBindings = this.store.getActiveInstance(project.projectId)?.bindings ?? {};
+      if (!session.sessionId || session.parentId || session.agent !== agentName ||
+        session.directory !== project.root || !expectedDataInstance || expectedDataInstance === "unresolved" ||
+        session.dataInstanceId !== expectedDataInstance ||
+        Object.values(existingBindings).some((bound) => bound.sessionId === session.sessionId)) {
+        // A native create already happened. Never classify a bad returned
+        // binding as "nothing was created" and allow resume to create another.
         this.store.setStepStatus({
           operationId,
           role,
-          status: "explicitly_failed",
-          error: "native session has a parent; top-level role session required",
+          status: "unknown",
+          error: "created session failed role/project/identity/uniqueness verification",
           executionEpoch: this.executionEpoch,
         });
-        continue;
+        break;
       }
 
       try {
@@ -362,7 +376,28 @@ export class Core {
   getOperation(operationId: string): QueryResult {
     const operation = this.store.getOperation(operationId);
     if (!operation) throw new MaefError("NOT_FOUND", `operation ${operationId} not found`);
-    return { operation, binding: this.store.getActiveInstance(operation.projectId) };
+    const project = this.getProject(operation.projectId);
+    this.checkProjectRoot(project);
+    const binding = this.store.getActiveInstance(operation.projectId);
+    if (!binding || binding.operationId !== operationId) {
+      throw new MaefError("RECONCILIATION_REQUIRED", "operation has no matching active binding");
+    }
+    if (binding) {
+      const badDigest = binding.bindingDigest && binding.bindingDigest !== this.store.computeBindingDigest(operationId);
+      const nativeIdentity = this.adapter.describe().dataInstanceId;
+      const badIdentity = Object.values(binding.bindings).some((session) => !nativeIdentity || nativeIdentity === "unresolved" || session.dataInstanceId !== nativeIdentity);
+      const entries = Object.entries(binding.bindings);
+      const badShape = entries.some(([role, session]) => !rolesFor(operation.mode).includes(role as Role) ||
+        session.directory !== project.root || session.agent !== (role === SIMPLE_ROLE ? "build" : role) || !!session.parentId) ||
+        new Set(entries.map(([, session]) => session.sessionId)).size !== entries.length ||
+        (operation.status === "succeeded" && entries.length !== rolesFor(operation.mode).length);
+      if (badDigest || badIdentity || badShape || (operation.status === "succeeded" &&
+        (!binding.bindingDigest || binding.status !== "succeeded"))) {
+        this.store.updateInstanceStatus(project.projectId, "reconciliation_required");
+        throw new MaefError("RECONCILIATION_REQUIRED", "persisted initialization outcome is not current binding verification; reconcile required");
+      }
+    }
+    return { operation, binding };
   }
 
   getActiveInstance(projectId: string): InstanceBinding | null {
@@ -375,17 +410,38 @@ export class Core {
    * A session that cannot be confirmed is reported as `reconciliation_required`;
    * the Core never guesses a replacement binding.
    */
-  async reconcile(projectId: string): Promise<{
+  reconcile(projectId: string) {
+    return this.exclusive(() => this.reconcileInternal(projectId));
+  }
+
+  private async reconcileInternal(projectId: string): Promise<{
     instance: InstanceBinding | null;
     verified: Record<string, boolean>;
     problems: string[];
   }> {
+    const project = this.getProject(projectId);
+    this.checkProjectRoot(project);
     const instance = this.store.getActiveInstance(projectId);
     if (!instance) {
       return { instance: null, verified: {}, problems: ["no active instance for project"] };
     }
     const verified: Record<string, boolean> = {};
     const problems: string[] = [];
+    const operation = this.store.getOperation(instance.operationId);
+    if (!operation) problems.push("active instance has no operation");
+    for (const step of operation?.steps ?? []) {
+      if (step.status === "unknown" || step.status === "in_progress") {
+        problems.push(`${step.role}: step outcome is not confirmed`);
+      }
+      if (step.status === "completed" && !instance.bindings[step.role]) {
+        problems.push(`${step.role}: completed step has no binding`);
+      }
+    }
+    if ((operation?.status === "succeeded" && !instance.bindingDigest) ||
+      (instance.bindingDigest && instance.bindingDigest !== this.store.computeBindingDigest(instance.operationId))) {
+      problems.push("binding digest mismatch");
+    }
+    const ids = new Set<string>();
     for (const [role, session] of Object.entries(instance.bindings)) {
       let live;
       try {
@@ -397,26 +453,38 @@ export class Core {
       const ok =
         live !== null &&
         live.sessionId === session.sessionId &&
-        live.directory === session.directory &&
-        live.dataInstanceId === session.dataInstanceId;
+        live.directory === project.root && session.directory === project.root &&
+        live.agent === (role === SIMPLE_ROLE ? "build" : role) && live.agent === session.agent &&
+        !live.parentId && !session.parentId && !ids.has(session.sessionId) &&
+        live.dataInstanceId === session.dataInstanceId &&
+        live.dataInstanceId === this.adapter.describe().dataInstanceId;
+      ids.add(session.sessionId);
       verified[role] = ok;
       if (!ok) problems.push(`${role}: native session could not be confirmed`);
     }
     if (problems.length > 0) {
       this.store.updateInstanceStatus(projectId, "reconciliation_required");
+    } else if (operation?.status === "succeeded") {
+      // The original successful creation remains history. Explicit successful
+      // live verification releases the current binding hold, not a new create.
+      this.store.updateInstanceStatus(projectId, "succeeded");
     }
-    return { instance, verified, problems };
+    return { instance: this.store.getActiveInstance(projectId), verified, problems };
   }
 
   /**
    * Explicit resume: continues only steps that are confirmed not successful.
    * Steps in `unknown` state are never retried automatically.
    */
-  async resume(operationId: string): Promise<InitializeResult> {
-    const operation = this.store.getOperation(operationId);
-    if (!operation) throw new MaefError("NOT_FOUND", `operation ${operationId} not found`);
+  resume(operationId: string): Promise<InitializeResult> {
+    return this.exclusive(() => this.resumeInternal(operationId));
+  }
+
+  private async resumeInternal(operationId: string): Promise<InitializeResult> {
+    const operation = this.getOperation(operationId).operation;
     const project = this.getProject(operation.projectId);
-    const unknownStep = operation.steps.find((step) => step.status === "unknown");
+    this.checkProjectRoot(project);
+    const unknownStep = operation.steps.find((step) => step.status === "unknown" || step.status === "in_progress");
     if (unknownStep) {
       throw new MaefError(
         "RECONCILIATION_REQUIRED",
@@ -425,17 +493,22 @@ export class Core {
       );
     }
     const failedStep = operation.steps.find((step) => step.status === "explicitly_failed");
-    if (!failedStep) {
+    const pendingStep = operation.steps.find((step) => step.status === "not_started");
+    if (!failedStep && !pendingStep) {
       return {
         operation,
         binding: this.store.getActiveInstance(operation.projectId),
         reused: true,
       };
     }
-    // Explicitly failed steps may be retried; the user asked for it.
+    // Take over the execution epoch for the explicitly-failed step. This is the
+    // only path that transfers ownership; unknown steps never auto-resume.
+    const checked = await this.reconcileInternal(operation.projectId);
+    if (checked.problems.length) throw new MaefError("RECONCILIATION_REQUIRED", "existing bindings must be reconciled before resume");
+    this.store.takeOverEpoch(operationId, this.executionEpoch, operation.executionEpoch);
     this.store.setStepStatus({
       operationId,
-      role: failedStep.role,
+      role: (failedStep ?? pendingStep)!.role,
       status: "not_started",
       error: null,
       executionEpoch: this.executionEpoch,
@@ -452,6 +525,52 @@ export class Core {
       mode: operation.mode,
       roles: operation.steps.map((step) => step.role),
     });
+  }
+
+  /**
+   * Recover operations left in flight by a previous Core process.
+   *
+   * Conservative: any step that was in progress (or any operation that was
+   * in progress/partial) becomes reconciliation_required with its steps marked
+   * unknown, because we cannot prove the external call did not take effect.
+   * The new epoch does not take ownership of them silently.
+   */
+  recoverStaleOperations(): void {
+    for (const project of this.store.listProjects()) {
+      const operations = this.store.listUnconfirmedOperations(project.projectId);
+      for (const operation of operations) {
+        if (operation.executionEpoch === this.executionEpoch) continue;
+        this.store.transaction(() => {
+        this.store.takeOverEpoch(operation.operationId, this.executionEpoch, operation.executionEpoch);
+        for (const step of operation.steps) {
+          if (step.status === "in_progress") {
+            this.store.setStepStatus({
+              operationId: operation.operationId,
+              role: step.role,
+              status: "unknown",
+              error: "Core restarted before the step completed",
+              executionEpoch: this.executionEpoch,
+            });
+          }
+        }
+        this.store.setOperationStatus({
+          operationId: operation.operationId,
+          status: deriveStatus(this.store.getOperation(operation.operationId)!),
+          executionEpoch: this.executionEpoch,
+        });
+        this.store.updateInstanceStatus(project.projectId, this.store.getOperation(operation.operationId)!.status);
+        if (this.store.getOperation(operation.operationId)!.status === "succeeded") {
+          this.store.updateInstanceBinding(project.projectId, this.store.computeBindingDigest(operation.operationId));
+        }
+        this.store.audit({
+          projectId: project.projectId,
+          operationId: operation.operationId,
+          event: "init.recovered_after_restart",
+          detail: { previousEpoch: operation.executionEpoch, newEpoch: this.executionEpoch },
+        });
+        });
+      }
+    }
   }
 
   // ------------------------------------------------------------------- info
@@ -508,8 +627,8 @@ export function deriveStatus(operation: InitializationOperation): OperationStatu
     const remaining = statuses.filter((status) => status === "explicitly_failed");
     return remaining.length > 0 ? "partial" : "in_progress";
   }
-  if (statuses.every((status) => status === "explicitly_failed")) return "failed";
-  return "in_progress";
+  if (statuses.some((status) => status === "explicitly_failed")) return "failed";
+  return "pending";
 }
 
 /** Canonicalize a path, following symlinks and junctions to the real path. */

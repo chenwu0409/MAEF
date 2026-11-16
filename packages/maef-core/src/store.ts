@@ -44,6 +44,10 @@ export class CoreStore {
     this.db.close();
   }
 
+  transaction<T>(work: () => T): T {
+    return this.db.transaction(work)();
+  }
+
   private migrate(): void {
     this.db.exec(
       `CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -450,6 +454,14 @@ export class CoreStore {
         .run(input.status, input.error ?? null, nowIso(), input.operationId, input.role);
     });
     run();
+  }
+
+  /** Transfer ownership of an operation to a new execution epoch (resume path). */
+  takeOverEpoch(operationId: string, newEpoch: string, expectedEpoch: string): void {
+    const result = this.db
+      .prepare("UPDATE operations SET execution_epoch = ?, updated_at = ? WHERE operation_id = ? AND execution_epoch = ?")
+      .run(newEpoch, nowIso(), operationId, expectedEpoch);
+    if (result.changes !== 1) throw new MaefError("CONFLICT", "operation ownership changed");
   }
 
   setOperationStatus(input: {

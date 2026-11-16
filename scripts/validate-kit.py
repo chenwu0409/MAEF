@@ -14,7 +14,7 @@ root=Path(__file__).resolve().parents[1];validators={};count=0
 for path in sorted((root/'schemas').glob('*.schema.json')):
     s=json.loads(path.read_text(encoding='utf-8'));Draft202012Validator.check_schema(s)
     validators[path.name.removesuffix('.schema.json')]=Draft202012Validator(s,format_checker=checker)
-assert len(validators)==7
+assert set(validators)=={'project-manifest','task-contract','agent-run','handoff','event-envelope','approval','security-finding','control-api'}
 fixtures={}
 for name,v in validators.items():
     fixtures[name]=json.loads((root/'examples'/f'{name}.json').read_text(encoding='utf-8'));v.validate(fixtures[name]);count+=1
@@ -26,8 +26,9 @@ def reject(name,mutate):
     negative+=1
 for name in validators:
     reject(name,lambda d:d.update({'unknown_field':True}))
-    reject(name,lambda d:d.update({'schema_version':'99.0.0'}))
-    reject(name,lambda d:d.pop('schema_version'))
+    version_key='api_version' if name=='control-api' else 'schema_version'
+    reject(name,lambda d:d.update({version_key:'99.0.0'}))
+    reject(name,lambda d:d.pop(version_key))
 reject('project-manifest',lambda d:d['security'].update({'production_access':True}))
 reject('project-manifest',lambda d:d['execution'].update({'target_max_concurrency':4}))
 reject('task-contract',lambda d:d.update({'allowed_write_paths':['../escape']}))
@@ -68,6 +69,8 @@ while pending:
     done|=ready
     for k in ready:del pending[k]
 for path in root.rglob('*.json'):
-    if '.venv' not in path.parts:json.loads(path.read_text(encoding='utf-8-sig'))
-report={'schemas_meta_valid':7,'positive_fixtures':count,'negative_mutations_rejected':negative,'task_cards':len(ids),'required_acs':len(required_ac),'dependencies':'acyclic','runtime_tests':'NOT_RUN','sop_L4':'NOT_RUN','human_approvals':'PENDING'}
+    if any(part in {'.venv', 'node_modules', '.maef', 'dist', 'build', '.git'} for part in path.parts):
+        continue
+    json.loads(path.read_text(encoding='utf-8-sig'))
+report={'schemas_meta_valid':len(validators),'positive_fixtures':count,'negative_mutations_rejected':negative,'task_cards':len(ids),'required_acs':len(required_ac),'dependencies':'acyclic','runtime_tests':'NOT_RUN','sop_L4':'NOT_RUN','human_approvals':'PENDING'}
 print(json.dumps(report,indent=2))

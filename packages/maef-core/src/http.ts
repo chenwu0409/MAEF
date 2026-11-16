@@ -1,9 +1,13 @@
 import { type Server } from "node:http";
+import { readFileSync } from "node:fs";
+import { timingSafeEqual } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Core } from "./core.js";
 import { MaefError, type Mode } from "./types.js";
 
-export const API_VERSION = "1.0.0";
+const contract = JSON.parse(readFileSync(new URL("../../../schemas/control-api.schema.json", import.meta.url), "utf8"));
+export const API_VERSION: string = contract.properties.api_version.const;
+const ref = (name: string) => ({ $ref: `${contract.$id}#/definitions/${name}` });
 
 export interface HttpOptions {
   core: Core;
@@ -12,6 +16,9 @@ export interface HttpOptions {
   host?: string;
   port?: number;
   logger?: boolean;
+  /** Called when an authenticated /v1/stop is received. */
+  onStop?: () => Promise<void>;
+  allowedOrigins?: string[];
 }
 
 /**
@@ -28,7 +35,9 @@ export class ControlApi {
     this.fastify = Fastify({
       logger: options.logger ?? false,
       bodyLimit: 64 * 1024,
+      ajv: { customOptions: { removeAdditional: false, coerceTypes: false, useDefaults: false } },
     });
+    this.fastify.addSchema(contract);
     this.registerRoutes();
   }
 
@@ -48,9 +57,39 @@ export class ControlApi {
         });
         return;
       }
+      // Origin check: reject unknown origins to prevent browser-based CSRF.
+      const origin = request.headers.origin;
+      if (typeof origin === "string" && origin !== "") {
+        const allowed = this.options.allowedOrigins?.includes(origin) === true;
+        if (!allowed) {
+          await reply.code(403).send({
+            error: { code: "FORBIDDEN", message: "origin not allowed" },
+          });
+          return;
+        }
+      }
+      const version = request.headers["x-maef-api-version"];
+      if (version !== undefined && version !== API_VERSION) {
+        await reply.code(400).send({ error: { code: "UNSUPPORTED_VERSION", message: "unsupported control API version" } });
+      }
+    });
+
+    this.fastify.addHook("preValidation", async (request) => {
+      if (request.method === "POST" && request.body === undefined) request.body = {};
+    });
+    this.fastify.addHook("preSerialization", async (_request, _reply, payload) => {
+      if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+        return { ...payload, api_version: API_VERSION };
+      }
+      return payload;
     });
 
     this.fastify.setErrorHandler(async (error, _request, reply) => {
+      const transport = error as { validation?: unknown; statusCode?: number };
+      if (transport.validation || (typeof transport.statusCode === "number" && transport.statusCode < 500)) {
+        await reply.code(transport.statusCode ?? 400).send({ error: { code: "INVALID_INPUT", message: "request does not match the control contract" } });
+        return;
+      }
       if (error instanceof MaefError) {
         await reply.code(error.httpStatus).send({
           error: { code: error.code, message: error.message, details: error.details },
@@ -62,13 +101,12 @@ export class ControlApi {
       });
     });
 
-    this.fastify.get("/v1/info", async () => ({
+    this.fastify.get("/v1/info", { schema: { response: { 200: ref("infoResponse") } } }, async () => ({
       api_version: API_VERSION,
       ...core.info(),
     }));
 
-    this.fastify.post("/v1/projects", async (request, reply) => {
-      console.error("HANDLER_START");
+    this.fastify.post("/v1/projects", { schema: { body: ref("registerProject"), response: { 201: ref("registerResponse") } } }, async (request, reply) => {
       const body = asObject(request.body);
       for (const key of Object.keys(body)) {
         if (key !== "root" && key !== "name") {
@@ -83,7 +121,7 @@ export class ControlApi {
 
     this.fastify.get("/v1/projects", async () => ({ projects: core.listProjects() }));
 
-    this.fastify.post("/v1/projects/:projectId/initializations", async (request, reply) => {
+    this.fastify.post("/v1/projects/:projectId/initializations", { schema: { params: ref("projectParams"), body: ref("initialize"), response: { 200: ref("queryResponse"), 201: ref("queryResponse") } } }, async (request, reply) => {
       const body = asObject(request.body);
       const params = asObject(request.params);
       const mode = requireString(body, "mode") as Mode;
@@ -101,33 +139,61 @@ export class ControlApi {
       };
     });
 
+    this.fastify.get("/v1/projects/:projectId/initializations/", { schema: { params: ref("projectParams"), response: { 200: ref("queryResponse") } } }, async (request) => {
+      const projectId = requireString(asObject(request.params), "projectId");
+      core.getProject(projectId);
+      const binding = core.getActiveInstance(projectId);
+      return binding ? core.getOperation(binding.operationId) : { operation: null, binding: null };
+    });
+
     this.fastify.get(
       "/v1/projects/:projectId/initializations/:operationId",
+      { schema: { params: ref("operationParams"), response: { 200: ref("queryResponse") } } },
       async (request) => {
         const params = asObject(request.params);
-        const result = core.getOperation(requireString(params, "operationId"));
+        const projectId = requireString(params, "projectId");
+        const operationId = requireString(params, "operationId");
+        const result = core.getOperation(operationId);
+        if (result.operation.projectId !== projectId) {
+          throw new MaefError("NOT_FOUND", `operation ${operationId} does not belong to project ${projectId}`);
+        }
         return { operation: result.operation, binding: result.binding };
       },
     );
 
-    this.fastify.post("/v1/projects/:projectId/reconcile", async (request) => {
+    this.fastify.post("/v1/projects/:projectId/reconcile", { schema: { params: ref("projectParams"), body: ref("empty"), response: { 200: ref("reconcileResponse") } } }, async (request) => {
       const params = asObject(request.params);
       return core.reconcile(requireString(params, "projectId"));
     });
 
-    this.fastify.post("/v1/projects/:projectId/initializations/:operationId/resume", async (request) => {
+    this.fastify.post("/v1/projects/:projectId/initializations/:operationId/resume", { schema: { params: ref("operationParams"), body: ref("empty"), response: { 200: ref("queryResponse") } } }, async (request) => {
       const params = asObject(request.params);
-      const result = await core.resume(requireString(params, "operationId"));
+      const projectId = requireString(params, "projectId");
+      const operationId = requireString(params, "operationId");
+      const operation = core.getOperation(operationId);
+      if (operation.operation.projectId !== projectId) {
+        throw new MaefError("NOT_FOUND", `operation ${operationId} does not belong to project ${projectId}`);
+      }
+      const result = await core.resume(operationId);
       return { operation: result.operation, binding: result.binding };
     });
 
-    this.fastify.post("/v1/stop", async (_request, reply) => {
+    this.fastify.post("/v1/stop", { schema: { body: ref("stop"), response: { 200: ref("stopResponse") } } }, async (request, reply) => {
+      const body = asObject(request.body);
+      if (body.store_id !== core.storeId || body.execution_epoch !== core.executionEpoch) {
+        throw new MaefError("BINDING_MISMATCH", "stop target identity does not match this Core");
+      }
+      if (!this.options.onStop) throw new MaefError("CAPABILITY_UNAVAILABLE", "this host has no stop handler");
       reply.code(200);
+      reply.raw.once("finish", () => {
+        setImmediate(() => { void this.options.onStop?.().catch(() => this.fastify.log.error("Core shutdown failed")); });
+      });
       return { stopping: true };
     });
   }
 
   async listen(host = "127.0.0.1", port = 0): Promise<{ host: string; port: number }> {
+    if (host !== "127.0.0.1") throw new MaefError("FORBIDDEN", "control API must bind to 127.0.0.1");
     await this.fastify.listen({ host, port });
     const address = this.fastify.server.address();
     if (address === null || typeof address === "string") {
@@ -138,13 +204,6 @@ export class ControlApi {
   }
 
   async close(): Promise<void> {
-    if (this.server) {
-      try {
-        this.server.closeAllConnections();
-      } catch {
-        // ignore
-      }
-    }
     await this.fastify.close();
     this.server = null;
   }
@@ -177,9 +236,7 @@ function optionalString(source: Record<string, unknown>, key: string): string | 
 /** Constant-time string comparison to avoid leaking the token by timing. */
 function timingSafeEqualString(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    diff |= a.charCodeAt(index) ^ b.charCodeAt(index);
-  }
-  return diff === 0;
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
 }

@@ -10,13 +10,14 @@ try {
 }
 
 if (!hasTests) {
-  console.log("integration gate: no integration tests present yet (reported, not faked)");
-  process.exit(0);
+  console.error("integration gate: required integration tests are missing");
+  process.exit(1);
 }
 
 try {
-  execFileSync("pnpm", ["exec", "vitest", "run", "--dir", integrationDir], {
+  execFileSync("pnpm", ["exec", "vitest", "run", "tests/integration"], {
     stdio: "inherit",
+    shell: true,
   });
 } catch (error) {
   console.error("integration gate failed");

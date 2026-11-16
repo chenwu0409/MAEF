@@ -66,9 +66,9 @@
   },
   "doctor_checks": {},
   "release_gates": [
-    "test",
     "build",
     "lint",
+    "test",
     "security",
     "integration"
   ]
