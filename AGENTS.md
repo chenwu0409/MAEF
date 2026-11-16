@@ -1,6 +1,6 @@
 # MAEF execution entry
 
-Current scoped exception (2026-11-16): the user explicitly replied “允许临时接管现有修复”, allowing this assistant to implement and test the existing B1-S1-B fixes while OpenCode model quotas are exhausted. This supersedes the assistant's no-Coding division below only for this repair slice. Preserve existing work; no GUI/B2, model dispatch, native identity fabrication, architecture/security exceptions, push, publishing, deployment or production access. See docs/handoffs/B1-S1-B-model-switch-handoff.md and the current repair report before resuming.
+Handoff update (2026-11-16): the user's “允许临时接管现有修复” allowed this assistant's temporary B1-S1-B coding takeover, delivered in 2c70bd0. That takeover has ended; OpenCode resumes as executor and this assistant returns to requirements/specification/review collaboration. Current handoff covers receipt verification and native-identity options, not new implementation. Read the current section of docs/handoffs/B1-S1-B-model-switch-handoff.md and docs/handoffs/OPENCODE-B1-S1-B-RESUME-PROMPT.md. Preserve the B1 identity block; no GUI/B2, native identity fabrication, self-approved exceptions, push, publishing, deployment or production access.
 
 Fixed SOP entry: SOP-AGENTS.md (Vibe SOP 0.3.7 / f70a8d66c0faa4f02762f6e6d4f734957f16aa45). Local SOP runtime: .sop/runtime/sop.py.
 

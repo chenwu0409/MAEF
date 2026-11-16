@@ -1,5 +1,7 @@
 # MAEF 当前项目状态
 
+移交更新（2026-11-16）：临时修复已保存为本地提交 2c70bd0，本助手结束 Coding 接管，交回 OpenCode 执行。当前接收范围为修复证据核验与原生身份策略提案；以 docs/handoffs/B1-S1-B-model-switch-handoff.md 当前有效章节及同目录 OPENCODE-B1-S1-B-RESUME-PROMPT.md 为准。B1-S1 保持 blocked，不自动进入 GUI/B2。
+
 更新：2026-11-16。用户因模型额度耗尽明确允许本助手临时接管现有 B1-S1-B 修复。接管前“12 项全修复、37 测试通过”仅是实施者声明，复核发现锁、身份与恢复仍有缺陷；已继续修复与补测。OpenCode 2.3.0 公开契约未提供可证明的持久数据实例身份，Adapter 现失败关闭，不再使用地址、PID 或项目 ID 假冒；真实原生初始化/恢复保持阻塞。GUI/B2、完整 B1 验收与独立产品 Guardian 未完成，不进入下一段。详见 docs/reviews/B1-S1-B-takeover-result.md 及当前真实 SOP 证据。
 
 2026-11-15 基线：本地准备与需求评审；尚未授权应用编码。
