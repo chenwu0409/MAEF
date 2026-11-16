@@ -12,11 +12,40 @@
   ],
   "timeout_seconds": 300,
   "commands": {
-    "test": [],
-    "build": [],
-    "lint": [],
-    "security": [],
-    "integration": []
+    "test": [
+      "cmd",
+      "/c",
+      "pnpm",
+      "test"
+    ],
+    "build": [
+      "cmd",
+      "/c",
+      "pnpm",
+      "run",
+      "build"
+    ],
+    "lint": [
+      "cmd",
+      "/c",
+      "pnpm",
+      "run",
+      "lint"
+    ],
+    "security": [
+      "cmd",
+      "/c",
+      "pnpm",
+      "run",
+      "security"
+    ],
+    "integration": [
+      "cmd",
+      "/c",
+      "pnpm",
+      "run",
+      "test:integration"
+    ]
   },
   "platform": {
     "required": false,

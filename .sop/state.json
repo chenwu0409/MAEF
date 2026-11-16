@@ -2,9 +2,9 @@
   "schema_version": 1,
   "target_stage": "L0",
   "last_sync": {
-    "stage": "L0",
-    "fingerprint": "4906c3e0ae79bbc1f9193e800be0ff7d99c441c3b71441d1f41d3c973d3f17b8",
-    "synced_at": "2026-11-16T02:00:20.229663+00:00"
+    "stage": "L2",
+    "fingerprint": "c205881969e84cf6f55c036d076a23aa8fdb610041a44b7b782546ed78f8fa29",
+    "synced_at": "2026-11-16T04:49:59.055872+00:00"
   },
   "git": {
     "required": true,
@@ -20,18 +20,20 @@
       "scope_sha256": "370680e34b709f272218fc59c2877cc1bb1f4e8f0718d91ea6492e0d839aac2a"
     },
     "requirements": {
-      "status": "pending",
-      "reviewer": "",
-      "decision": "",
-      "evidence": "",
-      "sha256": ""
+      "status": "approved",
+      "reviewer": "用户（MAEF 项目负责人）",
+      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）",
+      "evidence": ".sop/reviews/requirements.md",
+      "sha256": "21b611f20faa7aaae8185b9d82c5ef5205ea4881a74d1e6fb6eb1eb5e459673c",
+      "scope_sha256": "6e30c333695dbd88918bc09f600583795a02c1741cf853f44231a65f920e477a"
     },
     "design": {
-      "status": "pending",
-      "reviewer": "",
-      "decision": "",
-      "evidence": "",
-      "sha256": ""
+      "status": "approved",
+      "reviewer": "用户（MAEF 项目负责人）",
+      "decision": "确认当前 B1 需求与设计（requirements.md、design.md 及引用的 architecture/api-contract/data-migrations/risk/glossary/research 正文）",
+      "evidence": ".sop/reviews/design.md",
+      "sha256": "d133823eb41e8060d7336cddd250826ce4922b33af4751f65bd523b7e65fffda",
+      "scope_sha256": "63f4009458cfab386bf1a4caa93d6812205be51fdbd74662a215ba6dce06eaf7"
     },
     "acceptance": {
       "status": "pending",
