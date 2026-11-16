@@ -1,6 +1,6 @@
 # MAEF 当前项目状态
 
-更新：2026-11-16。阶段：L0 门禁通过（宪法 0.2 已登记 approved、sync/check/guard 通过）；B1-S1-A 基线与环境准备完成；应用编码仍需单独授权。
+更新：2026-11-16。阶段：B1-S1-B Core/Adapter/CLI 实现完成（34 测试通过、真实 simple 1 Session + team 3 Session 创建并持久化、Core 重启恢复、模式冲突/重复/未知结果覆盖）；L0 门禁通过；GUI/AC-025 与独立 Guardian 复跑仍待下一段。
 
 2026-11-15 基线：本地准备与需求评审；尚未授权应用编码。
 
@@ -11,6 +11,8 @@ B1-00 已由 OpenCode 完成并提交准备证据，模式 Schema 已改为 simp
 B1-S1-A 已由用户转交 OpenCode 实施，Git 原历史/两次本地提交、固定 SOP 文件及最小 TypeScript 依赖已接入；产品实现仍未进行。只读核验发现实际 SOP 宪法仍是空模板、产品任务仍未进入当前 release scope，详见 docs/B1-S1-A-review.md。本助手已在文档协作范围填好唯一宪法正文 .sop/docs/constitution.md（0.2 待负责人复核），没有登记 approved。sync 并非按代码规则必须等人工批准，后续应由执行者保存真实运行结果。当前工作区含本助手的新文档改动，未自动提交。
 
 2026-11-16：项目负责人在本对话明确回复“确认宪法 0.2”。真实决定与复核文档/实际范围摘要已整理于 .sop/reviews/constitution.md；确认后只读复核仍与该范围一致。人工决定已经给出，无需重复请求；state 中的受控登记与 sync/check 尚待 OpenCode 执行。其他阶段审批、应用实现和发布权限未因此放开。
+
+最新：OpenCode 已完成宪法登记与 L0 sync/check/guard，本助手只读确认本地 HEAD=11379ba 且工作区原先干净。现在本助手已把既有 B1 需求、术语/调研、设计及 architecture/api/migrations/risk 归并为固定 SOP 实际读取的具体正文，消除模板和旧 subagent 口径，未改宪法/配置/审批/账本或应用代码。需求/设计仍待负责人复核；首个真实编码任务候选为 docs/tasks/B1-S1-B-execution.md。当前存在这些未提交文档变更；待具体授权后由 OpenCode 登记真实决定和审阅实施，不重复申请“是否进入阶段”。
 
 ## 最新实验进展（以具体切片授权为准）
 B1 初版计划已由 OpenCode 起草在用户 Plan 目录，本助手按文档协作范围归档至 docs/plans/B1-team-initialization.md。评审意见见 docs/plans/B1-plan-review.md：方向接受，状态机、去重/未知创建结果、项目入口、单一契约和干净安装等需集中修订；尚未批准应用实施或本地 Git 写入。技术栈/模式命名等建议已列明，不把执行者能处理的普通准备事项全部交给用户。

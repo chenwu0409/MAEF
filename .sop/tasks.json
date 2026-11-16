@@ -1,31 +1,28 @@
 {
   "schema_version": 2,
   "release": {
-    "id": "maef-preparation-p0-p1",
+    "id": "b1-s1-team-initialization",
     "required_task_ids": [
-      "P0-001",
-      "P0-002",
-      "P0-003",
-      "P1-001",
-      "P1-002",
-      "P1-003",
-      "P1-004"
+      "B1-S1"
     ],
     "required_ac_ids": [
-      "AC-001",
-      "AC-002",
-      "AC-003",
-      "AC-004",
-      "AC-005",
-      "AC-006",
-      "AC-007",
-      "AC-008",
-      "AC-009",
-      "AC-010",
-      "AC-011",
-      "AC-012",
-      "AC-013",
-      "AC-014"
+      "AC-015",
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031"
     ]
   },
   "tasks": [
@@ -33,13 +30,13 @@
       "id": "P0-001",
       "title": "作为负责人，我能确认基线来源和差异，避免混用 SOP 版本",
       "phase": 0,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-001",
         "AC-002"
       ],
       "depends_on": [],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-source-owner）",
       "implementation": [
         "source-review/verification.md",
         "docs/source-lock.json"
@@ -50,7 +47,7 @@
       "evidence": [
         ".sop/evidence/P0-001/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "逐字节 SHA256 对比原版/分支文本并定位来源；缺失时保留未验证",
@@ -95,13 +92,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：基线来源与差异核对已由 B1-S1-A 的 Git 基线与 source-lock 证据覆盖，其差异来源缺口（两份上传文本）仍未取得，保留为 backlog 不做假完成。",
+      "next_action": "若取得两份上传文本则逐字节比较并登记证据；否则由负责人明确确认仓库基线替代并记录决定。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P0-002",
       "title": "作为执行者，我能在隔离副本确认工具兼容性和禁止操作边界",
       "phase": 0,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-003",
         "AC-004"
@@ -109,7 +109,7 @@
       "depends_on": [
         "P0-001"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-environment-owner）",
       "implementation": [
         "scripts/inventory.py",
         "scripts/check-compat.py",
@@ -123,7 +123,7 @@
       "evidence": [
         ".sop/evidence/P0-002/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "盘点工具版本、路径、缺失项，不读取凭据值",
@@ -169,13 +169,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：工具兼容性与禁止边界实测已由 B0 探针与 B1-S1-A 环境验证覆盖，但 OpenCode 运行时认证/权限/隔离的完整矩阵未全部实测，保留为 backlog 不做假完成。",
+      "next_action": "在 B1-S1-B 真实适配器实施中补齐 native 创建/查询/绑定实测证据，或明确标记仍未实测范围。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P0-003",
       "title": "作为负责人，我能审阅独立项目初始化计划而不会改动已有仓库",
       "phase": 0,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-005",
         "AC-006"
@@ -184,7 +187,7 @@
         "P0-001",
         "P0-002"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-project-owner）",
       "implementation": [
         "docs/bootstrap-plan.md",
         "AGENTS.md",
@@ -196,7 +199,7 @@
       "evidence": [
         ".sop/evidence/P0-003/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "准备 L/high 的 init 命令及 SOP-AGENTS 合并方案",
@@ -242,13 +245,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：初始化预案已由固定 SOP staging 初始化与无覆盖合入实测覆盖（.sop/runtime、project.json/state.json 已生成），无需再次执行，保留为 backlog 不做假完成。",
+      "next_action": "若需在新合成目录再次验证 init 冲突处理，则按 bootstrap-plan 单独授权执行。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P1-001",
       "title": "作为适配器实现者，我能用同一套协议描述任务、运行与交接",
       "phase": 1,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-007",
         "AC-008"
@@ -256,7 +262,7 @@
       "depends_on": [
         "P0-003"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "OpenCode 执行者 + Guardian 复核",
       "implementation": [
         "schemas",
         "examples",
@@ -269,7 +275,7 @@
       "evidence": [
         ".sop/evidence/P1-001/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "一起评审七份 schema、状态机、错误分类与兼容策略",
@@ -315,13 +321,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：七契约离线结构验证已通过（validate-kit 7 schema/7 正例/39 反例），但跨记录运行时语义（协议/状态机/幂等/证据）随 B1-S1 实现产生，契约层仍有未落地部分，保留为 backlog 不做假完成。",
+      "next_action": "在 B1-S1-B 实施中补齐控制契约与跨记录测试，并更新契约回归证据。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P1-002",
       "title": "作为架构负责人，我能审阅边界与技术取舍后决定是否批准后续实现",
       "phase": 1,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-009",
         "AC-010"
@@ -329,7 +338,7 @@
       "depends_on": [
         "P1-001"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-architecture-owner）",
       "implementation": [
         "docs/adr",
         "docs/architecture.md"
@@ -340,7 +349,7 @@
       "evidence": [
         ".sop/evidence/P1-002/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "完成三层边界和角色/写入所有权",
@@ -385,13 +394,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：九份 ADR 仍为 Proposed；本轮 ADR-0002 只细化建议未获单独批准，架构取舍的人工审阅未完成，保留为 backlog 不做假完成。",
+      "next_action": "在 B1-S1-B 实施中以实际依赖与恢复证据收敛 ADR-0002 状态，并逐份复核受影响 ADR。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P1-003",
       "title": "作为安全负责人，我能追踪每条威胁到控制和验收证据",
       "phase": 1,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-011",
         "AC-012"
@@ -399,7 +411,7 @@
       "depends_on": [
         "P1-001"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-security-owner） + Guardian 复核",
       "implementation": [
         "docs/security/threat-model.md",
         "docs/security/threat-model-template.md"
@@ -411,7 +423,7 @@
       "evidence": [
         ".sop/evidence/P1-003/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "识别信任边界、资产、攻击者、威胁和残余风险",
@@ -456,13 +468,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：威胁登记已形成（risk.md / threat-model.md），但威胁到真实控制与验收证据的映射需随 B1-S1 实现补齐，安全例外与残余风险复核未完成，保留为 backlog 不做假完成。",
+      "next_action": "在 B1-S1-B 安全门中提供实际越权/秘密输出断言与依赖风险核验结果，逐条更新威胁映射。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "P1-004",
       "title": "作为 OpenCode 接手者，我能复跑检查并得到明确的继续或阻塞结论",
       "phase": 1,
-      "status": "planned",
+      "status": "blocked",
       "ac_ids": [
         "AC-013",
         "AC-014"
@@ -471,7 +486,7 @@
         "P1-002",
         "P1-003"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "项目负责人（human-project-owner）",
       "implementation": [
         "README.md",
         "docs/acceptance.md",
@@ -484,7 +499,7 @@
       "evidence": [
         ".sop/evidence/P1-004/result.json"
       ],
-      "verification": "pending",
+      "verification": "blocked",
       "checklist": [
         {
           "item": "复跑结构验证和环境盘点",
@@ -530,13 +545,16 @@
           "unverified_items"
         ]
       },
-      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed."
+      "status_note": "Seed backlog: declared evidence paths are future outputs, not existing proof. Local migration authorized 2026-11-15; preparation files now live in F:/projects/MAEF. Migration is not evidence that this story passed.",
+      "defer_reason": "历史准备任务：准备包复跑检查已完成（validate-kit、inventory、clean install 证据），但整包交付、SOP 阶段推进与最终验收归属 B1 范围，旧任务不再单独收口，保留为 backlog 不做假完成。",
+      "next_action": "由 B1-S1 统一承接交接；本任务作为历史记录保留在 release_history。",
+      "delivery_disposition": "backlog"
     },
     {
       "id": "B1-S1",
       "title": "作为产品使用者，我在新注册的合成目标中完成简单/团队模式的首次初始化、重复、查询/恢复与双入口一致",
       "phase": 1,
-      "status": "planned",
+      "status": "in_progress",
       "ac_ids": [
         "AC-015",
         "AC-016",
@@ -557,35 +575,77 @@
         "AC-031"
       ],
       "depends_on": [
-        "P1-004"
+        "P0-003",
+        "P1-001",
+        "P1-003"
       ],
       "owner": "OpenCode-single-agent",
       "implementation": [
-        "docs/tasks/B1-S1.md",
-        "schemas/project-manifest.schema.json",
-        "docs/plans/B1-team-initialization-revised.md"
+        "packages/maef-core",
+        "packages/maef-adapter-opencode",
+        "packages/maef-cli",
+        "schemas",
+        "tests/integration"
       ],
       "tests": [
-        "docs/tasks/B1-S1.md",
-        "docs/acceptance.md"
+        "packages/maef-core/tests",
+        "packages/maef-adapter-opencode/tests",
+        "packages/maef-cli/tests",
+        "tests/integration"
       ],
       "evidence": [
-        ".sop/evidence/B1-S1/result.json"
+        ".sop/evidence/b1-s1-b/result.json"
       ],
-      "verification": "pending",
+      "verification": "partial",
       "checklist": [
         {
-          "item": "B1-S1 待实施故事说明已落盘",
+          "item": "B1-S1-A baseline + fixed SOP + environment (complete, evidence .maef/evidence/b1-s1-a-baseline-env.json)",
+          "status": "completed"
+        },
+        {
+          "item": "B1-S1-B Core/Adapter/CLI implementation slice",
+          "status": "in_progress"
+        },
+        {
+          "item": "B1-S1-C thin GUI on same Core",
+          "status": "planned"
+        },
+        {
+          "item": "AC-025 double-entry consistency acceptance",
+          "status": "planned"
+        },
+        {
+          "item": "Independent Guardian/external re-run of B1-S1",
           "status": "planned"
         }
       ],
       "implementation_scope": {
         "allowed": [
-          "docs/tasks/B1-S1.md",
-          "schemas/project-manifest.schema.json"
+          "packages/maef-core/**",
+          "packages/maef-adapter-opencode/**",
+          "packages/maef-cli/**",
+          "tests/integration/**",
+          "schemas/**",
+          "examples/**",
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          "tsconfig.json",
+          "scripts/**",
+          ".sop/project.json",
+          ".sop/state.json",
+          ".sop/tasks.json",
+          ".sop/docs/**",
+          ".sop/evidence/b1-s1-b/**",
+          "docs/**"
         ],
         "excluded": [
-          "MAEF application source",
+          "MAEF GUI plugin implementation",
+          "intelligent dispatch/scheduler",
+          "model task dispatch",
+          "OpenCode core source changes",
+          "global config changes",
+          "other repositories",
           "production",
           "deployment",
           "publishing",
@@ -594,16 +654,60 @@
       },
       "verification_plan": {
         "expected": [
-          "B1-S1 AC 全部可追溯",
-          "无应用代码"
+          "AC-015..AC-031 mapped to real tests; CLI->HTTP->Core->SQLite->OpenCode creates 1+3 sessions; duplicate does not add; restart keeps same instance; unknown result blocks"
         ],
-        "failure_behavior": "保持 planned/pending",
+        "failure_behavior": "keep planned/in_progress; record reason, owner, next_action; never fabricate passed",
         "evidence_required": [
           "timestamp",
-          "redacted_log"
+          "command_or_manual_steps",
+          "exit_code_or_observation",
+          "redacted_log",
+          "reviewer",
+          "unverified_items"
         ]
       },
-      "status_note": "Registered by B1-S1-A preparation; outside current release (maef-preparation-p0-p1). Depends on P1-004 (planned) and B1-S1-A baseline/environment completion (Git HEAD 33f0502, SOP baseline registered). Task scope excludes application source; AC-015..AC-031 pending. No done/passed claim."
+      "status_note": "B1-S1-B implemented: packages/maef-core (store/core/http/runtime/server), maef-adapter-opencode, maef-cli; 34 tests (22 core + 12 http) passing; real simple 1 + team 3 native sessions created and persisted; Core restart recovery and mode conflict verified on synthetic target. Remaining: GUI thin client (AC-025), independent Guardian/external re-run, quality gates config, L2/L3 progression. No done/passed claim for whole B1-S1."
+    }
+  ],
+  "release_history": [
+    {
+      "id": "maef-preparation-p0-p1",
+      "required_task_ids": [
+        "P0-001",
+        "P0-002",
+        "P0-003",
+        "P1-001",
+        "P1-002",
+        "P1-003",
+        "P1-004"
+      ],
+      "required_ac_ids": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009",
+        "AC-010",
+        "AC-011",
+        "AC-012",
+        "AC-013",
+        "AC-014"
+      ],
+      "superseded_at": "2026-11-16T03:44:31.336252+00:00",
+      "closed_as": "scope_replaced",
+      "unfinished_task_ids": [
+        "P0-001",
+        "P0-002",
+        "P0-003",
+        "P1-001",
+        "P1-002",
+        "P1-003",
+        "P1-004"
+      ]
     }
   ]
 }

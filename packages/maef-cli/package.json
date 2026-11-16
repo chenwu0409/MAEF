@@ -1,0 +1,24 @@
+{
+  "name": "@maef/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "maef": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -b tsconfig.json --force"
+  },
+  "dependencies": {
+    "@maef/adapter-opencode": "workspace:*",
+    "@maef/core": "workspace:*"
+  }
+}

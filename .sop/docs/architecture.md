@@ -4,16 +4,18 @@
 
 ## 系统边界与运行单元
 
-TODO: 写出用户端、后端 Web/API、数据库和外部依赖；标明每个运行单元的源码根目录、监听地址、启动方式和数据边界。
+设计提案 2026-11-16，未实现。独立 Node MAEF Core 仅回环 HTTP、拥有本地 SQLite 与初始化执行；CLI/后段 Desktop GUI 为客户端；OpenCode Server 为既有原生执行环境。源码拟在 packages/maef-core、maef-adapter-opencode、maef-cli、后段 maef-gui。完整 Interface/状态定义见 design.md。
+
+项目注册是显式用户动作，允许合法新合成根；未注册窗口不得读取其他项目。Core 运行目录/端点可配置，身份以持久存储 ID/启动代次和原生归属分别验证，不能按当前固定端口猜测。
 
 ## 组件职责与调用方向
 
-TODO: 用表格说明组件职责、公开入口、调用者、被调用者、失败边界和不得泄露的内部细节。
+GUI/CLI→Core（验证/授权/去重/事务）→Adapter（原生协议转换）→OpenCode；Core→SQLite。调用者看 MAEF 标准结果，原生 Session 类型和认证留在 Adapter。GUI 不直接读 DB/建原生会话，CLI 不起第二套内存核心。工程任务只在 SOP，运行绑定与操作进度只在 Core。
 
 ## 环境与配置边界
 
-TODO: 区分 local、test、staging、production；列配置名、来源、是否敏感、默认值和禁止进入 Git 的内容。不要写真实密钥。
+开发源码在 F:/projects/MAEF；产品测试在新合成目录，临时库/端点/令牌与日常服务隔离。Core 的端点、store_id 为发现信息，token 是秘密且不得入 Git/日志/URL/模型；OpenCode 认证由受控通道使用，不复制用户 service.json。生产/staging 部署不在范围。Desktop 关闭后 Core 继续；只允许用户显式停止已核验的 Core，不停止 OpenCode 共享服务。
 
 ## 跨组件切片与验证
 
-TODO: 选择第一条从用户界面经过 API、业务服务、数据库并返回的纵向切片，写出每层可观察结果、测试环境和人工验证步骤。
+首段 CLI→实际回环 API→初始化逻辑→SQLite→Adapter→真实 OpenCode 顶层 Session→持久绑定→CLI 查询；后段 GUI 用同样 API/operation 验证。重启 Core 后仍能找到同一实例；并发重复不建第二组；实际副作用未知明确阻塞。Fake 用于失败窗口，不替代真实跨层测试。B0 GUI 探针只是可行性依据，不是正式产品验收。

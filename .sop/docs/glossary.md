@@ -5,13 +5,18 @@
 ## 实体与命名
 | 业务名称 | 定义/职责 | 代码名称与位置 | 旧别名/迁移策略 |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| 项目 | 经用户确认允许根目录后注册的隔离工作对象，有 MAEF project_id；不等同 OpenCode 原生 projectID | Project；实际代码在实施任务指定 | 两种 ID 分开持久化，不按目录名猜测身份 |
+| 团队实例 | 项目当前活动模式及角色绑定；simple 为普通单角色，team 为三角色 | Instance/RoleBinding | 不等同原生 subagent 树 |
+| 初始化操作 | 一次持久化的初始化工作及步骤进度；重复请求可返回既有 operation | InitializationOperation | 不等同工程故事完成 |
+| 请求 | GUI/CLI 发给同一核心的输入，具有请求 key 与内容摘要 | Request | 请求 key 不代替项目活动实例唯一约束 |
+| 角色 | Orchestrator 组织；Builder=Designer+Developer；Guardian=独立测试/核心安全 | Role | 独立角色不要求独立进程或不同模型 |
+| Session | 原生执行会话，由 Adapter 绑定角色和项目；团队成员不得是派生子会话 | NativeSession | 原生字段只留在 Adapter/绑定边界，不流入 Core 契约 |
 
 ## 关系与状态
-TODO: 实体关系、关键不变量、状态值与含义、允许转换。例：“完成”是任务状态 done；不是删除或归档。用项目实际概念替换。
+一个项目最多一个活动初始化/实例，覆盖 mode；partial 和未知结果不释放名额。一个实例绑定一个普通 Session 或三个独立角色 Session。操作状态 pending/in_progress/succeeded/partial/failed/reconciliation_required；步骤状态 not_started/in_progress/completed/explicitly_failed/unknown。详见 design.md，不在术语表复制状态转换。
 
 ## 配置与契约引用
-TODO: 容易混淆的配置名、单位、接口版本的权威来源位置。只写凭证配置名称，不写值；地址/字段引用契约，避免重复维护。
+schemas/ 是契约唯一来源；requirements.md 是需求/AC 正文，tasks.json 是工程状态权威。Core 的用户级控制令牌与 OpenCode 服务认证不同；两者都不记录值。Core 持久身份、Core 进程启动代次和 OpenCode 数据实例分别校验；URL/PID/版本不是持久数据身份。
 
 ## 冲突与决定
-TODO: 同名异义/同义异名、候选术语、影响、决定人和依据。没有冲突明确写无。
+原生 subagent 起步、GUI 后置及 single_agent 模式字段是旧提案，已被独立三实例、GUI 首选/Terminal 兜底、simple/team 取代。查询成功不是 Agent 完成；Run succeeded 不是 SOP task done。当前无新的术语冲突；实现发现新冲突先报告，不新增同义字段。

@@ -1,5 +1,7 @@
 # MAEF 行为规约草案 0.1
 
+> 当前行为/设计正文已归并到 [SOP 技术设计](../.sop/docs/design.md) 及其关联契约/迁移/风险材料（2026-11-16，待复核）。下方原生 subagent 等旧草案不作为当前主线；目标是 MAEF 管理的独立三角色 Session，不得用历史描述覆盖宪法。
+
 状态：Draft / 未实现。字段结构以 schemas/ 为准，完整运行时语义以 protocols.md 为准。本文件为下一轮共同评审入口，不能把拟议 Interface 当成 OpenCode 官方方法。
 
 ## 首个切片的 Interface 与不变量

@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/maef-core" },
+    { "path": "./packages/maef-adapter-opencode" },
+    { "path": "./packages/maef-cli" }
+  ]
+}
