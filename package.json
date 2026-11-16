@@ -12,11 +12,11 @@
     "build": "tsc -b tsconfig.build.json",
     "typecheck": "tsc -b tsconfig.build.json --force",
     "test": "vitest run",
-    "test:unit": "vitest run --dir packages",
-    "test:integration": "vitest run --dir tests/integration",
-    "lint": "eslint packages --max-warnings 0",
+    "test:unit": "vitest run packages",
+    "test:integration": "vitest run tests/integration",
+    "lint": "eslint packages tests --max-warnings 0",
     "security": "node scripts/security-gate.mjs",
-    "integration": "node scripts/integration-gate.mjs",
+    "integration": "pnpm run test:integration",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run security && pnpm run integration"
   },
   "dependencies": {

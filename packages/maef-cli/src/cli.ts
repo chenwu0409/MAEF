@@ -92,7 +92,7 @@ async function main(): Promise<number> {
         return 0;
       }
       if (sub === "stop") {
-        const result = stopCoreCommand({ runDir: runDirFor(flags["run-dir"]) });
+        const result = await stopCoreCommand({ runDir: runDirFor(flags["run-dir"]) });
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
         return result.stopped ? 0 : 1;
       }

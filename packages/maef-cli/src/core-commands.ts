@@ -2,14 +2,13 @@ import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import {
   discoveryPaths,
-  isProcessAlive,
   MaefError,
   readDiscovery,
   startCore,
   type DiscoveryPaths,
 } from "@maef/core";
 import { OpenCodeAdapter } from "@maef/adapter-opencode";
-import { readNativeRuntimeConfig } from "./client.js";
+import { CoreClient, resolveCore, readNativeRuntimeConfig } from "./client.js";
 
 export interface CoreCommandOptions {
   /** Directory holding the SQLite store. */
@@ -60,7 +59,7 @@ export async function startCoreCommand(options: CoreCommandOptions): Promise<Cor
   });
   const info = started.core.info();
   return {
-    baseUrl: `http://${started.paths.runDir ? "" : ""}${info.adapter.dataInstanceId ? "" : ""}`,
+    baseUrl: `http://127.0.0.1:${readDiscovery(started.paths)!.port}`,
     storeId: info.storeId,
     executionEpoch: info.executionEpoch,
     port: started.paths ? Number(readDiscovery(started.paths)?.port ?? 0) : 0,
@@ -74,19 +73,17 @@ export async function startCoreCommand(options: CoreCommandOptions): Promise<Cor
  * Only a Core whose discovery record matches this store is stopped, and the
  * user's OpenCode shared service is never touched.
  */
-export function stopCoreCommand(options: { runDir?: string }): { stopped: boolean; reason: string } {
+export async function stopCoreCommand(options: { runDir?: string }): Promise<{ stopped: boolean; reason: string }> {
   const paths: DiscoveryPaths = discoveryPaths(options.runDir);
   const discovery = readDiscovery(paths);
   if (!discovery) return { stopped: false, reason: "no Core discovery record found" };
-  if (!isProcessAlive(discovery.pid)) {
-    return { stopped: false, reason: `Core process ${discovery.pid} is not running` };
-  }
   try {
-    process.kill(discovery.pid, "SIGTERM");
+    const client = new CoreClient(resolveCore(options));
+    await client.call("POST", "/v1/stop", { store_id: discovery.storeId, execution_epoch: discovery.executionEpoch });
+    return { stopped: true, reason: "authenticated stop accepted by the verified Core" };
   } catch (error) {
-    return { stopped: false, reason: `could not signal Core: ${(error as Error).message}` };
+    return { stopped: false, reason: `could not reach Core: ${(error as Error).message}` };
   }
-  return { stopped: true, reason: `signalled Core pid ${discovery.pid}` };
 }
 
 /** Default data directory for the Core store. */

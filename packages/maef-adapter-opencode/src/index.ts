@@ -60,16 +60,24 @@ export class OpenCodeAdapter implements SessionAdapter {
 
   async probe(): Promise<AdapterProbe> {
     try {
-      const info = await this.request<{ version?: string; pid?: number }>("GET", "/api/info");
-      // The native data instance identity is derived from the native project id
-      // of the session's directory plus the runtime version. PID alone is not
-      // a persistent identity, so it is only recorded as informational data.
-      this.dataInstanceId = this.dataInstanceId ?? `opencode-2.3.0-${this.baseUrl}`;
+      const info = await this.request<{
+        version?: string;
+        pid?: number;
+        hostname?: string;
+      }>("GET", "/api/info");
+      if (typeof info.version !== "string" || info.version !== "2.3.0") {
+        return {
+          ok: false,
+          detail: `native version mismatch: expected 2.3.0, got ${String(info.version)}`,
+        };
+      }
+      // 2.3.0 ServerInfo has no durable datastore identity. Project IDs can be
+      // shared by clones; PID, hostname, URL and version are not substitutes.
+      this.dataInstanceId = null;
       return {
-        ok: true,
+        ok: false,
         nativeVersion: info.version,
-        dataInstanceId: this.dataInstanceId,
-        detail: `native runtime reachable at ${this.baseUrl}`,
+        detail: "NATIVE_DATA_IDENTITY_UNAVAILABLE: OpenCode 2.3.0 public API cannot attest datastore identity",
       };
     } catch (error) {
       return {
@@ -90,6 +98,7 @@ export class OpenCodeAdapter implements SessionAdapter {
     agent: string;
     title: string;
   }): Promise<NativeSessionRef> {
+    this.requireDataInstanceId();
     const body = {
       location: { directory: input.directory },
       title: input.title,
@@ -116,9 +125,25 @@ export class OpenCodeAdapter implements SessionAdapter {
         { sessionId: session.id },
       );
     }
+    // The native runtime must report the agent it actually bound. Falling back
+    // to the requested value would hide a mismatch between request and outcome.
+    if (typeof session.agent !== "string" || session.agent === "") {
+      throw new MaefError(
+        "BINDING_MISMATCH",
+        "native session creation returned no agent",
+        { sessionId: session.id },
+      );
+    }
+    if (session.agent !== input.agent) {
+      throw new MaefError(
+        "BINDING_MISMATCH",
+        "native session agent does not match the requested role",
+        { sessionId: session.id, expected: input.agent, actual: session.agent },
+      );
+    }
     return {
       sessionId: session.id,
-      agent: session.agent ?? input.agent,
+      agent: session.agent,
       directory,
       parentId: null,
       dataInstanceId: this.requireDataInstanceId(),
@@ -127,6 +152,7 @@ export class OpenCodeAdapter implements SessionAdapter {
 
   /** Read back a native session to verify existence and ownership. */
   async getSession(sessionId: string): Promise<NativeSessionRef | null> {
+    this.requireDataInstanceId();
     try {
       const response = await this.request<{ data?: NativeSession }>(
         "GET",

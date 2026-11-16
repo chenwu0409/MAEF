@@ -4,7 +4,7 @@ import {
   type AdapterProbe,
   type NativeSessionRef,
   type SessionAdapter,
-} from "@maef/core";
+} from "../src/index.js";
 
 export interface FakeAdapterOptions {
   /** Fail the Nth create call (1-based). */

@@ -47,6 +47,34 @@ async function call(
   return { status: response.status, body: text === "" ? null : JSON.parse(text) };
 }
 
+describe("strict control contract", () => {
+  it("rejects extra initialization fields before a native call", async () => {
+    const projectId = core.registerProject({ root: workspace }).projectId;
+    expect((await call("POST", `/v1/projects/${projectId}/initializations`, {
+      mode: "simple", client_request_id: "strict", ignored: true,
+    })).status).toBe(400);
+    expect(adapter.sideEffectCount).toBe(0);
+  });
+
+  it("rejects unsupported versions and deceptive localhost origins", async () => {
+    const version = await fetch(`${baseUrl}/v1/info`, { headers: { authorization: `Bearer ${token}`, "x-maef-api-version": "99.0.0" } });
+    expect(version.status).toBe(400);
+    expect(await version.json()).toMatchObject({ error: { code: "UNSUPPORTED_VERSION" } });
+    const origin = await fetch(`${baseUrl}/v1/info`, { headers: { authorization: `Bearer ${token}`, origin: "http://localhost:80@evil.example" } });
+    expect(origin.status).toBe(403);
+  });
+
+  it("rejects a stop for another Core identity", async () => {
+    expect((await call("POST", "/v1/stop", { store_id: "other", execution_epoch: core.executionEpoch })).status).toBe(409);
+  });
+
+  it("project status returns the persisted operation", async () => {
+    const projectId = core.registerProject({ root: workspace }).projectId;
+    const result = await core.initialize({ projectId, mode: "simple", clientRequestId: "status" });
+    expect((await call("GET", `/v1/projects/${projectId}/initializations/`)).body).toMatchObject({ operation: { operationId: result.operation.operationId } });
+  });
+});
+
 describe("control API authentication", () => {
   it("rejects a missing token", async () => {
     const response = await call("GET", "/v1/info", undefined, null as unknown as string | null);

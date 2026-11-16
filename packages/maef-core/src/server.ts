@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { Core } from "./core.js";
+import { canonicalize, Core } from "./core.js";
 import { ControlApi } from "./http.js";
 import { CoreStore } from "./store.js";
 import {
@@ -9,6 +9,7 @@ import {
   removeDiscovery,
   writeDiscovery,
   writeToken,
+  restrictPermissions,
   type DiscoveryPaths,
 } from "./runtime.js";
 import { newToken, nowIso } from "./util.js";
@@ -39,15 +40,41 @@ export async function startCore(options: StartCoreOptions): Promise<{
 }> {
   const paths = discoveryPaths(options.runDir);
   mkdirSync(paths.runDir, { recursive: true });
-  const lockPath = join(paths.runDir, "core.lock");
-  const lock = CoreInstanceLock.tryAcquire(lockPath);
+  restrictPermissions(paths.runDir);
+  const runLock = CoreInstanceLock.tryAcquire(join(paths.runDir, "discovery-lock.sqlite"));
+  if (!runLock) throw new Error("another Core owns this discovery directory");
+  let lock: CoreInstanceLock | null;
+  try {
+    mkdirSync(join(options.storeFile, ".."), { recursive: true });
+    lock = CoreInstanceLock.tryAcquire(`${canonicalize(options.storeFile)}.core-lock.sqlite`);
+  } catch (error) {
+    runLock.dispose();
+    throw error;
+  }
   if (!lock) {
+    runLock.dispose();
     throw new Error(
       `another MAEF Core already owns ${options.storeFile}; stop it first (maef core stop)`,
     );
   }
 
-  const store = new CoreStore(options.storeFile);
+  let store: CoreStore | undefined;
+  let api: ControlApi | undefined;
+  let stopped = false;
+  const stop = async () => {
+    if (stopped) return;
+    stopped = true;
+    try {
+      await api?.close();
+      store?.close();
+      removeDiscovery(paths);
+    } finally {
+      lock.dispose();
+      runLock.dispose();
+    }
+  };
+  try {
+  store = new CoreStore(options.storeFile);
   const identity = store.storeIdentity();
   const executionEpoch = `epoch_${Date.now().toString(36)}_${process.pid.toString(36)}`;
   store.startEpoch(executionEpoch, process.pid);
@@ -59,8 +86,15 @@ export async function startCore(options: StartCoreOptions): Promise<{
     ...(options.allowedRoot ? { allowedRoot: options.allowedRoot } : {}),
   });
 
+  // Recover operations left in flight by a previous (crashed) Core process.
+  core.recoverStaleOperations();
+
   const token = newToken();
-  const api = new ControlApi({ core, token });
+  api = new ControlApi({
+    core,
+    token,
+    onStop: stop,
+  });
   const address = await api.listen(options.host ?? "127.0.0.1", options.port ?? 0);
 
   writeToken(paths, token);
@@ -74,12 +108,9 @@ export async function startCore(options: StartCoreOptions): Promise<{
     schemaVersion: store.schemaVersion(),
   });
 
-  const stop = async () => {
-    await api.close();
-    store.close();
-    removeDiscovery(paths);
-    lock.dispose();
-  };
-
   return { core, api, lock, paths, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
 }

@@ -2,6 +2,8 @@ import {
   discoveryPaths,
   readDiscovery,
   readToken,
+  assertDiscoveryMatches,
+  API_VERSION,
   type DiscoveryRecord,
   type DiscoveryPaths,
 } from "@maef/core";
@@ -31,6 +33,9 @@ export function resolveCore(options?: { runDir?: string }): CoreEndpoint {
       "no running MAEF Core found; start it with `maef core start`",
       { discoveryFile: paths.discoveryFile },
     );
+  }
+  if (discovery.host !== "127.0.0.1" || !Number.isInteger(discovery.port) || discovery.port < 1 || discovery.port > 65535) {
+    throw new MaefError("BINDING_MISMATCH", "discovery endpoint is not a valid loopback Core");
   }
   const token = readToken(paths);
   if (!token) {
@@ -73,14 +78,24 @@ export class CoreClient {
   constructor(private readonly endpoint: CoreEndpoint) {}
 
   async call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+    const info = await this.request<{ storeId: string; executionEpoch: string; api_version: string }>("GET", "/v1/info");
+    assertDiscoveryMatches(this.endpoint.discovery, info);
+    if (info.api_version !== API_VERSION) throw new MaefError("UNSUPPORTED_VERSION", "Core uses an unsupported control API version");
+    if (method === "GET" && path === "/v1/info") return info as T;
+    return this.request<T>(method, path, body);
+  }
+
+  private async request<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
     const response = await fetch(`${this.endpoint.baseUrl}${path}`, {
       method,
       headers: {
         authorization: `Bearer ${this.endpoint.token}`,
         accept: "application/json",
+        "x-maef-api-version": API_VERSION,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
     });
     const text = await response.text();
     let parsed: unknown = null;

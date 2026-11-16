@@ -200,17 +200,17 @@ describe("confirmed failure", () => {
       clientRequestId: "r1",
     });
     expect(result.operation.status).toBe("partial");
-    // The retry adapter succeeds from the second call onwards.
-    const healthy = new FakeAdapter();
+    // Keep the same external runtime: the confirmed orchestrator must still exist.
+    const healthy = failing;
     const healthyCore = new Core({ store, adapter: healthy, executionEpoch: "epoch_healthy" });
-    // A different epoch may not write over the operation; that guard is tested
-    // separately. Here we assert the operation still holds the completed step.
-    await expect(
-      healthyCore.resume(result.operation.operationId),
-    ).rejects.toThrowError(/execution epoch/);
-    expect(result.operation.steps.find((step) => step.role === "orchestrator")?.status).toBe(
+    // An explicitly failed step may be taken over by a new epoch; the completed
+    // step is never repeated.
+    const resumed = await healthyCore.resume(result.operation.operationId);
+    expect(resumed.operation.status).toBe("succeeded");
+    expect(resumed.operation.steps.find((step) => step.role === "orchestrator")?.status).toBe(
       "completed",
     );
+    expect(healthy.sideEffectCount).toBe(3);
   });
 });
 

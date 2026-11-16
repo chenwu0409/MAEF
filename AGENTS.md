@@ -1,5 +1,7 @@
 # MAEF execution entry
 
+Current scoped exception (2026-11-16): the user explicitly replied “允许临时接管现有修复”, allowing this assistant to implement and test the existing B1-S1-B fixes while OpenCode model quotas are exhausted. This supersedes the assistant's no-Coding division below only for this repair slice. Preserve existing work; no GUI/B2, model dispatch, native identity fabrication, architecture/security exceptions, push, publishing, deployment or production access. See docs/handoffs/B1-S1-B-model-switch-handoff.md and the current repair report before resuming.
+
 Fixed SOP entry: SOP-AGENTS.md (Vibe SOP 0.3.7 / f70a8d66c0faa4f02762f6e6d4f734957f16aa45). Local SOP runtime: .sop/runtime/sop.py.
 
 Read docs/PROJECT_STATUS.md first, then BUILD_SOP.md and docs/source-lock.json. Current authorization covers migration and preparation document updates in F:/projects/MAEF only. Application implementation remains unauthorized. Maintain `.sop/tasks.json` as the only task ledger; `.maef` records future runs/events/handoffs, never duplicate task status.

@@ -554,7 +554,7 @@
       "id": "B1-S1",
       "title": "作为产品使用者，我在新注册的合成目标中完成简单/团队模式的首次初始化、重复、查询/恢复与双入口一致",
       "phase": 1,
-      "status": "in_progress",
+      "status": "blocked",
       "ac_ids": [
         "AC-015",
         "AC-016",
@@ -579,7 +579,7 @@
         "P1-001",
         "P1-003"
       ],
-      "owner": "OpenCode-single-agent",
+      "owner": "MAEF project owner / architecture review",
       "implementation": [
         "packages/maef-core",
         "packages/maef-adapter-opencode",
@@ -590,28 +590,28 @@
       "tests": [
         "packages/maef-core/tests",
         "packages/maef-adapter-opencode/tests",
-        "packages/maef-cli/tests",
+        "tests/integration/cli-process.test.ts",
         "tests/integration"
       ],
       "evidence": [
         ".sop/evidence/b1-s1-b/result.json"
       ],
-      "verification": "partial",
+      "verification": "blocked",
       "checklist": [
         {
-          "item": "B1-S1-A baseline + fixed SOP + environment (complete, evidence .maef/evidence/b1-s1-a-baseline-env.json)",
+          "item": "B1-S1-A baseline + fixed SOP + environment (complete)",
           "status": "completed"
         },
         {
           "item": "B1-S1-B Core/Adapter/CLI implementation slice",
+          "status": "completed"
+        },
+        {
+          "item": "B1-S1-B repairs: local regression verification; native datastore identity remains blocked",
           "status": "in_progress"
         },
         {
-          "item": "B1-S1-C thin GUI on same Core",
-          "status": "planned"
-        },
-        {
-          "item": "AC-025 double-entry consistency acceptance",
+          "item": "B1-S1-C thin GUI on same Core (AC-025)",
           "status": "planned"
         },
         {
@@ -666,7 +666,10 @@
           "unverified_items"
         ]
       },
-      "status_note": "B1-S1-B implemented: packages/maef-core (store/core/http/runtime/server), maef-adapter-opencode, maef-cli; 34 tests (22 core + 12 http) passing; real simple 1 + team 3 native sessions created and persisted; Core restart recovery and mode conflict verified on synthetic target. Remaining: GUI thin client (AC-025), independent Guardian/external re-run, quality gates config, L2/L3 progression. No done/passed claim for whole B1-S1."
+      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. OpenCode 2.3.0 public API lacks reliable persistent datastore identity: Adapter fails closed; native initialization/recovery remains blocked. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim.",
+      "defer_reason": "OpenCode 2.3.0 public API cannot attest persistent native datastore identity; native init/recovery fail closed. GUI and product Guardian are incomplete.",
+      "next_action": "Review the native identity capability gap and choose an explicitly approved design; do not invent an identity or start GUI/B2.",
+      "delivery_disposition": "backlog"
     }
   ],
   "release_history": [
