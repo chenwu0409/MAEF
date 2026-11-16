@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-16",
+  "review_source": "docs/reviews/B1-S1-B-ce34a41-review.md",
+  "reviewed_commits": ["11379ba", "ce34a41", "bffb9b6"],
+  "standards_findings": 5,
+  "spec_findings": 7,
+  "standards_top": "S1: single-instance lock is a no-op (runtime.ts:179)",
+  "spec_top": "R1: native data identity uses prohibited address-derived value (adapter index.ts:67); R2: role/directory/ownership not fully verified; R3: HTTP project ID not bound to operation; R7: restart recovery not closed",
+  "independent_rerun": {
+    "vitest": "34 passed (22 core + 12 http)",
+    "lint": "passed",
+    "guard_L2": "passed (does not replace business acceptance)",
+    "validate_kit_py": "failed (trailing comma JSON scan; needs scope fix)",
+    "build_security_audit": "not rerun by reviewer"
+  },
+  "real_evidence_gaps": [
+    "no readable raw creation/restart logs in .sop/evidence/b1-s1-b/",
+    "native data instance identity not verified",
+    "Core restart recovery only partially proven",
+    "unknown creation outcome not tested against real OpenCode"
+  ],
+  "fix_task": "docs/tasks/B1-S1-B-fix.md",
+  "status": "fix required before GUI/B2; not entering next phase"
+}
