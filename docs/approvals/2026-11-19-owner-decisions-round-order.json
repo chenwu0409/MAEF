@@ -1,0 +1,87 @@
+{
+  "scope": "owner-decisions-round-order-2026-11-19",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-19T10:20:00.000Z",
+  "answer_source": "助手用大白话列出 6 件待定夺事项（每件附建议）后，负责人 2026-11-19 的书面答复（逐字）：「好的，我知道了，按你的建议来」。**本文件由助手如实转录该答复与所引用的建议，不是助手自行批准**；负责人未因此让渡人工验收的签署与桌面插件的注册。",
+  "owner_words": "好的，我知道了，按你的建议来",
+  "accepted_items": [
+    {
+      "id": "D1",
+      "topic": "先干哪一件（顺序）",
+      "recommendation_given_to_owner": "先做「把跑轮次的东西做成正式产品」（B1-S1-T），再做成果交接机制（B1-S1-V）。理由：下一轮要拿它当尺子，不然后面每轮都在用一把可能不准的尺子。",
+      "decision": "采纳建议：顺序改为 **先 T（产品化）→ 后 V（成果交接机制）→ 再 U（批次续做）**。此前已定的 V→T→U 由负责人本条**推翻并替换**。"
+    },
+    {
+      "id": "D2",
+      "topic": "新正式代码叫什么名字、说明书文件放不放进 schemas/",
+      "recommendation_given_to_owner": "包名用 packages/maef-runner；说明书文件放进 schemas/（多一条自动检查是好事），代价是校验器的 schema 计数由 13 变 14。",
+      "decision": "采纳建议：包名定为 **`packages/maef-runner`**；spec 进 **`schemas/round-spec.schema.json`**，验证器 schema 计数 **13 → 14**（`scripts/validate-kit.py` 同步增加正例与反例）。"
+    },
+    {
+      "id": "D3",
+      "topic": "以前那十几份手抄的临时脚本怎么办",
+      "recommendation_given_to_owner": "一份都不删、不改、不重写，当历史记录留着；以后只写新包。其中几个「共用的零件文件」（安全检查、洗秘密、启停进程）将来复制进新包，原件原地留档。",
+      "decision": "采纳建议：`scripts/three-role-run-02…13/**` **保持冻结不动**（不删、不改、不重写）；门禁原语**复制**进 `packages/maef-runner/src/lib/`，原件原地留档并在文档里标注来源。"
+    },
+    {
+      "id": "D4",
+      "topic": "要不要扩角色的命令权限去做「逐字节对账」",
+      "recommendation_given_to_owner": "先别扩。扩了权限收不回来，而且可以单独开一轮专门做。",
+      "decision": "采纳建议：**本轮不扩**命令白名单、**不扩**只读清单（`plugins/maef-desktop-panel/dist/` 仍不进只读清单）；B/C/D 的产物字节级审计**单独开一轮**，届时另行申请。"
+    },
+    {
+      "id": "D5",
+      "topic": "面板上那段小字说明里还写着「编排者」，要不要改成「摩根」",
+      "recommendation_given_to_owner": "改。不然后面验收时容易为这个吵一次，改起来也就几分钟的事。",
+      "decision": "采纳建议：**改**。`plugins/maef-desktop-panel/src/panel-view.ts` 的 `PANEL_LEGEND_LINES`（319-323 行附近）的「编排者」字样改为「摩根」，纳入**下一轮**的实现写面（**由编码执行者实施，助手不改产品代码**）；同时该文件的相关测试期望须同步。"
+    },
+    {
+      "id": "D6",
+      "topic": "只有负责人本人能做的那件事（桌面版亲眼看面板）",
+      "recommendation_given_to_owner": "请负责人在自己的桌面版 OpenCode 里打开面板，亲眼确认三个角色带头像、名字正确、八个区域、暂停区为空；助手不代签、不代观察。",
+      "decision": "负责人**未**在本条答复中承诺已做，也**未**授权助手代做。该项**保持未完成**，仍是 `B1-S1-S` 的唯一硬阻塞。"
+    }
+  ],
+  "authorizes": {
+    "order_changed_to": [
+      "B1-S1-T",
+      "B1-S1-V",
+      "B1-S1-U"
+    ],
+    "implementation_scope_of_B1_S1_T": [
+      "packages/maef-runner/**（新包：产品化的轮次运行器与共享门禁库）",
+      "packages/maef-cli/**（新增 `maef work-loop plan|run|resume`，闭合 GAP-11-2）",
+      "schemas/round-spec.schema.json（新：run spec 的结构契约；验证器 schema 计数 13 → 14）",
+      "scripts/validate-kit.py（新增 schema 的正例与反例）",
+      "docs/**（设计、批准、复核与账本材料）",
+      "build/three-role-live/run-14/**（下一轮的轮次材料与证据）"
+    ],
+    "next_round_writable_additions": [
+      "plugins/maef-desktop-panel/src/panel-view.ts（D5：图例「编排者」→「摩根」）"
+    ],
+    "still_forbidden": [
+      "packages/maef-gui/src/render-progress.ts",
+      "packages/maef-orchestrator/**（本轮除外；若需触碰须单独绑定批准）",
+      "plugins/maef-desktop-panel/src/{core-access.ts,main.ts,node-fs.ts}",
+      "plugins/maef-desktop-panel/{vite.config.ts,tsconfig.json}",
+      "scripts/three-role-run-02…13/**（D3：冻结不动）",
+      "~/.maef/panel-scope.json",
+      "Git 写入（commit/push/stash/reset/checkout）、发布、部署、生产访问",
+      "桌面插件注册",
+      "代替负责人签署人工验收",
+      "读取 MINIMAX_API_KEY_GO 之外的凭据"
+    ]
+  },
+  "constraints_unchanged": "固定约束不变：每轮换新标识、新端口、新尝试账本、新批准记录；风险例外每轮重新绑定；失败即停并保留现场，不重跑、不扩权；不升级依赖、不改锁文件（R-FIX-04 依赖例外由每轮记录承担）；不做 Git 写操作、不发布、不部署、不访问生产；不注册桌面插件；不写 `~/.maef/panel-scope.json`；不代替负责人签署人工验收；凭据只走 `MINIMAX_API_KEY_GO`。**超出上述固定约束的任何事情，助手仍须停下并回问负责人**。",
+  "not_authorized_by_this_record": [
+    "本记录批准的是**顺序与实现范围**，不是某一轮的开跑：run-14 的实现轮次仍须走「准备材料 → 绑定摘要 → 轮次批准记录 → 真实运行」的既有流程，并取得该轮自己的批准记录。",
+    "本记录**没有**批准任何一轮已经开跑。",
+    "本记录**没有**免除控制机制类产物的**人工验收**：按低风险五条规则第一条（「不改 MAEF 控制机制」），宿主侧运行器、门禁与协议属控制机制，永远**不判定为低风险**，每次都必须由负责人人工验收并签署（自举写面规则 R4）。",
+    "本记录**没有**批准 MAEF 自举产物在**被它写的那一轮**生效（R2）。",
+    "D6 仍未完成：负责人尚未做桌面版目视确认，助手不得代做。"
+  ],
+  "standing_authorization": "常设授权（2026-11-19，负责人书面）：此后各轮的实现类工作，助手在固定约束内直接推进并执行，不再逐轮回问负责人；轮次内的派单、返工与收口由编排者 Morgan 定夺。超出固定约束的任何事情，助手仍须停下并回问负责人。",
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "self_signed": false
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.3.0",
+  "run_id": "probe-example-01",
+  "stage_id": "stage-probe-example-01",
+  "instance": {
+    "executable": "opencode",
+    "version": "2.3.0",
+    "run_root": "build/native-message-probe/probe-example-01",
+    "data_home": "build/native-message-probe/probe-example-01/data",
+    "config_dir": "build/native-message-probe/probe-example-01/config",
+    "port": 51999
+  },
+  "session": {
+    "directory": "build/native-message-probe/probe-example-01/workspace",
+    "title": "maef native message probe",
+    "session_id": "ses_maefprobe00000001"
+  },
+  "provider": {
+    "provider_id": "<provider>",
+    "model_id": "<model>"
+  },
+  "prompts": [
+    {
+      "message_key": "msg_maef_probe_example_01",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_1 and nothing else. Do not read files, do not run commands, do not call any tool."
+    },
+    {
+      "message_key": "msg_maef_probe_example_02",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_2 and nothing else. Do not read files, do not run commands, do not call any tool."
+    }
+  ],
+  "permissions": {
+    "ruleset": [
+      {
+        "action": "*",
+        "resource": "*",
+        "effect": "deny"
+      }
+    ]
+  },
+  "budget": {
+    "sessions": 1,
+    "prompts": 2,
+    "wall_clock_ms": 600000
+  },
+  "network": {
+    "base_url": "http://127.0.0.1:51999"
+  },
+  "approval": {
+    "status": "pending",
+    "approved_by": "",
+    "scope": "",
+    "approved_at": "",
+    "expires_at": "",
+    "stage_id": "stage-probe-example-01",
+    "limits": {
+      "sessions": 1,
+      "prompts": 2,
+      "wall_clock_ms": 600000
+    },
+    "target": {
+      "base_url": "http://127.0.0.1:51999",
+      "project_root": "<absolute project root>"
+    },
+    "digest": "2afac9d7b161d95518437ba4ec93cab12169ce2e3e91a4f860b34a0e7f214289"
+  }
+}

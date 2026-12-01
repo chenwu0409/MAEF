@@ -1,0 +1,60 @@
+{
+  "package_digest": "20680cb3c960318548fa92e638e9b668329c63699a97b8fa57132192a7d769b0",
+  "files": [
+    {
+      "sha256": "6caf99601c80de71b00ccd3de59f8a294f840f713ef36020b9c2053a06710b04",
+      "path": "packages/maef-adapter-opencode/src/instruction-sources.ts"
+    },
+    {
+      "sha256": "726c0d3312b50bc20c9c344e7a75dc49e29ae58bec1a17a3d25f624cfb09e620",
+      "path": "packages/maef-adapter-opencode/src/team-gateway.ts"
+    },
+    {
+      "sha256": "2a2b28fe9a4ceab78805f5e104e128ca3adce21c105acc690c83dd1983b5f20a",
+      "path": "packages/maef-cli/src/work-loop-commands.ts"
+    },
+    {
+      "sha256": "6016cbfa06dbdf620aa5f6f90df8540a13c628f4a3f9433176a8877c7fd8c711",
+      "path": "scripts/three-role-run-02/run-02.mjs"
+    },
+    {
+      "sha256": "37f98f610d51bc08aed514203f4cdacbba6973489dc63909d6cb458c9c729f63",
+      "path": "scripts/three-role-run-02/lib/contract.mjs"
+    },
+    {
+      "sha256": "9c9d35367285b18477a0fa855e82aab420aa80691c9d3f83b3ead915f6436ae0",
+      "path": "scripts/three-role-run-02/lib/env.mjs"
+    },
+    {
+      "sha256": "8c30ddc09246709fb0e4bf06480f1cfeb0553d97e58cc8458b1dcf071e294dfe",
+      "path": "scripts/three-role-run-02/lib/lifecycle.mjs"
+    },
+    {
+      "sha256": "89eda8fd99c30951790c8e04aa1494eae3ee72a3bfacfa6e551ba792143df3fb",
+      "path": "scripts/three-role-run-02/lib/readiness.mjs"
+    },
+    {
+      "sha256": "97a4bdd3115603993e4fe3a68339ede3e526b00d2cf022ea4e7ad4ad68518ed8",
+      "path": "scripts/three-role-run-02/lib/redact.mjs"
+    },
+    {
+      "sha256": "749e097b50bef941fc8bcba57fd87f99ec7f6ebb961d78c8ca0de21909b371a8",
+      "path": "scripts/three-role-run-02/lib/workspace.mjs"
+    },
+    {
+      "sha256": "1b7a4e878c7a51a83cc0f33c2f7f078a0aa4dcd3338d7da039c565e77e56c63f",
+      "path": "scripts/three-role-run-02/lib/run-02-runner.mjs"
+    },
+    {
+      "sha256": "2d2cfebcb38bebdd7999ff85dfb7c3b4abda92e069e58263e97a0d6f47f1377f",
+      "path": "tests/three-role-run-02/run-02-residual-fix.test.ts"
+    },
+    {
+      "sha256": "a70a68a17848b81260a3d8ebde1b59b1f4ed1ebe639346d84dc77c29d1e89e5b",
+      "path": "tests/three-role-run-02/run-02-runner.test.ts"
+    }
+  ],
+  "head": "6358b93",
+  "run_id": "run-02r1",
+  "date": "2026-11-18"
+}

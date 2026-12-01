@@ -1,0 +1,98 @@
+{
+  "scope": "run-03",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-18T13:45:33.799Z",
+  "expires_at": "2026-11-19T13:45:33.799Z",
+  "answer_source": "负责人在当前对话中对 run-03 合并批准请求的明确书面答复（两个问题均选择批准项）；本文件由助手如实转录，不是助手自行批准。",
+  "owner_decision": "批准按本次合并请求执行一轮 run-03：4 个文件、4 条命令、模型 minimax-cn-coding-plan-go/MiniMax-M2.7-highspeed、预算 9 次派发、墙钟 30 分钟、单请求超时 3 分钟、网络不开放；接受 R-FIX-01 与 R-FIX-08，并单独接受依赖例外 R-FIX-04（既有依赖审计红项只单独报告，不改安全门禁）。同时批准运行期间临时持有仓库根 AGENTS.md（MAEF 指令源检查对含 AGENTS.md 的项目目录一律拒绝，本次实证问题码 IS-12），运行结束按摘要校验后原样放回。不新增付费，失败即停并保留现场。",
+  "package_digest": "205d161bf7d27fe9c26b8c3d20e1dbfa6fc2d44e95234af3fcdca4833fe564dc",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "budget": 9,
+    "wall_clock_ms": 1800000,
+    "request_timeout_ms": 180000,
+    "deny_all": false,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "hold_instruction_file": true,
+    "host": "127.0.0.1",
+    "instance_port": 52051,
+    "core_port": 52151,
+    "approved_temp_root": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-03",
+    "project_dir": "f:\\projects\\maef",
+    "instance_data_dir": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-03\\instance-data",
+    "provider_config_path": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-03\\instance-data\\config\\opencode\\opencode.json",
+    "native_binary": "c:\\users\\陈武\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "files": [
+      "packages/maef-gui/src/view-model.ts",
+      "packages/maef-gui/src/render.ts",
+      "packages/maef-gui/tests/view-model.test.ts",
+      "tests/integration/gui-parity.test.ts"
+    ],
+    "commands": [
+      "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+      "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+      "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+      "pnpm exec tsc -b tsconfig.build.json"
+    ],
+    "roles": {
+      "orchestrator": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [],
+        "commands": [],
+        "network": []
+      },
+      "builder": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "commands": [
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+          "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+          "pnpm exec tsc -b tsconfig.build.json"
+        ],
+        "network": []
+      },
+      "guardian": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [],
+        "commands": [
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+          "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+          "pnpm exec tsc -b tsconfig.build.json"
+        ],
+        "network": []
+      }
+    },
+    "accepted_dependency_exception": "R-FIX-04"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04"
+}

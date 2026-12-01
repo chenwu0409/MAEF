@@ -1,0 +1,391 @@
+/**
+ * 一轮 MAEF 的三个命令：plan、run、resume。
+ *
+ * 这一层只做接线：它把命令行的参数交给运行器，把运行器的答案变成
+ * 负责人能读的东西，并且把运行器的退出码原样带走。
+ *
+ * 退出码不是这里发明的：0 是成功，1 是没有完成，3 是拒绝，2 是命令行
+ * 本身用错了。拒绝的语义属于运行器，这一层不改写它——`resume` 没有
+ * 原话就是被拒绝（退出码 3），这一层不把它变成用法错误。
+ *
+ * 运行器是用**相对路径**引的构建产物：
+ *
+ * ```ts
+ * import { planRound, runRound, resumeRound } from "../../maef-runner/dist/index.js";
+ * ```
+ *
+ * 同一个说明符，编译时解析到 `packages/maef-runner/dist/index.d.ts`，
+ * 运行时解析到 `packages/maef-runner/dist/index.js`：`src/` 与 `dist/`
+ * 在 `packages/` 下面是同一层，相对路径在两处都指到同一个包。
+ * 这里**不用** `@maef/runner` 这种裸包名：它不是工作区的依赖，
+ * 运行期解析不到，而且改它要动依赖与锁文件。
+ */
+
+import {
+  planRound,
+  resumeRound,
+  runRound,
+  RUNNER_EXIT,
+  checkManagedRound,
+  readRoundSpec,
+  resolveRoundPaths,
+  writeRoundClosure,
+  type RoundClosure,
+  type CapturedFailure,
+  type PlanResult,
+  type RunOutcome,
+  type RuntimeViolation,
+  type StepRecord,
+} from "../../maef-runner/dist/index.js";
+import { guardianConfigProblemsOf } from "./guardian-config-problems.js";
+import { instructionConfigProblemsOf } from "./instruction-config-problems.js";
+
+/** 命令行用错了的退出码：它不是拒绝，也不是没有完成。 */
+export const ROUND_USAGE_EXIT = 2;
+
+/** 这三个命令的用法。 */
+export const ROUND_COMMAND_USAGE = `maef work-loop prepare --spec <draft-file> --request <raw-request-file>
+maef work-loop plan   --spec <prepared-file> --approval <file>
+maef work-loop run    --spec <file> --approval <file>
+maef work-loop resume --spec <file> --approval <file> --note "<the words of the owner>" [--budget-grant <file>] [--release <dispatch-id>]
+
+prepare freezes the original request plus the managed workflow before approval.
+plan   checks the round without any side effect: it starts no process,
+       opens no port, reads no credential and writes no file.
+run    runs one attempt of the round.
+resume is the entrance of the decision of the owner: it hands the words
+       back to the same run, with the same ledger, without spending the
+       one attempt of the round a second time.
+       --budget-grant names the grant of the owner for this round: it may
+       give the round more dispatches, more time or more room for its
+       messages. The grant travels outside the frozen materials, because
+       the digest of the materials is bound to the ledger of the attempt.
+       --release names the dispatch whose unknown effect the owner
+       accepts. The host never settles an unknown dispatch on its own.`;
+
+export { RUNNER_EXIT };
+
+/** 一个命令的结果：退出码与要写出去的答案。 */
+export interface RoundCommandResult<TAnswer> {
+  /** 退出码：0 成功，1 没有完成，3 拒绝，2 命令行用错了。 */
+  readonly exitCode: number;
+  /** 答案：它被写成 JSON 写到标准输出上。 */
+  readonly answer: TAnswer;
+}
+
+/** plan 的答案。 */
+export interface PlanCommandAnswer {
+  readonly command: "plan";
+  readonly ok: boolean;
+  readonly run_id: string | null;
+  readonly package_digest: string | null;
+  readonly problems: readonly string[];
+  readonly missing_materials: readonly string[];
+  readonly task_input_chars: number | null;
+  readonly attempt_ledger: string | null;
+  readonly attempt_reserved: boolean | null;
+  readonly evidence_dir: string | null;
+  readonly instance_port: number | null;
+  readonly core_port: number | null;
+  readonly temp_root: string | null;
+  readonly approval: Record<string, unknown> | null;
+  readonly steps: readonly string[];
+}
+
+/** run 与 resume 的答案。 */
+export interface RunCommandAnswer {
+  readonly command: "run" | "resume";
+  readonly ok: boolean;
+  readonly refused: boolean;
+  readonly reason: string | null;
+  readonly code: string | null;
+  readonly mode: "run" | "resume";
+  readonly run_id: string | null;
+  readonly package_digest: string | null;
+  readonly steps: readonly StepRecord[];
+  readonly evidence_file: string | null;
+  readonly dumps: readonly string[];
+  readonly failures: readonly CapturedFailure[];
+  readonly violations: readonly RuntimeViolation[];
+  readonly closure?: RoundClosure;
+}
+
+/** 命令行用错了时候的答案。 */
+export interface UsageCommandAnswer {
+  readonly command: string;
+  readonly ok: false;
+  readonly error: string;
+}
+
+/** 三个命令的命令行。 */
+export interface RoundCommandLine {
+  /** 说明书文件的路径。 */
+  readonly specFile: string | null;
+  /** 批准记录文件的路径。 */
+  readonly approvalFile: string | null;
+  /** 负责人的原话；没有原话是 null。 */
+  readonly note: string | null;
+  /**
+   * 负责人授权文件的路径；没有授权是 null。
+   *
+   * 授权在冻结材料之外：材料的摘要绑定着尝试账本，授权放进材料里
+   * 就会让 resume 的账本对不上。
+   */
+  readonly budgetGrantFile: string | null;
+  /**
+   * 负责人决定要释放的派工 id；没有这个决定是 null。
+   *
+   * 未知副作用只能由人决定：宿主不得自己替人接受一次派工的后果。
+   */
+  readonly releaseDispatchId: string | null;
+}
+
+/**
+ * 读一个选项的值。
+ *
+ * CLI 的通用解析分不清「选项后面跟着值」和「选项自己站着」：两种
+ * 情况都是字符串 `true`。这三个命令必须分得清，因为没有值的选项是
+ * 用法错误，不是路径。
+ *
+ * 值以 `--` 开头时不算值：一个值不是一个选项。
+ */
+export function optionValueOf(argv: readonly string[], name: string): string | null {
+  const flag = `--${name}`;
+  for (let index = 0; index < argv.length; index += 1) {
+    const token = argv[index]!;
+    if (token === flag) {
+      const next = argv[index + 1];
+      if (next === undefined || next.startsWith("--")) return null;
+      return next;
+    }
+    if (token.startsWith(`${flag}=`)) {
+      const value = token.slice(flag.length + 1);
+      return value === "" ? null : value;
+    }
+  }
+  return null;
+}
+
+/** 读三个命令的命令行。 */
+export function readRoundCommandLine(argv: readonly string[]): RoundCommandLine {
+  return {
+    specFile: optionValueOf(argv, "spec"),
+    approvalFile: optionValueOf(argv, "approval"),
+    note: optionValueOf(argv, "note"),
+    budgetGrantFile: optionValueOf(argv, "budget-grant"),
+    releaseDispatchId: optionValueOf(argv, "release"),
+  };
+}
+
+/**
+ * 检查三个命令的命令行。
+ *
+ * 缺 `--spec` 或缺 `--approval` 是用法错误（退出码 2）：命令还没有
+ * 资格去问运行器一个问题。
+ *
+ * 缺 `--note` **不是**用法错误：`resume` 没有原话就是被拒绝（退出码
+ * 3），那是运行器的语义，不是命令行的语义，这一层不改写它。
+ */
+export function checkRoundCommandLine(
+  command: "plan" | "run" | "resume",
+  line: RoundCommandLine,
+): RoundCommandResult<UsageCommandAnswer> | null {
+  const missing: string[] = [];
+  if (line.specFile === null) missing.push("--spec");
+  if (line.approvalFile === null) missing.push("--approval");
+  if (missing.length === 0) return null;
+  return {
+    exitCode: ROUND_USAGE_EXIT,
+    answer: {
+      command,
+      ok: false,
+      error: `maef work-loop ${command}: ${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} required`,
+    },
+  };
+}
+
+/**
+ * 配置文件的位置：规格书里的那份，不是手写的。
+ *
+ * 读不到规格书时给一个空串：那一刻plan 已经有自己的问题了，配置这一层
+ * 不再重复。
+ */
+function roundConfigFileOf(specFile: string): string {
+  try {
+    return resolveRoundPaths(readRoundSpec(specFile)).configFile;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * plan 命令：无副作用的核对。
+ *
+ * 它不启动进程、不开端口、不读凭据、不写文件。它只把运行器的答案
+ * 变成负责人能读的东西，并把退出码带走：没有问题是 0，有问题是 3。
+ */
+export function planRoundCommand({
+  specFile,
+  approvalFile,
+}: {
+  specFile: string;
+  approvalFile: string;
+}): RoundCommandResult<PlanCommandAnswer> {
+  const plan: PlanResult = planRound({ specFile, approvalFile });
+  if (!checkManagedRound(specFile)) {
+    plan.ok = false;
+    plan.problems.push("managed task missing or inconsistent; use work-loop prepare before approval (MAEFRUN-WORKFLOW-001)");
+  }
+  // The write surface of the reviewer is judged in the plan as well: the
+  // plan answers "can this round start", and a configuration that the start
+  // refuses has to be refused here, before an attempt of the round is spent.
+  // The check reads files only.
+  plan.steps.push(
+    "check the write surface of the reviewer and the approved verification commands of the configuration",
+  );
+  const configProblems = guardianConfigProblemsOf(roundConfigFileOf(specFile));
+  if (configProblems.length > 0) {
+    plan.ok = false;
+    plan.problems.push(...configProblems);
+  }
+  // The instruction sources of the round are judged in the plan as
+  // well: a run that the start refuses because of the instruction file
+  // of the runtime has to be refused here, before an attempt of the
+  // round is spent. The check reads files only.
+  plan.steps.push(
+    "check the instruction sources of the round and the instruction file of the project",
+  );
+  const instructionProblems = instructionConfigProblemsOf(specFile);
+  if (instructionProblems.length > 0) {
+    plan.ok = false;
+    plan.problems.push(...instructionProblems);
+  }
+  return {
+    exitCode: plan.ok ? RUNNER_EXIT.ok : RUNNER_EXIT.refused,
+    answer: {
+      command: "plan",
+      ok: plan.ok,
+      run_id: plan.run_id,
+      package_digest: plan.package_digest,
+      problems: [...plan.problems],
+      missing_materials: [...plan.missing_materials],
+      task_input_chars: plan.task_input_chars,
+      attempt_ledger: plan.attempt_ledger,
+      attempt_reserved: plan.attempt_reserved,
+      evidence_dir: plan.evidence_dir,
+      instance_port: plan.instance_port,
+      core_port: plan.core_port,
+      temp_root: plan.temp_root,
+      approval: plan.approval,
+      steps: [...plan.steps],
+    },
+  };
+}
+
+/**
+ * run 命令：一次尝试。
+ *
+ * 退出码是运行器的退出码，一个字都不改：成功是 0，没有完成是 1，
+ * 拒绝是 3。
+ */
+export async function runRoundCommand({
+  specFile,
+  approvalFile,
+  env = {},
+}: {
+  specFile: string;
+  approvalFile: string;
+  env?: Record<string, string | undefined>;
+}): Promise<RoundCommandResult<RunCommandAnswer>> {
+  if (!checkManagedRound(specFile)) {
+    return {
+      exitCode: RUNNER_EXIT.refused,
+      answer: {
+        command: "run", ok: false, refused: true,
+        reason: "managed task missing or inconsistent; use work-loop prepare before approval",
+        code: "MAEFRUN-WORKFLOW-001", mode: "run", run_id: null, package_digest: null,
+        steps: [], evidence_file: null, dumps: [], failures: [], violations: [],
+      },
+    };
+  }
+  const outcome = await runRound({ specFile, approvalFile, env });
+  return roundAnswerWithClosure(outcome, specFile);
+}
+
+/**
+ * resume 命令：负责人的决定入口。
+ *
+ * 没有原话时，运行器自己拒绝（`MAEFRUN-RSM-001`，退出码 3）。这一层
+ * 不把它变成别的行为。
+ */
+export async function resumeRoundCommand({
+  specFile,
+  approvalFile,
+  note = "",
+  env = {},
+  budgetGrantFile = null,
+  releaseDispatchId = null,
+}: {
+  specFile: string;
+  approvalFile: string;
+  note?: string;
+  env?: Record<string, string | undefined>;
+  /**
+   * 负责人授权文件的路径。
+   *
+   * 授权在冻结材料之外：它给这一轮加分派、加时间或加消息额度，而
+   * 材料的摘要绑定着尝试账本，放进材料会让 resume 的账本对不上。
+   */
+  budgetGrantFile?: string | null;
+  /**
+   * 负责人决定要释放的派工 id。
+   *
+   * 未知副作用只能由人决定，宿主不替人接受。
+   */
+  releaseDispatchId?: string | null;
+}): Promise<RoundCommandResult<RunCommandAnswer>> {
+  const outcome = await resumeRound({
+    specFile,
+    approvalFile,
+    note,
+    env,
+    budgetGrantFile,
+    releaseDispatchId,
+  });
+  return roundAnswerWithClosure(outcome, specFile);
+}
+
+function roundAnswerWithClosure(outcome: RunOutcome, specFile: string): RoundCommandResult<RunCommandAnswer> {
+  const answer = answerOfOutcome(outcome);
+  // A pre-start refusal must not create a closure file or hide the refusal reason.
+  if (outcome.refused || outcome.file === null) return { exitCode: outcome.exitCode, answer };
+  const closure = writeRoundClosure(specFile, outcome.package_digest);
+  return {
+    exitCode: outcome.exitCode === 0 && (!closure.report.ok || closure.problem !== null) ? 1 : outcome.exitCode,
+    answer: { ...answer, ok: answer.ok && closure.report.ok && closure.problem === null, closure },
+  };
+}
+
+/**
+ * 把运行器的答案变成可以写出去的答案。
+ *
+ * 证据的正文不写在这里：它已经在证据文件里，写出来只会把一份文件
+ * 复制到终端上。凭据从来不在答案里：运行器已经把它洗掉了。
+ */
+function answerOfOutcome(outcome: RunOutcome): RunCommandAnswer {
+  return {
+    command: outcome.mode,
+    ok: outcome.ok,
+    refused: outcome.refused,
+    reason: outcome.reason,
+    code: outcome.code,
+    mode: outcome.mode,
+    run_id: outcome.run_id,
+    package_digest: outcome.package_digest,
+    steps: [...outcome.steps],
+    evidence_file: outcome.file,
+    dumps: [...outcome.dumps],
+    failures: [...outcome.failures],
+    violations: [...outcome.violations],
+  };
+}

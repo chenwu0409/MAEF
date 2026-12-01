@@ -2,8 +2,10 @@
  * The renderer of the MAEF team status.
  *
  * The CLI (`maef status --format text`) and the GUI panel use this renderer,
- * so the two surfaces cannot drift apart: both show the same lines from the
- * same read model.
+ * so identical inputs produce identical lines. The two surfaces read the
+ * facts through different paths (the CLI through its control client, the
+ * desktop panel through the main-process bridge), so this is a guarantee
+ * about the rendering, not about the data.
  */
 
 import type { RoleView, TeamStatusView } from "./view-model.js";
@@ -32,6 +34,9 @@ export function renderStatusView(view: TeamStatusView): string {
   lines.push(`mode: ${view.mode}`);
   lines.push(`state: ${view.state}`);
   lines.push(`operation: ${view.operationId ?? "unknown"} (${view.operationStatus ?? "unknown"})`);
+  if (view.bindingStatus !== null) {
+    lines.push(`binding: ${view.bindingStatus}`);
+  }
   lines.push(`recovered: ${view.recovered ? "yes" : "no"}`);
   lines.push(`core: ${view.core ? `${view.core.storeId} epoch ${view.core.executionEpoch}` : "unknown"}`);
   if (view.roles.length > 0) {

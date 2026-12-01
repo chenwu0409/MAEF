@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "run_id": "run-14-b1s1t",
+  "project_dir": "F:/projects/MAEF",
+  "install_root": "F:/projects/MAEF",
+  "runtime_root": "C:/Users/Public/MAEF",
+  "project_ref": "meetus",
+  "instance_port": 52290,
+  "core_port": 52390,
+  "provider": {
+    "id": "minimax-cn-coding-plan-go",
+    "model": "MiniMax-M2.7-highspeed",
+    "credential_env": "MINIMAX_API_KEY_GO",
+    "config_path": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/instance-config/opencode.json",
+    "native_binary": {
+      "path": "C:/Users/Public/maef/opencode.exe",
+      "sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917"
+    }
+  },
+  "limits": {
+    "budget": 9,
+    "wall_clock_ms": 900000,
+    "request_timeout_ms": 60000
+  },
+  "materials": {
+    "config": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/config/work-loop.config.json",
+    "instance_config": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/instance-config/opencode.json",
+    "task_input": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/tasks/owner-request.md",
+    "plan": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/plan/run-14-b1s1t-execution-plan.md"
+  },
+  "roles": {
+    "orchestrator": {
+      "read": ["F:/projects/MAEF/docs", "F:/projects/MAEF/.sop/docs"],
+      "write": ["C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/evidence"],
+      "commands": ["git status --short", "git diff --stat"],
+      "network": []
+    },
+    "builder": {
+      "read": ["F:/projects/MAEF/docs", "F:/projects/MAEF/packages"],
+      "write": ["C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/evidence"],
+      "commands": ["pnpm run typecheck", "pnpm run test"],
+      "network": []
+    },
+    "guardian": {
+      "read": ["F:/projects/MAEF/docs", "F:/projects/MAEF/packages"],
+      "write": ["C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/evidence"],
+      "commands": ["pnpm run typecheck", "pnpm run test"],
+      "network": []
+    }
+  },
+  "evidence_dir": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/evidence",
+  "temp_root": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t",
+  "instance_data_dir": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/instance",
+  "attempt_ledger": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/run/attempt-ledger/run-14-b1s1t-attempt.json",
+  "instruction_file": {
+    "path": "F:/projects/MAEF/AGENTS.md",
+    "sha256": "51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9"
+  },
+  "hold_instruction_file": {
+    "path": "C:/Users/Public/MAEF/projects/meetus/runs/run-14-b1s1t/materials/held-instruction-file/AGENTS.md"
+  },
+  "accepted_risks": ["R-FIX-01", "R-FIX-08"],
+  "accepted_dependency_exception": "R-FIX-04"
+}

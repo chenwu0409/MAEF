@@ -1,0 +1,66 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-AF",
+  "requirement_id": "F-27",
+  "run_scope": "run-51",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-22",
+  "self_signed": false,
+  "answer_source": "负责人在当前对话中的明确书面答复（原话：「签署 F-27 人工验收通过」）。该答复是对 `docs/acceptance/2026-11-22-F-27-acceptance-request.md` 里「需要您做的唯一决定」的正面回答。本文件由助手如实转录并绑定实际范围与证据摘要，不是助手自行批准，也不是助手自签验收人：验收人仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复「签署 F-27 人工验收通过」⇒ F-27「复核发现缺陷时，应在本轮内返工」这一项的人工验收**通过**。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "run-51 的真实运行事实：退出码 0、run state = completed、pauses = 0、预算消耗 5/16、派发 12 次（完成 9、补正被拒 3）、意图 5 份、报告 4 份",
+      "复核者 Claire 第一阶段结论为 defect_found（真实缺陷：整卡口径要求的复算脚本未交），编排者 Morgan **在同一轮内**派发返工（rework.dispatched = 1，指针确实指向那份缺陷报告）",
+      "返工后构建者交出新的成果（第 2 份构建者报告），复核者第 2 次复核通过（approved），轮次正常收尾（不是 pause）",
+      "卫生：三个角色越界写入 0 次；无删除、无改代码库、无 Git 提交；AGENTS.md 轮末逐字复原；现有测试文件哈希前后完全相同，宿主另独立跑该文件 32 项全过",
+      "本轮未改任何实现代码（功能在前一轮 run-49 落地），本轮只验证它在真实运行里按负责人要求的方式工作"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点",
+      "**不构成**对 R-FIX-116（事件记录事务边界，真实崩溃复现前不得称已闭合）、R-FIX-109（类型检查门禁漏掉测试目录）、R-FIX-107（模型套餐额度，R-FIX-107 未解决，每次开跑前仍须探额度）的闭合或例外签发",
+      "**不覆盖**框架缺少「核对覆盖面」与「记录写入被拒路径」两项能力这一已知缺口（归属别的需求，不算缺陷）",
+      "**不覆盖**「角色自定名脚本在轮内不可执行」这一设计上的已知限制（命令白名单开跑前固定）",
+      "**不构成** release 复核、不构成发布／部署／生产访问授权、不扩大 release 范围、不解除任何既有禁制"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-116（返工派发事件的记录落在别的事务之外，极少数情况下崩溃会丢失）——本轮未崩溃、未复现，**仍未闭合**",
+    "R-FIX-109（类型检查门禁不覆盖测试目录）——**仍未闭合**，本轮不新增测试，无实际影响",
+    "R-FIX-107（模型套餐额度）——**仍未闭合**；每次开跑前仍须探额度，一旦触顶如实写明并停止本组，作为需负责人决定的资源问题上交",
+    "F-19 依赖项（L3 缺口）——**不判为缺陷**，归属未变"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-22-run-51-result.md",
+      "sha256": "0865a4f6b0b35c8b8f2cde04204b4c60201758640c881b69078aa51490fd4653"
+    },
+    {
+      "path": "build/three-role-live/run-51/run/work-loop.db",
+      "sha256": "d1d3315bbef6219fe51985328c7e548ba3988a50bc7c0767ac329ba406adcca6"
+    },
+    {
+      "path": "docs/plans/2026-11-22-run-51-contract.md",
+      "sha256": "a06716ee1ff29286ba337d8cbe65be355b6ef6d9928312a096f32d18ea872f18"
+    },
+    {
+      "path": "docs/approvals/2026-11-22-run-51-owner-approval.json",
+      "sha256": "4dc2740fcd436552eecd7e70844fd680bd381abed2028b56430afe63990c94fc"
+    },
+    {
+      "path": "docs/acceptance/2026-11-22-F-27-acceptance-request.md",
+      "sha256": "059d573e9e622eca844ab9a2ce16698c94d929de0984e0b9baf0b0ca26703f90"
+    },
+    {
+      "path": "build/three-role-live/run-51/evidence/run-51-execution-2026-11-22T00-32-29-561Z.json",
+      "sha256": "e6ab07a1eecfdaf2f97c0d66ebd8c62c84d2d27452f93511fb10dac9b7661e02"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未做 Git 写入、未发布、未部署、未生产访问",
+    "未因本次验收而关闭 F-30（run-52/run-53）组或任何其它需求条目"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

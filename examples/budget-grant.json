@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1.0",
+  "id": "synthetic_example_only",
+  "run_id": "run_example_not_live",
+  "approved_by": "SYNTHETIC_EXAMPLE_NOT_AUTHORIZATION",
+  "source": "EXAMPLE_ONLY_NOT_A_REAL_APPROVAL",
+  "note": "Template only; do not consume as owner approval",
+  "expires_at": "2050-01-01T00:00:00.000Z",
+  "expected_deadline": "2050-01-01T00:00:00.000Z",
+  "expected_total": 5,
+  "additional_dispatches": 4,
+  "extend_ms": 0
+}

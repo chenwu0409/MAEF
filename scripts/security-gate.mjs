@@ -1,7 +1,28 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+
+/**
+ * The file that names the findings the owner has accepted.
+ *
+ * The gate cannot tell a real credential from a value that only looks like
+ * one. A finding that is known to be harmless is therefore written down
+ * with the day it stops being accepted: the exception expires and the gate
+ * turns red again until the owner looks at it once more.
+ */
+export const BASELINE_FILE = "security-baseline.json";
+
+/**
+ * A value that is a reference and not a literal.
+ *
+ * `{env:NAME}` is the way a configuration names the environment variable
+ * that holds a credential: the literal in the file is the name, never the
+ * credential. A placeholder in angle brackets, a redacted value and a
+ * shell substitution are the same kind of thing.
+ */
+const PLACEHOLDER = /^(?:\[REDACTED\]|<[^>]+>|\$\{[^}]+\}|\{env:[^}]+\})$/;
 
 export function auditVerdict(output) {
   let report;
@@ -13,19 +34,75 @@ export function auditVerdict(output) {
   return counts.high + counts.critical > 0 ? "blocked" : "passed";
 }
 
-export function secretLines(text, fixture = false) {
+export function secretFindings(text, fixture = false) {
   const found = [];
   const assignment = /["']?(?:password|api[_-]?key|secret|token)["']?\s*[:=]\s*["']([^"'\r\n]{12,})["']/gi;
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     for (const match of line.matchAll(assignment)) {
       const value = match[1];
-      if (/^(?:\[REDACTED\]|<[^>]+>|\$\{[^}]+\})$/.test(value)) continue;
+      if (PLACEHOLDER.test(value)) continue;
       if (fixture && /^(?:test-|fake-|integration-|synthetic-)/.test(value)) continue;
-      found.push(index + 1);
+      found.push({ line: index + 1, value });
     }
-    if (/\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b/.test(line)) found.push(index + 1);
+    if (/\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b/.test(line)) found.push({ line: index + 1, value: line.trim() });
   }
-  return [...new Set(found)];
+  return found;
+}
+
+export function secretLines(text, fixture = false) {
+  return [...new Set(secretFindings(text, fixture).map((finding) => finding.line))];
+}
+
+/** The digest of a value: the baseline stores the digest, never the value. */
+export function valueDigest(value) {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+/**
+ * Read the baseline of the accepted findings.
+ *
+ * A baseline that cannot be read is a refusal and not an empty baseline:
+ * a gate that silently forgets its exceptions would report a clean run
+ * while the exceptions are still in force.
+ */
+export function readBaseline(path) {
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (error) {
+    if (String(error?.code) === "ENOENT") return { exceptions: [] };
+    throw error;
+  }
+  const raw = JSON.parse(text);
+  if (raw === null || typeof raw !== "object" || !Array.isArray(raw.exceptions)) {
+    throw new Error(`the baseline of the security gate ${path} does not carry a list of exceptions`);
+  }
+  return raw;
+}
+
+/**
+ * Whether a finding is covered by an exception of the baseline.
+ *
+ * `accepted` means the owner has already looked at this finding and the
+ * exception is still in force. `expired` means the exception was there
+ * and its day has passed: the finding counts again. `none` means the
+ * baseline does not speak of this finding at all.
+ */
+export function baselineVerdict(baseline, file, value, now = new Date()) {
+  const digest = valueDigest(value);
+  let verdict = "none";
+  for (const entry of baseline?.exceptions ?? []) {
+    if (entry === null || typeof entry !== "object") continue;
+    if (entry.path !== file) continue;
+    if (entry.value_sha256 !== digest) continue;
+    const expires = typeof entry.expires === "string" ? entry.expires : "";
+    if (expires !== "" && Number.isFinite(Date.parse(expires)) && Date.parse(expires) < now.getTime()) {
+      verdict = "expired";
+      continue;
+    }
+    return "accepted";
+  }
+  return verdict;
 }
 
 export function main() {
@@ -53,7 +130,15 @@ try {
 
 // 2. Secret scan over source (excluding ignored dirs).
 const skipDirs = new Set(["node_modules", ".git", "dist", "build", ".maef", ".venv", "__pycache__"]);
+let baseline;
+try {
+  baseline = readBaseline(join(root, BASELINE_FILE));
+} catch (error) {
+  console.error(`the baseline of the security gate cannot be read: ${String(error?.message ?? error)}`);
+  return 1;
+}
 let findings = 0;
+let accepted = 0;
 function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
@@ -69,8 +154,17 @@ function walk(dir) {
         continue;
       }
       const name = relative(root, full).replaceAll("\\", "/");
-      for (const line of secretLines(text, /(?:^|\/)(?:tests|examples)\//.test(name))) {
-        console.error(`potential credential literal at ${name}:${line}`);
+      for (const finding of secretFindings(text, /(?:^|\/)(?:tests|examples)\//.test(name))) {
+        const verdict = baselineVerdict(baseline, name, finding.value);
+        if (verdict === "accepted") {
+          console.log(`accepted exception at ${name}:${finding.line} (baseline, in force)`);
+          accepted += 1;
+          continue;
+        }
+        if (verdict === "expired") {
+          console.error(`the exception of ${name}:${finding.line} expired: the finding counts again`);
+        }
+        console.error(`potential credential literal at ${name}:${finding.line}`);
         findings += 1;
       }
     }
@@ -81,7 +175,11 @@ if (findings > 0) {
   console.error(`security gate: ${findings} potential secret finding(s)`);
   exitCode = 1;
 } else {
-  console.log("security gate: no obvious secret findings");
+  console.log(
+    accepted > 0
+      ? `security gate: no obvious secret findings (${accepted} accepted exception(s) in force)`
+      : "security gate: no obvious secret findings",
+  );
 }
 
 return exitCode;

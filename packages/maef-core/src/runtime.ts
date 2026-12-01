@@ -29,7 +29,28 @@ export interface DiscoveryPaths {
   tokenFile: string;
 }
 
+/**
+ * The run directory of the Core: the place where the discovery record and
+ * the token live.
+ *
+ * The data root of MAEF decides where this is. A release package puts its
+ * data root in `MAEF_HOME`, and the fixed entries of that package (start,
+ * status, stop) already use `MAEF_HOME/core/run`. The full command line of
+ * the same package has to read the **same** place: two places would mean that
+ * the fixed status answers about one Core while `maef info` looks for
+ * another one, and that a Core of an older session is found instead of the
+ * one that is running.
+ *
+ * The machine keeps its own state under `core/` of that data root: the
+ * database, the leases, the logs. The rounds of the projects live beside it
+ * under `projects/`.
+ *
+ * Without a data root the convention of the machine is used, and nothing
+ * else changes.
+ */
 export function defaultRunDir(): string {
+  const dataHome = process.env.MAEF_HOME?.trim();
+  if (dataHome !== undefined && dataHome !== "") return join(dataHome, "core", "run");
   const home = process.env.USERPROFILE ?? process.env.HOME ?? ".";
   return join(home, ".maef", "run");
 }

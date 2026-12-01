@@ -1,0 +1,17 @@
+{
+  "kind": "owner_instruction_record",
+  "date": "2026-11-24",
+  "source": "本对话负责人本轮直接实施指令",
+  "verbatim_excerpts": [
+    "我觉得要坚定一点，从它的关键路径里移走。",
+    "你直接来操作，把这个 build agent的规范把它定清楚。"
+  ],
+  "approved_change_scope": [
+    "instruction target4000, hard5200",
+    "read references versus write requests and valid readonly Guardian dispatch",
+    "thin Build role and fixed host recovery/report path"
+  ],
+  "runtime_approval": false,
+  "security_exception": false,
+  "human_acceptance": false
+}

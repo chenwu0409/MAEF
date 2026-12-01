@@ -24,3 +24,15 @@ health→documented /api/info; createSession/sendTask→client.session.create/pr
 
 ## Required future semantic tests
 Cross-project session and event rejection; root/junction escape and race; hash tamper/stale task; duplicate dispatch no second side effect; native prompt timeout reconciliation; concurrent same-file writer lock; max active default=2/hard=3; child permission independently denied; interrupt races; event duplicate/conflict/gap/crash recovery; unknown schema version; forged/expired/reused/self-issued approval; finding closure without evidence; run success leaving SOP task unchanged. Each must include failure observation and no unauthorized side effect. These tests are a specification, not implemented MAEF behavior.
+
+## 2026-11-24 派工参数明确化（负责人授权）
+
+权威格式是根intent/envelope schema：instruction目标4000、硬5200，报告summary等其他字段上限不变。files申请写入；read_files引用既有读面，不发明权限。只读复核可files=[]并携带read_files。首次dispatch_scope由已保存策略生成，交付实际分角色read/write/commands及字段用途，以后不重复整份。读写混淆可在原授权内有界补正，真正越权仍拒绝。Build规范只引用policies/build-assistant.md；未知结果不自动释放、旧冻结运行不静默升级。实现与限制见docs/reviews/2026-11-24-thin-host-fix-result.md。
+## 2026-12-01 status correction (appended; the text above is unchanged)
+
+The first paragraph above is a 2026-11-15 proposal snapshot. Two statements in it no longer hold:
+
+1. **"All seven schemas are MAEF-owned 0.1.0"** — the repository now holds **17** schemas under `schemas/`: `agent-run`, `approval`, `batch-approval`, `batch-plan`, `budget-grant`, `coding-team-baseline`, `control-api`, `event-envelope`, `handoff`, `project-manifest`, `round-spec`, `security-finding`, `task-contract`, `work-loop-envelope`, `work-loop-intent`, `work-loop-report`, `work-loop-run`. Their versions are 0.1.0, 0.2.0, 0.3.0, 0.6.0 and 1.0.0 (`work-loop-envelope` 0.6.0, `task-contract` 0.3.0, `work-loop-report` 0.3.0, `coding-team-baseline` 0.2.0, `batch-plan` / `batch-approval` 1.0.0; `work-loop-intent` and `work-loop-report` carry no `schema_version` const yet). The seven proposals are kept as the baseline of this file.
+2. **"unimplemented in this kit"** — a substantial part of the runtime rules listed above **is implemented today**: rejection of unknown fields with own-property semantics, path and command-scope boundaries, budgets that do not reset across restarts, idempotent report landing per `dispatch_id`, the binding guard on the resume path, the stage rule with its rework cap, and the derived-track rule for source files inside the write face. The implementation and its readings are in `.sop/docs/design.md` and `.sop/docs/risk.md`.
+
+What **still does not hold** is operating-system-level execution isolation (there is no container or sandbox on this machine): the command whitelist is a program-level guard, not an OS boundary, and the real write footprint of a whitelisted command cannot be observed by the host. The same is true for the proof of native persistent data instance identity (BR-08): it remains "not proven".

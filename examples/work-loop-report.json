@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.3.0",
+  "run_id": "run_example",
+  "dispatch_id": "dsp_example",
+  "role": "guardian",
+  "session_id": "synthetic-session-guardian",
+  "outcome": "defect_found",
+  "summary": "The delivery carries one defect; the parser does not read the empty file.",
+  "artifacts": [
+    {
+      "kind": "file",
+      "path": "schemas/work-loop-report.schema.json",
+      "version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "digest": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  ],
+  "findings": [
+    {
+      "summary": "The parser throws on the empty file instead of returning nothing.",
+      "reviewed_version": "0.2.0",
+      "ac_refs": ["AC-013"],
+      "severity": "major",
+      "evidence": {
+        "reproduction": "Write an empty file and run the parser on it.",
+        "observed": "The parser throws instead of returning nothing.",
+        "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts"
+      },
+      "recommended_action": "Add the case of the empty file to the parser.",
+      "status": "open"
+    }
+  ],
+  "ac_refs": ["AC-013", "F-02"],
+  "test_evidence": [
+    {
+      "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts",
+      "exit_code": 0,
+      "covers": ["AC-013"]
+    }
+  ],
+  "limitations": [],
+  "open_items": ["The case of the empty file is missing."],
+  "verification_plan": {
+    "assumptions": ["The parser reads every file of the project the same way."],
+    "routes": [
+      {
+        "purpose": "To see the empty file from the outside of the package.",
+        "route": "Write the file in a temporary directory and run the parser on it.",
+        "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts"
+      }
+    ]
+  },
+  "command_requests": [
+    {
+      "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-extra.cmd",
+      "purpose": "To walk the second route of the review to the end.",
+      "expected_outputs": ["Java/meetus-api/target/surefire-reports"]
+    }
+  ]
+}

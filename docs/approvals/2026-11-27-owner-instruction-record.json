@@ -1,0 +1,49 @@
+{
+  "kind": "owner_instruction_record",
+  "date": "2026-11-27",
+  "source": "本对话负责人本轮直接实施指令",
+  "verbatim_excerpts": [
+    "你落档，并开始做：4、5、7、8、暂停后你的决定回到 MAEF 继续执行、卡在我手上的2条业务终局决定"
+  ],
+  "referenced_earlier_rulings_verbatim": {
+    "2026-11-27-four-rulings": [
+      "好",
+      "桌面插件可以暂时不管，只优化web端面板",
+      "批准",
+      "真实设备如指的是真实Android手机，那么可以延后"
+    ],
+    "note": "这四条是负责人对另外四项待裁定事项的答复，逐字转录，供对照，不构成本记录之外的授权。"
+  },
+  "transcription_only": true,
+  "self_signed": false,
+  "what_the_instruction_authorises": [
+    "第 4 条：角色命令面——带参数形态的授权放宽到「引号字面量＋路径通配」，并给出固定读数 maef work-loop command-scope",
+    "第 5 条：复核者报告——形状偏差由宿主归一并留痕，关于工作本身的事实仍然拒收并给可执行原因",
+    "第 7 条：上游额度——固定探测点 maef quota probe，只回答「此刻能不能用」，剩余额度恒为未知",
+    "第 8 条：项目级连续推进——批次计划与批次批准两个持久对象、可数停止条件、一次批准、下一张任务由 MAEF 推出来",
+    "暂停后负责人的决定回到 MAEF 继续执行：决定落成批次批准记录，批准之后下一张任务由 MAEF 自己推出来",
+    "卡在负责人手上的两条业务终局决定：本轮只备料，不代裁"
+  ],
+  "what_the_instruction_does_not_authorise": [
+    "真实模型轮次、真实厂商探测请求与相应费用",
+    "Git 写入、发布、部署、生产访问",
+    "代签验收、代批申请、代裁方向",
+    "B1-S1-R 需要的范围变化：把 packages/maef-adapter-opencode/src/role-permissions.ts 与 packages/maef-adapter-opencode/tests/role-permissions.test.ts 从 adapter 禁写清单里单独取出。这一条本轮指令没有提到，第 4 条的落地也不需要改这两个文件（放宽落在编排器层 packages/maef-orchestrator/src/policy.ts 与读数层 packages/maef-cli/src/command-scope.ts），因此 B1-S1-R 仍需负责人对该范围变化的单独书面批准。"
+  ],
+  "evidence_of_this_round": {
+    "acceptance_entries": ["AC-126", "AC-127", "AC-128", "AC-129", "AC-130", "AC-131"],
+    "task_cards": ["B1-S1-CM", "B1-S1-CN", "B1-S1-CO", "B1-S1-CP", "B1-S1-CQ", "B1-S1-CR"],
+    "risk_rows": ["R-FIX-182", "R-FIX-183", "R-FIX-184", "R-FIX-185"],
+    "files": [
+      ".sop/docs/requirements.md",
+      ".sop/docs/validation.md",
+      ".sop/docs/risk.md",
+      ".sop/docs/risk-triage.md",
+      "docs/requirements/MAEF-followup-backlog.md",
+      "docs/PROJECT_STATUS.md"
+    ]
+  },
+  "runtime_approval": false,
+  "security_exception": false,
+  "human_acceptance": false
+}

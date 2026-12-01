@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Maven settings of the standing helper commands.
+     The mirror keeps the id `central` on purpose: the artifacts of the local
+     repository of this machine were downloaded under the id `central`, and
+     the global settings of Maven rename that mirror to `aliyunmaven`. In the
+     offline mode the resolver refuses an artifact whose recorded id is not
+     one of the ids of the build, so the helpers use this file and stay
+     offline. This file holds no credential. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+  <mirrors>
+    <mirror>
+      <id>central</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven.aliyun.com/repository/public</url>
+    </mirror>
+  </mirrors>
+</settings>

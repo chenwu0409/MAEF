@@ -31,15 +31,18 @@
 | `src/render.ts` | 共享渲染器 `renderStatusView()`：项目、模式、状态、操作、代次、角色绑定、问题、错误、未知项 |
 | `src/reader.ts` | 只读 Core 读取器：读发现记录 `~/.maef/run/core.json` 与 token 文件；**只发 GET**；请求前校验 `/v1/info` 的 `storeId`/`executionEpoch` 与发现记录一致，不一致即拒绝（陈旧记录不得显示为当前状态）；无 Core 时抛 `CORE_UNAVAILABLE` 而不是给一个空团队 |
 
-### 3.2 GUI/CLI 一致性是结构性的
+### 3.2 GUI/CLI 一致性的实际范围
 
-`maef status --project <id> [--format json|text]`（默认仍是 json）用**同一个读模型 + 同一个渲染器**输出文本。因此桌面面板与命令行显示的信息不可能各自漂移。
+`maef status --project <id> [--format json|text]`（默认仍是 json）用**同一个读模型 + 同一个渲染器**输出文本。因此**相同输入**渲染出相同文本；集成测试对同一个真实 Core 逐字比对过这一点。
+
+但两者的**取数路径不同**：CLI 走自己的控制客户端（`@maef/core` 的发现记录 + 令牌），桌面面板走它自己的只读读取器。因此这只保证渲染一致，不保证两处读到的数据在任意时刻都相同（Core 状态变化、发现记录陈旧等都会让两者看到不同事实）。本文件此处原先写的“在结构上不可能漂移”超出了证据能支持的范围，已按 2026-11-16 复审意见改正。
 
 ### 3.3 桌面面板插件（`plugins/maef-desktop-panel`）
 
 - 独立 npm 包，**不进 pnpm 工作区**（避免把 GUI 依赖混进主仓依赖锁）；自带 `package-lock.json`。
 - Solid JSX + `@opencode/plugin/gui` 2.3.0，使用官方 `gui()` vite 插件构建，产物 `dist/gui-experimental.cjs`（约 9.7 kB；`solid-js`、`@opencode/plugin/gui`、`node:*` 保持 external）。`dist/` 是产物目录，不入 Git。
 - 面板只读：不宿主 Core、不建 Session、不派发任务、不写库、不改全局配置。Core token 只在读取器内部用于回环请求，不进 UI、不进日志。
+  （2026-11-16 复审后已修订：凭据读取与全部 HTTP 已移到**主进程**，窗口只经受限 Ipc 拿当前项目的脱敏状态，详见 `docs/reviews/B1-gui-boundary-fix-result.md`。本节保留为当时切片的事实记录。）
 - 面板显示：当前项目与模式、普通 Agent 或三个角色的会话绑定、初始化中/恢复/待对账/错误状态。
 
 ## 4. 命令、退出码与实际数

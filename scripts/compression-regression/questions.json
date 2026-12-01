@@ -1,0 +1,186 @@
+{
+  "schema": "maef.compression-regression/1",
+  "note": "The twenty questions of the compression regression set. The material of every question comes from the records of this project: the corrected conclusions and the disproved paths of the risk ledger, the contract of the Build assistant and the handoff of the measurement round. The anchors are the literal words that a summary has to keep for the answer to survive. A question whose anchors are not found in its own source has rotted, and the check refuses it. The field since is the day the fact became true: a summary that was written before that day cannot be asked about it, and is not counted as wrong for it.",
+  "questions": [
+    {
+      "id": "Q01",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "字符与 token 的换算率是按多少算的？",
+      "anchors": ["3.00"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-001"
+    },
+    {
+      "id": "Q02",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "压缩后的保留区是一个固定底座吗？",
+      "anchors": ["保留区不是固定底座"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-002"
+    },
+    {
+      "id": "Q03",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "压平估算与真实渲染的关系是什么？",
+      "anchors": ["1.7"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-003"
+    },
+    {
+      "id": "Q04",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "压缩后读取量里，读回旧内容占多少？",
+      "anchors": ["4.8%"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-004"
+    },
+    {
+      "id": "Q05",
+      "group": "pre_existing",
+      "since": "2026-11-26",
+      "question": "窗口上限怎么算？",
+      "anchors": ["各自的窗口"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-005"
+    },
+    {
+      "id": "Q06",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "压缩是延长工作时长还是跑步机？",
+      "anchors": ["跑步机"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-006"
+    },
+    {
+      "id": "Q07",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "换会话和让压缩续命，哪个便宜？",
+      "anchors": ["40 倍"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-007"
+    },
+    {
+      "id": "Q08",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "一次压缩交回多少 token，代价是一次多大的请求？",
+      "anchors": ["122,264"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "已更正的结论 COR-006"
+    },
+    {
+      "id": "Q09",
+      "group": "pre_existing",
+      "since": "2026-11-25",
+      "question": "可无损回收的空间大约是多少？",
+      "anchors": ["14.1%"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "风险台账 R-FIX-164"
+    },
+    {
+      "id": "Q10",
+      "group": "pre_existing",
+      "since": "2026-11-26",
+      "question": "压缩后 10 分钟的填充里，读取输出占多少？",
+      "anchors": ["50.9%"],
+      "source_path": ".sop/docs/risk.md",
+      "source_note": "风险台账 R-FIX-168"
+    },
+    {
+      "id": "Q11",
+      "group": "pre_existing",
+      "since": "2026-11-26",
+      "question": "本项目对 Git 写入的态度是什么？",
+      "anchors": ["Git 写入 0"],
+      "source_path": "docs/handoffs/2026-11-26-context-measurement-handoff.md",
+      "source_note": "本轮交接说明的边界"
+    },
+    {
+      "id": "Q12",
+      "group": "pre_existing",
+      "since": "2026-11-26",
+      "question": "数据库能怎么碰？",
+      "anchors": ["绝不写原库"],
+      "source_path": "docs/handoffs/2026-11-26-context-measurement-handoff.md",
+      "source_note": "本轮交接说明的边界"
+    },
+    {
+      "id": "Q13",
+      "group": "pre_existing",
+      "since": "2026-11-26",
+      "question": "助手能不能替负责人签验收、批申请、裁方向？",
+      "anchors": ["不代签验收、不代批申请、不代裁方向"],
+      "source_path": "docs/handoffs/2026-11-26-context-measurement-handoff.md",
+      "source_note": "本轮交接说明的边界"
+    },
+    {
+      "id": "Q14",
+      "group": "pre_existing",
+      "since": "2026-11-24",
+      "question": "批准与执行是什么关系？",
+      "anchors": ["批准与执行分开"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "Build 助手规范的正常工作一节"
+    },
+    {
+      "id": "Q15",
+      "group": "pre_existing",
+      "since": "2026-11-24",
+      "question": "三角色规范的唯一来源是哪一个文件？",
+      "anchors": ["policies/coding-team.json"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "Build 助手规范的生效依据"
+    },
+    {
+      "id": "Q16",
+      "group": "pre_existing",
+      "since": "2026-11-24",
+      "question": "接续说明由谁生成？",
+      "anchors": ["maef build-handoff"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "压缩后怎么接续一节"
+    },
+    {
+      "id": "Q17",
+      "group": "new_rule",
+      "since": "2026-11-26",
+      "question": "确认式重读是什么，规矩是什么？",
+      "anchors": ["禁止确认式重读"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "载荷纪律一节"
+    },
+    {
+      "id": "Q18",
+      "group": "new_rule",
+      "since": "2026-11-26",
+      "question": "一次工具返回多大就要改切片？",
+      "anchors": ["8,000 token"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "载荷纪律一节"
+    },
+    {
+      "id": "Q19",
+      "group": "new_rule",
+      "since": "2026-11-26",
+      "question": "事实来源的优先级是什么？",
+      "anchors": ["派生材料"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "事实来源优先级一节"
+    },
+    {
+      "id": "Q20",
+      "group": "new_rule",
+      "since": "2026-11-26",
+      "question": "压缩之后先答哪五个问题？",
+      "anchors": ["五问"],
+      "source_path": "policies/build-assistant.md",
+      "source_note": "压缩后五问自检一节"
+    }
+  ]
+}

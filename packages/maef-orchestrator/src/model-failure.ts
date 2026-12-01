@@ -1,0 +1,36 @@
+/** Model faults are observations, never permission to replay or switch providers. */
+export type ModelFailureKind = "quota_exhausted" | "rate_limited" | "network_error" | "context_overflow" | "authentication" | "output_format" | "unknown";
+export interface ModelFailure { readonly category: ModelFailureKind; readonly description: string; readonly retryAt: string | null; readonly actions: readonly string[] }
+const DESCRIPTIONS: Record<ModelFailureKind, string> = {
+  quota_exhausted: "模型套餐或额度不足；恢复时间未知，等待可信额度信息或负责人决定",
+  rate_limited: "模型请求触发速率限制；不循环试探，不自动重发",
+  network_error: "模型或运行服务网络故障；先核对原消息结果",
+  context_overflow: "上下文容量不足；保留检查点，需明确交接后恢复",
+  authentication: "模型认证失败；不尝试其他密钥或套餐",
+  output_format: "模型输出格式或完整性不满足契约",
+  unknown: "模型故障类型未证实；保留原消息键与未知副作用",
+};
+export function classifyModelFailure(error: unknown, options: { now?: number; retryAfterSeconds?: number } = {}): ModelFailure {
+  const parts: string[] = []; let status: number | undefined;
+  function inspect(value: unknown, depth: number): void {
+    if (depth > 3) return;
+    if (typeof value === "string") { parts.push(value.slice(0, 2000)); return; }
+    if (!value || typeof value !== "object") return;
+    const obj = value as Record<string, unknown>;
+    if (typeof obj.status === "number") status = obj.status;
+    for (const key of ["name", "code", "type", "message", "error", "data", "details"]) if (obj[key] !== undefined) inspect(obj[key], depth + 1);
+  }
+  inspect(error, 0); const text = parts.join(" ").toLowerCase();
+  let category: ModelFailureKind = "unknown";
+  if (/insufficient[_ ]quota|quota.{0,25}(exceed|exhaust)|credit.{0,15}(exhaust|insufficient)|plan.{0,30}(exhaust|limit)|额度.{0,10}(耗尽|不足)|套餐.{0,10}(耗尽|不足)/.test(text)) category = "quota_exhausted";
+  else if (status === 429 || /rate[_ -]?limit|too many requests/.test(text)) category = "rate_limited";
+  else if (status === 401 || status === 403 || /unauthori[sz]ed|invalid.{0,10}api.?key|authentication/.test(text)) category = "authentication";
+  else if (/context.{0,15}(length|window|exceed|overflow)|maximum.{0,12}tokens/.test(text)) category = "context_overflow";
+  else if (status !== undefined && status >= 500 || /econnreset|enotfound|fetch failed|network|timed? ?out|timeout/.test(text)) category = "network_error";
+  else if (/invalid.?json|output.?format|missing.?completion|truncated/.test(text)) category = "output_format";
+  const seconds = options.retryAfterSeconds;
+  const retryAt = category === "rate_limited" && typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 && seconds <= 7 * 86400
+    ? new Date((options.now ?? Date.now()) + seconds * 1000).toISOString() : null;
+  return { category, description: DESCRIPTIONS[category], retryAt,
+    actions: ["等待可信恢复信号或负责人决定", "按原 session/message 键只读核对后显式恢复；不自动重发或换模型"] };
+}

@@ -1,0 +1,187 @@
+{
+  "scope": "run-59",
+  "status": "approved",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-24T03:08:34.023Z",
+  "expires_at": "2026-11-24T15:08:34.023Z",
+  "answer_source": "负责人 2026-11-24 在本轮对话中对 MAEF 宿主提问「run-59（任务卡 MEETUS-002，真实端到端轮）的冻结包摘要如上，是否按这份材料开跑？」的答复「批准，按冻结包开跑」；同一轮对话里负责人已给出范围事实：真实厂商调用费用不再逐次询问（「你调用就好，不用管费用，以后都不用问这个问题了」）、数据库用自己的开发库 meetus 且「不备份，直接写」、批准按仓库 SQL/20261109_interview_withdraw.sql 的定义补齐 elder_interview 的 5 列（幂等版，仅补列）、账号可新建、MySQL 监听保持现状不动、三角色统一 provider=minimax-cn-coding-plan / model=MiniMax-M2.7-highspeed（一次性选择，不作项目沿用）。",
+  "owner_words": "「批准，按冻结包开跑」",
+  "owner_decision": "负责人 2026-11-24 批准按冻结摘要开跑 run-59。范围事实：project_dir＝业务仓库 F:/projects/meetusmvp/meet-us，framework_root＝F:/projects/MAEF，state_dir＝C:/Users/Public/maef-trial/run-59/instance/state，实例端口 57931、Core 端口 57991；**写面只有五条路径**（LlmResponseParser.java、LlmResponseParserTest.java、PortraitServiceImpl.java、VoiceServiceImpl.java、Java/meetus-api/target），加上三件套由宿主维护；**白名单 19 条整串匹配命令**，编排者 Morgan 不跑命令，复核者 Claire 不调真实厂商，只有构建者 Leo 的 parse/tags/analyze/report 四步打真实厂商；**本轮不再有任何 DDL 授权**，库结构已由宿主按仓库自带幂等脚本补齐（补列过程未改任何既有行数据）；库口令只走环境变量 DB_PASSWORD，角色不读、不打印、不落盘；**不授权** Git 写入、删除文件、发布、部署、生产访问、自行联网（厂商调用除外）、自签验收。",
+  "standing_authorization": "负责人在本轮对话中已明确授权：真实厂商调用（MiniMax 云端 ASR ＋ MiniMax-M2.7）费用不再逐次询问，但仍要如实登记调用次数与用量；数据库＝负责人的开发库 meetus，可写业务数据，负责人明确「不备份，直接写」；账号可新建；MySQL 监听保持现状不动（风险登记在案）。真实厂商调用只允许构建者 Leo 执行，复核者不重复调厂商。",
+  "package_digest": "384e039a54a29873061385f22ff3ac38e614993b1145393bf32db7a7ea436d5c",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "role_models": {
+      "orchestrator": {
+        "provider_id": "minimax-cn-coding-plan",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_STARTER"
+      },
+      "builder": {
+        "provider_id": "minimax-cn-coding-plan",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_STARTER"
+      },
+      "guardian": {
+        "provider_id": "minimax-cn-coding-plan",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_STARTER"
+      }
+    },
+    "budget": 14,
+    "wall_clock_ms": 10800000,
+    "request_timeout_ms": 600000,
+    "deny_all": false,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "hold_instruction_file": true,
+    "host": "127.0.0.1",
+    "instance_port": 57931,
+    "core_port": 57991,
+    "approved_temp_root": "c:\\users\\public\\maef-trial\\run-59",
+    "project_dir": "f:\\projects\\meetusmvp\\meet-us",
+    "framework_root": "f:\\projects\\maef",
+    "instance_data_dir": "c:\\users\\public\\maef-trial\\run-59\\instance\\instance-data",
+    "provider_config_path": "f:\\projects\\maef\\build\\three-role-live\\run-59\\managed\\opencode.json",
+    "native_binary": "c:\\users\\陈武\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "files": [
+      ".sop/docs/constitution.md",
+      ".sop/tasks.json",
+      "docs/facts.json",
+      "SQL/README.md",
+      "Java/meetus-api/pom.xml",
+      "Java/meetus-api/src/main/java/**",
+      "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+      "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+      "Java/meetus-api/target"
+    ],
+    "write_files": [
+      "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+      "Java/meetus-api/target"
+    ],
+    "commands": [
+      "cmd /c C:/Users/Public/maef-trial/run-59/build-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/restart-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs upload",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs interview",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs asr",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs ticket",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs parse",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs submit",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs tags",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs analyze",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs report",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "cmd /c git status --short"
+    ],
+    "roles": {
+      "orchestrator": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java"
+        ],
+        "write": [],
+        "commands": [],
+        "network": []
+      },
+      "builder": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java"
+        ],
+        "write": [
+          "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+          "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+          "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+          "Java/meetus-api/target"
+        ],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-59/build-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/restart-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs upload",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs interview",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs asr",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs ticket",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs parse",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs submit",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs tags",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs analyze",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs report",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "cmd /c git status --short"
+        ],
+        "network": []
+      },
+      "guardian": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java"
+        ],
+        "write": [],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-59/build-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/restart-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs upload",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs interview",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs ticket",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "cmd /c git status --short"
+        ],
+        "network": []
+      }
+    },
+    "accepted_dependency_exception": "R-FIX-04",
+    "evidence_dir": "f:\\projects\\maef\\build\\three-role-live\\run-59\\evidence",
+    "attempt_ledger": "c:\\users\\public\\maef-trial\\run-59\\attempt-ledger\\run-59-attempt.json",
+    "instruction_file": "f:\\projects\\meetusmvp\\agents.md",
+    "instruction_file_sha256": "473f37b44f6144d4e9673851527b11e11c2d24feb96ad28b0d47360925edabf1"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04",
+  "transcribed_by": "OpenCode（宿主）逐字转录负责人的答复与本轮已给出的授权事实",
+  "self_signed": false
+}

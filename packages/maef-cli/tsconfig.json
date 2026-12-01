@@ -9,6 +9,8 @@
   "references": [
     { "path": "../maef-core" },
     { "path": "../maef-adapter-opencode" },
-    { "path": "../maef-gui" }
+    { "path": "../maef-orchestrator" },
+    { "path": "../maef-gui" },
+    { "path": "../maef-runner" }
   ]
 }

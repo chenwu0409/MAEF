@@ -1,0 +1,76 @@
+{
+  "review_date": "2026-11-17",
+  "head": "ea65e438f4471e2ed972761e00bb12cb83e0542c",
+  "scope": "native probe preparation full slice; uncommitted files included",
+  "files": [
+    {
+      "path": "scripts/native-message-probe.mjs",
+      "sha256": "35b70a6179e5514732915948ea8754c9281947061c6c7bb8963f413d23e63b99"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/budget.mjs",
+      "sha256": "5ac3b3b08c07b758c1df8f2eb09391f836e52bbd73800ff1cfbe39da2f56d8d9"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/client.mjs",
+      "sha256": "6e8e4a278eb509bd39103be273b735b92e4ae79450f11719c02486d2f6589ac4"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/example-manifest.json",
+      "sha256": "e208ed9cdb5830a704fdd6811929a27c7ed9e0aa35e279fda80187079621a49e"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/http.mjs",
+      "sha256": "515688c4ee568166528968aed379668a8c595c013beb43dec608a0947a46e948"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/manifest.mjs",
+      "sha256": "3f3364e7ab7b87433b6504d71a0917bcd3e1b7f7dec5dacb18544b11b84e5a80"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/plan.mjs",
+      "sha256": "c6a198314c7bcee145271439b25f2970709aded686dcc2458265dc23318f37bb"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/redact.mjs",
+      "sha256": "1b16d63172e967790017b49702916bbcd09403e4329eef94059b574aa6cee980"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/run.mjs",
+      "sha256": "2c5ddf3cbfcc00286f0b82b2ed67803e008c0a8943dc28c93ed7776d8308e2c7"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "sha256": "e17b97d7ef4f1877691342da181391ee0a12c38b8c20876daccf1f58b1e6a692"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/attribution.ts",
+      "sha256": "9dc6355dd9f56eac6772e34f9b9cf3a8b5e6376756bdec21ff0e105ef309ec29"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/port.ts",
+      "sha256": "22ebe8d7bd715e9a0a4412ec795be6314932eaf365c60fd69e3ad5be29cd37f1"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/fakes/fake-port.ts",
+      "sha256": "c64e3f3f49ca67559ff6b9a1fc30ff63820c76102af88b1fe320d8114356a47f"
+    },
+    {
+      "path": "packages/maef-orchestrator/tests/repair3.test.ts",
+      "sha256": "36fae2169586f4cec14619c2ca9c3cfe98dcf6ec329bb83681be1c8a42c8f44c"
+    },
+    {
+      "path": "docs/tasks/MAEF-native-probe-preparation.md",
+      "sha256": "011cb3ec2f60636258e2a2f36053efc253fabe721dd77b2d1ef97e224bf05714"
+    },
+    {
+      "path": "docs/tasks/MAEF-native-message-probe-draft.md",
+      "sha256": "c3290723f48d0238c226a462a337c701e6af6aa4c73bf44c5dc2c51e5710135d"
+    },
+    {
+      "path": "docs/reviews/MAEF-native-probe-preparation-result.md",
+      "sha256": "f3a3e760bb7668ed4014e8837f384bc4f9d0c8d44b5f0b7d53b585680263d598"
+    }
+  ],
+  "scope_sha256": "3acbbe54aa1a32d20fe368d4dc29260c3ce86d73c347658d75e979afdcc82cca"
+}

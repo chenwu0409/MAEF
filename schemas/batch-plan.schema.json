@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/1.0.0/batch-plan.schema.json",
+  "title": "MAEF batch plan",
+  "description": "The plan of one execution batch: the tasks of a requirement group, the scope that is the union of their scopes, the budget, the countable stop conditions and the way the batch is accepted. The plan is a persistent object of the framework: it is written down before the batch runs, it carries a digest, and the approval of the owner binds that digest. The plan does not carry the work: a task of the batch is a run of its own, with its own attempt ledger and its own round material.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch_id",
+    "requirement_group",
+    "goal",
+    "cut_reason",
+    "requirement_refs",
+    "scope",
+    "budget",
+    "stop_conditions",
+    "acceptance",
+    "tasks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "batch_id": {
+      "description": "The identity of the batch. It is the identity of the approval that binds it.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "requirement_group": {
+      "description": "The requirement group the batch belongs to. The group is what the owner approved; the batch is how the team cut it up.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "goal": {
+      "description": "The goal of the batch, as the team understands it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "cut_reason": {
+      "description": "Why the group was cut into this batch and into these tasks. The cut is the team's own, and the reason is written down so that it can be read later.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "requirement_refs": {
+      "description": "The requirements and the acceptance criteria the batch answers.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "budget": {
+      "$ref": "#/$defs/budget"
+    },
+    "stop_conditions": {
+      "$ref": "#/$defs/stopConditions"
+    },
+    "acceptance": {
+      "$ref": "#/$defs/acceptance"
+    },
+    "tasks": {
+      "description": "The tasks of the batch, in the order the team wants them done. A task is a run of its own.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "scope": {
+      "description": "The scope of the batch: the union of the scopes of its tasks. Every task of the batch has to stay inside it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "commands", "network"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "network": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "budget": {
+      "description": "The budget of the batch: the dispatches it may spend and the wall clock it may take.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dispatches_total", "dispatches_per_task", "wall_clock_ms"],
+      "properties": {
+        "dispatches_total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "dispatches_per_task": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "wall_clock_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 604800000
+        }
+      }
+    },
+    "stopConditions": {
+      "description": "The conditions that stop the batch. Every one of them is countable: a number of times, a share of a budget, a moment in time or a fact of the run.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rework",
+        "budget_warn_percent",
+        "budget_stop_percent",
+        "batch_expires_at"
+      ],
+      "properties": {
+        "max_rework": {
+          "description": "How many times one task may go back to work before the batch stops.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "budget_warn_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "budget_stop_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "batch_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      }
+    },
+    "acceptance": {
+      "description": "How the batch is accepted: one acceptance at the end of the batch, or an acceptance per task.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "human_tasks"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["internal_then_batch", "human_each_task"]
+        },
+        "human_tasks": {
+          "description": "The tasks that need an acceptance of a human before the batch goes on.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "task": {
+      "description": "One task of the batch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_ref",
+        "title",
+        "objective",
+        "depends_on",
+        "scope",
+        "budget",
+        "needs_human_acceptance"
+      ],
+      "properties": {
+        "task_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "depends_on": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dispatches", "wall_clock_ms"],
+          "properties": {
+            "dispatches": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "wall_clock_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 604800000
+            }
+          }
+        },
+        "needs_human_acceptance": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

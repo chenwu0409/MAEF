@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.3.0",
+  "run_id": "probe-20261117-01",
+  "stage_id": "stage-probe-20261117-01",
+  "instance": {
+    "executable": "opencode",
+    "version": "2.3.0",
+    "run_root": "build/native-message-probe/probe-20261117-01",
+    "data_home": "build/native-message-probe/probe-20261117-01/data",
+    "config_dir": "build/native-message-probe/probe-20261117-01/config",
+    "port": 51999
+  },
+  "session": {
+    "directory": "build/native-message-probe/probe-20261117-01/workspace",
+    "title": "maef native message probe",
+    "session_id": "ses_maefprobe2026111701"
+  },
+  "provider": {
+    "provider_id": "minimax-cn-coding-plan",
+    "model_id": "MiniMax-M2.7-highspeed"
+  },
+  "prompts": [
+    {
+      "message_key": "msg_maef_probe_20261117_01",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_1 and nothing else. Do not read files, do not run commands, do not call any tool."
+    },
+    {
+      "message_key": "msg_maef_probe_20261117_02",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_2 and nothing else. Do not read files, do not run commands, do not call any tool."
+    }
+  ],
+  "permissions": {
+    "ruleset": [
+      {
+        "action": "*",
+        "resource": "*",
+        "effect": "deny"
+      }
+    ]
+  },
+  "budget": {
+    "sessions": 1,
+    "prompts": 2,
+    "wall_clock_ms": 600000
+  },
+  "network": {
+    "base_url": "http://127.0.0.1:51999"
+  },
+  "approval": {
+    "status": "approved",
+    "approved_by": "用户（MAEF 项目负责人）",
+    "scope": "负责人于 2026-11-17 在普通 Build 执行会话中实际转交 docs/tasks/MAEF-native-message-probe-run-01.md 并批准一次真实消息探针：模型仅 MiniMax-M2.7-highspeed；provider id 由负责人按 id 指定为 minimax-cn-coding-plan（Token Plan-START）；费用仅使用现有套餐/免费额度，不充值、不新增付费、不另用按量付费 API、不自动切换模型或 provider；最多一个新建隔离原生实例（OpenCode 2.3.0，回环 http://127.0.0.1:51999，数据/配置/工作区全部位于 build/native-message-probe/probe-20261117-01/ 内，不加载用户项目文件、全局插件或用户日常服务数据库）；最多 1 个专用新 Session（ses_maefprobe2026111701）；最多 2 次串行无工具 prompt POST（msg_maef_probe_20261117_01、msg_maef_probe_20261117_02）；探针总墙钟 600000ms、单请求超时 10000ms；不自动重试、不换消息键、不换模型、不另建 Session、不自动扩围；保留运行目录、账本、journal 与脱敏证据，不递归删除，不修改旧 native lab 及其 9/4 账本；不提交、push、发布、部署或访问生产；完成后停在评审点等待负责人复核。2026-11-17 负责人在本轮评审点明确选择选项 A（为探针客户端增加 Basic 认证支持）并再次确认 provider id 为 minimax-cn-coding-plan（START），并授权登记新的批准窗口：据此已在本次运行之前完成一次受控工具变更（新增 scripts/lib/native-message-probe/auth.mjs，修改 http.mjs 与 run.mjs 的缺凭据门禁，替身测试 A-1…A-6，复核见 docs/reviews/MAEF-native-probe-basic-auth-result.md）——隔离实例以 OPENCODE_PASSWORD（回退 OPENCODE_SERVER_PASSWORD）运行，探针客户端从同一进程环境读取该密码，用户名固定 opencode（2.3.0 的固定行为），密码不进清单、journal、证据与输出，不在仓库留存。第一次尝试曾在任何模型调用之前因认证不相容而 BLOCKED，账本从未创建、批准的额度完整未消耗，run_id 与 stage_id 沿用。本次运行过程中不再修改应用、插件、测试或脚本代码，不安装依赖，不修改 OpenCode 本体或全局配置，不盘点用户会话，不注册 Desktop，不做真实工具负例、不接三角色任务与 GUI/B2。",
+    "approved_at": "2026-11-17T02:53:59Z",
+    "expires_at": "2026-11-17T03:53:59Z",
+    "stage_id": "stage-probe-20261117-01",
+    "limits": {
+      "sessions": 1,
+      "prompts": 2,
+      "wall_clock_ms": 600000
+    },
+    "target": {
+      "base_url": "http://127.0.0.1:51999",
+      "project_root": "F:/projects/MAEF"
+    },
+    "digest": "e261688b81d5ca1cfc7a402b56e3a9c655bbd878839fc902903cb52fb2560ae4"
+  }
+}

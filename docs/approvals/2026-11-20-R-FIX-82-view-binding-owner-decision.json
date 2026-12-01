@@ -1,0 +1,47 @@
+{
+  "scope": "R-FIX-82（运行绑定的 view 摘要口径）",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-20T10:36:38.134Z",
+  "expires_at": "2027-11-20T10:36:38.134Z",
+  "answer_source": "负责人在 2026-11-20 的书面答复（逐字，选项标题）：「C 双轨：派生量与规则变更分开处置」。当时给出的背景是：「run-32 已不可 resume（被 baseline_version_mismatch 挡住）。根因是：运行绑定的 view 摘要里混进了『实现派生量』和『宿主回填』，任何实现轮改了自己的实现，就把自己的续跑资格改没了。请定口径（此决定同时定下后续每一轮实现轮的续跑语义）」，三个选项为 A 收紧 / B 放宽 / C 双轨，负责人选了 C。同日的书面答复（逐字）：「额度够了，你继续往下执行」。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准**；负责人未因此让渡人工验收的签署、桌面插件的注册、架构例外的裁决与 R-FIX-72 两个规格缺口的决定权。",
+  "owner_words": "C 双轨：派生量与规则变更分开处置。额度够了，你继续往下执行。",
+  "owner_decision": "运行绑定的 view 摘要拆成**两条轨**，分开处置：\n\n1. **规则轨（fail-closed）**：项目的权威正文——宪法与任务卡。规则轨变了＝运行不可续跑，运行保留它当初发给角色的那份规则，等人决定。这条轨的判据是「角色当初拿到的是什么」，不是「现在是什么」。\n2. **派生轨（不阻断，但必须留痕）**：实现从权威正文派生出来的量——事实清单被装配进角色视图的方式、以及契约某一版本所命名的必填字段集。派生轨变了＝**允许续跑**（一个改了自身装配的实现，不得把自己的续跑资格改没了），但变化必须**逐项写进续跑记录**（账本事件），可被人事后审阅。\n\n**为什么这样切**：宿主侧对 run-32 做了字段级归因实验（单变量隔离 + 基底重建逐字复现三个角色的 bound 摘要），证明「view 变了」由**三个互相独立**的原因合成：①宿主自己轮后回填 `.sop/tasks.json`（任务卡正文变）②实现侧把事实视图装配进 `project_rule_views` ③实现侧按版本注入 `required_fields`。三者的共同点是：它们把**权威正文**与**实现派生量**混进了同一个摘要，于是一次实现轮的正常改动就等于一次「规则变更」。把两者分开后，权威正文的变更照样拦住，而实现自己的装配变化不再把运行锁死。\n\n**本决定不改变的东西**：契约文档（`contract_sha256`）仍然是独立的、fail-closed 的轨道；事实清单的正文变更仍然 fail-closed（事实是权威正文，不是派生量）；基线资产的版本与摘要不变；旧账本（没有轨道列的）仍然不可续跑——它的规则与派生量当时没有被分开，无法分开检查。",
+  "bound_artifacts": [
+    {
+      "path": "packages/maef-orchestrator/src/view-tracks.ts",
+      "sha256": "99422382a13d8278f7fd3410ed3612487ae6148eaa4123abe33a11fcd14c0a25",
+      "note": "两条轨的纯函数（规则轨、派生轨、逐项差异）"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/service.ts",
+      "sha256": "128423e29343ad96f42965d908a38bfa6bd7bb59787c34db6669c1de2e746106",
+      "note": "绑定守卫改为双轨判定；派生量变化写入账本事件 run.derived_view_change"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/store.ts",
+      "sha256": "b50058b38458148aeb67eba48b48e8e65e6eaac15525dce4a70d7e1a00762a3b",
+      "note": "账本新增 rule_sha256/rule_json/derived_sha256/derived_json 四列与迁移"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/types.ts",
+      "sha256": "b96d520acb26754a5e758b985fe74266ec23df78ab583aa40695f7706ea9be5d",
+      "note": "RoleViewRecord 增加两条轨的摘要与正文"
+    },
+    {
+      "path": "packages/maef-orchestrator/tests/view-tracks.test.ts",
+      "sha256": "24dae74df0eaa5e1f525679ff747a56abcc2920b61af74f8103539ef04c943bf",
+      "note": "四个用例：派生量变→续跑且留痕；规则变→拒；旧账本→拒；事实正文变→拒"
+    }
+  ],
+  "standing_authorization": "常设授权（2026-11-19 与 2026-11-20，负责人书面）：此后各轮的实现类工作，助手在固定约束内直接推进并执行，不再逐轮回问负责人；轮次内的派单、返工与收口由编排者 Morgan 定夺。固定约束不变：每轮换新标识／新端口／新尝试账本／新批准记录；一轮只有一次尝试；凭据只走 `MINIMAX_API_KEY_GO`；不做 Git 写入、发布、部署、生产访问；不注册桌面插件；不改 `~/.maef/panel-scope.json`；不改根 `package.json` 与锁文件；失败即停并保留现场，不重跑、不扩权；不代替负责人签署人工验收。",
+  "verification": {
+    "new_tests": "packages/maef-orchestrator/tests/view-tracks.test.ts 5/5 通过",
+    "orchestrator_suite": "107 失败 / 665 通过 / 1 跳过（与本决定之前的 107 失败 / 660 通过 / 1 跳过相比：无新增失败，新增 5 个通过；那 107 个失败全部是 R-FIX-81 的夹具缺口，本轮未代修）",
+    "cli_runner_suite": "173/173 通过",
+    "build": "npx tsc -b tsconfig.build.json 通过；npx eslint（宿主改动的 5 个文件）零错",
+    "real_ledger": "在 run-32 账本副本上实测：迁移跑通；run-32 仍被拒，理由为「绑定时还没有把规则与派生量分开」（原件一个字节未动）；另实测其规则轨确实变了（任务卡 sha d910c4cc… → f09c069f…），故即使当初有轨道也会被拒"
+  },
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "self_signed": false
+}

@@ -1,0 +1,111 @@
+{
+  "record_kind": "owner_decision",
+  "record_sub_kind": "goal_setting_and_path_approval",
+  "task_id": "B1-S1-AM",
+  "requirement_id": "F-36",
+  "subject": "负责人 2026-11-23 的两条决定：① **把「MAEF 可用于开发外部业务代码（小程序／Java／Web／App）」定为 MAEF 最核心的目标**，并要求把本轮评估**记下来**；② **赞同路径甲**（先做「目标仓库适配 ＋ 外部项目制度三件套模板」，再用**一个真实但很小的后端服务**试跑一轮），按该路径推进。",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23",
+  "self_signed": false,
+  "owner_words": "这次评估很好，我希望你记下来，接下来MAEF最核心的任务就是这个目标：MAEF可以应用在开发外部业务代码，包括小程序、Java、Web、App等。\n我赞同路径甲，按照这个路径来推进。",
+  "answer_source": "负责人在当前对话中对宿主的书面答复，**原话逐字如上**（本记录里的换行＝负责人在两条消息之间的分段）。**答复之前，宿主先口头给出了评估结论与路径甲的两个选项**（路径甲＝先做目标仓库适配 ＋ 外部项目三件套模板、再用一个真实但很小的后端服务试跑一轮；路径乙＝别的次序），负责人是在这个上下文里答的——但**「路径甲」这个词是助手写的，负责人原话只说「我赞同路径甲」**。本文件由助手如实转录，**不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复（逐字如上）⇒ ① **「MAEF 可以应用在开发外部业务代码，包括小程序、Java、Web、App」被定为 MAEF 最核心的目标**，且**要求把本轮评估记下来**（⇒ 评估底稿 `docs/reviews/2026-11-23-external-business-code-readiness-assessment.md` 已落档）；② **赞同路径甲**，按路径甲推进（⇒ 准备文档 `docs/plans/2026-11-23-external-business-code-path-a.md` 与外部项目三件套模板 `templates/external-project/` 已落档，**准备侧到此为止**）。",
+  "what_this_confirms": [
+    "**「MAEF 可用于开发外部业务代码」是 MAEF 最核心的目标**——已在需求池开条目 **F-36**，并在验收清单（唯一真相源 `.sop/docs/requirements.md`）新增 **AC-048…AC-053**。",
+    "**本轮评估已落档**（负责人原话「我希望你记下来」）——正本 `docs/reviews/2026-11-23-external-business-code-readiness-assessment.md`：**不具备独立发布包**、**机制可跑但有三条硬约束**、**这次没证明什么**。",
+    "**路径甲被采纳**（负责人原话「我赞同路径甲，按照这个路径来推进」）——准备文档 `docs/plans/2026-11-23-external-business-code-path-a.md`；外部项目三件套模板 `templates/external-project/`。"
+  ],
+  "what_stays_unchanged": [
+    "**本轮仍是零实现代码授权**：`packages/**`／`schemas/**`／`policies/**` **不得改动**；本轮**未写任何实现代码**。",
+    "**发布／部署／生产访问／Git 推送／读取凭据值**——仍然禁止；**F-28 独立发布包**仍是 v1.0 前必须项，本条不改变它的地位。",
+    "**F-35 的现行口径不变**（Morgan 写方案与分拆、宿主给方向并告知、不设门禁不设分级、边界暂时不写死）。",
+    "**不签发任何风险例外**；`R-FIX-81`／`R-FIX-87` 的「编排者测试红」文字**未被更正**（本轮只如实披露与实测相反，未改台账）。",
+    "**任务账本的唯一性不变**：`.sop/tasks.json` 仍是唯一任务账本；`release.required_ac_ids` 未动。"
+  ],
+  "what_this_does_NOT_cover": [
+    "**不授权**开跑任何轮次——**试跑那一轮未获批准**，需负责人**另行书面批准**并换新轮次号（`R-F30-23` 已被 run-57 用掉）。",
+    "**不授权**改实现代码去适配外部仓库（改运行器路线）、**不授权**扩命令白名单去支持 Java／小程序（这两项都是「改 `packages/**`」，本轮零授权）。",
+    "**不构成**对试跑技术栈、适配路线、试跑对象落点的拍板——这三项仍**待负责人定**（见 `docs/plans/2026-11-23-external-business-code-path-a.md` 第 6 节）。",
+    "**不证明**任何外部业务产品能被端到端开发完成；**不证明**发布包可用（**它还不存在**）；**不证明**非 JavaScript/TypeScript 栈能跑；**不证明**「MAEF 改的代码质量更好」（**一条对照轮都没有**）。",
+    "**不撤销**任何既有禁制，**不扩大** release 范围，**不代签**、**不自签**。"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未写任何实现代码；未改 `packages/**`／`schemas/**`／`policies/**`／`AGENTS.md`",
+    "未开跑任何轮次（未派发、未消耗轮次身份）",
+    "未发布、未部署、未生产访问、未 Git 推送、未读凭据值"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-23-external-business-code-readiness-assessment.md",
+      "role": "评估底稿（负责人要求「记下来」的那份现状记录）",
+      "sha256": "a0ad4193ec5586cbeb5d8803a09c4ce20634046886ee0d596000668dc239e5d1"
+    },
+    {
+      "path": "docs/plans/2026-11-23-external-business-code-path-a.md",
+      "role": "路径甲准备方案（适配两条路线／试跑对象／判据／停止条件／前置条件）",
+      "sha256": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228"
+    },
+    {
+      "path": "templates/external-project/README.md",
+      "role": "外部项目三件套模板的使用说明",
+      "sha256": "66cb74e352bae1d90c426fabeeb69db916a11a3e67c3819f86a58363928df077"
+    },
+    {
+      "path": "templates/external-project/constitution.template.md",
+      "role": "外部项目三件套模板之一：项目宪法",
+      "sha256": "ff8bd95321a080e674217cb0aa8cce3b80f04fc47fcb6eaebee6c1c26a8c4495"
+    },
+    {
+      "path": "templates/external-project/tasks.template.json",
+      "role": "外部项目三件套模板之二：任务账本",
+      "sha256": "9ef34a68f59ba25a2ae71f24f6768142cd892f93d18fc02fcc30df9f01b45649"
+    },
+    {
+      "path": "templates/external-project/facts.template.json",
+      "role": "外部项目三件套模板之三：事实清单",
+      "sha256": "8ca0624ed0925dba4e87db6b65bd497bff9cbe86d77953b8e3584be76956e63b"
+    },
+    {
+      "path": "docs/requirements/MAEF-followup-backlog.md",
+      "role": "需求池（F-36 条目 ＋ 总览一行 ＋ 更新记录）",
+      "sha256": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca"
+    },
+    {
+      "path": ".sop/docs/requirements.md",
+      "role": "AC 唯一真相源（新增 AC-048…AC-053）",
+      "sha256": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01"
+    },
+    {
+      "path": ".sop/tasks.json",
+      "role": "唯一任务账本（新增 `B1-S1-AM` ＋ `B1-S1-AN`）",
+      "sha256": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "role": "状态正本（顶部块）",
+      "sha256": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472"
+    },
+    {
+      "path": ".sop/docs/risk.md",
+      "role": "风险台账（第五十一次追加）",
+      "sha256": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/reviews/2026-11-23-external-business-code-readiness-assessment.md": "a0ad4193ec5586cbeb5d8803a09c4ce20634046886ee0d596000668dc239e5d1",
+    "docs/plans/2026-11-23-external-business-code-path-a.md": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228",
+    "templates/external-project/README.md": "66cb74e352bae1d90c426fabeeb69db916a11a3e67c3819f86a58363928df077",
+    "templates/external-project/constitution.template.md": "ff8bd95321a080e674217cb0aa8cce3b80f04fc47fcb6eaebee6c1c26a8c4495",
+    "templates/external-project/tasks.template.json": "9ef34a68f59ba25a2ae71f24f6768142cd892f93d18fc02fcc30df9f01b45649",
+    "templates/external-project/facts.template.json": "8ca0624ed0925dba4e87db6b65bd497bff9cbe86d77953b8e3584be76956e63b",
+    "docs/requirements/MAEF-followup-backlog.md": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca",
+    ".sop/docs/requirements.md": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01",
+    ".sop/tasks.json": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3",
+    "docs/PROJECT_STATUS.md": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472",
+    ".sop/docs/risk.md": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+  },
+  "bound_artifacts_sha256_note": "上面是**本轮落档完成后**的实测 sha256。**负责人答复原文与决定内容一字不动**；若某份准备文档在落档之后又被更新，宿主会**追加更正说明并刷新绑定值**（刷新用脚本迭代到收敛，因为多份批准记录互绑）。",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**"
+}

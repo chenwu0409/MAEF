@@ -14,10 +14,14 @@
     "test": "vitest run",
     "test:unit": "vitest run packages",
     "test:integration": "vitest run tests/integration",
+    "test:device": "vitest run --config vitest.device.config.ts",
     "lint": "eslint packages tests --max-warnings 0",
     "security": "node scripts/security-gate.mjs",
     "integration": "pnpm run test:integration",
-    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run security && pnpm run integration"
+    "plugin:typecheck": "npm --prefix plugins/maef-desktop-panel run typecheck",
+    "plugin:build": "npm --prefix plugins/maef-desktop-panel run build",
+    "plugin:test": "npm --prefix plugins/maef-desktop-panel run test",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run security && pnpm run integration && pnpm run plugin:typecheck && pnpm run plugin:build"
   },
   "dependencies": {
     "better-sqlite3": "12.11.1",

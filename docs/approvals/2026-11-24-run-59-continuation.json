@@ -1,0 +1,49 @@
+{
+  "scope": "run-59 续跑（暂停后的授权接续）",
+  "status": "approved",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-24T07:17:49.848Z",
+  "expires_at": "2026-11-24T15:08:34.023Z",
+  "answer_source": "负责人 2026-11-24 在本轮对话中对 MAEF 宿主的答复：「token 额度恢复了，我们继续工作。我先回答你上一轮的 2 个问题：1、算入模型故障，要纠正这个问题。2、授权 grep 命令。接下来 resume run-59 继续工作吧」。",
+  "owner_words": "「token 额度恢复了，我们继续工作。我先回答你上一轮的 2 个问题：1、算入模型故障，要纠正这个问题。2、授权 grep 命令。接下来 resume run-59 继续工作吧」",
+  "owner_decision": "负责人决定：继续 run-59，不重开轮次。（1）`knowledge_refs` 校验失败**算入模型故障**，且**要纠正**——不再暂停找负责人，由宿主自动纠正；（2）**授权 grep 命令**；（3）resume run-59 继续工作。",
+  "decisions_realized": {
+    "knowledge_reference_is_a_model_fault": {
+      "owner_words": "算入模型故障，要纠正这个问题",
+      "change": "packages/maef-orchestrator/src/service.ts：意图里的 `knowledge_refs` 指向不可用的事实时，不再 `pause(...)`，而是记为模型故障的 `output_format` 类（事件 `model.failure`，分类沿用 packages/maef-orchestrator/src/model-failure.ts 的既有类别），并走既有的自动纠正通道 `requestRepair(...)`——宿主在同一 session 给同一角色补发一条带 note 的消息，让它重答，上限仍是 `MAX_REPAIRS_PER_ROLE = 2`（service.ts:158）。",
+      "note_carries": "note 里带宿主已知的合法事实 id 全集（`docs/facts.json` 中 status=current 的 id），并写明「整个字段可以不去掉」；准入闸口 `factViewsOf` 未变：非法 id 依然进不来，退役/草稿事实依然不送达角色。",
+      "test": "packages/maef-orchestrator/tests/knowledge-reference-repair.test.ts（4 项）；F-10 的验收用例按新行为改写（tests/priority-batch/priority-features.test.ts）：非法引用被纠正，退役事实绝不送达 Builder。",
+      "full_suite": "pnpm vitest run：95 个文件、1507 项通过、1 项跳过（改动前 1506 项中 1 项为本次改写的 F-10 用例）。"
+    },
+    "pause_settles_its_dispatch": {
+      "owner_words": "接下来 resume run-59 继续工作吧",
+      "change": "packages/maef-orchestrator/src/store.ts：`commitPause` 在暂停时结算被暂停回答的那条 dispatch（状态 `rejected`，其预算由预留转为已用）；`commitResume` 在写入新控制消息前关闭同一 session 上残留的 open dispatch。根因：唯一索引 `work_loop_one_open_dispatch_per_session` 使暂停时未结算的 dispatch 阻塞了续跑（`SESSION_BUSY`）。",
+      "effect_on_run_59": "07:19:47Z 续跑生效：残留的 seq2 由 `sent` 变为 `rejected`，控制消息随即写入同一 Morgan session，不再 `SESSION_BUSY`。"
+    },
+    "grep_is_authorized": {
+      "owner_words": "授权 grep 命令",
+      "realization": "grep 走角色**整串命令白名单**机制，不新增机制（packages/maef-adapter-opencode/src/role-permissions.ts：shell 资源是整串命令，带 `*`/`?` 一律拒绝；docs/opencode-capabilities.md 已载明运行时的 `grep`/`glob` 工具以搜索模式为资源、无法用规则限定目录，故不得开放这两个 action）。",
+      "constraint": "**本轮无法交付**：run-59 的冻结材料摘要 384e039a54a29873061385f22ff3ac38e614993b1145393bf32db7a7ea436d5c 已被本轮的尝试账本（packages/maef-runner/src/lib/attempt-ledger.ts：账本只读、不可重写）锁定，任何改动都会让续跑被 `resume_ledger_mismatch` 拒绝。白名单在 spec 的 `roles.*.commands` 里。grep 整串命令进入**下一轮**的冻结包。",
+      "mitigation_in_this_round": "续跑指令里加了一行宿主事实（非决定）：材料已冻结、本轮白名单仍是 19 条整串命令、grep 进入下一轮冻结包，请勿派工白名单之外的命令——避免 Morgan 派工 grep 命令而撞 `policy_violation` 再次暂停。",
+      "not_done_in_this_round": "业务仓库 `.sop/docs/constitution.md` §八与 MEETUS-002 卡的白名单条目**本轮不得改动**：它们是本轮角色视图的 rule track，运行中改动会被绑定守卫判为「规则已变」而暂停本轮。"
+    }
+  },
+  "budget_grant": {
+    "mechanism": "F-03 预算预警与授权接续：packages/maef-orchestrator/src/store.ts `grantBudget` / packages/maef-orchestrator/src/budget.ts `parseBudgetGrant`（对仓库 schema `schemas/budget-grant.schema.json` 校验，且要求 `expected_total`、`expected_deadline` 与被暂停轮次的当前值完全一致）。",
+    "id": "grant-run-59-continue-2026-11-24",
+    "before": { "deadline_at": "2026-11-24T06:09:31.577Z", "budget_total": 14 },
+    "after": { "deadline_at": "2026-11-24T10:09:31.577Z", "budget_total": 20 },
+    "additional_dispatches": 6,
+    "extend_ms": 14400000,
+    "audit_event": "work_loop_events 的 `budget.granted`（money_authorized=false）",
+    "applied_by": "C:/Users/Public/maef-trial/run-59/grant-run-59-budget.mjs（调用框架自身的 `WorkLoopStore.grantBudget`，不是手改账本文件）"
+  },
+  "materials_unchanged": {
+    "package_digest": "384e039a54a29873061385f22ff3ac38e614993b1145393bf32db7a7ea436d5c",
+    "check": "以 packages/maef-runner/src/digest.ts 的算法对 5 份材料重算，与 docs/approvals/2026-11-24-run-59-owner-approval.json 的 `package_digest` 一致；因此本轮续跑仍在原批准范围内，未新增材料、未改白名单、未改写面。"
+  },
+  "scope_unchanged": "沿用 run-59 的原批准：写面仍是五条路径、白名单仍是 19 条整串命令、真实厂商调用只由构建者 Leo 执行 parse/tags/analyze/report 各一次、asr 一律不跑、本轮无任何 DDL、无 Git 写入、不删文件、不读凭据、不改三件套、Claire 不自签验收、复核者不重复调厂商。",
+  "resume_note": "续跑指令 = 负责人 2026-11-24 最新答复（逐字）＋ 负责人先前的续跑决定（逐字）＋ 一行宿主事实（材料冻结、白名单不变、grep 下一轮）。经环境变量 MAEF_RESUME_NOTE 传给工作循环，不进命令行。",
+  "transcribed_by": "OpenCode（宿主）逐字转录负责人的答复与本轮已给出的授权事实",
+  "self_signed": false
+}

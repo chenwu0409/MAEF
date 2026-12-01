@@ -21,3 +21,15 @@ dist/
 build/
 *.log
 .DS_Store
+
+# Local owner model reuse preferences (not portable approvals)
+.maef/preferences/
+
+# Scratch output of local command runs (not project files; kept on disk)
+o.txt
+o[0-9]*.txt
+out.txt
+out[0-9]*.txt
+note-dump.txt
+Microsoft/
+scripts/tmp-list-checks.mjs

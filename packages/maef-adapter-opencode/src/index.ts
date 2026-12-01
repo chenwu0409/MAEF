@@ -263,7 +263,17 @@ export function redact(message: string): string {
     .slice(0, 500);
 }
 
+export * from "./work-loop-port.js";
+export * from "./role-permissions.js";
+export * from "./team-gateway.js";
+export * from "./native-url.js";
+export * from "./provider-route.js";
+export * from "./instruction-sources.js";
+
 /** Digest helper for tests that need a stable reference value. */
 export function digestOf(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
+
+export * from "./role-models.js";
+export * from "./guardian-workspace.js";

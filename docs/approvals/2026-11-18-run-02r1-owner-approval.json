@@ -1,0 +1,47 @@
+{
+  "scope": "run-02r1",
+  "status": "approved",
+  "approved_by": "用户（MAEF项目负责人）",
+  "approved_at": "2026-11-18T10:00:28.898Z",
+  "expires_at": "2026-11-19T10:00:28.898Z",
+  "answer_source": "负责人在本轮会话中实际转交的书面指令（本提示原文转录）；本文件由助手如实转录负责人决定，不是助手自行批准。",
+  "owner_decision": "我批准按下述已复核材料执行一次 run-02r1，有效期为本指令实际收到后24小时。接受非OS隔离、修正路径首次真实验证，以及仅限本次无工具合成模拟的已知依赖风险例外。仅使用现有套餐，不新增付费；失败暂停交回。",
+  "owner_instruction_verbatim": {
+    "bound_review": "docs/reviews/MAEF-three-role-environment-fix-final-closure.md",
+    "bound_code_snapshot": "docs/reviews/MAEF-three-role-environment-fix-final-snapshot.json",
+    "fixed_package_digest": "20680cb3c960318548fa92e638e9b668329c63699a97b8fa57132192a7d769b0",
+    "precheck": "执行前只读核对材料摘要、代码快照及新尝试未占用。若不一致，停止说明，不修改材料来迎合批准，不自行重签。",
+    "fixed_scope": "provider：minimax-cn-coding-plan-go；model：MiniMax-M2.7-highspeed，三个角色统一；1个隔离原生实例、1个Core、3个独立顶层Session；实例端口52021，Core端口52111；用户日常服务28894不操作；最多9次逻辑派发，工作流墙钟15分钟，单请求60秒；无工具，仅合成fixture，不使用真实业务数据；来源观测与模拟合并在同一个实例中，不另启诊断实例；指令来源门禁未满足就不发提示，不加白名单、不关闭检查；一次尝试，不自动重跑、重启实例、换模型、换套餐或扩预算；只核实并停止本次自建进程，核对端口释放，保留所有证据。",
+    "attempt_and_legacy": "新尝试使用run-02r1及其独立目录和run-02r1-attempt.json。旧run-02的批准、账本、数据库、会话和证据不得删除、重置或覆盖。",
+    "credential_route": "允许只读取MINIMAX_API_KEY_GO这一批准通路：优先使用执行进程环境；若仅存在于用户作用域，允许把同一变量注入本次执行子进程环境。不得打印、落盘、放入命令行参数或载荷，不读取其他凭据或全局配置正文。",
+    "command": "node F:/projects/MAEF/scripts/three-role-run-02/run-02.mjs --mode execute --approval F:/projects/MAEF/docs/approvals/2026-11-18-run-02r1-owner-approval.json",
+    "delivery": "运行后一次交付 docs/reviews/MAEF-three-role-live-run-02r1-result.md；先用直白的话回答三角色是否自动创建并实际收到任务、Builder是否交出三个完整场景正文、Guardian是否逐条核查正文、Orchestrator如何决定、实际派发次数与失败或暂停原因与清理结果；留存本次配置、插件和技能来源的非秘密判定证据，来源不明就写unknown；区分执行链路、成果质量和人工验收；套餐扣减与上游请求次数无证据就写unknown。",
+    "stop_conditions": "不改应用、脚本、测试或运行材料，不安装依赖，不改用户全局环境或配置，不做Git写入、提交、推送、发布、部署或生产访问。任何失败、超时、额度不足、来源不明或清理未确认，停止并交回，不再尝试第二次。完成这一次运行和报告后，停在独立复核点。"
+  },
+  "package_digest": "20680cb3c960318548fa92e638e9b668329c63699a97b8fa57132192a7d769b0",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "budget": 9,
+    "wall_clock_ms": 900000,
+    "request_timeout_ms": 60000,
+    "deny_all": true,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "host": "127.0.0.1",
+    "instance_port": 52021,
+    "core_port": 52111,
+    "approved_temp_root": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-02r1",
+    "project_dir": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-02r1\\project",
+    "instance_data_dir": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-02r1\\instance-data",
+    "provider_config_path": "c:\\users\\陈武\\appdata\\local\\temp\\opencode\\maef-run-02r1\\instance-data\\config\\opencode\\opencode.json",
+    "native_binary": "c:\\users\\陈武\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "accepted_dependency_exception": "R-FIX-04"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04"
+}

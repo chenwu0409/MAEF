@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "path": "scripts/three-role-run-02/run-02.mjs",
+      "sha256": "8b3dfc748868c9393116eda621b251a27c099882da9f1f8648733908e194a38c"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/contract.mjs",
+      "sha256": "ba9867900ddd5e20ec9093bd75b0989f5f2f9fae7886131701cf99ac2ad79f0a"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/env.mjs",
+      "sha256": "80c18cced58f4b219d6d9bceb605c686306d1203129caefc5522c99b2a19efb3"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/lifecycle.mjs",
+      "sha256": "55deb97abb0cc0034dd749fffd07f409b729643d03eab163262755bb86e67afd"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/readiness.mjs",
+      "sha256": "ffbe7707ed47665640a141c3b013953b053c221371e283b4985ae406299a2e65"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/redact.mjs",
+      "sha256": "97a4bdd3115603993e4fe3a68339ede3e526b00d2cf022ea4e7ad4ad68518ed8"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/workspace.mjs",
+      "sha256": "41dafa455ce9fab0cf89b8808485540feb851a15b8a960e72d7108381d063cd6"
+    },
+    {
+      "path": "scripts/three-role-run-02/lib/run-02-runner.mjs",
+      "sha256": "6538c7416df3fc3d52bcf936581fa00e3ca0edbb7fc9ee292221d9e6092afede"
+    },
+    {
+      "path": "tests/three-role-run-02/run-02-runner.test.ts",
+      "sha256": "83c55cdfb7aff2b44ffa8c2daaef8c577c97a059f4b1fdeb10b5a5d035d00bd7"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/src/team-gateway.ts",
+      "sha256": "54fb1c767c6c27911a376e5156d2e401e5dc0bcb5b3caaeb007f39a8e7faa405"
+    },
+    {
+      "path": "packages/maef-cli/src/work-loop-commands.ts",
+      "sha256": "2264ebac5ceb9d94f73b9fc4561d3bd8b69c91cff79e8821bbb42092fa09bcb2"
+    }
+  ],
+  "date": "2026-11-18",
+  "head": "6358b93"
+}

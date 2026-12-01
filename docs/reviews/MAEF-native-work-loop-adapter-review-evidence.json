@@ -1,0 +1,18 @@
+{
+  "review_date": "2026-11-17",
+  "execution": "Local synthetic calls, in-memory fetch interception and reviewer-owned temporary SQLite only",
+  "native_instances": 0,
+  "native_sessions": 0,
+  "model_requests": 0,
+  "tests": {"new_targeted": {"passed": 41, "exit_code": 0}, "all_root": {"passed": 489, "files": 35, "exit_code": 0}, "build_exit_code": 0, "kit_exit_code": 0},
+  "counterexamples": [
+    {"finding": "NWL-02", "case": "lost create acknowledgement then null reads; two ensureTeam calls", "first_outcome": "unknown", "second_outcome": "unknown", "create_calls": 2},
+    {"finding": "NWL-03", "case": "64 native pages each with nonterminal cursor; request logical page after m63", "raw_pages": 64, "reported_complete": true, "reported_cursor": null},
+    {"finding": "NWL-04", "case": "main read complete; tail returns idle with complete false and nonnull cursor", "attribution_kind": "completed", "read_calls": 2},
+    {"finding": "NWL-05", "case": "verify accepted run05 nonsecret provider configuration", "check_ok": false, "detail": "the file of the isolated provider carries no provider"},
+    {"finding": "NWL-06", "case": "intercept native gateway read and native port send fetch options", "gateway_redirect": "default-follow", "port_redirect": "default-follow", "real_network_calls": 0},
+    {"finding": "NWL-08", "case": "query nonexistent run status in reviewer temporary database", "schema_version_before": 14, "schema_version_after": 16, "error_code": "NOT_FOUND"},
+    {"finding": "NWL-10", "case": "native input lacks time.created; assistant has completed but no created", "invented_created_at": "1970-01-01T00:00:00.000Z", "attribution_kind": "completed"}
+  ],
+  "notes": "No raw native evidence, historical ledger, user service, credentials, application source or approval state was modified. Temporary synthetic DB retained; no recursive filesystem deletion performed."
+}

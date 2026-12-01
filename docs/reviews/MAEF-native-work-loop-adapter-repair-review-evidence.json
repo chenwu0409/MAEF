@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-17",
+  "scope": "Local synthetic checks only; current compiled package imports after successful build",
+  "root_tests": {"passed": 522, "files": 35, "exit_code": 0},
+  "build_exit_code": 0,
+  "kit": {"schemas": 12, "positives": 12, "negatives": 87, "task_cards": 11, "exit_code": 0},
+  "native_instances": 0,
+  "native_sessions": 0,
+  "provider_requests": 0,
+  "real_credentials_read": 0,
+  "counterexamples": [
+    {"id": "NWL-05", "case": "Unregistered canonical with synthetic same-name active catalogue", "all_scope_checks_passed": true},
+    {"id": "NWL-06", "case": "Invalid URL containing a synthetic userinfo password", "rejected": true, "diagnostic_contains_synthetic_password": true},
+    {"id": "NWL-07", "case": "Service.open fails on synthetic invalid database after team lease acquired", "can_acquire_lease_after_failure_in_same_process": false},
+    {"id": "NWL-09", "case": "project_ref bad/ref with synthetic model catalogue/session gateway", "error": "INVALID_INPUT", "session_create_calls": 3},
+    {"id": "NWL-11", "case": "In-memory WorkLoopStore ready then conflict", "returned_state": "ready", "persisted_state": "ready"}
+  ],
+  "notes": "No implementation files, raw native evidence, historic ledger, user service or approval records were modified. Synthetic temporary fixtures retained; no recursive deletion."
+}

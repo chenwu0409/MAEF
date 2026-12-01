@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.3.0",
   "contract_id": "contract-001",
   "project_id": "maef",
   "task_id": "P0-001",
@@ -35,6 +35,11 @@
       "scripts/validate-kit.py"
     ]
   ],
+  "command_request_channel": {
+    "available": true,
+    "report_field": "command_requests",
+    "rule": "a command that is not on the approved verification list is not granted and is not run; the reviewer writes the request in the command_requests field of its report, naming the command and the purpose of the run; the host records the request for the owner, runs nothing and grants nothing, and only the owner decides, by amending the grant of the round"
+  },
   "budget": {
     "timeout_seconds": 300,
     "max_retries": 0
@@ -47,5 +52,22 @@
     "git_push": false,
     "secrets_to_model": false,
     "data": "synthetic_only"
-  }
+  },
+  "reporting_triggers": [
+    {
+      "channel": "progress",
+      "condition": "the role reached a checkpoint of the task card and wants to say what it did; the notification is written on the progress path of the run and costs no dispatch and no call of the Orchestrator",
+      "requires_new_dispatch": false
+    },
+    {
+      "channel": "pause",
+      "condition": "the role needs a wider scope, an ambiguity that changes the result, or more time or budget than the contract grants; the request is a decision of the Orchestrator",
+      "requires_new_dispatch": true
+    },
+    {
+      "channel": "report",
+      "condition": "the role wrote the expected outputs and ran the verification commands; the delivery is the report of the contract of the role",
+      "requires_new_dispatch": false
+    }
+  ]
 }

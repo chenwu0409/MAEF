@@ -34,3 +34,14 @@ OpenCode 可以写代码和测试，但关键预期结果、权限反例及 AC �
 进入应用开发前需要本项目命名 Git 基线及干净可恢复切片，但当前不自动创建。代码后续按故事审阅并提交；不能用整体 reset/clean 消除证据或用户改动。依赖和 native API 固定后升级必须先跑契约与故障测试，不跟随 latest 自动升级。
 
 发布准入与开发成熟度是两条门：即便 R5 通过，也必须另有具体环境、版本、安全风险、回滚方案和人工发布批准。现阶段仍不接触生产。
+
+
+## 本批工具用法（2026-11-24）
+
+以下是已实现工具说明，不替代唯一角色规范，也不扩大任何旧任务的权限。
+
+- 故障：保留原消息键和最后确认状态；额度、速率、网络、上下文、格式分开报告。reset未知就写未知，不忙循环探额度、不自动改套餐。已确认错误终态与发送结果未知必须分开。
+- 预算：`node F:/projects/MAEF/packages/maef-cli/dist/cli.js work-loop budget-status --run-id <id> --run-dir <运行目录>`只读。追加按根budget-grant.schema.json与examples/budget-grant.json的字段制作真实批准来源记录；例子不是批准。`work-loop resume-run --config <file> --run-id <id> --note <明确继续说明> --budget-grant <实际grant文件>`。正常runner使用materials.budget_grant纳入新材料摘要，原批准不套用。新grant只加次数/时间，不加读写、网络或费用。追加完仍需新control，不重发旧消息。
+- 篇幅：`node F:/projects/MAEF/packages/maef-cli/dist/cli.js work-loop check-output --role orchestrator --file <答复草稿.json>`；Leo用builder，Claire用guardian。只输出计量与校验，不回显或替写正文。计数按宿主UTF16规则，并列码点与字节；字段超限应精简摘要或交可读索引，不能截掉未说明的证据。该具体命令须在当轮白名单内；本说明不自动给角色shell权限。
+- 复核：严格模式配置guardian_verification_root和独立Guardian写面；被审实现只给read，验证目录才给write。未验证的shell执行器不得被描述为文件隔离，严格模式拒绝这类shell/network授权。专属目录不等于系统隔离。
+- 知识：docs/facts.json为唯一资料目录；资料状态与版本、来源摘要明确。Morgan可用knowledge_refs选current条目；不把草稿或旧决定当当前依据，不能以选择资料来删除宪法/任务底线。资料正文送达按id+摘要去重，状态目录有变须被观察，冻结运行不静默改依据。
