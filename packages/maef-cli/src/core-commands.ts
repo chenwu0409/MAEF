@@ -86,8 +86,19 @@ export async function stopCoreCommand(options: { runDir?: string }): Promise<{ s
   }
 }
 
-/** Default data directory for the Core store. */
+/**
+ * Default data directory for the Core store.
+ *
+ * The data root of MAEF decides where this is, for the same reason as the
+ * run directory: the fixed entries of a release package and the full
+ * command line of that package have to look at one place, not at two.
+ *
+ * The store is the state of the machine, so it lives under `core/` of that
+ * data root.
+ */
 export function defaultDataDir(): string {
+  const dataHome = process.env.MAEF_HOME?.trim();
+  if (dataHome !== undefined && dataHome !== "") return join(dataHome, "core", "data");
   const home = process.env.USERPROFILE ?? process.env.HOME ?? ".";
   return join(home, ".maef", "data");
 }

@@ -1,0 +1,34 @@
+[
+  {
+    "path": "scripts/three-role-run-02/run-02.mjs",
+    "sha256": "2A5E0D5C069D15FBDD8F512B879581D2742E7876F67C5CEFEB076BF5B94AC2E8"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\contract.mjs",
+    "sha256": "D7BE6401C79E55423E289B3445767B1A42723F29EC942653BAE5F28CEF42C7D1"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\env.mjs",
+    "sha256": "80C18CCED58F4B219D6D9BCEB605C686306D1203129CAEFC5522C99B2A19EFB3"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\lifecycle.mjs",
+    "sha256": "3C94B06BA932390F72134B0D1D2FDC3546E75228EBC636E775B3363728E798C0"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\readiness.mjs",
+    "sha256": "A0F4F93103F912DC49E48BD8426D717C63E5970F0963C9528585EE2792B5629A"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\redact.mjs",
+    "sha256": "139F09C26BE7E5BCAEBBF5942506E06452F79884F063F1991E602D01001B370C"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\run-02-runner.mjs",
+    "sha256": "1E672B02DED4678271CD2C29ED04D5C67254893CCE286905EC2BAC6F59E149B7"
+  },
+  {
+    "path": "F:\\projects\\MAEF\\scripts\\three-role-run-02\\lib\\workspace.mjs",
+    "sha256": "A77770BFC00CC1A70293CF281F1C0DD24F914D7C7A9ABADFDC35430911A59C84"
+  }
+]

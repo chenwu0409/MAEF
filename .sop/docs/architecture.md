@@ -21,3 +21,11 @@ GUI/CLI→Core（验证/授权/去重/事务）→Adapter（原生协议转换�
 首段 CLI→实际回环 API→初始化逻辑→SQLite→Adapter→真实 OpenCode 顶层 Session→持久绑定→CLI 查询；后段 GUI 用同样 API/operation 验证。重启 Core 后仍能找到同一实例；并发重复不建第二组；实际副作用未知明确阻塞。Fake 用于失败窗口，不替代真实跨层测试。B0 GUI 探针只是可行性依据，不是正式产品验收。
 
 2026-11-16 已用隔离原生运行时实测首段跨层切片（真实 CLI→HTTP→Core→SQLite→OpenCode 2.3.0）：会话 ID 落盘且互异、重复初始化不增会话、Core 与原生分别重启后按原 ID 重连、重复 ID 创建不新建记录、换数据域 404 不新建。后段 GUI 切片与独立 Guardian 复核仍未实现。
+## 2026-12-01 现状校正（追加，不改写 2026-11-16 的原文）
+
+本文件是 2026-11-16 的架构提案快照。它的两处表述已经不成立：
+
+1. 「设计提案 2026-11-16，未实现」——此后工作流已接线，并在真实轮次跑通（run-42…run-66、meet-us 的 r4／r5）。
+2. 「源码拟在 packages/maef-core、maef-adapter-opencode、maef-cli、后段 maef-gui」——今天的包结构是：`maef-core`（回环 HTTP 与本地存储）、`maef-adapter-opencode`（原生适配）、`maef-orchestrator`（工作流主体：契约、阶段规则、派工、账本）、`maef-runner`（轮次执行与写面判定）、`maef-cli`（入口）、`maef-gui`（面板）、`maef-build-control-preview`（Build 侧预览）。
+
+**未变的边界（仍然成立）**：Core 的端点与 `store_id` 只是发现信息、token 不入 Git／日志／URL、不部署生产、Desktop 关闭后 Core 继续、原生持久数据实例身份恒记为未证明（BR-08）、GUI 不直接读 DB、不起第二套内存核心、配置文件工具的严格模式不等于操作系统沙箱。

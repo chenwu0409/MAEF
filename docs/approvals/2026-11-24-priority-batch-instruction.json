@@ -1,0 +1,22 @@
+{
+  "kind": "owner-instruction-record",
+  "recorded_date": "2026-11-24",
+  "source": "本对话负责人直接指令",
+  "verbatim": "接下来的需求执行清单：F-04，F-03，F-32，F-19，F-10，没什么特别的事不用找我，我默认审批通过你的申请",
+  "execution_order": [
+    "F-04",
+    "F-03",
+    "F-32",
+    "F-19",
+    "F-10"
+  ],
+  "scope": "这五项的本地代码、测试、文档与常规实施决定",
+  "does_not_authorize": [
+    "无限费用或预算",
+    "替负责人选择实际运行模型",
+    "架构或安全例外自签",
+    "发布/部署/生产访问/Git push"
+  ],
+  "runtime_approval": false,
+  "self_signed": false
+}

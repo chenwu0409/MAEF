@@ -1,0 +1,34 @@
+[
+  {
+    "path": "policies/coding-team.json",
+    "sha256": "10F38048610D664B874E05A9F4CDE3FAAFFB97858E2A5CF24AA3AC0F12A10AC2"
+  },
+  {
+    "path": "policies/coding-team.approval.json",
+    "sha256": "B463456095EA33CF122237E01F82DA261B2CC9DB48A91E48552312B393F9A014"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/baseline.ts",
+    "sha256": "4272B658908C134180CCB9673A2093E91562D186CF80E16C31BAA02735685A17"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/project-rules.ts",
+    "sha256": "AEDB298AEB41B6C806B1C24AE7C499AE05841DC7C7702509B5E5D23F92D8C35F"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/service.ts",
+    "sha256": "FAF2C6DA22C6599E21E46D3CA3DF18AD41948168E3345647AF7764C4F08D6131"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/store.ts",
+    "sha256": "6CF9C2C6E79235A3E737DEA2D94E004A30B00EC21686640C2DC1AF51BA9828CF"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/contracts.ts",
+    "sha256": "8D9114E457BD53036BD62150B0A57F88DF94F2B0AC2CBC7A47087A999ED90C14"
+  },
+  {
+    "path": "packages/maef-cli/src/work-loop-commands.ts",
+    "sha256": "1144ACBC2320FD4CFBDEEEF7E7E3D8043F7461AB6C03151EF600B9F77C0E126B"
+  }
+]

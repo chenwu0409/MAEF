@@ -1,0 +1,22 @@
+[
+  {
+    "path": "packages/maef-adapter-opencode/src/instruction-sources.ts",
+    "sha256": "BA8F663580E34FBD00F00FE5EFE5EBF71764BA874605B156144F3AC76FF8B83E"
+  },
+  {
+    "path": "packages/maef-adapter-opencode/src/team-gateway.ts",
+    "sha256": "1C7697B10F111CB86AE0607528F7866AD20CE47F1CC5629EC3D33B06E0525544"
+  },
+  {
+    "path": "packages/maef-cli/src/work-loop-commands.ts",
+    "sha256": "BEF1BD4B6056197E78A3AA29E4215A10A1DCF6F89459B977DAC51AE74C233BBC"
+  },
+  {
+    "path": "build/three-role-live/run-02/config/work-loop.config.json",
+    "sha256": "D9E52B830377FF691D3EF1340462E6BA838525EB2C1735A4456CBB589DE76057"
+  },
+  {
+    "path": "build/three-role-live/run-02/plan/run-02-execution-plan.md",
+    "sha256": "DE1F208E443FB1B98D935C00CF220CD99BEC5B13976B1DA35084CB8D59C6D1A3"
+  }
+]

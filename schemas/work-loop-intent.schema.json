@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.2.0/work-loop-intent.schema.json",
+  "title": "MAEF work-loop role intent",
+  "description": "One decision of one role inside a work-loop run. The Orchestrator emits the intent; the host validates it before it sends anything. The contract declares two versions: the intent of the version 0.1.0 carries the fields that the decision needs, and the intent of the version 0.2.0 carries those fields and the plan of the round. The plan names the goal as it was understood, the tasks the decision is split into, the routes that verify them and the artifacts that are expected. The plan is the route and the split of the Orchestrator. The contract does not set the depth of the plan and the host does not judge it: the design that the split needs belongs to the role the decision is written to, and that role states it in the artifacts of its own report. The fields that a version asks for are decided by the host, which reads the version out of the intent itself, because the validator of the host knows one set of keywords and not the conditional ones.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_ref",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": {
+      "enum": ["0.1.0", "0.2.0"]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "task_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "dispatch",
+        "pause",
+        "summarize"
+      ]
+    },
+    "target_role": {
+      "type": "string",
+      "enum": [
+        "builder",
+        "guardian"
+      ]
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5200,
+      "description": "目标不超过4000个JS字符；允许30%余量，硬上限5200。不要为了4001至5200字符重新派发。"
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "description": "本次申请的写入范围，必须在目标角色已批准写面内。只读复核用空数组；待阅读的源码写入read_files，不得填入files。"
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "network": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "prior_reports": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "known_state": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "unknown_effects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "knowledge_refs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "read_files": {
+      "type": "array",
+      "maxItems": 64,
+      "description": "本次要读取的项目内相对路径引用；仅能引用目标角色既有读面，不授予任何新权限。",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "plan": {
+      "description": "The plan of the round, as the Orchestrator understands it: the goal, the tasks the decision is split into, the routes that verify them and the artifacts that are expected. The intent of the version 0.1.0 carries no plan. The intent of the version 0.2.0 carries one when the decision is a dispatch. The contract does not set the depth of the plan and the host does not judge it: the design that the split needs belongs to the target role and is stated in the artifacts of its own report.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "tasks", "verification", "expected_artifacts"],
+      "properties": {
+        "goal": {
+          "description": "The goal of the round, as the Orchestrator understands it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "tasks": {
+          "description": "The tasks the decision is split into.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "objective"],
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": ["builder", "guardian"]
+              },
+              "objective": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "depends_on": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "verification": {
+          "description": "The routes that verify the tasks. The list names at least one route: a plan without a route to verify it is not a plan the next role may work on.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["route"],
+            "properties": {
+              "route": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "command": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "covers": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        },
+        "expected_artifacts": {
+          "description": "The artifacts that are expected of the round. The list may be empty when the Orchestrator does not know yet what the delivery writes; the artifacts that the report of the Builder names are the ones the list is read against.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "path"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["file", "dir", "test", "other"]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "purpose": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

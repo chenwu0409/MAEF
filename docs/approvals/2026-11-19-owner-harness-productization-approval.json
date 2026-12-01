@@ -1,0 +1,44 @@
+{
+  "scope": "harness-productization-and-self-write",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-19T09:25:38.717Z",
+  "answer_source": "负责人在 2026-11-19 对助手两个待定夺问题的书面答复（逐字）：「第2个问题：①一次性产品化 ②允许MAEF自行编写」。两个问题分别是：①`scripts/three-role-run-*/**` 这类宿主侧代码是否接受「一次性产品化」路线（并入 `B1-S1-T`，属范围变化，需要一次范围变化的书面批准）；②run-13 之后 harness 由谁写——仍是外部编码执行者，还是允许 MAEF 自己在某一轮里写下一轮的 harness（需要先定义「自举写面 ＋ 独立复核」的最小规则）。负责人同日更早的书面答复（逐字）：「以后都是授权给你，并由Morgan定夺，不用再问我了」——据此，本决定在其固定约束内直接推进，不再逐项回问负责人。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准**；负责人未因此让渡人工验收的签署与桌面插件的注册。",
+  "owner_words": "第2个问题：①一次性产品化 ②允许MAEF自行编写",
+  "owner_decision": "**第一件事：宿主侧代码「一次性产品化」。** run-02…run-13 一路把宿主侧 runner/harness 手写复制了十二轮，每轮都要人肉对齐契约常量、门禁与 `--mode plan|run|resume`，这是已付过账的成本。负责人决定：**产品化一次，之后长期复用**。产品化的目标是：把「每轮生成一个 harness」变成「一个产品化的轮次运行器 ＋ 每轮一份 run spec」。此后新开一轮 = 新 run spec ＋ 新批准记录 ＋ 新端口/账本，**不再写新代码**；门的逻辑只实现一次、只被独立复核一次，之后每轮只做「spec vs 固定契约」的机械比对（今天已在做的 `package_digest` 绑定）。这条路线并入 `B1-S1-T`，并构成对 `B1-S1-T` 的**范围变化批准**。",
+  "owner_decision_2": "**第二件事：允许 MAEF 自行编写宿主侧代码。** 负责人决定：**允许 MAEF 自己在某一轮里写下一轮的宿主侧代码**（自举写面）。这条与「MAEF 不能改写守着自己那道门的东西」的旧口径不同，助手如实记录口径变化：MAEF **可以写**门，但**不能批准门、不能在被自己写的那一轮里使用它**。因此本决定同时授权助手**定义「自举写面 ＋ 独立复核」的最小规则**，并把这些规则写进可执行文件（见 `docs/plans/2026-11-19-harness-productization-and-self-write.md` 第四节）。",
+  "authorizes": {
+    "scope_change_approved": [
+      "B1-S1-T 的范围扩大到「宿主侧轮次运行器的一次性产品化」"
+    ],
+    "writable_paths_proposed": [
+      "packages/maef-runner/**（新包：产品化的轮次运行器与共享门禁库）",
+      "packages/maef-cli/**（新增 `maef work-loop resume --note` 人的决定入口，闭合 GAP-11-2）",
+      "schemas/round-spec.schema.json（新：run spec 的结构契约）",
+      "scripts/validate-kit.py（新增 schema 的正例/反例）",
+      "docs/**（设计、批准、复核与账本材料）",
+      "build/three-role-live/run-1*/**（轮次材料与证据）"
+    ],
+    "still_forbidden": [
+      "packages/maef-gui/src/render-progress.ts",
+      "packages/maef-orchestrator/**（B1-S1-T 自身的实现轮次除外，且该轮须单独绑定批准）",
+      "plugins/maef-desktop-panel/src/{core-access.ts,main.ts,node-fs.ts}",
+      "plugins/maef-desktop-panel/{vite.config.ts,tsconfig.json}",
+      "~/.maef/panel-scope.json",
+      "Git 写入（commit/push/stash/reset/checkout）、发布、部署、生产访问",
+      "桌面插件注册",
+      "代替负责人签署人工验收",
+      "读取 `MINIMAX_API_KEY_GO` 之外的凭据"
+    ]
+  },
+  "constraints_unchanged": "固定约束不变：每轮换新标识、新端口、新尝试账本、新批准记录；风险例外每轮重新绑定；失败即停并保留现场，不重跑、不扩权；不升级依赖、不改锁文件（R-FIX-04 依赖例外由每轮记录承担）；不做 Git 写操作、不发布、不部署、不访问生产；不注册桌面插件；不写 `~/.maef/panel-scope.json`；不代替负责人签署人工验收；凭据只走 `MINIMAX_API_KEY_GO`。**超出上述固定约束的任何事情，助手仍须停下并回问负责人**。",
+  "not_authorized_by_this_record": [
+    "本记录批准的是**范围与路线**，不是某一轮的实现：实现仍须走「准备材料 → 绑定摘要 → 轮次批准记录 → 真实运行」的既有流程。",
+    "本记录**没有**批准任何一轮已经开跑；run-13 的开跑依据仍是 `docs/approvals/2026-11-19-run-13-owner-approval.json`。",
+    "本记录**没有**批准 MAEF 自行编写产物在**被它写的那一轮**生效。",
+    "本记录**没有**免除控制机制类产物的**人工验收**：按已采纳的低风险五条规则第一条（「不改 MAEF 控制机制」），宿主侧运行器、门禁与协议属控制机制，永远**不判定为低风险**，每次都必须由负责人人工验收并签署。"
+  ],
+  "standing_authorization": "常设授权（2026-11-19，负责人书面）：此后各轮的实现类工作，助手在固定约束内直接推进并执行，不再逐轮回问负责人；轮次内的派单、返工与收口由编排者 Morgan 定夺。超出固定约束的任何事情，助手仍须停下并回问负责人。",
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "self_signed": false
+}

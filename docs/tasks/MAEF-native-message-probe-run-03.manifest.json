@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.3.0",
+  "run_id": "probe-20261117-03",
+  "stage_id": "stage-probe-20261117-03",
+  "instance": {
+    "executable": "opencode",
+    "version": "2.3.0",
+    "run_root": "build/native-message-probe/probe-20261117-03",
+    "data_home": "build/native-message-probe/probe-20261117-03/data",
+    "config_dir": "build/native-message-probe/probe-20261117-03/config",
+    "port": 51999
+  },
+  "session": {
+    "directory": "build/native-message-probe/probe-20261117-03/workspace",
+    "title": "maef native message probe",
+    "session_id": "ses_maefprobe2026111703"
+  },
+  "provider": {
+    "provider_id": "minimax-cn-coding-plan",
+    "model_id": "MiniMax-M2.7-highspeed"
+  },
+  "prompts": [
+    {
+      "message_key": "msg_maef_probe_20261117_03_01",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_1 and nothing else. Do not read files, do not run commands, do not call any tool."
+    },
+    {
+      "message_key": "msg_maef_probe_20261117_03_02",
+      "text": "Reply with exactly MAEF_PROBE_ECHO_2 and nothing else. Do not read files, do not run commands, do not call any tool."
+    }
+  ],
+  "permissions": {
+    "ruleset": [
+      {
+        "action": "*",
+        "resource": "*",
+        "effect": "deny"
+      }
+    ]
+  },
+  "budget": {
+    "sessions": 1,
+    "prompts": 2,
+    "wall_clock_ms": 600000
+  },
+  "network": {
+    "base_url": "http://127.0.0.1:51999"
+  },
+  "approval": {
+    "status": "approved",
+    "approved_by": "用户（MAEF 项目负责人）",
+    "scope": "负责人于 2026-11-17 在普通 Build 执行会话中实际转交本提示（即执行合同本身）并批准本包全部范围，本清单的批准依据即为该次转交与批准本身，落盘本身不构成批准。本包目的只有一个：确认修复后的探针能在真实 OpenCode 2.3.0 上依次发送两条无工具消息，完整读取回答、确认对应关系并判断结束；不进入三角色任务或应用开发。固定选择：界面 Provider 为 MiniMax Token Plan - START，provider minimax-cn-coding-plan，model MiniMax-M2.7-highspeed，凭据来源变量 MINIMAX_API_KEY_STARTER；仅使用现有套餐/免费额度，不启用额外 Credits、余额按量通路，不充值、不切 GO、不换模型。沿用 run-02 已验证的最小 provider/model 配置与 Basic 认证方式；配置复制到本次隔离目录，只保留非秘密定义及环境变量引用，不加载用户全局配置、插件或认证文件。最小配置位于 build/native-message-probe/probe-20261117-03/config/opencode.json，其不含秘密的 SHA256 摘要为 f547174dc1bbffb5b7c26384baccfebb295658de42f0a3a843b843ab2c00322c，本批准与该摘要绑定。本次授权允许启动器把现有用户作用域的 MINIMAX_API_KEY_STARTER 读入内存并注入本次子进程环境，但不得打印、不得与用户配置中的密钥作比较、不得写入任何文件、不得放入命令参数；通用 MINIMAX_API_KEY 与 MINIMAX_API_KEY_GO 一律排除；服务 Basic 口令运行时生成，只经进程环境传递，不落盘或输出。固定范围：run_id probe-20261117-03，stage_id stage-probe-20261117-03，Session ses_maefprobe2026111703，消息键 msg_maef_probe_20261117_03_01 与 msg_maef_probe_20261117_03_02，运行根 build/native-message-probe/probe-20261117-03/，服务地址 http://127.0.0.1:51999；最多一个新隔离实例、一个新 Session、两次串行 prompt POST；探针墙钟上限 600000ms，单请求超时 10000ms；实例总生命周期最多 15 分钟，其中预检最多 5 分钟。ID 冲突、端口占用或前置条件失败即停止，不自行换 ID、端口或另建实例；保留旧预算和原始证据，不改写或重置 run-01/run-02，不读写旧 native lab 的 9/4 账本。先核对目录、分支、版本和已复核文件；如发现相关代码又有未评审变化，停止说明，不覆盖。先在同一个隔离实例内完成认证与有效模型目录核对（GET /api/info；GET /api/model?location[directory]=<本次工作区>，必要时再查 provider；最多 3 次本机元数据 GET，不创建 Session、不发送 prompt、不直接试探 provider），location 必须是 deepObject 形状，不得发成普通字符串，响应可能含秘密时不原样输出或落盘；前置失败时不创建 Session、不发送 prompt。前提全部成立后，在同一实例执行一次既有探针：先 dry-run 与 --print-digest，再一次 --mode execute（单请求超时 10000ms）；两条正文沿用既有无工具回显提示，权限沿用 deny-all；第一条完整成功后才发送第二条。停止纪律：失败、限额、超时、结果未知或发现工具请求，立即停止后续派发；不重发、不换键、不换模型、不延长时限；如果发现脚本缺陷，只保留证据并报告，不在本包修改代码或绕行；只停止自己启动且身份确认的进程，确认退出与端口释放，不能确认则记录残留，不误杀其他进程；保留本次目录和脱敏证据，不递归删除。修改范围仅限：本次隔离配置及运行产物、run-03 清单、本次交付报告、固定 SOP 要求的最小事实同步；禁止修改应用、插件、脚本、测试、依赖、OpenCode 本体或全局配置；禁止日常服务/用户会话盘点、Desktop 注册、工具负例、三角色任务、Git 写入/提交/push、发布、部署或生产访问。成功或失败都停在评审点，不自动进入下一阶段。",
+    "approved_at": "2026-11-17T05:05:19Z",
+    "expires_at": "2026-11-17T06:05:19Z",
+    "stage_id": "stage-probe-20261117-03",
+    "limits": {
+      "sessions": 1,
+      "prompts": 2,
+      "wall_clock_ms": 600000
+    },
+    "target": {
+      "base_url": "http://127.0.0.1:51999",
+      "project_root": "F:/projects/MAEF"
+    },
+    "digest": "ccf8463624ea1acb5b1ad82d277a55184b13c2646e0602f5cf13ec9c10ebc0c7"
+  }
+}

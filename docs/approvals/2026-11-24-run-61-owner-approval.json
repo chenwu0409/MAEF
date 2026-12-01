@@ -1,0 +1,221 @@
+{
+  "scope": "run-61",
+  "status": "approved",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-24T11:27:24.151Z",
+  "expires_at": "2026-11-24T23:27:24.151Z",
+  "answer_source": "负责人 2026-11-24 在本轮对话中对 MAEF 宿主的提问「run-61 冻结摘要 7b399d6a54a7b44d1356d54c129a88d5c94d2b380f8b7f80d4e9795ce3627461……run-60 的两次拒绝都在派发之前发生（无厂商调用、无业务数据变动）；本轮的材料由同一段程序生成，运行时摘要与指令文件摘要都从磁盘现读；业务仓库的 AGENTS.md 已按摘要核对后原样放回。是否按这份冻结包开跑？」的答复「批准，按冻结包开跑」。同一轮对话里负责人已给出本轮范围事实：模型路线改为 MiniMax Token Plan - GO / MiniMax - M2.7 - highspeed（三角色统一，仅本轮，不作项目沿用）；业务范围选「复核＋根因定位＋允许改代码」；复核者权限选「另给一个独立验证目录」；检索命令形态选「git grep ＋ findstr 固定串」。",
+  "owner_words": "「批准，按冻结包开跑」",
+  "package_digest": "7b399d6a54a7b44d1356d54c129a88d5c94d2b380f8b7f80d4e9795ce3627461",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "role_models": {
+      "orchestrator": {
+        "provider_id": "minimax-cn-coding-plan-go",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_GO"
+      },
+      "builder": {
+        "provider_id": "minimax-cn-coding-plan-go",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_GO"
+      },
+      "guardian": {
+        "provider_id": "minimax-cn-coding-plan-go",
+        "model_id": "MiniMax-M2.7-highspeed",
+        "credential_env": "MINIMAX_API_KEY_GO"
+      }
+    },
+    "budget": 16,
+    "wall_clock_ms": 10800000,
+    "request_timeout_ms": 600000,
+    "deny_all": false,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "hold_instruction_file": true,
+    "host": "127.0.0.1",
+    "instance_port": 58041,
+    "core_port": 58101,
+    "approved_temp_root": "c:\\users\\public\\maef-trial\\run-61",
+    "project_dir": "f:\\projects\\meetusmvp\\meet-us",
+    "framework_root": "f:\\projects\\maef",
+    "instance_data_dir": "c:\\users\\public\\maef-trial\\run-61\\instance\\instance-data",
+    "provider_config_path": "f:\\projects\\maef\\build\\three-role-live\\run-61\\managed\\opencode.json",
+    "native_binary": "c:\\users\\<user>\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "files": [
+      ".sop/docs/constitution.md",
+      ".sop/tasks.json",
+      "docs/facts.json",
+      "SQL/README.md",
+      "Java/meetus-api/pom.xml",
+      "Java/meetus-api/src/main/java/**",
+      "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+      "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+      "Java/meetus-api/target",
+      "Java/meetus-api/src/test/java/com/meetus/guardian/**"
+    ],
+    "write_files": [
+      "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+      "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+      "Java/meetus-api/target",
+      "Java/meetus-api/src/test/java/com/meetus/guardian/**"
+    ],
+    "commands": [
+      "cmd /c C:/Users/Public/maef-trial/run-59/build-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/restart-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs upload",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs interview",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs ticket",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs parse",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs submit",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+      "cmd /c git status --short",
+      "cmd /c git grep -n repairMalformedKeys -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n extractJsonArray -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n parseJsonArray -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n callLlmExtractFields -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n validateAndFixFields -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n fixFieldName -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n savePortrait -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n elder_portrait -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n FieldDimensionMapping -- Java/meetus-api/src/main/java",
+      "cmd /c git grep -n LlmResponseParser -- Java/meetus-api/src/main/java",
+      "cmd /c findstr /n /c:\"repairMalformedKeys\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+      "cmd /c findstr /n /c:\"extractJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+      "cmd /c findstr /n /c:\"parseJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+      "cmd /c findstr /n /c:\"callLlmExtractFields\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+      "cmd /c findstr /n /c:\"savePortrait\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\service\\impl\\PortraitServiceImpl.java"
+    ],
+    "roles": {
+      "orchestrator": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java"
+        ],
+        "write": [],
+        "commands": [],
+        "network": []
+      },
+      "builder": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java"
+        ],
+        "write": [
+          "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+          "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+          "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+          "Java/meetus-api/target"
+        ],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-59/build-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/restart-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs upload",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs interview",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs ticket",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs parse",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs submit",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "cmd /c git status --short",
+          "cmd /c git grep -n repairMalformedKeys -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n extractJsonArray -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n parseJsonArray -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n callLlmExtractFields -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n validateAndFixFields -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n fixFieldName -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n savePortrait -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n elder_portrait -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n FieldDimensionMapping -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n LlmResponseParser -- Java/meetus-api/src/main/java",
+          "cmd /c findstr /n /c:\"repairMalformedKeys\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+          "cmd /c findstr /n /c:\"extractJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+          "cmd /c findstr /n /c:\"parseJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+          "cmd /c findstr /n /c:\"callLlmExtractFields\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+          "cmd /c findstr /n /c:\"savePortrait\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\service\\impl\\PortraitServiceImpl.java"
+        ],
+        "network": []
+      },
+      "guardian": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "SQL/README.md",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+          "Java/meetus-api/src/test/java/com/meetus/guardian/**"
+        ],
+        "write": [
+          "Java/meetus-api/src/test/java/com/meetus/guardian/**"
+        ],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-59/verify-backend-all.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+          "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+          "cmd /c git status --short",
+          "cmd /c git grep -n repairMalformedKeys -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n extractJsonArray -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n parseJsonArray -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n callLlmExtractFields -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n validateAndFixFields -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n fixFieldName -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n savePortrait -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n elder_portrait -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n FieldDimensionMapping -- Java/meetus-api/src/main/java",
+          "cmd /c git grep -n LlmResponseParser -- Java/meetus-api/src/main/java",
+          "cmd /c findstr /n /c:\"repairMalformedKeys\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+          "cmd /c findstr /n /c:\"extractJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmResponseParser.java",
+          "cmd /c findstr /n /c:\"parseJsonArray\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+          "cmd /c findstr /n /c:\"callLlmExtractFields\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\llm\\LlmService.java",
+          "cmd /c findstr /n /c:\"savePortrait\" Java\\meetus-api\\src\\main\\java\\com\\meetus\\service\\impl\\PortraitServiceImpl.java"
+        ],
+        "network": []
+      }
+    },
+    "accepted_dependency_exception": "R-FIX-04",
+    "evidence_dir": "f:\\projects\\maef\\build\\three-role-live\\run-61\\evidence",
+    "attempt_ledger": "c:\\users\\public\\maef-trial\\run-61\\attempt-ledger\\run-61-attempt.json",
+    "instruction_file": "f:\\projects\\meetusmvp\\agents.md",
+    "instruction_file_sha256": "473f37b44f6144d4e9673851527b11e11c2d24feb96ad28b0d47360925edabf1"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04",
+  "self_signed": false,
+  "owner_decision": "负责人 2026-11-24 批准按冻结摘要 7b399d6a54a7… 开跑 run-61（任务卡 MEETUS-002）。范围事实以 scope_facts 字段为准，与已批准的 run-60 包在授权上逐字相同，只有身份字段不同（轮次 run-61、实例端口 58041、Core 端口 58101、临时根 C:/Users/Public/maef-trial/run-61、实例数据目录与证据目录、尝试账本 …/run-61/attempt-ledger/run-61-attempt.json）。授权要点：三角色统一 provider=minimax-cn-coding-plan-go / model=MiniMax-M2.7-highspeed，凭据变量 MINIMAX_API_KEY_GO，一次性选择不作项目沿用；写面＝构建者五条路径，复核者只有独立验证目录 Java/meetus-api/src/test/java/com/meetus/guardian/**，编排者零写面零命令；命令白名单 30 条整串匹配；预算 16 次派发、墙钟 3 小时、请求超时 10 分钟；本轮唯一新增厂商额度＝构建者调用 parse 至多 1 次（asr 0 次，tags/analyze/report 本轮不跑）；无 DDL、无 Git 写入、不删文件、不读凭据值、不改三件套、不自签验收。已知例外：R-FIX-01（非 OS 级隔离）与 R-FIX-08 由负责人接受，R-FIX-04（依赖审计门禁）作为本轮受限依赖例外接受。"
+}

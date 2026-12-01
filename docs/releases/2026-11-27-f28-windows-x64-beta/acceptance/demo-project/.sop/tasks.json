@@ -1,0 +1,74 @@
+{
+  "schema_version": "maef.task-ledger.v1",
+  "release": "demo-project-0.1.0",
+  "tasks": [
+    {
+      "id": "DEMO-001",
+      "title": "算术工具增加一个乘法函数，并由三个角色走完一轮",
+      "phase": 0,
+      "status": "planned",
+      "ac_ids": [
+        "DEMO-AC-001",
+        "DEMO-AC-002",
+        "DEMO-AC-003"
+      ],
+      "round_acceptance_ac_ids": [
+        "DEMO-AC-001",
+        "DEMO-AC-002",
+        "DEMO-AC-003"
+      ],
+      "depends_on": [],
+      "owner": "负责人（验收人）；执行者为 MAEF 团队的三个真实角色",
+      "implementation": [
+        "src/calc.js"
+      ],
+      "tests": [
+        "test/calc.test.js"
+      ],
+      "evidence": [],
+      "verification": "pending",
+      "checklist": [
+        {
+          "item": "src/calc.js 里有 multiply(a, b)，返回两数之积；既有 add/subtract 行为不变",
+          "status": "planned"
+        },
+        {
+          "item": "test/calc.test.js 里有一条 multiply 的用例，正数、负数各覆盖一次",
+          "status": "planned"
+        },
+        {
+          "item": "node --test test/ 全部通过，且改动只落在这两个文件里",
+          "status": "planned"
+        }
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "src/calc.js",
+          "test/calc.test.js"
+        ],
+        "excluded": [
+          "package.json",
+          ".sop/tasks.json",
+          "任何包外的路径",
+          "生产访问",
+          "发布",
+          "git push"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "三个角色的产出与顺序可查：编排者给出方案、构建者完成修改并自测、复核者独立验证、编排者收口",
+          "改动可回滚：项目是一次性的，回滚等于删掉这个演示目录"
+        ],
+        "failure_behavior": "任一环节失败就把该验收条目记成未通过并写明原因；不得记成通过，也不得代签",
+        "evidence_required": [
+          "三个角色各自的输出",
+          "测试输出",
+          "被改文件的差异"
+        ]
+      },
+      "status_note": "这是内测包真实编码验收用的演示任务卡，尚未开工；卡上载有本轮验收条目，准备阶段会核对本卡存在、状态未关闭且载有这些条目。",
+      "delivery_disposition": "backlog"
+    }
+  ]
+}

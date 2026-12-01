@@ -133,6 +133,61 @@ describe("the team status view model", () => {
     expect(view.roles.find((role) => role.role === "builder")?.state).toBe("failed");
   });
 
+  it("shows a partial operation with a bound role as partially completed", () => {
+    const view = buildStatusView(
+      teamPayload({
+        operation: {
+          operationId: "op_team",
+          projectId: project.projectId,
+          mode: "team",
+          status: "partial",
+          steps: [
+            { role: "orchestrator", status: "completed", nativeSessionId: "ses_o" },
+            { role: "builder", status: "explicitly_failed", error: "the native runtime refused the create" },
+            { role: "guardian", status: "not_started" },
+          ],
+        },
+        binding: {
+          projectId: project.projectId,
+          mode: "team",
+          operationId: "op_team",
+          status: "partial",
+          bindings: {
+            orchestrator: { sessionId: "ses_o", agent: "plan", directory: "F:\\projects\\MAEF", bindingStatus: "verified" },
+          },
+        },
+      }),
+    );
+    expect(view.state).toBe("partial");
+    expect(view.operationStatus).toBe("partial");
+    expect(view.roles.find((role) => role.role === "orchestrator")?.state).toBe("bound");
+    expect(view.roles.find((role) => role.role === "builder")?.state).toBe("failed");
+    expect(renderStatusView(view)).toContain("state: partial");
+  });
+
+  it("shows a partial operation without any bound role as failed", () => {
+    const view = buildStatusView(
+      teamPayload({
+        operation: {
+          operationId: "op_team",
+          projectId: project.projectId,
+          mode: "team",
+          status: "partial",
+          steps: [
+            { role: "orchestrator", status: "explicitly_failed", error: "the native runtime refused the create" },
+            { role: "builder", status: "not_started" },
+            { role: "guardian", status: "not_started" },
+          ],
+        },
+        binding: null,
+      }),
+    );
+    expect(view.state).toBe("failed");
+    expect(view.operationStatus).toBe("partial");
+    expect(view.roles.every((role) => role.state !== "bound")).toBe(true);
+    expect(renderStatusView(view)).toContain("state: failed");
+  });
+
   it("reports a pending reconciliation instead of a success", () => {
     const view = buildStatusView(
       teamPayload({
@@ -164,6 +219,18 @@ describe("the team status view model", () => {
     const view = buildStatusView(payload);
     expect(view.roles.find((role) => role.role === "builder")?.state).toBe("unverified");
     expect(view.state).toBe("needs_reconciliation");
+  });
+
+  it("prefers the pause of the current binding over a historical success", () => {
+    const payload = teamPayload();
+    payload.binding!.status = "reconciliation_required";
+    const view = buildStatusView(payload);
+
+    expect(view.state).toBe("needs_reconciliation");
+    expect(view.bindingStatus).toBe("reconciliation_required");
+    expect(view.operationStatus).toBe("succeeded");
+    expect(view.problems.some((entry) => entry.includes("waiting for a reconciliation"))).toBe(true);
+    expect(renderStatusView(view)).toContain("binding: reconciliation_required");
   });
 
   it("marks a project without an initialization as not initialized", () => {

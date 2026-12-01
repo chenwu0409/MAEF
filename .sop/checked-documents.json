@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "entry",
+      "path": "docs/START-HERE.md",
+      "stage": 0,
+      "sections": [
+        {
+          "heading": "一、十分钟接手",
+          "fields": [
+            "接手第 0 步"
+          ]
+        },
+        {
+          "heading": "二、文档地图：每份文档回答什么问题",
+          "fields": [
+            "docs/roadmap.md",
+            "docs/interfaces.md",
+            "性质"
+          ]
+        },
+        {
+          "heading": "三、三条不变量（最容易跑偏的三件事）",
+          "fields": [
+            "接口规则只写一次",
+            "计划正本",
+            "状态三态不混"
+          ]
+        },
+        {
+          "heading": "四、你不能做的事（越界就是事故）",
+          "fields": [
+            "不改写历史行",
+            "不伪造绿灯",
+            "不代签",
+            "不做 Git 写入"
+          ]
+        },
+        {
+          "heading": "五、哪些事必须由负责人裁定（看到这些就停下来问，别自己决定）",
+          "fields": [
+            "人工验收与签收",
+            "发布与部署"
+          ]
+        },
+        {
+          "heading": "六、一次改动要落哪几处（漏一处就是账本和正文对不上）",
+          "fields": [
+            ".sop/tasks.json",
+            ".sop/docs/requirements.md",
+            ".sop/docs/validation.md"
+          ]
+        },
+        {
+          "heading": "七、门禁：改完必须跑，跑了必须如实记",
+          "fields": [
+            "python .sop/runtime/sop.py check",
+            "退出码",
+            "tests/project/checked-documents.test.ts"
+          ]
+        },
+        {
+          "heading": "八、接手前的十问自检",
+          "fields": [
+            "未验证",
+            "不能代签"
+          ]
+        },
+        {
+          "heading": "九、这份文件本身的纪律",
+          "fields": [
+            "只追加"
+          ]
+        },
+        {
+          "heading": "十、版本对账：接手前先确认这份是当前这一代",
+          "fields": [
+            "npx vitest run tests/project/canonical-sync.test.ts",
+            "sha256"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "path": "docs/roadmap.md",
+      "stage": 0,
+      "sections": [
+        {
+          "heading": "阶段总览",
+          "fields": [
+            "使用者拿到的结果",
+            "谁拍板"
+          ]
+        },
+        {
+          "heading": "阶段一：起步阶段——团队初始化与持久绑定",
+          "fields": [
+            "使用者拿到的结果",
+            "验收条目",
+            "相关任务卡",
+            "进入下一阶段的条件",
+            "当前缺口",
+            "当前状态"
+          ]
+        },
+        {
+          "heading": "阶段二：协作阶段——受控的三角色闭环",
+          "fields": [
+            "使用者拿到的结果",
+            "验收条目",
+            "相关任务卡",
+            "进入下一阶段的条件",
+            "当前缺口",
+            "当前状态"
+          ]
+        },
+        {
+          "heading": "阶段三：运行阶段——可重复的轮次机制",
+          "fields": [
+            "使用者拿到的结果",
+            "验收条目",
+            "相关任务卡",
+            "进入下一阶段的条件",
+            "当前缺口",
+            "当前状态"
+          ]
+        },
+        {
+          "heading": "阶段四：产品化阶段——真机可用、可调度、可算钱",
+          "fields": [
+            "使用者拿到的结果",
+            "验收条目",
+            "相关任务卡",
+            "进入下一阶段的条件",
+            "当前缺口",
+            "当前状态"
+          ]
+        },
+        {
+          "heading": "阶段五：下一代——待负责人定义",
+          "fields": [
+            "助手不代拟"
+          ]
+        },
+        {
+          "heading": "横向规则一：接口协议正本化",
+          "fields": [
+            "docs/interfaces.md"
+          ]
+        },
+        {
+          "heading": "横向规则二：新东西必须在这里定位",
+          "fields": [
+            "AC-148",
+            ".sop/docs/requirements.md",
+            ".sop/tasks.json"
+          ]
+        },
+        {
+          "heading": "附录：任务卡在阶段里的定位",
+          "fields": [
+            "阶段一",
+            "阶段二",
+            "阶段三",
+            "阶段四"
+          ]
+        },
+        {
+          "heading": "横向规则三：状态怎么读",
+          "fields": [
+            "已交付并验证",
+            "真实轮次读数",
+            "人工验收"
+          ]
+        },
+        {
+          "heading": "横向规则四：接手从一份入口文件开始",
+          "fields": [
+            "docs/START-HERE.md",
+            "tests/project/entry-docs.test.ts"
+          ]
+        },
+        {
+          "heading": "横向规则五：改了东西，正本必须同代更新",
+          "fields": [
+            "tests/project/canonical-sync.test.ts",
+            "AC-152"
+          ]
+        },
+        {
+          "heading": "本文件的门禁",
+          "fields": [
+            ".sop/docs/"
+          ]
+        },
+        {
+          "heading": "横向规则六：正本的「形状」由固定门禁判，不再靠人记得改",
+          "fields": [
+            ".sop/checked-documents.json",
+            "tests/project/checked-documents.test.ts",
+            "AC-153"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interfaces",
+      "path": "docs/interfaces.md",
+      "stage": 0,
+      "sections": [
+        {
+          "heading": "怎么读这份文件",
+          "fields": [
+            "输入",
+            "输出",
+            "失败"
+          ]
+        },
+        {
+          "heading": "接口清单",
+          "fields": [
+            "唯一字段来源",
+            "实现位置"
+          ]
+        },
+        {
+          "heading": "I-01 ～ I-09　本地控制 API（HTTP）",
+          "fields": [
+            "覆盖测试",
+            "幂等"
+          ]
+        },
+        {
+          "heading": "I-10　核心宿主 `Core`",
+          "fields": [
+            "输入",
+            "输出",
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-11　编排服务 `WorkLoopService`",
+          "fields": [
+            "输入",
+            "输出",
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-12　会话端口 `WorkLoopPort`",
+          "fields": [
+            "输入",
+            "输出",
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-13　会话适配器 `SessionAdapter`",
+          "fields": [
+            "输入",
+            "输出",
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-14　轮次固定入口（CLI）",
+          "fields": [
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-15 ～ I-17　宿主与角色之间的消息契约",
+          "fields": [
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-18 ～ I-20　随任务与派工一起交付的东西",
+          "fields": [
+            "输入",
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "I-21 ～ I-30　规范、文件与存储",
+          "fields": [
+            "覆盖测试"
+          ]
+        },
+        {
+          "heading": "提示词只引用，不重述",
+          "fields": [
+            "不复述",
+            "interface-drift.test.ts"
+          ]
+        },
+        {
+          "heading": "真实轮次读数索引",
+          "fields": [
+            "meetus-004-r5",
+            "beta.11"
+          ]
+        }
+      ]
+    }
+  ]
+}

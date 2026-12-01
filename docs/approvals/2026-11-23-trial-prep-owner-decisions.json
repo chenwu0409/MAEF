@@ -1,0 +1,107 @@
+{
+  "record_kind": "owner_approval",
+  "record_sub_kind": "trial_prep_decisions_isolated_db_three_files_and_binlog",
+  "task_id": "B1-S1-AN",
+  "requirement_id": "F-36",
+  "subject": "负责人 2026-11-23 对试跑备料的四个决定：① 数据库由宿主起隔离实例并自造账号；② 接受业务仓库里多 3 个三件套文件；③ **暂不开跑，先备料**；④ 本机既有 data 目录里新增的 binlog **先不动**。",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23",
+  "self_signed": false,
+  "owner_words": "① 我来起隔离实例并自造账号（推荐）② 接受这 3 个文件（推荐）③ 暂不开跑，先备料④ 先不动（推荐）",
+  "answer_source": "负责人在 2026-11-23 当前会话中对宿主四个书面提问的逐项选择（每题一个选项，原文如上）。**本文件由助手如实转录，不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人四项书面答复 ⇒ ① **允许宿主在负责人机器上起隔离 MySQL 实例并自造业务账号**（库名按业务侧口径 `meetus_it_<run_id>`；账号与口令**本轮现场生成、不入库、不复用负责人任何既有口令**）；② **接受**业务仓库里多 3 个三件套文件（`.sop/docs/constitution.md`、`.sop/tasks.json`、`docs/facts.json`）；③ **暂不开跑**——先完成备料，**开跑仍需另行书面批准 ＋ 换新轮次号**；④ 本机既有 data 目录里探测期新增的 binlog `000013`–`000018` **先不动**（清理与否由负责人决定，助手不擅自删）。",
+  "what_this_confirms": [
+    "**允许起隔离实例 ＋ 自造账号**（决定①）：执行边界＝实例 datadir 在 MAEF 自己的目录（`F:/projects/MAEF/build/trial-db/data`）、只监听 `127.0.0.1`、**不碰**负责人既有 `F:/devenvironment/mysql-8.0.33-winx64/data`、**不导入任何业务数据**、**不创建任何业务账号行**（业务侧合同：不得新增可用默认管理员）。",
+    "**接受三件套进业务仓库**（决定②）：上限仍是**只这 3 个文件**，且内容必须是**这个项目自己的真实内容**（不得照抄模板占位符）——已按此写好（`build/trial-prep/three-files/`），**开跑时才写进业务仓库**。",
+    "**暂不开跑**（决定③）：本轮**只做备料**；**不开任何轮次**、**不在业务仓库跑任何命令**、**不在业务仓库写任何文件**（该仓库本轮仍零改动：`git status` 0 行、HEAD `ca872d4` 未动）。",
+    "**binlog 先不动**（决定④）：探测期在负责人既有 data 目录新增的 `binlog.000013`–`binlog.000018` 与 `binlog.index` 的追加**保留**，助手**不删**（删＝动复制链，属对负责人环境的写操作）。"
+  ],
+  "what_stays_unchanged": [
+    "**发布／部署／生产访问／Git 写入（commit／push／checkout／reset／clean）／读取凭据值**——仍然禁止；业务仓库红线不变。",
+    "**不签发任何风险例外**；`release.required_ac_ids`（AC-015–031 共 17 条）**未动**；**未代签、未自签、未扩权**。",
+    "**网络策略不动**（第一轮全程离线）；**真实厂商调用**（MiniMax ASR／LLM）默认关闭，仍需单独批准。",
+    "**MAEF 的程序、每轮产物、证据、会话账本仍全部留在 `F:\\projects\\MAEF`**；业务仓库里除那 3 个文件外仍不许有 MAEF 的文件。"
+  ],
+  "what_this_does_NOT_cover": [
+    "**不授权开跑任何轮次**——决定③明写「暂不开跑，先备料」；开跑仍需负责人**另行书面批准**并换新轮次号（`R-F30-23` 已被 run-57 用掉）。",
+    "**不授权**在 `F:\\projects\\meetusmvp\\meet-us` 里创建／修改／删除任何文件（本轮该仓库**零文件改动**），**不授权**在其中执行构建或测试命令——三件套的**内容**已备好，**写入动作留到开跑那一轮**。",
+    "**不授权**修改业务侧 `docs/runtime-acceptance-plan-20261114.md` 的 A1–A5 门禁，也**不授权**替代负责人填 A1–A5 清单（隔离 run_id／库名／独立 DB 身份／独立目录与端口／精确清理名单）——**本助手已把隔离库与账号建在备料库上，但那是备料，不是 A1 的正式批准**。",
+    "**不授权**删除本机既有 data 目录里的那 6 个 binlog（决定④＝先不动）。",
+    "**不证明**试跑可行——业务 DDL 虽已在**隔离空库**上按业务侧顺序跑通（30 张表，与 30 个实体一一对应），但**Java 仍未构建、后台仍未起服、登录接口仍未调用**，「一轮内跑起 DB ＋ 登录接口」**尚未成立**。"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未开跑任何轮次（未派发、未消耗轮次身份）",
+    "未在 `F:\\projects\\meetusmvp\\meet-us` 里创建、修改、删除任何文件；未在该仓库执行任何构建或测试命令；未做任何 Git 写入",
+    "未发布、未部署、未生产访问、未读任何凭据值（`DB_PASSWORD`／`MEETUS_JWT_SECRET`／`MEETUS_LOGIN_PASSWORD_SALT` 仍无值；隔离库口令由脚本运行时随机生成，只落在仓库外临时目录）",
+    "未创建任何业务账号行（`sys_user` 表为空）；未导入任何业务数据",
+    "未删除本机既有 data 目录里的 binlog `000013`–`000018`（负责人决定先不动）"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "build/trial-prep/README.md",
+      "role": "备料总览（备了什么、隔离边界、开跑时要做的事、已知的既有事实）",
+      "sha256": "9d7b27e06e592a033f15c98e9dafa21efa2265a10c5c8185f7de5c4f3b906f45"
+    },
+    {
+      "path": "build/trial-prep/commands.md",
+      "role": "逐条写全的命令清单（无通配符）＋ 明确不跑的命令（Git 写入／联网／厂商调用／非隔离库）",
+      "sha256": "6eebbeac1241250ce4fe3349076243bd710906a028f43605a42103473a4ab62f"
+    },
+    {
+      "path": "build/trial-prep/three-files/.sop/docs/constitution.md",
+      "role": "三件套①本项目宪法（按 meet-us 真实情况写的 10 条规则 C-001…C-010；**未进业务仓库**）",
+      "sha256": "94f0d4b064711746f4fb43f94183132c1b82b9d8a7b6aa408e765a65159bcf02"
+    },
+    {
+      "path": "build/trial-prep/three-files/.sop/tasks.json",
+      "role": "三件套②本项目任务账本（`MEETUS-001` 一张卡：写面、命令、AC-001…003、状态「备料阶段，未开跑」）",
+      "sha256": "c71ecdc80beb47432dec9d4edc1ac3831bf0c048406a6edf527f379eb9669ad8"
+    },
+    {
+      "path": "build/trial-prep/three-files/docs/facts.json",
+      "role": "三件套③本项目事实清单（7 条，全部指向仓库里真实存在的 `docs/`、`SQL/` 文件）",
+      "sha256": "8c2b0316f4972a2ca84787fd65d250326599182207a4a7e80982321ac960483d"
+    },
+    {
+      "path": "build/trial-prep/db/ddl-order.md",
+      "role": "隔离库边界（A1 对照）、ini 三点（根因）、DDL 执行顺序与逐步结果、结构核对结论",
+      "sha256": "bc53e1ef4e9990a9bfc59074c89b0c53120d0ac249097720455d50f3bbc4768d"
+    },
+    {
+      "path": "build/trial-prep/db/sql-sha256.tsv",
+      "role": "12 个业务 SQL 文件的 SHA-256 ＋ 字节数 ＋ 是否已在隔离库执行（满足业务侧 A2「记录全部 SQL 文件 SHA256」）",
+      "sha256": "3b902eada5d7d373a30967161ef494f4278d14e15a9fe72e0c0489ac3a93c098"
+    },
+    {
+      "path": "build/trial-prep/db/setup-db.mjs",
+      "role": "建库与建业务账号的一次性脚本（口令运行时随机生成，只写仓库外临时目录，不打印）",
+      "sha256": "56ab0bb9ea9966ea2acdf2907323b223bbcdbb5dd95aeaf4b845e79da3385fa2"
+    },
+    {
+      "path": "build/trial-prep/baseline/summary-before.json",
+      "role": "轮前基线摘要（业务仓库 17 593 个文件、4 433 595 806 字节）",
+      "sha256": "f9a66983e4147e63adcbc093a24a3ca11437c40707a7482461e8670df27e76c2"
+    },
+    {
+      "path": "build/trial-prep/baseline/files-before.tsv",
+      "role": "轮前基线逐文件清单（路径 ＋ SHA-256 ＋ 字节数 ＋ mtime），供轮后逐项比对",
+      "sha256": "1fe6c7792e887a6e3fb24a88272902038673047ccda9034c832c7eb05ff73c81"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "build/trial-prep/README.md": "9d7b27e06e592a033f15c98e9dafa21efa2265a10c5c8185f7de5c4f3b906f45",
+    "build/trial-prep/commands.md": "6eebbeac1241250ce4fe3349076243bd710906a028f43605a42103473a4ab62f",
+    "build/trial-prep/three-files/.sop/docs/constitution.md": "94f0d4b064711746f4fb43f94183132c1b82b9d8a7b6aa408e765a65159bcf02",
+    "build/trial-prep/three-files/.sop/tasks.json": "c71ecdc80beb47432dec9d4edc1ac3831bf0c048406a6edf527f379eb9669ad8",
+    "build/trial-prep/three-files/docs/facts.json": "8c2b0316f4972a2ca84787fd65d250326599182207a4a7e80982321ac960483d",
+    "build/trial-prep/db/ddl-order.md": "bc53e1ef4e9990a9bfc59074c89b0c53120d0ac249097720455d50f3bbc4768d",
+    "build/trial-prep/db/sql-sha256.tsv": "3b902eada5d7d373a30967161ef494f4278d14e15a9fe72e0c0489ac3a93c098",
+    "build/trial-prep/db/setup-db.mjs": "56ab0bb9ea9966ea2acdf2907323b223bbcdbb5dd95aeaf4b845e79da3385fa2",
+    "build/trial-prep/baseline/summary-before.json": "f9a66983e4147e63adcbc093a24a3ca11437c40707a7482461e8670df27e76c2",
+    "build/trial-prep/baseline/files-before.tsv": "1fe6c7792e887a6e3fb24a88272902038673047ccda9034c832c7eb05ff73c81"
+  },
+  "bound_artifacts_sha256_note": "上面是**备料完成后**的实测 sha256。**负责人答复原文与决定内容一字不动**。本记录**只绑定备料产物**（`build/trial-prep/**`），**不绑定**正本文件（`docs/plans/…`、`docs/PROJECT_STATUS.md`、`.sop/docs/risk.md`、`.sop/tasks.json`）——那些文件在**同一轮内**被本决定一并更新，绑定它们会形成「记录↔文件」互相刷新的循环；它们的当前摘要以 `docs/approvals/2026-11-23-two-roots-runner-change-owner-approval.json` 的绑定表为准（该记录在这些文件再次变动后由宿主**迭代刷新到收敛**）。",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**"
+}

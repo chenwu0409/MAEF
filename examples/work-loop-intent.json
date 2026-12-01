@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.2.0",
+  "run_id": "run_example",
+  "task_ref": "task_example",
+  "decision": "dispatch",
+  "target_role": "builder",
+  "instruction": "Implement the agreed change inside the allowed paths.",
+  "files": ["packages/maef-orchestrator/src"],
+  "commands": ["pnpm run test"],
+  "network": [],
+  "prior_reports": [],
+  "reason": "the task contract lets the builder start",
+  "plan": {
+    "goal": "The task contract asks for the missing check of the parser.",
+    "tasks": [
+      {
+        "role": "builder",
+        "objective": "Add the check of the parser and keep the existing behaviour."
+      }
+    ],
+    "verification": [
+      {
+        "route": "Run the tests of the package.",
+        "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts"
+      }
+    ],
+    "expected_artifacts": [
+      {
+        "kind": "file",
+        "path": "packages/maef-orchestrator/src/contracts.ts",
+        "purpose": "The check of the parser."
+      }
+    ]
+  }
+}

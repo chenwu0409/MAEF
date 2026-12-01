@@ -1,0 +1,96 @@
+{
+  "record_kind": "owner_decision",
+  "record_sub_kind": "requirement_change",
+  "task_id": "B1-S1-AK",
+  "related_task_ids": [
+    "B1-S1-AL"
+  ],
+  "requirement_id": "F-35",
+  "subject": "F-35 的**第二次方向调整（2026-11-23）**：宿主与 Morgan 的核心职责重新划——**方案与任务分拆由 Morgan 写**（不是宿主写好交给 Morgan）、**宿主给大方向**、**仍不人工审批**、**但方案与计划要「有地方能看到」**、**边界暂时不写死**",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23",
+  "self_signed": false,
+  "owner_words": "昨天token到达上限，你拿回上下文信息，继续往下走。主要是调整宿主和Morgan之间的核心职责，我希望Morgan来写需求的实现方案和任务计划的分拆，而不是宿主写好给到Morgan。昨天还谈到了Morgan写好后要不要人工审批，我后来改成了不需要人工审批，但我需要有地方能看到这个方案和计划。另外的，现阶段会有宿主传递给Morgan大的实现方案的方向，这样就避免Morgan的实现方案太过于跑偏。暂时以这个方案来定。暂时不要把宿主和Morgan的边界定的过于清晰，跟着项目的效果再做迭代吧。",
+  "answer_source": "负责人在当前对话中的明确书面答复，原话逐字如上（**逐字保留**）。本文件由助手如实转录并绑定实际范围与证据摘要，**不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复（逐字如上）⇒ **F-35 的第二次方向调整生效**，**取代** 2026-11-22 那次改写中「方案由谁写」的部分，其余部分（不人工审批、宿主知情）**沿用不变**：① **实现方案 ＋ 任务计划的分拆由 Morgan 写**，**不是**宿主写好再交给 Morgan；② **现阶段宿主仍传给 Morgan 一个大的实现方向**，避免 Morgan 的方案跑偏；③ **不需要人工审批**（沿用 2026-11-22 的决定）；④ **但需要「有地方能看到」这个方案和计划**；⑤ **暂时不要把宿主与 Morgan 的边界定得过于清晰**——**跟着项目效果迭代**。",
+  "what_survives_from_2026_11_22": [
+    "**不需要人工审批**：Morgan 写完**不停留、不请求审批**，轮次不因等待审批而 `pause`。",
+    "**宿主知情权**：宿主收到该轮计划后告知负责人。",
+    "**取消事前人审放行 ＋ 风险分级 ＋ 机器闸门**（原方案已作废）：`schemas/work-loop-intent.schema.json` **不再需要改** ⇒ 禁区授权与 ADR **不再需要**（`R-F30-19` 随之关闭）。",
+    "**计划四段结构**（需求理解／实现方案＋「不做什么」／判据映射／歧义与待澄清点）**保留**——这是**留痕**，不是审批材料。"
+  ],
+  "what_changes_on_2026_11_23": [
+    "**方案与任务分拆的作者＝Morgan**（宿主不代写、不预写后交给 Morgan 执行）。",
+    "**宿主给的是「大的实现方向」**，不是成品方案 ⇒ 目的是**约束方向、避免跑偏**，不是替 Morgan 做设计。",
+    "**新增「看得见」的要求**：方案与计划要有**负责人能看到的地方**（具体形态见口径文件 §4，**宿主代拟、待负责人定**）。",
+    "**边界不写死**：本轮只记「当前工作口径」，**不把宿主与 Morgan 的职责写成机械条款**；按项目实际效果迭代。"
+  ],
+  "what_this_decision_does_NOT_cover": [
+    "**不构成实现授权**——`packages/**`／`schemas/**`／`policies/**` 仍未获准改动。",
+    "**不构成下一轮的开跑批准**——下一轮仍需负责人**另行书面批准**。",
+    "**不构成人工验收**、**不构成发布／部署／生产访问授权**、**不扩大** release 范围、**不解除**任何既有禁制。",
+    "**不撤销**已发生的事实（run-56 确实跑过、确实以「暂停」结束、确实烧掉一个轮次身份；其产物保留作历史）。",
+    "**不规定「看得见」的最终形态**——宿主代拟了三个层次，**由负责人定**；也**不规定**宿主与 Morgan 的最终边界。"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未写任何实现代码；未改 `packages/**`／`schemas/**`／`policies/**`／`AGENTS.md`",
+    "未开任何轮次；未重跑同一轮次身份",
+    "未发布、未部署、未生产访问、未读凭据值"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/plans/2026-11-22-F-35-rewrite-plan-and-notify.md",
+      "role": "F-35 当前生效口径（本次已按新指示更新）",
+      "sha256": "16f0759d770d921ad25d45d47a3793e5ac4a5c9d36ce9cf60a5a6e8c93c17817"
+    },
+    {
+      "path": "docs/approvals/2026-11-22-F-35-owner-change.json",
+      "role": "第一次改写记录（2026-11-22，保留作历史）",
+      "sha256": "64eb00535de7bf76c3a752bce543f9ad03d29fc4b4c7c2499d596f485083be2c"
+    },
+    {
+      "path": ".sop/docs/requirements.md",
+      "role": "AC 唯一真相源（AC-043 – AC-046）",
+      "sha256": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01"
+    },
+    {
+      "path": "docs/requirements/MAEF-followup-backlog.md",
+      "role": "需求池（F-35 条目）",
+      "sha256": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca"
+    },
+    {
+      "path": ".sop/tasks.json",
+      "role": "唯一任务账本（`B1-S1-AK`／`B1-S1-AL`）",
+      "sha256": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "role": "状态正本",
+      "sha256": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472"
+    },
+    {
+      "path": ".sop/docs/risk.md",
+      "role": "风险台账",
+      "sha256": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+    },
+    {
+      "path": "docs/reviews/2026-11-22-run-56-result.md",
+      "role": "run-56 结果正本（历史事实）",
+      "sha256": "1bab11ad81b5931476816ebb80100f1eea2c84bfcb0bbf5708e4648caa8df528"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/plans/2026-11-22-F-35-rewrite-plan-and-notify.md": "16f0759d770d921ad25d45d47a3793e5ac4a5c9d36ce9cf60a5a6e8c93c17817",
+    "docs/approvals/2026-11-22-F-35-owner-change.json": "64eb00535de7bf76c3a752bce543f9ad03d29fc4b4c7c2499d596f485083be2c",
+    ".sop/docs/requirements.md": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01",
+    "docs/requirements/MAEF-followup-backlog.md": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca",
+    ".sop/tasks.json": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3",
+    "docs/PROJECT_STATUS.md": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472",
+    ".sop/docs/risk.md": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922",
+    "docs/reviews/2026-11-22-run-56-result.md": "1bab11ad81b5931476816ebb80100f1eea2c84bfcb0bbf5708e4648caa8df528"
+  },
+  "bound_artifacts_sha256_note": "上面是**落档完成后**的实测 sha256（准备文档与台账在本次改写中都被更新过，这里是更新之后的当前值）。**负责人答复原文与决定内容一字不动。**",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**"
+}

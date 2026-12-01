@@ -4,6 +4,8 @@
     { "path": "./packages/maef-core" },
     { "path": "./packages/maef-adapter-opencode" },
     { "path": "./packages/maef-gui" },
+    { "path": "./packages/maef-orchestrator" },
+    { "path": "./packages/maef-runner" },
     { "path": "./packages/maef-cli" }
   ]
 }

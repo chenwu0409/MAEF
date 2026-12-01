@@ -1,0 +1,84 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-Z",
+  "requirement_id": "F-06",
+  "run_scope": "run-43（实现轮）→ run-44（运行期观察）→ run-45（回归与整卡收口）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-22",
+  "self_signed": false,
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "answer_source": "负责人在 2026-11-22 对「F-01／F-06／F-18／F-20／F-21 的人工验收补签」的书面答复（逐字）：「F-01／F-06／F-18／F-20／F-21，补签吧」。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准，也不是助手自签验收人**：验收人仍是负责人本人，助手在此只充当记录与转录者。本文件不新增负责人的任何意见，只把「补签吧」落到 F-06 这一个需求条目上。",
+  "owner_words": "F-01／F-06／F-18／F-20／F-21，补签吧",
+  "owner_decision": "对任务卡 `B1-S1-Z`（需求 F-06「检查点与上下文压缩最小面」）的人工验收**通过**。落签范围＝run-43（实现轮）＋ run-44（运行期观察）＋ run-45（回归与整卡收口）三轮已由宿主侧独立复核成立的事实。助手与编排者 Morgan 均未代签。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "run-43（F-06 实现轮，宿主侧独立复核）：**B1–B8 在源码与单测层面成立**——`src/checkpoint.ts` 新建（`buildCheckpoint()`／`digestOfCheckpoint()`／`isSha256()` 为纯函数）、`tests/checkpoint.test.ts` 新建；触发点 `decideTrigger()` 至多一个（多于一个即歧义 fail-closed）、`CHECKPOINT_TRIGGERS = [\"compaction\",\"model_switch\",\"session_end\",\"fault\"]` 逐字；落账表 `work_loop_checkpoints` ＋ `commitCheckpoint()`（按 `checkpoint_id` 去重）＋ 事件 `checkpoint.written`，`writeCheckpointOfDispatch()` 注释明写「**不新建派发、不占预算、不产生发往编排者的派发**」；交接包 `handoffPackOf()` ＋ 八项 `h1…h8`；核对记录 `handoffAcksOf()`／`allAcknowledged()`；快照另起 `checkpoints` 键",
+      "run-43 的轮次定性（宿主侧）：该轮以**环境/额度类失败**收尾（构建者会话在交报告前被 Token Plan 用量上限 2056 打死，框架 fail-closed 记 `incomplete_stream`）⇒ **报告 0 份、复核者从未出场**；宿主确认**框架行为正确**（没有伪造报告、没有替角色补结论），并据此把「运行期效果」顺延到 run-44 观察",
+      "run-44（F-06 运行期观察 K1–K5，宿主侧独立复算）：**K1–K5 全部成立**——构建者第一条消息确实是一条带 `checkpoint` 字段的进度通知（触发点只由显式声明进入）；`checkpoint.written` **恰好 1 条**、`trigger` 逐字 **`compaction`**、检查点表**恰好 1 行**且 `checkpoint_id` 逐字一致；记检查点**不花钱**（派发行数与预算都不增加、**没有**发往编排者的新派发）；复核者消息里有 **8 条** `handoff_ack`（`item_id` 逐字 `h1…h8`、`ok = true`、指向同一 `checkpoint_id`）⇒ 账本里**恰好 8 条** `handoff.acknowledged`、**同 `checkpoint_id`＋`item_id` 去重成立**（复核者同一条消息里多写的一条 `h1` 重复**没有**产生第 9 条事件）；宿主用 `dist` 的产品函数独立复算 `allAcknowledged(...)` ＝ **true**",
+      "run-45（F-21 收口轮 ＋ F-01／F-06 整卡收口，宿主侧独立复算）：F-06 的回归判据 **K1′–K5′ 全部成立**——`checkpoint.written` 恰好 1 条（`trigger = compaction`）、检查点表恰好 1 行且 id 逐字一致、复核者的核对记录**单独一条消息**（8 行、每行一个 JSON 对象、`kind = handoff_ack`、`ok = true`、取真实 `checkpoint_id`）、`handoff.acknowledged` **恰好 8 条**且同 `checkpoint_id`、宿主复算 `allAcknowledged()` ＝ **true**、记检查点与记 ack **都不新建派发、不占预算、不新增编排者调用**",
+      "run-45 的运行与卫生事实：退出码 **0**、run `state = completed`、`blocked_reason` 为空、**暂停 0**、`run.completed` 事件 1 条；派发 **5**（整轮 **104157** ≤140000、单封最大 **32888** ≤40000、派发 5 ≤7）；**意图 3**（第三条 `decision = \"summarize\"`）、**报告 2**（构建者 `delivered` **2648**、复核者 **`approved`** **3284**，均 ≤4000）；**越界 0、删除 0**、禁区零变更、`AGENTS.md` **逐字复原**、两端口已释放、该轮 **Git 写入 0**（HEAD 仍 `6358b93`）",
+      "run-44 曾由复核者报出并经宿主独立复现为真的类型缺陷（`TS2345`，三处 `checkpointScript(false)`）——**已在 run-45 由构建者在自己的写面内做最小返工修掉**（只改三处实参、不改断言、不删用例），宿主复算后判定该错误在三处调用点已消失"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点",
+      "**不覆盖**框架缺少「核对覆盖面」与「记录写入被拒路径」两项能力这一已知缺口（F-19 依赖项＝**L3 缺口**，归属未变，**不判为缺陷**）",
+      "**不证明**检查点机制在**所有触发点**（`model_switch`／`session_end`／`fault`）上都成立——本组只实测到 **`compaction`** 这一个触发点；其余三个触发点**本组未实测**",
+      "**不构成**对 `R-FIX-107`（模型套餐额度）、`R-FIX-109`（类型检查门禁不覆盖 `tests/` 目录）、`R-FIX-105`（`tests/integration/**` 的 18 条红灯，本组未复测未修）、`R-FIX-116`（事件记录事务边界）的闭合或例外签发；白名单 glob 通配位（归 `B1-S1-AH`）同样不在本签范围内",
+      "**不追溯认定** run-43 当时的运行期缺口：那一轮**没有**任何报告、复核者从未出场 ⇒ **该轮的交付未经独立复核**，F-06 的运行期证据全部来自 run-44／run-45",
+      "**不把** run-43 的 2056 额度失败说成 MAEF 的逻辑缺陷——宿主侧确认那是**环境/额度类失败**，框架的 fail-closed 行为正确",
+      "**不构成** release 复核、不构成发布／部署／生产访问授权、不扩大 release 范围、不解除任何既有禁制"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-107（模型套餐额度）——**仍未闭合**；每次开跑前仍须探额度，一旦触顶如实写明并停止本组，作为需负责人决定的资源问题上交",
+    "R-FIX-109（类型检查门禁不覆盖测试目录）——**仍未闭合**，归 `B1-S1-AE`；run-45 里 `TS2345` 的消失是由**独立读码**判定的，**不是**由 `--noEmit` 证伪的",
+    "R-FIX-105（`tests/integration/**` 的 18 条红灯）——**未复测、未修**，归 `B1-S1-AE`",
+    "R-FIX-116（事件记录事务边界）——**未闭合**，真实崩溃复现前不得称已闭合",
+    "白名单 glob 通配位（归 `B1-S1-AH`）——**未闭合**",
+    "F-19 依赖项（L3 缺口）——**不判为缺陷**，归属未变",
+    "检查点的另外三个触发点（`model_switch`／`session_end`／`fault`）——**本组未实测**，覆盖度留待后续轮次",
+    "`plain` 分支缺少针对性断言——run-45 后三条用例第一次真正走 plain 分支，但合同禁止改断言 ⇒ **该覆盖度仍未补上**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-21-run-43-result.md",
+      "sha256": "2ce55a72cf151ca183c8bf6ba9bdf13727b2965c6478b1aee69138c30fda839e"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-44-result.md",
+      "sha256": "d0bec9cedb5a3a88dd8cee33ebdad3b1d82d1977558a75939669ee06f7ba9311"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-45-result.md",
+      "sha256": "a790d483bbee1db68f6cc2ea6fd1922834dcab3fd56a84caaa5a24b42409fbc3"
+    },
+    {
+      "path": "docs/plans/2026-11-21-B1-S1-Z-contract.md",
+      "sha256": "8ae4ca8f27f8f14b32f17dc623b1d6c6cda35e49dfd71ce07162c3b3500f49f2"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-43-owner-approval.json",
+      "sha256": "6b6ae46bbed6ce843d50f5d1b1d5d0453a0a7967e19cf59a574395443cbd3a14"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-44-owner-approval.json",
+      "sha256": "b1e4be1ec1b2afb7d495e7d3c80cdc4da9101db6774207224694079b255ebe71"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-45-owner-approval.json",
+      "sha256": "75000ba86934ac843bfa8de4b0bc95e74753a2d57c9e8a19b4326a8ece651a67"
+    },
+    {
+      "path": "build/three-role-live/run-45/run/work-loop.db",
+      "sha256": "0358b7ef7efdc0fb08e0efc7a48c4aac32174fa2be02d3cb53dca6234cf298f7"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未做 Git 写入、未发布、未部署、未生产访问",
+    "未因本次验收而改写任何任务卡的 `status`／`verification`（台账状态一律以 `.sop/tasks.json` 为准）",
+    "未因本次验收而关闭 F-30（run-53／run-55）组或任何其它需求条目"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

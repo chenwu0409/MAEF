@@ -19,6 +19,20 @@ The official changelog's newest listed release is **v2.3.0, 2026-11-13**. This i
 | GUI extensions | Official `@opencode/plugin/gui` adds panels, commands, settings and native integrations. Package export is `./gui-experimental`; API explicitly experimental. Window setup and Electron main execution differ; prebuilt CommonJS bundle required. | GUI is possible but optional, pinned and deferred; do not make Core depend on it or call its stability guaranteed. [GUI](https://opencode.ai/docs/build/plugins/gui/) |
 | CLI/service | `opencode run` is for noninteractive prompts. Local clients normally share a per-user background server; `--standalone` requests a private server; `--server` selects a URL. | Session separation is not OS/process isolation. Phase 0 uses a disposable workspace/private runtime. [CLI](https://opencode.ai/docs/cli/) |
 
+## Native permission semantics, exercised on a real 2.3.0 instance (2026-11-18)
+
+The table above documents the documented surfaces. The statements below were **measured** on an isolated local instance of the pinned 2.3.0 binary (`opencode serve --hostname 127.0.0.1 --port 52031`, isolated `XDG_*`, `OPENCODE_CONFIG_DIR`, `OPENCODE_DB`), with three real top-level sessions on the real model `minimax-cn-coding-plan-go/MiniMax-M2.7-highspeed`; every session ran the same agent `build`, so every difference between the sessions came from its own rules. Raw evidence: `build/three-role-live/perm-probe/evidence/perm-probe-evidence.json` and `perm-probe-summary.json`; the report is `docs/reviews/MAEF-role-permissions-live-probe-result.md`.
+
+| Measured statement | MAEF consequence |
+|---|---|
+| A rule is `{ action, resource, effect }`; the **last** matching rule decides. Session rules are evaluated after agent rules, so a session rule overrides the rule of its agent. | Put the complete deny first and the grant last: everything not granted falls back to the deny and the grant wins. |
+| When the last rule of an action is `deny` on resource `*`, the tool of that action is **not offered to the session at all** (it is absent from the catalogue, not refused at call time). | A read-only role needs no runtime check of its own: the write and shell tools simply do not exist in that session. |
+| The resource of `read` and `edit` is the path **relative to the session directory**; the resource of `shell` is the **whole command string**. | A command is granted as the whole string; `node --version` does not grant `node --version --help`. |
+| The runtime wildcard `*` matches `.*`, so it **crosses directories**. | A grant of the direct children of a directory cannot be expressed exactly; refuse it instead of widening it. |
+| `grep` and `glob` carry a search pattern as their resource, not a path. | The search range cannot be limited to a directory by rules; keep those actions denied. |
+| A refused write leaves the file **byte-identical** and leaves no partial artifact. | A denial is observable on disk, not only in the tool output. |
+| Rules are enforced by the runtime, **not** by the operating system: the session still runs as the local user inside the allowed directory. | This is a runtime boundary, not OS isolation (`R-FIX-01` unchanged). Do not describe it as a sandbox. |
+
 ## V1 versus V2 corrections
 
 Official migration guidance says server API changes are intentional breaking changes. Native V2 uses `agents` rather than `agent`, `permissions` rather than `permission`, `system` rather than JSON `prompt`, `providers` rather than `provider`. Convert entire agent frontmatter instead of mixing formats. V2 still uses HTTP Basic auth: `OPENCODE_PASSWORD` is canonical, `OPENCODE_SERVER_PASSWORD` still works, and username is always `opencode`; `OPENCODE_SERVER_USERNAME` is unsupported. V1 `server` config is ignored with a warning. Keep V1 configuration untouched while validating a V2 copy. [Migration](https://opencode.ai/docs/migrate-v1/).

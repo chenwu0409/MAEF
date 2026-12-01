@@ -1,0 +1,49 @@
+{
+  "kind": "owner_scope_change_approval",
+  "date": "2026-11-27",
+  "scope": "B1-S1-R",
+  "status": "approved",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-27T02:30:00Z",
+  "owner_words": "3件事我都批准，你继续做",
+  "answer_source": "负责人 2026-11-27 在本轮对话中对助手呈上的三件待批准事项的答复（三件事都批准）。第一件事原文：①「角色在项目内真正用起 shell 那个卡需要的范围变化：允许改适配层的权限表和它的测试（其余适配层文件仍不可写，写边界与面板读边界不变）。这一轮放宽命令面落在编排层和读数层，不需要改那两个文件，所以那张卡仍是受阻状态——我没有代批。」",
+  "approved_change_scope": [
+    "packages/maef-adapter-opencode/src/role-permissions.ts",
+    "packages/maef-adapter-opencode/tests/role-permissions.test.ts"
+  ],
+  "scope_facts": {
+    "these_two_files_may_be_written": [
+      "packages/maef-adapter-opencode/src/role-permissions.ts",
+      "packages/maef-adapter-opencode/tests/role-permissions.test.ts"
+    ],
+    "these_stay_out_of_reach": "packages/maef-adapter-opencode/** 的其余文件仍不可写；写边界与面板读边界不变。",
+    "why_the_change_is_needed": "让三个角色在项目内能真正用起 shell：安全放开命令面，并把目录与元信息读补齐。",
+    "safety_design_from_the_task_book": "允许之后跟一层拒绝裁决规则（allow 之后 deny），加上 MAEF 侧先自验命令形状；实测封不住就退回整串命令。负例必须真跑。",
+    "runtime_semantics_to_measure_first": [
+      "含 && 的命令在 allow 模式规则下是否被拒",
+      "后置 deny 规则能否否决先前的 allow",
+      "allow 模式规则是否真的匹配到「命令 + 参数」"
+    ],
+    "negative_cases_that_must_really_run": [
+      "echo hi",
+      "git status",
+      "rg -n foo packages"
+    ],
+    "negative_cases_that_must_be_refused": [
+      "echo hi && del x",
+      "echo hi; del x",
+      "echo hi > file",
+      "cat ../../secret",
+      "git reset --hard",
+      "rm -rf .",
+      "node -e \"…\"",
+      "curl http://…"
+    ],
+    "still_needed_afterwards": "新标识的运行轮：新端口、新尝试账本、新批准记录，风险例外每轮重新绑定。"
+  },
+  "runtime_approval": false,
+  "security_exception": false,
+  "human_acceptance": false,
+  "self_signed": false,
+  "transcribed_by": "助手（如实转录负责人答复，未自签）"
+}

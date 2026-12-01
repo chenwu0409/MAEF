@@ -1,5 +1,9 @@
 # MAEF implementation starter kit — 2026-11-15
 
+> **接手这个项目，先读 [`docs/START-HERE.md`](docs/START-HERE.md)。** 那是接手入口正本：阅读顺序、文档地图、三条不变量、读者能做什么不能做什么、一次改动要落在哪几处、门禁命令。它指向另外两份正本：[`docs/roadmap.md`](docs/roadmap.md)（整体到哪儿算哪儿）与 [`docs/interfaces.md`](docs/interfaces.md)（每个接口的名字、输入、输出、失败码、幂等语义）。**不局限于某个助手**——换任何 Agent 或任何人来接手，都从这三份开始。
+
+> **架构与流程图：** [MAEF 顶层架构与团队工作流程](docs/architecture.md)。先看此图理解宿主、Orchestrator、Builder、Guardian 和 Desktop 的关系；图中标明目标流程与已验证范围。实际研发状态见 [项目状态](docs/PROJECT_STATUS.md)，下方早期准备说明保留作历史记录。
+
 > 2026-11-16 当前研发说明：本项目已有 Core/Adapter/CLI 实现，以下启动包文字是历史准备记录。用户已允许本助手临时接管 B1-S1-B 修复，见 [续接说明](docs/handoffs/B1-S1-B-model-switch-handoff.md) 与 [本轮修复结果](docs/reviews/B1-S1-B-takeover-result.md)。目前原生 OpenCode 数据实例身份无法通过已核验公开 API 可靠确认，Adapter 会明确阻塞，不能把 native 初始化标为通过；GUI/B2 尚未进入。
 
 当前本地验证命令（项目目录执行）：`pnpm run verify`、`python scripts/validate-kit.py`。测试仅创建临时合成 Core/进程，不调用模型或共享 OpenCode。`node packages/maef-cli/dist/cli.js --help` 查看真实 CLI；正式 native `core start` 当前会报告身份能力缺口，不应绕过。
@@ -55,6 +59,7 @@ python scripts/validate-config.py --schema .maef/evidence/config-schema.json --c
 当前不运行 init/git/commit。负责人后续授权新项目写入后，按 docs/bootstrap-plan.md：先使用固定 SOP init 全新独立目标→保留生成规则和 runtime→逐文件合入此包故事/AC/文档→配置真实门禁→审阅建立命名基线→guard/check。先复制此包 .sop 再 init 会冲突，不要这样操作。已有仓库不能整包覆盖。
 
 ## 文件导航
+- docs/START-HERE.md / docs/roadmap.md / docs/interfaces.md：接手入口、计划正本、接口协议正本（先读这三份）。
 - BUILD_SOP.md / AGENTS.md：过程与执行边界。
 - .sop/tasks.json / .sop/docs/：任务唯一账本、需求和计划种子。
 - schemas/ / examples/：MAEF 提案契约与合成正例；假哈希和时间不作证据。

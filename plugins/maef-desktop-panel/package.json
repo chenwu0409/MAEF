@@ -7,7 +7,9 @@
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "scripts": {
-    "build": "vite build"
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --root ../.. plugins/maef-desktop-panel"
   },
   "dependencies": {
     "@opencode/plugin": "2.3.0"

@@ -1,0 +1,27 @@
+{
+  "scope": "RG-2026-11-20-DW",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-20T00:00:00.000Z",
+  "expires_at": "2026-11-27T00:00:00.000Z",
+  "answer_source": "负责人在 2026-11-20 的书面指示（逐字）：「接下来我希望重点完成：F01，F06，F18，F21，F20」「我这次只指派这一个批次需求，希望MAEF框架能自主且自动完成这5个需求的编排，可以多个轮次、也可以一个轮次，上次说了由Morgan决定，不要人工介入太多。」「如果需求文档会占用太多上下文，可以先把F21先完成，剩下5个需求再做一个批次需求，以上是我的建议，你来决定。」",
+  "owner_words": "接下来我希望重点完成：F01，F06，F18，F21，F20；我这次只指派这一个批次需求，希望MAEF框架能自主且自动完成这5个需求的编排，可以多个轮次、也可以一个轮次，上次说了由Morgan决定，不要人工介入太多。",
+  "owner_decision": "批准需求组 RG-2026-11-20-DW（F-21 / F-18 / F-20 / F-01 / F-06）一次成型：组内的需求、范围并集、预算、验收依据、停止条件、风险例外一次绑定，组内每张任务不再单独签批，但每张任务仍各自开轮次并签发绑定该轮 package_digest 与范围事实的批准记录。执行批次的切分由 Morgan 在组内自行决定并留痕。",
+  "requirements": ["F-21", "F-18", "F-20", "F-01", "F-06"],
+  "cards": {
+    "B1-S1-AA": "F-21（EB-W1）",
+    "B1-S1-AB": "F-18 + F-20（EB-W2）",
+    "B1-S1-Y": "F-01（EB-W3）",
+    "B1-S1-Z": "F-06（EB-W3）"
+  },
+  "out_of_scope": ["F-19（负责人本轮清单里没有；F-18 依赖它的框架强制部分写 L3 缺口交负责人）"],
+  "plan": "docs/plans/batches/RG-2026-11-20-DW.plan.md",
+  "contracts": {
+    "B1-S1-AA": "docs/plans/2026-11-20-B1-S1-AA-contract.md"
+  },
+  "standing_authorization": "常设授权（2026-11-19 与 2026-11-20，负责人书面）：「以后都是授权给你，并由Morgan定夺，不用再问我了」。固定约束不变：每轮换新标识、换实例端口与 Core 端口、换尝试账本、换批准记录；凭据只走 MINIMAX_API_KEY_GO；批准记录只转录负责人的书面答复（self_signed = false）；失败即停、保留现场、不重跑、不扩权；不做 Git 写入、发布、部署与生产访问；不注册桌面插件；不改根 package.json 与锁文件。",
+  "accepted_risks": ["R-FIX-01", "R-FIX-08"],
+  "accepted_dependency_exception": "R-FIX-04",
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "self_signed": false
+}

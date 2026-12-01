@@ -1,0 +1,30 @@
+[
+  {
+    "path": "packages/maef-orchestrator/src/service.ts",
+    "sha256": "512ACD3561B106461591B09C0FF2AD157359091DB002A591A9A0AB4B34E206CD"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/project-rules.ts",
+    "sha256": "315105575E1113DD1B329A185DE82A767365F89515C7B4A35706B7CF74FF0188"
+  },
+  {
+    "path": "packages/maef-orchestrator/src/baseline.ts",
+    "sha256": "C1CDF92E417D094E925AAB98F62F2D34137E15199C36DA7C1D26D37799309451"
+  },
+  {
+    "path": "packages/maef-orchestrator/tests/baseline-residuals.test.ts",
+    "sha256": "CA3AE42E6FAA92E365F186040A7DF32ECB63DF0EDD41277445DD6190C575E08C"
+  },
+  {
+    "path": "tests/integration/work-loop-cli.test.ts",
+    "sha256": "094F702A8F7B6C2AB03A424210EF2B9D3F9591C0008E457CC0B01E85B4401786"
+  },
+  {
+    "path": "policies/coding-team.json",
+    "sha256": "10F38048610D664B874E05A9F4CDE3FAAFFB97858E2A5CF24AA3AC0F12A10AC2"
+  },
+  {
+    "path": "policies/coding-team.approval.json",
+    "sha256": "B463456095EA33CF122237E01F82DA261B2CC9DB48A91E48552312B393F9A014"
+  }
+]

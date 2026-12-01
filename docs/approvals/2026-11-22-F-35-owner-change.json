@@ -1,0 +1,130 @@
+{
+  "record_kind": "owner_decision",
+  "record_sub_kind": "requirement_change",
+  "task_id": "B1-S1-AK",
+  "related_task_ids": [
+    "B1-S1-AL"
+  ],
+  "requirement_id": "F-35",
+  "subject": "F-35「计划阶段门禁（先审后做）＋ 分级」的**方向改写**：取消事前人审放行与风险分级",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-22",
+  "self_signed": false,
+  "owner_words": "我改注意了，Morgan写的实现方案和任务计划，不用我审核，顶多宿主程序接收到后告诉我，我有知情权，否则每一轮Morgan写完run都要pause，这样不好。所以，分级和门禁也不需要了。",
+  "answer_source": "负责人在当前对话中的明确书面答复，原话逐字如上（**逐字保留**；首句「我改注意了」按原文保留，不代为改成「我改主意了」）。本文件由助手如实转录并绑定实际范围与证据摘要，**不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复（逐字如上）⇒ **F-35 的方向改写**：① **Morgan 写的实现方案与任务计划不需要负责人审核**；② **顶多由宿主程序在收到后告知负责人**（负责人保留**知情权**）；③ **不设审批停点**——否则每一轮 Morgan 写完就要 `pause`，不合理；④ **分级也不需要了** ⇒ **「计划阶段门禁（先审后做）＋ 风险分级」这一整条需求取消**。",
+  "what_survives": [
+    "**Morgan 仍然在轮内写「实现方案 ＋ 任务计划」**（这一产物本身保留，仍落在本轮证据目录）",
+    "**宿主在收到该计划后告知负责人**（路径 ＋ 要点）⇒ 负责人保留**知情权**",
+    "**知情 ≠ 阻塞**：告知**不等待**负责人回应，**不产生**审批停点，轮次照常走完",
+    "Morgan **不得**因为「等审批」而 `pause`（否则又要烧一个轮次身份）"
+  ],
+  "what_is_cancelled": [
+    "**事前人审放行**（先审后做）：作废",
+    "**风险分级（G0 免审／G1 差异审／G2 全审）**：作废",
+    "**机器闸门（`awaiting_plan` 状态、未批准派发被机器拒收、`plan_not_approved` 错误码、批准记录与账本留痕）**：作废 ⇒ **不需要改 `schemas/work-loop-intent.schema.json`** ⇒ **`R-F30-19`（禁区授权路径）不再需要**",
+    "**计划长度分档上限（G0 ≤800／G1 ≤2000／G2 ≤4000 字符）**：作废（只保留既有的篇幅纪律与白名单约束）",
+    "**M1/M2/M3/M4 的落地顺序**（先只做 G2＋none、再差异审、最后免审）：作废",
+    "**同轮重提上限 2 次、改计划一律重批、批准人只限负责人本人、不设自动批准**等配套条款：随门禁一并作废"
+  ],
+  "consequences_on_existing_records": [
+    "**`docs/approvals/2026-11-22-F-35-owner-decision.json`（需求正文确认记录）**：**被本次改写取代**（正文与六项决定不再作为执行依据）；记录本身**保留作历史**，并加 `superseded_by` 标注。",
+    "**`docs/approvals/2026-11-22-run-56-plan-approval.json`（「批」的批准记录）**：**保留作历史**（事实：负责人当时确实答了「批」），但**不再授权任何实现**——被批准的那份方案所描述的正是**已作废的机器闸门**。",
+    "**`build/three-role-live/run-56/evidence/morgan-plan.md`（run-56 的产出）**：**保留作历史与事实记录**；其「实现方案」段落**作废**，**不得**作为下一轮的实现输入。",
+    "**`docs/plans/2026-11-22-plan-gate-requirement-draft.md`／`…-design.md`／`…-planning-round.md`／`…-run-56-contract.md`**：四份准备文档**保留作历史**，抬头加「本文件所描述的实现已取消」标注，**不再作为执行依据**。",
+    "**AC-032 – AC-037**（机器闸门与分级）：**作废**（正文保留，标注作废理由）。**AC-038 – AC-042**（M0 判据）：**结论照旧**；其中 AC-041 剩下的那一半（「下一轮拿批准后的计划当只读输入」）**随该形态一并作废**。",
+    "**新增 AC-043 – AC-045**（改写后的行为判据，**宿主代拟、待负责人确认**）：计划照写、**不停留**；宿主告知负责人、**知情不阻塞**；**不存在**审批拦截与分级分档。",
+    "**风险台账**：`R-F30-18`（自指难题）、`R-F30-19`（禁区授权路径）、`R-F30-20`（分级阈值无数据）、`R-F30-21`（闸门成本反噬）——**前提消失，随本次改写关闭**；**新增 `R-F30-28`**（取消事前人审后，计划偏差只能在轮末与复核环节发现；知情权不等于控制权）。"
+  ],
+  "what_this_decision_does_NOT_cover": [
+    "**不构成实现授权**——`packages/**`／`schemas/**`／`policies/**` 仍未获准改动",
+    "**不构成下一轮的开跑批准**——下一轮仍需负责人**另行书面批准**",
+    "**不构成人工验收**、**不构成发布／部署／生产访问授权**、**不扩大** release 范围、**不解除**任何既有禁制",
+    "**不撤销**本轮已发生的事实（run-56 确实跑过、确实以「暂停」结束、确实烧掉一个轮次身份）——那些是历史，不改写"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未写任何实现代码；未改 `packages/**`／`schemas/**`／`policies/**`／`AGENTS.md`",
+    "未开任何轮次；未重跑同一轮次身份",
+    "未发布、未部署、未生产访问、未读凭据值"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/approvals/2026-11-22-F-35-owner-decision.json",
+      "role": "被本次改写取代的需求确认记录（历史）",
+      "sha256": "fb3604a27011644c876ada47e73f0e67e083d70760ebc7501fd5b605a7b6b477"
+    },
+    {
+      "path": "docs/approvals/2026-11-22-run-56-plan-approval.json",
+      "role": "「批」的批准记录（历史；不再授权实现）",
+      "sha256": "c8c518269d32fcdec0ee2a7d5f82ed7914a70561aa364adaf0ab8474c055af7a"
+    },
+    {
+      "path": "docs/plans/2026-11-22-plan-gate-requirement-draft.md",
+      "role": "原需求正文（已作废，保留作历史）",
+      "sha256": "079fdf4066d0d8c64e68bc070bf16eb6f7d72e23ca29700f82ae712bc9634d8f"
+    },
+    {
+      "path": "docs/plans/2026-11-22-plan-gate-design.md",
+      "role": "原设计草案（已作废，保留作历史）",
+      "sha256": "1965916d8894348665087539f0115e7b1690df1c3aaa7ed71f2eb7e4bb736e80"
+    },
+    {
+      "path": "docs/plans/2026-11-22-plan-gate-planning-round.md",
+      "role": "原 M0 首轮方案（已作废，保留作历史）",
+      "sha256": "b84ac6a830b48d87fc24bed83f9f951e8c72c47ad7e25fecf7debb0e8271480e"
+    },
+    {
+      "path": "docs/plans/2026-11-22-run-56-contract.md",
+      "role": "run-56 合同（已执行完，保留作历史）",
+      "sha256": "1c1e638cffa130b70ed90b3736daf4828b6211b0278db4312a24bf7ed8e2c062"
+    },
+    {
+      "path": "docs/reviews/2026-11-22-run-56-result.md",
+      "role": "run-56 结果正本（事实记录）",
+      "sha256": "1bab11ad81b5931476816ebb80100f1eea2c84bfcb0bbf5708e4648caa8df528"
+    },
+    {
+      "path": ".sop/docs/requirements.md",
+      "role": "AC 唯一真相源（AC-032 – AC-037 作废；新增 AC-043 – AC-045）",
+      "sha256": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01"
+    },
+    {
+      "path": "docs/requirements/MAEF-followup-backlog.md",
+      "role": "需求池（F-35 条目改写）",
+      "sha256": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca"
+    },
+    {
+      "path": ".sop/tasks.json",
+      "role": "唯一任务账本（`B1-S1-AK` 改写、`B1-S1-AL` 收尾）",
+      "sha256": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3"
+    },
+    {
+      "path": ".sop/docs/risk.md",
+      "role": "风险台账（四项随前提消失关闭；新增 `R-F30-28`）",
+      "sha256": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/approvals/2026-11-22-F-35-owner-decision.json": "fb3604a27011644c876ada47e73f0e67e083d70760ebc7501fd5b605a7b6b477",
+    "docs/approvals/2026-11-22-run-56-plan-approval.json": "c8c518269d32fcdec0ee2a7d5f82ed7914a70561aa364adaf0ab8474c055af7a",
+    "docs/plans/2026-11-22-plan-gate-requirement-draft.md": "079fdf4066d0d8c64e68bc070bf16eb6f7d72e23ca29700f82ae712bc9634d8f",
+    "docs/plans/2026-11-22-plan-gate-design.md": "1965916d8894348665087539f0115e7b1690df1c3aaa7ed71f2eb7e4bb736e80",
+    "docs/plans/2026-11-22-plan-gate-planning-round.md": "b84ac6a830b48d87fc24bed83f9f951e8c72c47ad7e25fecf7debb0e8271480e",
+    "docs/plans/2026-11-22-run-56-contract.md": "1c1e638cffa130b70ed90b3736daf4828b6211b0278db4312a24bf7ed8e2c062",
+    "docs/reviews/2026-11-22-run-56-result.md": "1bab11ad81b5931476816ebb80100f1eea2c84bfcb0bbf5708e4648caa8df528",
+    ".sop/docs/requirements.md": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01",
+    "docs/requirements/MAEF-followup-backlog.md": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca",
+    ".sop/tasks.json": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3",
+    ".sop/docs/risk.md": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+  },
+  "bound_artifacts_sha256_note": "上面是**本次转录时**的实测 sha256。若这些文件在本次改写之后又被更新（准备文档与台账的落档会更新其中几份），宿主会**追加更正说明并刷新绑定值**，负责人答复原文与决定内容**一字不动**。　**2026-11-23 更正**：｜2026-11-23 **第二次改写后**：该记录**加 `superseded_by` 标注**（需求正文已作废，保留作历史），并追加第四条 `amendment_log`；7 项绑定值随之刷新。　**2026-11-23 更正**：｜2026-11-23 **第二次改写后**：该记录**加 `superseded_by` 标注**（「方案作废、不再授权实现」，保留作历史），5 项绑定值随之刷新。　**2026-11-23 更正**：｜2026-11-22 加「⚠ 已作废」抬头标注（正文一字未删）。　**2026-11-23 更正**：｜2026-11-22 加「⚠ 已作废」抬头标注（正文一字未删）。　**2026-11-23 更正**：｜2026-11-22 加「⚠ 已作废」抬头标注（正文一字未删）。　**2026-11-23 更正**：｜2026-11-22 加「⚠ 已作废」抬头标注（正文一字未删；合同本身已执行完）。　**2026-11-23 更正**：｜2026-11-22 加「§九 轮后补记」。｜2026-11-23 加「§十 后续改写对本正本的影响」（含两次改写的影响对照表）。　**2026-11-23 更正**：｜2026-11-22：F-35 段改写，AC-032 – AC-037 逐行标注作废，新增 AC-043 – AC-045。｜2026-11-23：F-35 标题与范围段再改写，新增 AC-046 – AC-047。　**2026-11-23 更正**：｜2026-11-22：F-35 专节改写 ＋ 两行视图改写 ＋ 更新记录一条。｜2026-11-23：F-35 专节再改写 ＋ 两行视图再改写 ＋ 更新记录一条。　**2026-11-23 更正**：｜2026-11-22：`B1-S1-AL` 一条 checklist 转 `completed`。｜2026-11-23：`B1-S1-AK` 整卡改写；`B1-S1-AL` 收尾 `done`／`passed`。　**2026-11-23 更正**：｜2026-11-22：第四十八次追加。｜2026-11-23：第四十九次追加（关闭 `R-F30-18`／`19`／`20`／`21`，新增 `R-F30-28`／`R-F30-29`）。",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**",
+  "further_amended_by": {
+    "record": "docs/approvals/2026-11-23-F-35-owner-duty-adjust.json",
+    "amended_at": "2026-11-23",
+    "what_amended": "本记录确立的三件事**继续有效**：① **不需要人工审批**；② **宿主收到后告知负责人**（知情权）；③ **取消事前人审放行 ＋ 风险分级 ＋ 机器闸门**。**2026-11-23 补上的两点**：① **实现方案与任务分拆由 Morgan（编排者）产出**，宿主**只给大的实现方向**、**不预写成品方案**；② **负责人要有「地方能看到」方案与计划** ⇒ 落 `docs/plans/morgan-plan-index.md`（固定索引，宿主每轮追加一行；**形态代拟、待负责人定**）。负责人另明确：**边界暂时不写死**，跟着项目效果迭代。",
+    "history_kept": "负责人答复原文（`owner_words`）与决定内容**一字未删、未改**。"
+  }
+}

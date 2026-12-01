@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "maef.round-spec/0.1.0",
+  "title": "MAEF 轮次说明书",
+  "description": "一轮 MAEF 运行的范围事实的唯一来源。批准记录绑定本文件的摘要与四份材料的摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "project_dir",
+    "instance_port",
+    "core_port",
+    "provider",
+    "limits",
+    "materials",
+    "roles",
+    "evidence_dir",
+    "temp_root",
+    "instance_data_dir",
+    "attempt_ledger",
+    "instruction_file",
+    "hold_instruction_file",
+    "accepted_risks",
+    "accepted_dependency_exception"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 6,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "project_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "install_root": {
+      "description": "MAEF 的安装目录：程序、契约、角色资产与模板都在这里。这个目录是只读的，一轮运行不往里面写任何东西；缺省＝运行这份说明书的程序所在的位置。",
+      "type": "string",
+      "minLength": 1
+    },
+    "runtime_root": {
+      "description": "MAEF 的运行数据根：这轮运行在机器上的全部现场都在这里，轮次按项目与轮次号归位：<运行数据根>/projects/<项目标识>/runs/<轮次号>/{materials,run,instance,evidence,snapshots,logs}。缺省＝旧发行版的框架根（framework_root），再缺省＝机器的数据根。",
+      "type": "string",
+      "minLength": 1
+    },
+    "project_ref": {
+      "description": "项目在运行数据根里的标识：轮次已有的项目标识（project_ref，如 meetus）。",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "framework_root": {
+      "description": "【已废弃】MAEF 自己的根：属于旧发行版的布局。新的轮次写 install_root（安装目录，只读）与 runtime_root（运行数据根）；命名了本字段而没有 runtime_root 的轮次保持旧布局，以便已经结束的轮次仍然可读。",
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_port": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "core_port": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 65535
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "model",
+        "credential_env",
+        "config_path",
+        "native_binary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential_env": {
+          "type": "string",
+          "minLength": 1
+        },
+        "config_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_binary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget",
+        "wall_clock_ms",
+        "request_timeout_ms"
+      ],
+      "properties": {
+        "budget": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wall_clock_ms": {
+          "type": "integer",
+          "minimum": 60000
+        },
+        "request_timeout_ms": {
+          "type": "integer",
+          "minimum": 1000
+        }
+      }
+    },
+    "materials": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "config",
+        "instance_config",
+        "task_input",
+        "plan"
+      ],
+      "properties": {
+        "config": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instance_config": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plan": {
+          "type": "string",
+          "minLength": 1
+        },
+        "budget_grant": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orchestrator",
+        "builder",
+        "guardian"
+      ],
+      "properties": {
+        "orchestrator": {
+          "$ref": "#/$defs/roleFace"
+        },
+        "builder": {
+          "$ref": "#/$defs/roleFace"
+        },
+        "guardian": {
+          "$ref": "#/$defs/roleFace"
+        }
+      }
+    },
+    "evidence_dir": {
+      "description": "这轮运行的证据目录：它必须在运行数据根里面，不得落在业务项目目录里，也不得落在只读的安装目录里。",
+      "type": "string",
+      "minLength": 1
+    },
+    "temp_root": {
+      "description": "这轮运行的临时根：它是运行数据根里这一轮自己的目录（<运行数据根>/projects/<项目标识>/runs/<轮次号>）。轮次号只在这里出现一次。",
+      "type": "string",
+      "minLength": 1
+    },
+    "instance_data_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_ledger": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instruction_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "description": "指令文件的摘要。项目里没有这个文件时是 null：这一轮没有可搬走的指令文件。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "instruction_sources": {
+      "description": "负责人批准过的指令源。每一项是一个文件：绝对路径与内容摘要。摘要变了就要重新批准。",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "sha256"
+        ],
+        "properties": {
+          "kind": {
+            "const": "file"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "derived_output_paths": {
+      "description": "本轮声明为构建产物的路径。它们是框架默认名单（target、build、dist、out、coverage、obj、node_modules、.dart_tool 等）之外的补充：产物目录里的删除与改写记进证据，不判违约；源码类的规矩不变。",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "hold_instruction_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "accepted_risks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "read_only_write_faces": {
+      "description": "本轮声明为只读的路径。这些路径已经从该角色的写面里被拿走：运行时据此拒绝写入，轮末复算据此把那里的变更判为写面外变更。",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orchestrator": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "builder": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "guardian": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "accepted_dependency_exception": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_workspace": {
+      "description": "复核者的工作区（AC-137）。宿主推导出来的四条事实：路径的形状、拥有它的项目、拥有它的轮次、把它与其他工作区隔开的根。默认在项目之外。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "shape",
+        "owning_project",
+        "owning_run",
+        "isolation_root"
+      ],
+      "properties": {
+        "path": {
+          "description": "工作区的绝对路径。",
+          "type": "string",
+          "minLength": 1
+        },
+        "shape": {
+          "description": "路径的形状：在项目之外（external_absolute）或在项目之内（in_project_relative）。",
+          "type": "string",
+          "enum": [
+            "external_absolute",
+            "in_project_relative"
+          ]
+        },
+        "owning_project": {
+          "description": "拥有这个工作区的项目。",
+          "type": "string",
+          "minLength": 1
+        },
+        "owning_run": {
+          "description": "拥有这个工作区的轮次。",
+          "type": "string",
+          "minLength": 1
+        },
+        "isolation_root": {
+          "description": "装着这个项目的每一轮、且只装它们的根。",
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_path": {
+          "description": "工作区在项目之内的相对路径；在项目之外时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_base": {
+          "description": "外部工作区所依据的基座；在项目之内时为 null。",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "write_location_classes": {
+      "description": "五类写入位置（AC-139）。每一类是一条已登记的边界：类别、工具链与它可以写的路径。没有被任何一条覆盖的写入位置是一个缺口，轮次报告它而不打开它。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classes"
+      ],
+      "properties": {
+        "classes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/writeLocationRule"
+          }
+        }
+      }
+    },
+    "role_models": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orchestrator",
+        "builder",
+        "guardian"
+      ],
+      "properties": {
+        "orchestrator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider_id",
+            "model_id",
+            "credential_env"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credential_env": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "builder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider_id",
+            "model_id",
+            "credential_env"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credential_env": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "guardian": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider_id",
+            "model_id",
+            "credential_env"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credential_env": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "roleFace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "write",
+        "commands",
+        "network"
+      ],
+      "properties": {
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "network": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "writeLocationRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "toolchain",
+        "paths"
+      ],
+      "properties": {
+        "class": {
+          "description": "这条边界所属的类别，五类之一。",
+          "type": "string",
+          "enum": [
+            "install_dependencies",
+            "shared_read_only_cache",
+            "role_specific_writable_cache",
+            "build_output",
+            "verification_evidence"
+          ]
+        },
+        "toolchain": {
+          "description": "这条边界所属的工具链。",
+          "type": "string",
+          "minLength": 1
+        },
+        "paths": {
+          "description": "工具链可以写的路径。项目之内的是相对路径，项目之外的是绝对路径。",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "mode": {
+          "description": "边界是可写的，还是只读的缓存。缺省＝可写。",
+          "type": "string",
+          "enum": [
+            "writable",
+            "read_only"
+          ]
+        }
+      }
+    }
+  }
+}

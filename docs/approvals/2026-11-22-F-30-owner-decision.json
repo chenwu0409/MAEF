@@ -1,0 +1,55 @@
+{
+  "record_type": "owner_decision",
+  "subject": "F-30 双路径对比（run-55 路径 B ＋ run-53 路径 A）的结论接受、后续方向与阈值认可",
+  "date": "2026-11-22",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "self_signed": false,
+  "note_self_signed": "本记录由宿主逐字转录负责人书面答复；宿主未代签、未自签、未签发风险例外。",
+  "owner_reply_verbatim": "1、接受，但我还是希望用B的方式来跟进后续的需求开发，即着重Morgan的职责，把build Agent的职责弱化。后续可能会开发一个页面，直接对接Morgan，这个在需求池里有描述，以后再做。\n2、不需要再补样本了。\n3、不明白你的问题是什么意思。\n4、我认可。\n需求池高优先级的需求完成情况如何，给我核一下。",
+  "decisions_transcribed": [
+    {
+      "item": "① 结论",
+      "verbatim": "接受，但我还是希望用B的方式来跟进后续的需求开发，即着重Morgan的职责，把build Agent的职责弱化。后续可能会开发一个页面，直接对接Morgan，这个在需求池里有描述，以后再做。",
+      "host_reading": "负责人接受「本次样本不足以判定」这个结论；同时定下**后续方向**：后续需求开发继续走**路径 B**（Morgan 直接承接需求），**着重 Morgan 的职责、弱化 Build Agent 的职责**。「直接对接 Morgan 的页面」已在需求池 F-30 条目正文登记（Desktop／未来手机 Web 入口），负责人明说「以后再做」⇒ **本组不做、不插队、不开卡**。"
+    },
+    {
+      "item": "② 是否补样本",
+      "verbatim": "不需要再补样本了。",
+      "host_reading": "F-30 条目原文要求的「约三类小任务成对比较」**不再执行**；本组**不再消耗额度**。"
+    },
+    {
+      "item": "③ M1 口径",
+      "verbatim": "不明白你的问题是什么意思。",
+      "host_reading": "负责人未指定口径。**宿主说明：此问在本组已无影响**——两个口径（①开跑前那份任务材料；②编排者轮内写的需求任务书）下**结论完全相同**：质量分打平、M1＋M2 差异分别为 1.72% 与 4.77%（都 < 10%）、且路径 B 的 M1＋M2 在两个口径下都**更大**。因此**不再需要选择口径**；最终对比文件保留两个口径并列，**只作事实记录，不作判定依据**。"
+    },
+    {
+      "item": "④ 决策规则阈值",
+      "verbatim": "我认可。",
+      "host_reading": "合同 §十决策规则的「10%」阈值**经负责人认可**（此前合同里注明「尚未经负责人审定」）⇒ 该阈值自本日起为**已审定**。"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/reviews/2026-11-22-F-30-run-53-and-comparison.md": "1fc99c086021d3d6368f40ed302be8ef9fb9e4d0d2a677504cde3ae91cd1b182",
+    "docs/reviews/2026-11-22-run-55-result.md": "87e19b38ebedaa03a30e7d9459759ae106f60f78d334edf4cf6b20dcd9eef02e",
+    "docs/plans/2026-11-22-F-30-comparison-contract.md": "fd2d6000f62ea22b3f6d913a9788be5c5a7a6a3962cb8fce30e9efc6e4ae21ea",
+    "docs/approvals/2026-11-22-run-55-owner-approval.json": "97f1bbbee16b3110cbcfd22cdcc0f25f284f876844d206eaa34bd88e3910e702",
+    "docs/approvals/2026-11-22-run-53-owner-approval.json": "6c3799f6522a73c63e9f6cff4b67a6438e87e6219b2e49bf81425dd9b34b8b63"
+  },
+  "not_covered": [
+    "本记录不是发布／部署／生产访问授权。",
+    "本记录不是风险例外签发。",
+    "本记录不扩大任何授权范围。",
+    "本记录不代替任何代码实现授权。",
+    "F-30 的技术缺陷欠账一条未闭合（R-FIX-107／116／109、R-F30-10／13／14／15）。",
+    "本记录不把「接受结论」等同于「签署人工验收通过」——负责人用词是「接受」，F-30 的**人工验收仍未签**。"
+  ],
+  "bound_artifacts_sha256_note": "绑定的是**负责人答复落档时**各正本的实测 sha256。**说明**：`docs/plans/2026-11-22-F-30-comparison-contract.md` 在本记录写出后**追加了一处轮后补记（第 8 条「阈值与口径的负责人处置」）与 §十 的一处旁注**（只补记负责人答复这一事实、**不改任何开跑前定死的规则**）⇒ 该文件的 sha256 已随之变化；此处保留**答复落档当时**的 sha256，并在下方给出**补记后**的实测值，供日后核对时区分「原文」与「事后补记」。",
+  "bound_artifacts_sha256_after_round_note": {
+    "docs/plans/2026-11-22-F-30-comparison-contract.md": "fd2d6000f62ea22b3f6d913a9788be5c5a7a6a3962cb8fce30e9efc6e4ae21ea",
+    "docs/reviews/2026-11-22-F-30-run-53-and-comparison.md": "1fc99c086021d3d6368f40ed302be8ef9fb9e4d0d2a677504cde3ae91cd1b182",
+    "docs/reviews/2026-11-22-run-55-result.md": "87e19b38ebedaa03a30e7d9459759ae106f60f78d334edf4cf6b20dcd9eef02e",
+    "docs/approvals/2026-11-22-run-55-owner-approval.json": "97f1bbbee16b3110cbcfd22cdcc0f25f284f876844d206eaa34bd88e3910e702",
+    "docs/approvals/2026-11-22-run-53-owner-approval.json": "6c3799f6522a73c63e9f6cff4b67a6438e87e6219b2e49bf81425dd9b34b8b63",
+    "docs/reviews/2026-11-22-high-priority-requirements-audit.md": "22664ed68f1aa92a667d48bf86db58809e802ae2b535302137c23638637522dd"
+  }
+}

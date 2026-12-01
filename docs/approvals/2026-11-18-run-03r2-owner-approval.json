@@ -1,0 +1,98 @@
+{
+  "scope": "run-03r2",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-18T14:38:04.001Z",
+  "expires_at": "2026-11-19T14:38:04.003Z",
+  "answer_source": "负责人在当前对话中对 run-03r2 合并批准请求（A 宿主修复 + B 新轮次）的明确书面答复；本文件由助手如实转录，不是助手自行批准。",
+  "owner_decision": "批准两件事：(A) 修复宿主的等待步数上限——packages/maef-orchestrator/src/service.ts 的 advance() 在等待角色时不再消耗步数预算，等待由运行自身的 deadline 约束，并配套单元测试；该修复由 OpenCode 编码执行者实施与验证，不冒充三角色交付。(B) 跑一轮 run-03r2 真实带工具运行：4 个文件、4 条命令、模型 minimax-cn-coding-plan-go/MiniMax-M2.7-highspeed、预算 12 次派发、墙钟 45 分钟、单请求超时 10 分钟、网络不开放；接受 R-FIX-01 与 R-FIX-08，并单独接受依赖例外 R-FIX-04（既有依赖审计红项只单独报告，不改安全门禁）；运行期间临时持有仓库根 AGENTS.md（按摘要校验后原样放回）；任务书要求 Builder 交付覆盖 partial 的 GUI/CLI 一致性用例并给出四条命令的真实退出码、Guardian 自己跑命令并逐条给出结论、Orchestrator 在 Builder 报告之后才派发 Guardian。范围与已获批的 run-03r1 完全一致，未扩权；不新增付费，失败即停并保留现场。",
+  "package_digest": "ed999fd5be4a9354f8cc1a42c05d56f495f526fb0a7fdf833cb3017022072652",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "budget": 12,
+    "wall_clock_ms": 2700000,
+    "request_timeout_ms": 600000,
+    "deny_all": false,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "hold_instruction_file": true,
+    "host": "127.0.0.1",
+    "instance_port": 52052,
+    "core_port": 52152,
+    "approved_temp_root": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-03r2",
+    "project_dir": "f:\\projects\\maef",
+    "instance_data_dir": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-03r2\\instance-data",
+    "provider_config_path": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-03r2\\instance-data\\config\\opencode\\opencode.json",
+    "native_binary": "c:\\users\\<user>\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "files": [
+      "packages/maef-gui/src/view-model.ts",
+      "packages/maef-gui/src/render.ts",
+      "packages/maef-gui/tests/view-model.test.ts",
+      "tests/integration/gui-parity.test.ts"
+    ],
+    "commands": [
+      "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+      "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+      "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+      "pnpm exec tsc -b tsconfig.build.json"
+    ],
+    "roles": {
+      "orchestrator": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [],
+        "commands": [],
+        "network": []
+      },
+      "builder": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "commands": [
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+          "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+          "pnpm exec tsc -b tsconfig.build.json"
+        ],
+        "network": []
+      },
+      "guardian": {
+        "read": [
+          "packages/maef-gui/src/view-model.ts",
+          "packages/maef-gui/src/render.ts",
+          "packages/maef-gui/tests/view-model.test.ts",
+          "tests/integration/gui-parity.test.ts"
+        ],
+        "write": [],
+        "commands": [
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts",
+          "pnpm exec vitest run tests/integration/gui-parity.test.ts",
+          "pnpm exec vitest run packages/maef-gui/tests/view-model.test.ts tests/integration/gui-parity.test.ts",
+          "pnpm exec tsc -b tsconfig.build.json"
+        ],
+        "network": []
+      }
+    },
+    "accepted_dependency_exception": "R-FIX-04"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04"
+}

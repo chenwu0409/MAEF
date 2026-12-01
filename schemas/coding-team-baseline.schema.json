@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.2.0/coding-team-baseline.schema.json",
+  "title": "MAEF coding team baseline asset",
+  "description": "The structure of the one editable authority of the coding team baseline: `policies/coding-team.json`. The schema judges the *structure* of the asset; the completeness of the eight common rules, the three roles, the fitness of the contract references for their role and the agreement of the asset with the anchor of the approval are judged by the loader of the host, which refuses an asset that does not carry them. This schema carries no copy of the normative text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "baseline_id",
+    "baseline_version",
+    "title",
+    "description",
+    "effective",
+    "source",
+    "common_rules",
+    "roles",
+    "project_rules",
+    "output_contracts"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "The version of this structure. The version of the normative content is `baseline_version`.",
+      "const": "0.2.0"
+    },
+    "baseline_id": {
+      "description": "The id of the normative asset.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "baseline_version": {
+      "description": "The version of the normative content. A run binds one version and its digest.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "effective": {
+      "description": "The version and the digest of the content that is in force. The metadata says which approved content the asset claims to carry; the loader compares it with the anchor of the approval (`policies/coding-team.approval.json`) and with the content that was really read. It carries no normative text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved_version", "content_sha256", "anchor"],
+      "properties": {
+        "approved_version": {
+          "description": "The version of the normative content that was approved.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "content_sha256": {
+          "description": "The digest of the normative content that was approved. The digest is taken over the rules, the roles, the contract references and the project rules, and over nothing else.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "anchor": {
+          "description": "The file of the anchor of the approval, next to the asset.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "source": {
+      "description": "Where the approved text came from. The digest is the record of the approval; the loader does not read the source document again, because the source is kept as the history of the approval.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "sha256", "approved_on", "approval"],
+      "properties": {
+        "document": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sha256": {
+          "description": "The digest of the approved source document.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "approved_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "approval": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "migrated_sections": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "normalization": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "common_rules": {
+      "description": "The common bottom line of the team. The loader refuses an asset that does not carry exactly the ids BASE-01…BASE-08.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^BASE-[0-9]{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "roles": {
+      "description": "The fixed text of the three roles. The loader refuses an asset that does not carry exactly these three roles.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orchestrator", "builder", "guardian"],
+      "properties": {
+        "orchestrator": { "$ref": "#/$defs/role" },
+        "builder": { "$ref": "#/$defs/role" },
+        "guardian": { "$ref": "#/$defs/role" }
+      }
+    },
+    "project_rules": {
+      "description": "The project rules that are referred to, not copied. The host reads the material that the reference names inside the authorized project scope and hands the roles its content with its source; the kind says how much of it applies.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reference", "kind", "note"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "reference": {
+            "description": "The path of the material, relative to the root of the project.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "kind": {
+            "description": "The kind of the material: a document of the project or the ledger of its tasks.",
+            "type": "string",
+            "enum": ["document", "task_ledger"]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "output_contracts": {
+      "description": "The authoritative contract of the answer of every role, by the name of the schema of the repository root. The loader refuses a reference that names a schema that does not exist.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orchestrator", "builder", "guardian"],
+      "properties": {
+        "orchestrator": { "$ref": "#/$defs/schemaName" },
+        "builder": { "$ref": "#/$defs/schemaName" },
+        "guardian": { "$ref": "#/$defs/schemaName" }
+      }
+    }
+  },
+  "$defs": {
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "duty", "must_do", "forbidden", "minimum_delivery"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "must_do": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "minimum_delivery": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "schemaName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    }
+  }
+}

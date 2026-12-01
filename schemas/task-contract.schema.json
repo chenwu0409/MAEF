@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://maef.invalid/schemas/0.1.0/task-contract.schema.json",
-  "title": "MAEF proposed task-contract",
+  "$id": "https://maef.invalid/schemas/0.3.0/task-contract.schema.json",
+  "title": "MAEF task-contract",
+  "description": "The contract of one assignment of the work loop. The version 0.2.0 added the triggers of the reports: the conditions under which a role reports in the middle of its work, and the fact that a progress notification costs no dispatch and no call of the Orchestrator. The version 0.3.0 added the channel of the requests: a command that is not granted may be asked for, the request is written down and it reaches the owner, and the host grants nothing because of it.",
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "0.1.0"
+      "const": "0.3.0"
     },
     "contract_id": {
       "type": "string",
@@ -159,6 +160,34 @@
       "minItems": 1,
       "uniqueItems": true
     },
+    "command_request_channel": {
+      "description": "The channel of the requests: how a role asks for a command that the contract does not grant. The key is written when the channel is open, and it is written for the role that walks a limited list of commands. A request is a request: the host records it for the owner, runs nothing and grants nothing, and only the owner decides.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "report_field",
+        "rule"
+      ],
+      "properties": {
+        "available": {
+          "description": "Whether the channel is open for this role.",
+          "const": true
+        },
+        "report_field": {
+          "description": "The field of the report of the role that carries the request.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rule": {
+          "description": "The rule of the channel, in the words of the host.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
     "budget": {
       "type": "object",
       "properties": {
@@ -178,6 +207,38 @@
         "max_retries"
       ],
       "additionalProperties": false
+    },
+    "reporting_triggers": {
+      "description": "The conditions under which the role reports in the middle of its work. The three kinds of message are apart: a progress notification, a request for a pause and a delivery. A progress notification costs no new dispatch and no call of the Orchestrator.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "pause",
+              "report"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requires_new_dispatch": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "condition",
+          "requires_new_dispatch"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
     },
     "security": {
       "type": "object",
@@ -237,7 +298,8 @@
     "expected_outputs",
     "verification_commands",
     "budget",
-    "security"
+    "security",
+    "reporting_triggers"
   ],
   "additionalProperties": false
 }

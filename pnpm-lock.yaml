@@ -48,6 +48,9 @@ importers:
       '@maef/core':
         specifier: workspace:*
         version: link:../maef-core
+      '@maef/orchestrator':
+        specifier: workspace:*
+        version: link:../maef-orchestrator
 
   packages/maef-cli:
     dependencies:
@@ -60,6 +63,9 @@ importers:
       '@maef/gui':
         specifier: workspace:*
         version: link:../maef-gui
+      '@maef/orchestrator':
+        specifier: workspace:*
+        version: link:../maef-orchestrator
 
   packages/maef-core:
     dependencies:
@@ -71,6 +77,15 @@ importers:
         version: 5.12.8
 
   packages/maef-gui: {}
+
+  packages/maef-orchestrator:
+    dependencies:
+      '@maef/core':
+        specifier: workspace:*
+        version: link:../maef-core
+      better-sqlite3:
+        specifier: 12.11.1
+        version: 12.11.1
 
 packages:
 

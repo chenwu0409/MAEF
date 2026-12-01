@@ -20,6 +20,7 @@
   "dependencies": {
     "@maef/adapter-opencode": "workspace:*",
     "@maef/core": "workspace:*",
-    "@maef/gui": "workspace:*"
+    "@maef/gui": "workspace:*",
+    "@maef/orchestrator": "workspace:*"
   }
 }

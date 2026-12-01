@@ -29,6 +29,8 @@ export type TeamState =
   | "initializing"
   | "ready"
   | "needs_reconciliation"
+  /** The operation completed part of the team and at least one role is bound. */
+  | "partial"
   | "failed"
   | "unknown";
 
@@ -123,6 +125,12 @@ export interface TeamStatusView {
   state: TeamState;
   operationId: string | null;
   operationStatus: string | null;
+  /**
+   * The status of the current binding. It is the authority on a pause: a
+   * historical operation may still say `succeeded` while the binding waits
+   * for a reconciliation.
+   */
+  bindingStatus: string | null;
   executionEpoch: string | null;
   /**
    * True when the operation was persisted by an earlier Core process and the
@@ -217,15 +225,28 @@ export function buildStatusView(payload: StatusPayload): TeamStatusView {
 
   const unbound = roleViews.filter((role) => role.state !== "bound");
   const operationStatus = operation?.status ?? binding?.status ?? null;
+  const bindingStatus = binding?.status ?? null;
+  // The current binding owns the pause state: a historical operation that
+  // succeeded must not hide a binding that is waiting for a reconciliation.
   const needsReconciliation =
-    operationStatus === "reconciliation_required" || problems.length > 0;
+    operationStatus === "reconciliation_required" ||
+    bindingStatus === "reconciliation_required" ||
+    problems.length > 0;
 
   let state: TeamState;
   if (!operation && !binding) {
     state = "not_initialized";
   } else if (needsReconciliation) {
     state = "needs_reconciliation";
-  } else if (operationStatus === "failed" || operationStatus === "partial" || roleViews.some((role) => role.state === "failed")) {
+    if (bindingStatus === "reconciliation_required") {
+      problems.push("the current binding is waiting for a reconciliation");
+    }
+  } else if (operationStatus === "partial") {
+    // A partial operation is a partial success only when at least one role is
+    // really bound. Without a single bound role nothing of the operation
+    // survived, so it stays a failure.
+    state = roleViews.some((role) => role.state === "bound") ? "partial" : "failed";
+  } else if (operationStatus === "failed" || roleViews.some((role) => role.state === "failed")) {
     state = "failed";
   } else if (operationStatus === "pending" || operationStatus === "in_progress") {
     state = "initializing";
@@ -269,6 +290,7 @@ export function buildStatusView(payload: StatusPayload): TeamStatusView {
     state,
     operationId: operation?.operationId ?? binding?.operationId ?? null,
     operationStatus,
+    bindingStatus,
     executionEpoch,
     recovered,
     roles: roleViews,

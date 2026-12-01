@@ -1,0 +1,173 @@
+{
+  "scope": "run-58",
+  "status": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23T12:36:54.682Z",
+  "expires_at": "2026-11-24T12:36:54.682Z",
+  "answer_source": "负责人 2026-11-23 在对话中对宿主三问的书面答复：① 轮次号由宿主自定并批准换新轮次号（取 run-58）；② 隔离数据库用原实例还是新启实例由宿主定并告知（取新启的 MAEF 侧隔离实例 meetus_it_r24，127.0.0.1:3306，不在本机既有 data 目录）；③ 业务侧 A3–A5 门禁由宿主按方案自定。另加负责人指令「你继续按照原来的计划往下执行」。**三问的措辞由宿主拟定，负责人未逐字确认提问措辞**；答复原文逐字如上。本文件由助手如实转录，不是助手自行批准。",
+  "owner_words": "① 轮次号：批准换新轮次号，由助手自定（取 run-58 / R-F30-24）；② 数据库：用原实例还是新启实例由助手定并告知（取新启的 MAEF 侧隔离实例）；③ 业务侧 A3–A5 门禁：由助手按方案自定。另：「你继续按照原来的计划往下执行。」",
+  "owner_decision": "负责人 2026-11-23 的书面答复与指示，逐字转录见 answer_source 与 owner_words ⇒ 本轮 run-58 在业务仓库 F:/projects/meetusmvp/meet-us 里真实试跑：**两个根**（project_dir＝业务仓库，framework_root＝F:/projects/MAEF，state_dir＝C:/Users/Public/maef-trial/run-58/instance/state）；**写面只有两条**（Java/meetus-api/src/main/resources/application.yml 与 Java/meetus-api/target）；**只读面是业务仓库里的三件套、四份事实材料与缺陷现场**；**命令白名单 11 条整串匹配**（敏感调用一律走仓库外 .cmd 脚本）；**角色只交报告正文，不新建文件**；**零 Git 写入、零凭据值落盘、零真实厂商调用**；**本轮运行期间临时持有父目录 F:/projects/meetusmvp/AGENTS.md**（该文件在会话目录的祖先链上，MAEF 的指令源检查对 AGENTS.md 一律拒绝：它在任何层级、任何 kind 都不可批准，只能按摘要校验后临时持有，轮末原样放回）。业务缺陷由构建者角色在写面内修掉（删除 application.yml 第 35–36 行的 Jackson 绑定键），由复核者角色独立复算，宿主轮末独立复算并落正本。**本轮授权的是在业务仓库里改那一个文件，不是 MAEF 框架的授权**：MAEF 的 packages/**、schemas/**、policies/** 一律不改。沿用不变：失败即停、保留现场、不重跑、不扩权；不发布、不部署、不访问生产；不自签、不代签。",
+  "standing_authorization": "常设授权（2026-11-19 与 2026-11-20，负责人书面）：此后各轮的实现类工作，助手在下列固定约束内直接推进并执行，不再逐轮回问负责人；轮次内的派单、返工与收口由编排者 Morgan 定夺。固定约束不变：每轮换新标识、换实例端口与 Core 端口、换尝试账本、换批准记录；凭据只走本轮批准的环境变量（本轮为 MINIMAX_API_KEY_STARTER）；批准记录只转录负责人的书面答复（self_signed = false）；失败即停、保留现场、不重跑、不扩权；不做 Git 写入、发布、部署与生产访问；不注册桌面插件；不改根 package.json 与锁文件；run 存活期间宿主对仓库只读。",
+  "rg_id": "RG-2026-11-20-DW",
+  "rg_approval": "docs/approvals/2026-11-20-rg-2026-11-20-dw-owner-approval.json",
+  "package_digest": "a8d3062a9a555bbe5a58de873cca7d4b49fd55b64956e671ed8692fcb1619d65",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "budget": 14,
+    "wall_clock_ms": 10800000,
+    "request_timeout_ms": 600000,
+    "deny_all": false,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "hold_instruction_file": true,
+    "host": "127.0.0.1",
+    "instance_port": 57831,
+    "core_port": 57891,
+    "approved_temp_root": "c:\\users\\public\\maef-trial\\run-58",
+    "project_dir": "f:\\projects\\meetusmvp\\meet-us",
+    "framework_root": "f:\\projects\\maef",
+    "instance_data_dir": "c:\\users\\public\\maef-trial\\run-58\\instance\\instance-data",
+    "provider_config_path": "f:\\projects\\maef\\build\\three-role-live\\run-58\\instance-config\\opencode.json",
+    "native_binary": "c:\\users\\<user>\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "files": [
+      ".sop/docs/constitution.md",
+      ".sop/tasks.json",
+      "docs/facts.json",
+      "docs/login-credential-contract.md",
+      "docs/runtime-acceptance-plan-20261114.md",
+      "SQL/README.md",
+      "docs/ci-readiness.md",
+      "Java/meetus-api/src/main/resources/application.yml",
+      "Java/meetus-api/pom.xml",
+      "Java/meetus-api/src/main/java/**",
+      "miniapp/test/login-contract.test.js",
+      "Vue/test/login-contract.test.mjs",
+      "Flutter/test/**",
+      "Flutter/pubspec.yaml",
+      "Java/meetus-api/target"
+    ],
+    "write_files": [
+      "Java/meetus-api/src/main/resources/application.yml",
+      "Java/meetus-api/target"
+    ],
+    "commands": [
+      "cmd /c C:/Users/Public/maef-trial/run-58/build-backend.cmd",
+      "cmd /c C:/Users/Public/maef-trial/run-58/start-backend.cmd",
+      "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs miniapp",
+      "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs flutter",
+      "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs web",
+      "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs badpw",
+      "cmd /c node --test miniapp/test/login-contract.test.js",
+      "cmd /c node --test Vue/test/login-contract.test.mjs",
+      "cmd /c C:/Users/Public/maef-trial/run-58/run-flutter-test.cmd",
+      "cmd /c node C:/Users/Public/maef-trial/run-58/file-digest.mjs Java/meetus-api/src/main/resources/application.yml",
+      "cmd /c git status --short"
+    ],
+    "roles": {
+      "orchestrator": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "docs/login-credential-contract.md",
+          "docs/runtime-acceptance-plan-20261114.md",
+          "SQL/README.md",
+          "docs/ci-readiness.md",
+          "Java/meetus-api/src/main/resources/application.yml",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "miniapp/test/login-contract.test.js",
+          "Vue/test/login-contract.test.mjs",
+          "Flutter/test/**",
+          "Flutter/pubspec.yaml"
+        ],
+        "write": [],
+        "commands": [],
+        "network": []
+      },
+      "builder": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "docs/login-credential-contract.md",
+          "docs/runtime-acceptance-plan-20261114.md",
+          "SQL/README.md",
+          "docs/ci-readiness.md",
+          "Java/meetus-api/src/main/resources/application.yml",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "miniapp/test/login-contract.test.js",
+          "Vue/test/login-contract.test.mjs",
+          "Flutter/test/**",
+          "Flutter/pubspec.yaml"
+        ],
+        "write": [
+          "Java/meetus-api/src/main/resources/application.yml",
+          "Java/meetus-api/target"
+        ],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-58/build-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-58/start-backend.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs miniapp",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs flutter",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs web",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs badpw",
+          "cmd /c node --test miniapp/test/login-contract.test.js",
+          "cmd /c node --test Vue/test/login-contract.test.mjs",
+          "cmd /c C:/Users/Public/maef-trial/run-58/run-flutter-test.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/file-digest.mjs Java/meetus-api/src/main/resources/application.yml",
+          "cmd /c git status --short"
+        ],
+        "network": []
+      },
+      "guardian": {
+        "read": [
+          ".sop/docs/constitution.md",
+          ".sop/tasks.json",
+          "docs/facts.json",
+          "docs/login-credential-contract.md",
+          "docs/runtime-acceptance-plan-20261114.md",
+          "SQL/README.md",
+          "docs/ci-readiness.md",
+          "Java/meetus-api/src/main/resources/application.yml",
+          "Java/meetus-api/pom.xml",
+          "Java/meetus-api/src/main/java/**",
+          "miniapp/test/login-contract.test.js",
+          "Vue/test/login-contract.test.mjs",
+          "Flutter/test/**",
+          "Flutter/pubspec.yaml"
+        ],
+        "write": [],
+        "commands": [
+          "cmd /c C:/Users/Public/maef-trial/run-58/build-backend.cmd",
+          "cmd /c C:/Users/Public/maef-trial/run-58/start-backend.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs miniapp",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs flutter",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs web",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/login-probe.mjs badpw",
+          "cmd /c node --test miniapp/test/login-contract.test.js",
+          "cmd /c node --test Vue/test/login-contract.test.mjs",
+          "cmd /c C:/Users/Public/maef-trial/run-58/run-flutter-test.cmd",
+          "cmd /c node C:/Users/Public/maef-trial/run-58/file-digest.mjs Java/meetus-api/src/main/resources/application.yml",
+          "cmd /c git status --short"
+        ],
+        "network": []
+      }
+    },
+    "accepted_dependency_exception": "R-FIX-04",
+    "evidence_dir": "f:\\projects\\maef\\build\\three-role-live\\run-58\\evidence",
+    "attempt_ledger": "c:\\users\\public\\maef-trial\\run-58\\attempt-ledger\\run-58-attempt.json",
+    "instruction_file": "f:\\projects\\meetusmvp\\agents.md",
+    "instruction_file_sha256": "473f37b44f6144d4e9673851527b11e11c2d24feb96ad28b0d47360925edabf1"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04",
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "self_signed": false
+}
