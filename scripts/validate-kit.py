@@ -379,6 +379,39 @@ for cells in triage_rows:
     else:
         assert '待' not in decision,f'The triage row {rid} is closed and still waits'
 assert {n for n in risk_numbers if n>=RISK_TRIAGE_MIN}<=triage_numbers,'A risk of the scope is not routed'
+# The local extension of the pinned SOP runtime (R-FIX-252). The runtime is
+# an external pinned artifact and `init` copies the pinned package over it, so
+# the extension this project adds to it used to vanish silently: the
+# declaration stayed in the repository, the books stopped being checked, and
+# nothing said so. The extension is written down as replayable data under
+# `scripts/sop-local-extension/`, so a lost extension is a fact the gate can
+# see. It is checked here, not asserted in prose.
+_extension_dir=root/'scripts/sop-local-extension'
+assert (_extension_dir/'manifest.json').exists(),'The manifest of the local SOP extension is absent'
+assert (_extension_dir/'extension.py').exists(),'The replay rules of the local SOP extension are absent'
+assert (_extension_dir/'apply.py').exists(),'The replay script of the local SOP extension is absent'
+assert (_extension_dir/'blocks/checked_documents.py').exists(),'The block of the local SOP extension is absent'
+import importlib.util as _ilu
+_espec=_ilu.spec_from_file_location('maef_sop_extension',_extension_dir/'extension.py')
+_emodule=_ilu.module_from_spec(_espec);_espec.loader.exec_module(_emodule)
+_manifest=_emodule.load_manifest()
+assert _manifest.get('schema_version')==1,'The manifest of the local SOP extension names no schema'
+assert _manifest.get('pinned',{}).get('sha256'),'The manifest of the local SOP extension pins no file'
+_runtime_path=root/_manifest['runtime']['path']
+assert _runtime_path.exists(),'The pinned SOP runtime is absent'
+_runtime_lines=_emodule.read_lines(str(_runtime_path))
+try:
+    _base_lines=_emodule.remove_operations(_runtime_lines,_manifest)
+except _emodule.ExtensionError as _error:
+    raise AssertionError('The local extension of the pinned runtime is not where it belongs: %s'%_error)
+import hashlib as _hl
+_base_digest=_hl.sha256(('\n'.join(_base_lines)+'\n').encode('utf-8')).hexdigest()
+assert _base_digest==_manifest['pinned']['sha256'],'The pinned runtime without the local extension is not the pinned file'
+try:
+    _replayed=_emodule.apply_operations(_base_lines,_manifest)
+except _emodule.ExtensionError as _error:
+    raise AssertionError('The local extension of the pinned runtime cannot be replayed: %s'%_error)
+assert _replayed==_runtime_lines,'Replaying the local extension does not reproduce the runtime byte for byte'
 # The compression regression set (B4 of the plan of 2026-11-26): the gate
 # holds the set itself and the baseline it was measured against. A question
 # whose words are no longer in the record it names has rotted, and a set
@@ -409,5 +442,5 @@ assert _baseline.get('groups'),'The baseline of the compression regression set h
 for _key,_group in _baseline['groups'].items():
     assert _group.get('samples',0)>0,f'The baseline group {_key} holds no sample'
     assert 0<=_group.get('mean_error_rate',-1)<=1,f'The baseline group {_key} holds no error rate'
-report={'schemas_meta_valid':len(validators),'positive_fixtures':count,'negative_mutations_rejected':negative,'task_cards':len(ids),'required_acs':len(required_ac),'risk_triage_rows':len(triage_rows),'compression_regression_questions':len(_questions),'compression_regression_groups':len(_baseline['groups']),'dependencies':'acyclic','runtime_tests':'NOT_RUN','sop_L4':'NOT_RUN','human_approvals':'PENDING'}
+report={'schemas_meta_valid':len(validators),'positive_fixtures':count,'negative_mutations_rejected':negative,'task_cards':len(ids),'required_acs':len(required_ac),'risk_triage_rows':len(triage_rows),'compression_regression_questions':len(_questions),'compression_regression_groups':len(_baseline['groups']),'sop_local_extension':_manifest['extension_id'],'dependencies':'acyclic','runtime_tests':'NOT_RUN','sop_L4':'NOT_RUN','human_approvals':'PENDING'}
 print(json.dumps(report,indent=2))

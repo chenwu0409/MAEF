@@ -88,3 +88,55 @@ B1-S1-CS  B1-S1-CU  B1-S1-CV  B1-S1-CW  B1-S1-CX  B1-S1-CZ
 - **没有代裁**这次受控切换（`R-FIX-246` 仍在等负责人裁定）。
 - **没有**改伞卡 `B1-S1` 的状态与三个 backlog 字段。
 - 没有 Git 写入。
+
+## 七、执行记录（2026-12-02，负责人答复「第二段你准备好的，都按你的建议来，可以开始了」之后）
+
+**这一节只追加，不改写上面任何一节的正文与编号。**
+
+### 7.1 走的路：**候选二**（＋两段式路线）
+
+负责人答复后，按**上面第二节那条固定命令**执行，走的是**候选二**：
+
+```
+python .sop/runtime/sop.py release open b1-s1-verified-2026-12 --task <卡号> [--task <卡号> …] [--apply]
+```
+
+**先预览、后写入**：不加 `--apply` 的那次输出里 `applied: false`、`missing_backlog_decision: []`、被移出范围而**未完结**的卡只有伞卡 `B1-S1`（它已带齐 `delivery_disposition = backlog` 与 `defer_reason`／`owner`／`next_action` 三样，所以**不挡写入**）；确认后才用**同一条命令**加 `--apply` 写入。
+
+### 7.2 改前／改后（逐项）
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| `release.id` | `b1-s1-team-initialization` | `b1-s1-verified-2026-12` |
+| `release.required_task_ids` | `["B1-S1"]`（**1 张**，伞卡本身 `blocked`） | **42 张**＝账本里 `status = done` 且 `verification = passed` 的全部卡 |
+| `release.required_ac_ids` | `AC-015…AC-031`（**17 条**，其中 15 条只挂在 `blocked` 的伞卡上） | **61 条**，由所选 42 张卡的 `ac_ids` **自动推出**（不手写） |
+| 旧范围 | 就是当前范围 | 进 `release_history`（一条，`closed_as = scope_replaced`、`unfinished_task_ids = ["B1-S1"]`、`superseded_at`＝执行时刻） |
+| `B1-S1-CA` 的 `evidence` | `build/three-role-live/run-68/evidence`（**目录**） | 该目录内**真实存在的两个文件**：run-68 的执行记录与轮末汇总（另加 `.sop/docs/validation.md`、`.sop/docs/risk.md` 两个正本） |
+| `B1-S1-CB` 的 `evidence` | `build/three-role-live/run-68/evidence`、`…/run-69/evidence`（**目录**）＋三个批准／验收文件 | 两轮目录内**真实存在的文件**（执行记录、轮末汇总、写面复算、报告导出）＋三个批准／验收文件＋`.sop/docs/validation.md` |
+| `B1-S1-CB` 的 `tests` | `build/three-role-live/run-68/evidence`、`…/run-69/evidence`（**目录**） | `build/three-role-live/run-69/evidence/recompute-after.json`（写面复算）、`…/dump-reports.json`（报告导出） |
+| `B1-S1` 的 `status`／`verification` | `blocked`／`blocked` | **未改**（仍是 `blocked`／`blocked`——那是另一次账本改动，属负责人的裁定范围，助手不代改） |
+
+### 7.3 为什么那两处声明必须先更正
+
+固定门禁的证据检查（`sop.py` 的 `evidence_path_exists`）用 `is_file()`：**目录一律判「路径不存在」**。所以 `B1-S1-CA`／`B1-S1-CB` 这两张卡在 **L3 审计**与 **L4 交付门禁**里都被判「证据不存在或为空」——**证据本身是有的**（两轮目录里都有真实文件），错的是「指向哪里」。改法＝改指目录内真实存在的文件，**证据内容一字未改**。改完之后：
+
+- L3 审计里那两条「evidence 不存在或为空」**消失**（其余红项是**既存**的目录式路径声明——`P0-001`／`P1-002`／伞卡 `B1-S1`／`B1-S1-Z`／`B1-S1-CZ` 等的 `implementation`／`tests` 声明成目录——不属本次范围，如实登记）；
+- L4 交付门禁对本次范围的 **42 张卡不再报证据缺失**；
+- `scripts/validate-kit.py` 的 `required_acs` 由 **17 变成 61**（那是范围里验收条目的自动计数）。
+
+### 7.4 读数
+
+| 项 | 读数 |
+|---|---|
+| 预览命令 | 退出码 **0**，`applied: false`，`missing_backlog_decision: []`，被移出而未完结的卡＝`["B1-S1"]` |
+| 写入命令（同一条＋`--apply`） | 退出码 **0**；`release.id = b1-s1-verified-2026-12`、`required_task_ids` 42 张、`required_ac_ids` 61 条、`release_history` 1 条 |
+| 结构校验 `python scripts/validate-kit.py` | 退出码 **0**；任务卡 **111**、`required_acs` **61**、分流 **126** 行、依赖无环、`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING` |
+| L3 审计 `python .sop/runtime/sop.py audit --stage L3` | **非 0**（红）：本次范围那两张卡的证据缺失**已消失**；仍有**既存**红项（目录式路径声明：任务 #1／#3／#4／#5／#6／#8／#31／#51／#105）——如实登记，不冒充已修 |
+| L4 交付门禁 `python .sop/runtime/sop.py check --stage L4` | **非 0**（红）：本次范围的 42 张卡**不再报证据缺失**；红项是 Git checkpoint 缺失（每张 required task 都缺）、人工复核未完成、自动检查（verify／security）未跑或已过期——**这些如实记为「未跑／未签」**，助手不代签、不代跑 |
+
+### 7.5 这一轮没有做什么（如实登记）
+
+- **没有发布**：切换**只替换范围**，**不表示旧版本已发布**，也不表示这一版可以发布。
+- **没有改伞卡 `B1-S1` 的状态**：它仍记着 `blocked`／`blocked`，与事实不符——**属另一次账本改动**，助手不代改。
+- **没有做两段式路线的后半段**（阶段四收口后切「阶段四产品故事」）：等阶段四收口。
+- **没有代签人工验收**、**没有开真实轮次**、**没有厂商调用**、**没有改业务仓**、**没有 Git 写入**。

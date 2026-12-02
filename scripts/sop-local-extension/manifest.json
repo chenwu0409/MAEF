@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "extension_id": "MAEF-SOP-LOCAL-EXT-1",
+  "what": "The local, append-only extension this project adds to the pinned SOP runtime so that the fixed gate also checks the project's own canonical books. It is written down here as data so it can be replayed onto a fresh copy of the pinned runtime and verified byte for byte.",
+  "pinned": {
+    "package": "vibe-coding-sop",
+    "version": "0.3.7",
+    "commit": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "file": "sop.py",
+    "sha256": "81dd5f17d3e1f21a2a1da767d5a4e6b8b83b20523e0fdf74e8d6614e00d76bce"
+  },
+  "runtime": {
+    "path": ".sop/runtime/sop.py",
+    "sha256": "0eadd842918b6a36e2e0a332eafe6b7f6a0c048f50afcf31ac2c8f6ae2ac9331"
+  },
+  "blocks": {
+    "checked_documents": "blocks/checked_documents.py"
+  },
+  "operations": [
+    {
+      "id": "block",
+      "kind": "insert_before",
+      "anchor_line": "def review_scope(root, config, spec, name):",
+      "block": "checked_documents",
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "release_scope_digest",
+      "kind": "replace_line",
+      "anchor_line": "                   \"platform_flows\": sha(flows_path) if flows_path.is_file() else None}",
+      "lines": [
+        "                   \"platform_flows\": sha(flows_path) if flows_path.is_file() else None,",
+        "                   \"project_documents\": project_document_digest(",
+        "                       root, checked_documents(root))}"
+      ],
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "check_call",
+      "kind": "insert_after",
+      "anchor_line": "        blockers.extend(document_issues(root, name))",
+      "lines": [
+        "    blockers.extend(project_document_issues(root, checked_documents(root), stage))"
+      ],
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "sync_call",
+      "kind": "insert_after",
+      "anchor_line": "            issues.extend(document_issues(root, name))",
+      "lines": [
+        "    issues.extend(project_document_issues(root, checked_documents(root), stage))"
+      ],
+      "occurrences_in_base": 1
+    }
+  ]
+}

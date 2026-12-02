@@ -1,28 +1,113 @@
 {
   "schema_version": 2,
   "release": {
-    "id": "b1-s1-team-initialization",
+    "id": "b1-s1-verified-2026-12",
     "required_task_ids": [
-      "B1-S1"
+      "B1-S1-O",
+      "B1-S1-P",
+      "B1-S1-V",
+      "B1-S1-Y",
+      "B1-S1-Z",
+      "B1-S1-AA",
+      "B1-S1-AB",
+      "B1-S1-AC",
+      "B1-S1-AD",
+      "B1-S1-AF",
+      "B1-S1-AK",
+      "B1-S1-AL",
+      "B1-S1-AM",
+      "B1-S1-AN",
+      "B1-S1-AO",
+      "B1-S1-AQ",
+      "B1-S1-BB",
+      "B1-S1-BC",
+      "B1-S1-BH",
+      "B1-S1-BI",
+      "B1-S1-BK",
+      "B1-S1-BL",
+      "B1-S1-BM",
+      "B1-S1-BN",
+      "B1-S1-CA",
+      "B1-S1-CB",
+      "B1-S1-CC",
+      "B1-S1-CD",
+      "B1-S1-CF",
+      "B1-S1-CG",
+      "B1-S1-CH",
+      "B1-S1-CI",
+      "B1-S1-CJ",
+      "B1-S1-CM",
+      "B1-S1-CN",
+      "B1-S1-CP",
+      "B1-S1-CS",
+      "B1-S1-CU",
+      "B1-S1-CV",
+      "B1-S1-CW",
+      "B1-S1-CX",
+      "B1-S1-CZ"
     ],
     "required_ac_ids": [
-      "AC-015",
-      "AC-016",
-      "AC-017",
-      "AC-018",
-      "AC-019",
-      "AC-020",
       "AC-021",
-      "AC-022",
-      "AC-023",
-      "AC-024",
       "AC-025",
-      "AC-026",
-      "AC-027",
-      "AC-028",
-      "AC-029",
-      "AC-030",
-      "AC-031"
+      "AC-013",
+      "AC-043",
+      "AC-044",
+      "AC-045",
+      "AC-046",
+      "AC-047",
+      "AC-038",
+      "AC-039",
+      "AC-040",
+      "AC-041",
+      "AC-042",
+      "AC-048",
+      "AC-049",
+      "AC-050",
+      "AC-051",
+      "AC-052",
+      "AC-053",
+      "AC-055",
+      "AC-056",
+      "AC-057",
+      "AC-054",
+      "AC-081",
+      "AC-082",
+      "AC-083",
+      "AC-086",
+      "AC-087",
+      "AC-088",
+      "AC-100",
+      "AC-101",
+      "AC-102",
+      "AC-103",
+      "AC-115",
+      "AC-116",
+      "AC-117",
+      "AC-118",
+      "AC-120",
+      "AC-121",
+      "AC-122",
+      "AC-123",
+      "AC-124",
+      "AC-125",
+      "AC-126",
+      "AC-128",
+      "AC-133",
+      "AC-134",
+      "AC-135",
+      "AC-136",
+      "AC-142",
+      "AC-143",
+      "AC-144",
+      "AC-145",
+      "AC-146",
+      "AC-147",
+      "AC-148",
+      "AC-149",
+      "AC-150",
+      "AC-151",
+      "AC-152",
+      "AC-153"
     ]
   },
   "tasks": [
@@ -42,7 +127,7 @@
         "docs/source-lock.json"
       ],
       "tests": [
-        "docs/acceptance.md::P0-001"
+        "docs/acceptance.md"
       ],
       "evidence": [
         ".sop/evidence/P0-001/result.json"
@@ -194,7 +279,7 @@
         "BUILD_SOP.md"
       ],
       "tests": [
-        "docs/acceptance.md::P0-003"
+        "docs/acceptance.md"
       ],
       "evidence": [
         ".sop/evidence/P0-003/result.json"
@@ -264,8 +349,9 @@
       ],
       "owner": "OpenCode 执行者 + Guardian 复核",
       "implementation": [
-        "schemas",
-        "examples",
+        "schemas/work-loop-report.schema.json",
+        "schemas/work-loop-envelope.schema.json",
+        "examples/work-loop-envelope.json",
         "docs/protocols.md"
       ],
       "tests": [
@@ -340,11 +426,12 @@
       ],
       "owner": "项目负责人（human-architecture-owner）",
       "implementation": [
-        "docs/adr",
+        "docs/adr/ADR-0001.md",
+        "docs/adr/TEMPLATE.md",
         "docs/architecture.md"
       ],
       "tests": [
-        "docs/acceptance.md::P1-002"
+        "docs/acceptance.md"
       ],
       "evidence": [
         ".sop/evidence/P1-002/result.json"
@@ -418,7 +505,7 @@
       ],
       "tests": [
         "docs/compatibility-tests.md",
-        "docs/acceptance.md::P1-003"
+        "docs/acceptance.md"
       ],
       "evidence": [
         ".sop/evidence/P1-003/result.json"
@@ -581,20 +668,22 @@
       ],
       "owner": "MAEF project owner / architecture review",
       "implementation": [
-        "packages/maef-core",
-        "packages/maef-adapter-opencode",
-        "packages/maef-cli",
-        "schemas",
-        "tests/integration",
-        "packages/maef-gui",
-        "plugins/maef-desktop-panel"
+        "packages/maef-core/src/index.ts",
+        "packages/maef-adapter-opencode/src/index.ts",
+        "packages/maef-cli/src/cli.ts",
+        "schemas/work-loop-report.schema.json",
+        "schemas/work-loop-envelope.schema.json",
+        "tests/integration/cli-process.test.ts",
+        "tests/integration/core-http.test.ts",
+        "packages/maef-gui/src/index.ts",
+        "plugins/maef-desktop-panel/src/main.ts"
       ],
       "tests": [
-        "packages/maef-core/tests",
-        "packages/maef-adapter-opencode/tests",
+        "packages/maef-core/tests/core.test.ts",
+        "packages/maef-adapter-opencode/tests/identity.test.ts",
         "tests/integration/cli-process.test.ts",
-        "tests/integration",
-        "packages/maef-gui/tests",
+        "tests/integration/core-http.test.ts",
+        "packages/maef-gui/tests/view-model.test.ts",
         "tests/integration/gui-parity.test.ts"
       ],
       "evidence": [
@@ -3457,7 +3546,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-160"
       ],
       "depends_on": [
         "B1-S1",
@@ -3698,7 +3788,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-19：负责人在需求池评审稿中把「F-02 最小成果交接」列为下一张优先项；同时负责人在项目级连续推进的讨论中确认「项目计划、进展和未决事项必须保存在框架中」，这使 F-02 成为跨任务连续推进的硬前提（GAP-11-6）。本卡按负责人「还没到启动 MAEF 执行的条件」的指示**只登记、不开工**，具体合同、预算与验收待负责人定。 2026-11-19 补充：负责人已确认本卡为**下一张任务**（第 5 项），并同意实现顺序 V → T → U → 批次验证；F-02 最小成果交接的字段集合与理由写在 docs/plans/2026-11-19-project-continuation-mechanism.md 第八节（8.1 今天的真实报告体、8.2 不可核对的五点、8.3 最小结构表、8.4 本卡性质）。本卡仍**未开工**：字段集合属协议/schema 版本化变更，须先取得范围变化的书面批准，再开新轮次（新标识/新端口/新尝试账本/新批准记录）。 2026-11-19 第二次补充：负责人已答复后续 7 项——低风险五条规则采纳；验收方式由 Morgan 按风险自行判定并留痕（不必逐条问人）；验收依据＝**交付物是否符合需求**。因此本卡的字段集合（docs/plans/2026-11-19-project-continuation-mechanism.md 第八节）在机制上被锁定为验收前提。本卡仍**未开工**：协议/schema 版本化变更须先取得范围变化的书面批准，再开新轮次。 2026-11-19 第三次补充：负责人答复「你写出来我批准」⇒ **正式合同已写出于 docs/plans/2026-11-19-B1-S1-V-contract.md**（字段定义、固定错误原文、改动白名单 13 项、命令白名单 9 条、资源上限、验收判据 A1–A9、停止条件、禁区、三条自带风险）。**本卡仍未开工**：待负责人批准范围变化后，另行取得该轮批准记录（绑定该轮 package_digest 与白名单），并按轮次绑定新标识/新端口/新尝试账本。｜2026-11-19 第四次补充：负责人逐字答复「批准 T1 合同，A，确认」⇒ **T1 正式合同已获书面批准**（`docs/plans/2026-11-19-B1-S1-V-contract.md`）：字段集合、单文件升级路线（`schema_version` 枚举 `[\"0.1.0\",\"0.2.0\"]`）、envelope 契约 0.4.0→0.5.0、宿主按交付版本注入 `output_contract.required_fields`、固定错误原文照合同执行。本卡**尚未开工**：run-13（EB-01 收口轮）正在准备，下一轮 run-14 才实现本卡；届时按轮次绑定新标识、新端口、新尝试账本、新批准记录（绑定该轮 `package_digest` 与 13 项写面）。合同涉及的范围变化已随本次答复获负责人批准，但**每轮仍须单独取得绑定该轮材料的批准记录**。｜2026-11-19 第五次补充：EB-01（run-13）已于 2026-11-19 收口（**协议层成功**：Builder delivered ＋ Guardian approved ＋ Morgan summarize）⇒ 本卡实现轮次（run-14 候选）的**前置已解除**。但**顺序待负责人确认**：已定 V → T → U，而产品化设计（docs/plans/2026-11-19-harness-productization-and-self-write.md）建议**先 T**（自举写面需要一个已产品化、已验收的运行器当那一轮的门）——若采信先 T，本卡顺延一轮。另记：本卡改的是**协议/schema 必填结构**，命中低风险五条规则第一条（「不改 MAEF 控制机制」）⇒ **永不判定为低风险**，每次都需**负责人人工验收并签署**（R4；Morgan 与助手均不得代签）。｜2026-11-19 第六次补充：**负责人已定顺序＝先 T 后 V**（2026-11-19 书面答复「按你的建议来」，逐条落档于 docs/approvals/2026-11-19-owner-decisions-round-order.json）⇒ 本卡**顺延一轮**，在 `B1-S1-T`（产品化）完成并**经负责人人工验收**之后再开工。本卡改的是**协议/schema 必填结构**，命中低风险五条规则第一条（「不改 MAEF 控制机制」）⇒ **永不判定为低风险**，每次都需**负责人人工验收并签署**（R4；Morgan 与助手均不得代签）。｜2026-11-20 补充（第七次）：负责人在需求池评审后指示「今天把重点的需求完成了」，并按未完成需求的高→中→低排序取「1、2、3、6」**合并为一个需求组**（F-02/F-01/F-10/F-06），授权宿主与 MAEF team 自行分工、必要时才找负责人 ⇒ 成立需求组 **RG-2026-11-20-DH**（计划 `docs/plans/batches/RG-2026-11-20-DH.plan.md`），本卡为该组第一张任务（EB-V1 实现轮）。本轮尝试账本：「run-24」开跑前被宿主材料缺陷拒绝（provider canonical 写错）⇒ 不重跑；「run-25」08:48–09:37 宿主停止，**写面 13 文件零变更、越界 0、报告 0、暂停 0、intent 0**，归属为**宿主材料缺陷**（任务书未写死三角色分工与 intent 形状），已在 run-26 任务书修复（新增第零节、重写第十五节）⇒ 不重跑 run-25，改开 **run-26**（新标识/端口 55100·55200/新尝试账本/新批准记录，`package_digest = d318a8dd…`）。本卡状态由「待开轮次」转入 **in_progress**（材料已备齐，尚未开跑）。｜2026-11-20 补充（第八次，run-26 之后）：run-26（EB-V1 实现轮，01:51:25Z–02:29:35Z）**未完成，宿主主动停止**（退出码 1，保留现场、不重跑、不扩权）。**编排者→构建者的派工路径首次真实走通**（摩根发出合法 intent → 被接受 → 派工利奥）；但构建者在 **38 分钟零落盘、12 次上下文压缩**后只改了一行**未使用的 import** ⇒ F-02 的 0.2.0 报告契约**实现零落盘**。归属＝**宿主材料缺陷**（shell 白名单整串匹配 ⇒ 探索性命令必被拒，角色被迫通读上万行文件），已在 run-27 任务书修复（第零节之二「怎么干」：精确行号表＋7 步实施表＋三条纪律；并显式写明不要试 shell 搜索、用 `read` 的 `offset`/`limit` 定位）。⇒ 本卡改为**两轮**：**run-27 ＝ EB-V2a 补实现轮**（三次派工：代码与测试 → 报告 → 最后改 schema，第三次结算撞上设计内的绑定暂停）；**run-28 ＝ EB-V2b 验收轮**（新契约重新绑定后真实交 0.2.0 报告并被 Guardian 复核同一版本）。本卡状态仍为 **in_progress**。｜2026-11-20 补充（第九次，run-27 之后）：run-27（EB-V2a 补实现轮，02:51:12Z–02:52:06Z）**未完成**——编排者按任务书第 34 行的模板把 intent 的 `files` 写成**绝对路径**，宿主在入库前按 `isSafeRelativePath` 拒收（`the request is not a relative path inside the project`）⇒ 派工被判 `policy_violation` ⇒ **第 50 秒**整轮被暂停、work loop 退出码 1、**该轮唯一一次尝试报废**。写面 13 文件零变更 ⇒ F-02 实现仍零落盘；越界 0、Git 写入 0。归属＝**宿主材料缺陷**（`R-FIX-67`），不是角色缺陷：**run-26 同一行任务书一字不差却侥幸通过**（当时编排者写的是相对路径）。正面事实：run-26 的两个材料缺陷（本轮已修）**都没有复现**——0 次 shell、0 次压缩、第一次写在启动后第 6 秒、编排者的 `known_state` 每条都标了实读行号且无捏造。⇒ 轮次编号顺延：**run-28 ＝ EB-V2a 第二次尝试**，**run-29 ＝ EB-V2b 验收轮**。本卡状态仍为 **in_progress**。｜2026-11-20 第十次补充（run-28 完成后）：run-28（EB-V2a 补实现轮·第二次尝试）**真实跑完**，03:01:49.579Z 启动、04:29:24.227Z `state = completed`，work loop **退出码 0**，reason「the Builder delivered and the Guardian approved」。派发 19 次 / intent 9 / 报告 8 / 暂停 0 / 事件 6415，预算 19/20，越界 0、Git 写入 0，端口 55500/55600 已释放，`AGENTS.md` 由运行器自行复原并经宿主 sha256 复验一致。**F-02 的 0.2.0 报告契约实现首次真实落盘**（写面 13/13 个文件 SHA-256 逐项与基线不同）；宿主侧轮后独立复跑全部 exit 0（validate-kit.py 的 125 个负例被拒 ⇒ **F7 由宿主侧闭合**、contract 37 / workflow 13 / recovery 14 / progress-snapshot 27 / work-loop-progress 27 / progress 5 / tsc 0），与克莱尔最后一次复核所报逐条一致。本轮走完本项目**第一次完整的「派工 → 交付 → 独立复核 → 返工 → 再复核 → 收口」闭环**（8 份报告）。**但本卡仍未闭合**：①**A1/A6 仍无证据**——契约在运行中被切换后宿主**没有**按任务书 6.2/6.3 预期以绑定不匹配暂停（`R-FIX-69`），本轮的「0.2.0 报告被接收」发生在旧绑定之下 ⇒ **EB-V2b（run-29）必需**；②**跨角色交接层仍只带 artifacts / findings**，四个新字段未进 `ReportContent`/`contentOfReport`（`R-FIX-71`）⇒ 必须进 run-29 写面；③**两个规格缺口仍开放待负责人决定**（`R-FIX-72`：`ac_refs` 空数组的 schema 层措辞登记、`artifacts` 至少 1 项的三选一）；④编排者的 intent 因 `instruction` 超 4000 字符被拒两次（`R-FIX-70`）。⇒ 本卡 `verification` 由 `pending` 改 **`partial`**（实现与复跑已证，人工验收未签）。｜2026-11-20 第十次补充（run-29 收尾）：**EB-V2b 验收轮（run-29）真实跑过但未收口**——退出码 1、run 停在 `active`、暂停 0（崩溃非暂停）、越界 0、Git 写入 0。**两项正面事实**：①**写面 4/4 全部变更** ⇒ `R-FIX-71`（跨角色交接丢四个新字段）的**实现真实落盘**；②**A1 成立**（真实 0.2.0 报告被宿主接收）⇒ run-28 遗留的「0.2.0 报告未被真实接收」闭合。**两项决定性事实**：③**A6 只成立一半**——「Guardian 读到同一版本」成立（digest 逐字一致、10 条命令全 0），但「交接信封带四个新字段」不成立 ⇒ **根因＝宿主跑预编译 `dist`（`R-FIX-74`）**，利奥 05:01:03 在运行途中重建了 `dist` 而运行中的宿主仍用内存里的旧模块 ⇒ **同一轮内实现无法被该轮宿主观察到**；④**克莱尔的报告从未被宿主接收**，宿主在生成下一条交接信封时**拒绝了自己的信封并抛异常崩溃**（不是暂停）⇒ **根因＝宿主缺陷 `R-FIX-73`**：`artifactListOf` 以 `undefined` 写出 `digest` 键，而宿主对信封对象（而非编码后的文本）做契约校验 ⇒ 一个**没有 digest 的 artifact** 即让宿主必崩（既有缺陷，本轮首次被触发；宿主侧复现实验逐条证明）。⇒ **F-02 仍未闭合**，**人工验收不得现在请签**（合同 §6.1 判定为「需人工验收」，但 A6 尚缺一半）；须先排 **run-30（EB-V2c 验收轮）**：写面＝`service.ts`（修 `artifactListOf`）+ `contract.test.ts`（回归断言），**宿主开跑前必须已加载带四个新字段的 `dist`**（当前 `dist` 已是该版本 ⇒ A6 在下一轮可观察），任务书写明「报告里的每个 artifact 都必须带 `digest`」。｜2026-11-20 第十一次补充（run-30 收尾）：**EB-V2c 验收轮（run-30）真实跑过但被暂停未收口**——退出码 1、run `state = paused`（**暂停 1**，与 run-29 的崩溃不同）、`reason = foreign_input` @05:46:38.220Z、越界 0、Git 写入 0。**三项正面事实**：①**`R-FIX-73` 的修复真实落盘**（写面 3/3 变更，`artifactListOf` 改为「该键有值才写」）且**本轮没有再崩溃**；②**A1 成立**（利奥的真实 0.2.0 报告被宿主接收）；③**A6 后半成立**——派给克莱尔的派工信封里 `reports[0]` 的四个新字段确实在、`artifacts[0]` 带 `digest` ⇒ **run-29 遗留的「交接信封带四个新字段」缺口闭合**，`R-FIX-74` 本轮不再阻碍观察。**一项决定性负面事实**：**A6 前半不成立**——克莱尔**没有交出报告**，原因**不是**她偷懒，而是**材料层**：白名单第 11–14 条的哈希命令**没有打印语句**（脚本只求值不输出，宿主侧复现实验逐条证明），而她的三种改写全部被权限层的整串匹配拒绝，而能承载打印脚手架的测试文件又不在她的写面 ⇒ **在本轮材料下「复核者独立重算摘要」结构上不可能**（`R-FIX-75`）。**另一项框架缺陷**：opencode 运行时在 background shell 作业完成时注入一条 `synthetic` 消息，`port.ts`/`attribution.ts` 把它判成 `foreign_input` ⇒ **一个角色只要用一次 `background` 就作废整轮**（`R-FIX-76`）。另**证伪**了 run-29 复核遗留的「隔离实例内 shell 的 stdout 会丢失」假设（真实输出全在 `state.content[].text` 里）。⇒ **F-02 仍未闭合**，**人工验收不得现在请签**（A6 前半未补齐）；须先排 **run-31（EB-V2d 验收轮）**：写面＝空或只读、白名单的哈希命令带打印语句并逐字给出、补 `workflow.test.ts` 的哈希命令、给复核者一条不依赖改写命令的独立摘要途径、显式禁止 `background`。｜2026-11-20 第十二次补充（run-31 收尾）：**EB-V2d 验收轮（run-31）真实跑过并成功收口**——06:10:44.516Z 启动、06:20:33.329Z `run.completed`（`reason = \"the Builder delivered and the Guardian approved\"`），work loop **退出码 0**，run `state = completed`，**暂停 0**，越界 0、Git 写入 0；派发 6、intent 3、报告 2、修复请求 1、事件 **986**（`dispatch.waiting` 948）、预算 `consumed 6 of 20`；写面变更恰 **5** 个文件且全在 `build/three-role-live/run-31/evidence/`，**角色写入产品代码 0**（被审实现已于前轮落盘）。**八项验收判据成立**：**A1**（两份真实 0.2.0 报告被宿主接收，各 12 键）、**A2**（信封 `reports[0]` 即报告本身，带 `report_id`/`artifacts[].version = sha256:…`）、**A6 后半**（信封带 `ac_refs`/`test_evidence`/`limitations`/`open_items`）、**A6 前半——本轮首次成立**（克莱尔**自己前台**跑白名单第 11–14、15、16 条，输出 64 位十六进制，与利奥报告的 `digest` **逐字一致**：`901440d2…`／`e1dbe276…`／`05870a0f…`／`75c8b73c…`；全程 `background` 0 次、`synthetic` 0 条）、**A7**（写面 5 文件、`outside: []`）、**A8**（宿主侧独立复跑 16 条命令 ＋ `validate-kit.py` ＝ **17/17 exit 0**，复算 9 个文件摘要逐字一致，`contract.test.ts` 43、`workflow.test.ts` 17 tests passed）、**A9**（三条断言仍在，且**真实触发**一次：克莱尔第一次交的是散文 ⇒ `answer.repair_requested`，`reason = invalid_report`，原文 `the guardian did not answer with a report: $ the body is not a JSON object`）、**A10**、**A11**（宿主侧用真实 `dist` ＋ 真实 `SchemaRegistry` 复现实验：缺 `digest` 的 artifact **不出现 `digest` 键**、信封 `report` 定义 **0 违规**，阴性对照旧写法 `digest: undefined` **出现 1 条违规**）⇒ **`R-FIX-73` 的修复在运行期真实生效**、**`R-FIX-74` 随之闭合**。**A3 只取证、不下结论**：`output_contract.schema_version = 0.2.0` 但 `required_fields` 仍只有 **6** 个 ⇒ **D3 未实现**，结论由负责人定。**新登记两条风险**（.sop/docs/risk.md 第十五次追加）：**R-FIX-77**（材料缺陷：白名单哈希命令的形态**依赖 shell**——经 `cmd.exe /c` 时内层双引号不被剥离、脚本退化成字符串字面量 ⇒ **exit 0 且无输出**，且**静默**，只看退出码的检查会误判为「通过」⇒ 哈希命令必须换形态、检查必须断言 stdout 匹配 `^[0-9a-f]{64}$`）与 **R-FIX-78**（运行时缺陷：隔离实例**模型工具调用 JSON 发射不稳定**——108 次工具调用中 **29 次 `tool.input-json` 解析失败未执行**（补一个 `}` 即可解析者 21/29），另 2 次 `permission.rejected` 属编排者误读授权面；shell 无一被权限层拒绝；不阻断轮次但逼出 ASCII 分块写）。另记一项**材料撞名**（非角色越界）：复核者脚本与构建者脚本同名 `digest.js` 同在写面 ⇒ 后写者覆盖先写者。⇒ **F-02 的人工验收现已可请签**（合同 §6.1「需人工验收」；助手与 Morgan 均不得代签）；**仍开放且须负责人决定**：`R-FIX-72`(a)(b)、**A3／D3 取舍**、真实 Desktop 目视（§10.2 的 20 条）、角色中文译名确认；既有未闭合项（`R-FIX-29`/`30`/`31`/`33`/`34`–`40`/`41`/`55`/`56`/`59`、F-03 的 `resume` note 通路未通）**均不因本轮收口而闭合**。｜2026-11-20 第十三次补充（**F-02 人工验收已签，本卡结项**）：负责人于 2026-11-20 书面答复（逐字）「签署 F-02 人工验收通过」⇒ **F-02（B1-S1-V）的人工验收完成**，批准记录 `docs/approvals/2026-11-20-F-02-owner-acceptance.json`（`self_signed = false`，转录负责人的书面答复，**助手与 Morgan 均未代签**）。验收依据＝run-31（EB-V2d 验收轮·第四次）宿主侧独立复核正本 `docs/reviews/2026-11-20-run-31-result.md`：work loop **退出码 0**、`run.completed` 的 `reason = \"the Builder delivered and the Guardian approved\"`、暂停 0、越界 0、Git 写入 0；**A1／A2／A6（前后两半）／A7／A8／A9／A10／A11 全部由宿主侧独立取证成立**（A6 前半为本轮首次：Claire 自己前台跑白名单第 11–14、15、16 条、输出 64 位十六进制且与 Leo 报告的 `digest` 逐字一致；A11 由真实 `dist` ＋ 真实 `SchemaRegistry` 的复现实验证明 ⇒ `R-FIX-73` 修复在运行期生效、`R-FIX-74` 随之闭合）。**本卡 `status` 改 `done`、`verification` 改 `passed`**（此前为 `in_progress`／`partial`）。**同批三项规格取舍的决策权由负责人明确交给宿主**（逐字：「太技术性了，我判断不了，应该站在业务角度给我决策」「不应该让我来决策，我已经给了业务需求了，应该有宿主来决策，是否符合业务需求」）⇒ 宿主已决策并落档：(a) ac_refs 空数组的固定原文**登记**进合同 §3.3 补充（既成行为、不改行为、不需新批准）；(b) **保留并执行**「0.2.0 的 `artifacts` 至少 1 项」，实现位置＝宿主侧按版本感知的检查（`contracts.ts`），**不用** schema 的无条件 `minItems`（会让历史 0.1.0 报告失效、违反合同「0.1.0 仍可读」）；(c) **实现 D3**（0.2.0 必填集合注入 `output_contract.required_fields`，落点 `protocol.ts`）——(b)(c) 排入 **F-10（`B1-S1-X`）** 的写面同轮落地。另：角色显示名固定为 **Morgan / Leo / Claire**（历史记录不改写）；**真实 Desktop 目视/一致性推迟**（负责人已观察到与 web 面板仍有差异），不阻塞 F-10／F-01／F-06。既有未闭合项（`R-FIX-29`/`30`/`31`/`33`/`34`–`40`/`41`/`55`/`56`/`59`、`R-FIX-76`／`77`／`78`、F-03 的 `resume` note 通路未通）**均不因本卡结项而闭合**。",
+      "status_note": "2026-11-19：负责人在需求池评审稿中把「F-02 最小成果交接」列为下一张优先项；同时负责人在项目级连续推进的讨论中确认「项目计划、进展和未决事项必须保存在框架中」，这使 F-02 成为跨任务连续推进的硬前提（GAP-11-6）。本卡按负责人「还没到启动 MAEF 执行的条件」的指示**只登记、不开工**，具体合同、预算与验收待负责人定。 2026-11-19 补充：负责人已确认本卡为**下一张任务**（第 5 项），并同意实现顺序 V → T → U → 批次验证；F-02 最小成果交接的字段集合与理由写在 docs/plans/2026-11-19-project-continuation-mechanism.md 第八节（8.1 今天的真实报告体、8.2 不可核对的五点、8.3 最小结构表、8.4 本卡性质）。本卡仍**未开工**：字段集合属协议/schema 版本化变更，须先取得范围变化的书面批准，再开新轮次（新标识/新端口/新尝试账本/新批准记录）。 2026-11-19 第二次补充：负责人已答复后续 7 项——低风险五条规则采纳；验收方式由 Morgan 按风险自行判定并留痕（不必逐条问人）；验收依据＝**交付物是否符合需求**。因此本卡的字段集合（docs/plans/2026-11-19-project-continuation-mechanism.md 第八节）在机制上被锁定为验收前提。本卡仍**未开工**：协议/schema 版本化变更须先取得范围变化的书面批准，再开新轮次。 2026-11-19 第三次补充：负责人答复「你写出来我批准」⇒ **正式合同已写出于 docs/plans/2026-11-19-B1-S1-V-contract.md**（字段定义、固定错误原文、改动白名单 13 项、命令白名单 9 条、资源上限、验收判据 A1–A9、停止条件、禁区、三条自带风险）。**本卡仍未开工**：待负责人批准范围变化后，另行取得该轮批准记录（绑定该轮 package_digest 与白名单），并按轮次绑定新标识/新端口/新尝试账本。｜2026-11-19 第四次补充：负责人逐字答复「批准 T1 合同，A，确认」⇒ **T1 正式合同已获书面批准**（`docs/plans/2026-11-19-B1-S1-V-contract.md`）：字段集合、单文件升级路线（`schema_version` 枚举 `[\"0.1.0\",\"0.2.0\"]`）、envelope 契约 0.4.0→0.5.0、宿主按交付版本注入 `output_contract.required_fields`、固定错误原文照合同执行。本卡**尚未开工**：run-13（EB-01 收口轮）正在准备，下一轮 run-14 才实现本卡；届时按轮次绑定新标识、新端口、新尝试账本、新批准记录（绑定该轮 `package_digest` 与 13 项写面）。合同涉及的范围变化已随本次答复获负责人批准，但**每轮仍须单独取得绑定该轮材料的批准记录**。｜2026-11-19 第五次补充：EB-01（run-13）已于 2026-11-19 收口（**协议层成功**：Builder delivered ＋ Guardian approved ＋ Morgan summarize）⇒ 本卡实现轮次（run-14 候选）的**前置已解除**。但**顺序待负责人确认**：已定 V → T → U，而产品化设计（docs/plans/2026-11-19-harness-productization-and-self-write.md）建议**先 T**（自举写面需要一个已产品化、已验收的运行器当那一轮的门）——若采信先 T，本卡顺延一轮。另记：本卡改的是**协议/schema 必填结构**，命中低风险五条规则第一条（「不改 MAEF 控制机制」）⇒ **永不判定为低风险**，每次都需**负责人人工验收并签署**（R4；Morgan 与助手均不得代签）。｜2026-11-19 第六次补充：**负责人已定顺序＝先 T 后 V**（2026-11-19 书面答复「按你的建议来」，逐条落档于 docs/approvals/2026-11-19-owner-decisions-round-order.json）⇒ 本卡**顺延一轮**，在 `B1-S1-T`（产品化）完成并**经负责人人工验收**之后再开工。本卡改的是**协议/schema 必填结构**，命中低风险五条规则第一条（「不改 MAEF 控制机制」）⇒ **永不判定为低风险**，每次都需**负责人人工验收并签署**（R4；Morgan 与助手均不得代签）。｜2026-11-20 补充（第七次）：负责人在需求池评审后指示「今天把重点的需求完成了」，并按未完成需求的高→中→低排序取「1、2、3、6」**合并为一个需求组**（F-02/F-01/F-10/F-06），授权宿主与 MAEF team 自行分工、必要时才找负责人 ⇒ 成立需求组 **RG-2026-11-20-DH**（计划 `docs/plans/batches/RG-2026-11-20-DH.plan.md`），本卡为该组第一张任务（EB-V1 实现轮）。本轮尝试账本：「run-24」开跑前被宿主材料缺陷拒绝（provider canonical 写错）⇒ 不重跑；「run-25」08:48–09:37 宿主停止，**写面 13 文件零变更、越界 0、报告 0、暂停 0、intent 0**，归属为**宿主材料缺陷**（任务书未写死三角色分工与 intent 形状），已在 run-26 任务书修复（新增第零节、重写第十五节）⇒ 不重跑 run-25，改开 **run-26**（新标识/端口 55100·55200/新尝试账本/新批准记录，`package_digest = d318a8dd…`）。本卡状态由「待开轮次」转入 **in_progress**（材料已备齐，尚未开跑）。｜2026-11-20 补充（第八次，run-26 之后）：run-26（EB-V1 实现轮，01:51:25Z–02:29:35Z）**未完成，宿主主动停止**（退出码 1，保留现场、不重跑、不扩权）。**编排者→构建者的派工路径首次真实走通**（摩根发出合法 intent → 被接受 → 派工利奥）；但构建者在 **38 分钟零落盘、12 次上下文压缩**后只改了一行**未使用的 import** ⇒ F-02 的 0.2.0 报告契约**实现零落盘**。归属＝**宿主材料缺陷**（shell 白名单整串匹配 ⇒ 探索性命令必被拒，角色被迫通读上万行文件），已在 run-27 任务书修复（第零节之二「怎么干」：精确行号表＋7 步实施表＋三条纪律；并显式写明不要试 shell 搜索、用 `read` 的 `offset`/`limit` 定位）。⇒ 本卡改为**两轮**：**run-27 ＝ EB-V2a 补实现轮**（三次派工：代码与测试 → 报告 → 最后改 schema，第三次结算撞上设计内的绑定暂停）；**run-28 ＝ EB-V2b 验收轮**（新契约重新绑定后真实交 0.2.0 报告并被 Guardian 复核同一版本）。本卡状态仍为 **in_progress**。｜2026-11-20 补充（第九次，run-27 之后）：run-27（EB-V2a 补实现轮，02:51:12Z–02:52:06Z）**未完成**——编排者按任务书第 34 行的模板把 intent 的 `files` 写成**绝对路径**，宿主在入库前按 `isSafeRelativePath` 拒收（`the request is not a relative path inside the project`）⇒ 派工被判 `policy_violation` ⇒ **第 50 秒**整轮被暂停、work loop 退出码 1、**该轮唯一一次尝试报废**。写面 13 文件零变更 ⇒ F-02 实现仍零落盘；越界 0、Git 写入 0。归属＝**宿主材料缺陷**（`R-FIX-67`），不是角色缺陷：**run-26 同一行任务书一字不差却侥幸通过**（当时编排者写的是相对路径）。正面事实：run-26 的两个材料缺陷（本轮已修）**都没有复现**——0 次 shell、0 次压缩、第一次写在启动后第 6 秒、编排者的 `known_state` 每条都标了实读行号且无捏造。⇒ 轮次编号顺延：**run-28 ＝ EB-V2a 第二次尝试**，**run-29 ＝ EB-V2b 验收轮**。本卡状态仍为 **in_progress**。｜2026-11-20 第十次补充（run-28 完成后）：run-28（EB-V2a 补实现轮·第二次尝试）**真实跑完**，03:01:49.579Z 启动、04:29:24.227Z `state = completed`，work loop **退出码 0**，reason「the Builder delivered and the Guardian approved」。派发 19 次 / intent 9 / 报告 8 / 暂停 0 / 事件 6415，预算 19/20，越界 0、Git 写入 0，端口 55500/55600 已释放，`AGENTS.md` 由运行器自行复原并经宿主 sha256 复验一致。**F-02 的 0.2.0 报告契约实现首次真实落盘**（写面 13/13 个文件 SHA-256 逐项与基线不同）；宿主侧轮后独立复跑全部 exit 0（validate-kit.py 的 125 个负例被拒 ⇒ **F7 由宿主侧闭合**、contract 37 / workflow 13 / recovery 14 / progress-snapshot 27 / work-loop-progress 27 / progress 5 / tsc 0），与克莱尔最后一次复核所报逐条一致。本轮走完本项目**第一次完整的「派工 → 交付 → 独立复核 → 返工 → 再复核 → 收口」闭环**（8 份报告）。**但本卡仍未闭合**：①**A1/A6 仍无证据**——契约在运行中被切换后宿主**没有**按任务书 6.2/6.3 预期以绑定不匹配暂停（`R-FIX-69`），本轮的「0.2.0 报告被接收」发生在旧绑定之下 ⇒ **EB-V2b（run-29）必需**；②**跨角色交接层仍只带 artifacts / findings**，四个新字段未进 `ReportContent`/`contentOfReport`（`R-FIX-71`）⇒ 必须进 run-29 写面；③**两个规格缺口仍开放待负责人决定**（`R-FIX-72`：`ac_refs` 空数组的 schema 层措辞登记、`artifacts` 至少 1 项的三选一）；④编排者的 intent 因 `instruction` 超 4000 字符被拒两次（`R-FIX-70`）。⇒ 本卡 `verification` 由 `pending` 改 **`partial`**（实现与复跑已证，人工验收未签）。｜2026-11-20 第十次补充（run-29 收尾）：**EB-V2b 验收轮（run-29）真实跑过但未收口**——退出码 1、run 停在 `active`、暂停 0（崩溃非暂停）、越界 0、Git 写入 0。**两项正面事实**：①**写面 4/4 全部变更** ⇒ `R-FIX-71`（跨角色交接丢四个新字段）的**实现真实落盘**；②**A1 成立**（真实 0.2.0 报告被宿主接收）⇒ run-28 遗留的「0.2.0 报告未被真实接收」闭合。**两项决定性事实**：③**A6 只成立一半**——「Guardian 读到同一版本」成立（digest 逐字一致、10 条命令全 0），但「交接信封带四个新字段」不成立 ⇒ **根因＝宿主跑预编译 `dist`（`R-FIX-74`）**，利奥 05:01:03 在运行途中重建了 `dist` 而运行中的宿主仍用内存里的旧模块 ⇒ **同一轮内实现无法被该轮宿主观察到**；④**克莱尔的报告从未被宿主接收**，宿主在生成下一条交接信封时**拒绝了自己的信封并抛异常崩溃**（不是暂停）⇒ **根因＝宿主缺陷 `R-FIX-73`**：`artifactListOf` 以 `undefined` 写出 `digest` 键，而宿主对信封对象（而非编码后的文本）做契约校验 ⇒ 一个**没有 digest 的 artifact** 即让宿主必崩（既有缺陷，本轮首次被触发；宿主侧复现实验逐条证明）。⇒ **F-02 仍未闭合**，**人工验收不得现在请签**（合同 §6.1 判定为「需人工验收」，但 A6 尚缺一半）；须先排 **run-30（EB-V2c 验收轮）**：写面＝`service.ts`（修 `artifactListOf`）+ `contract.test.ts`（回归断言），**宿主开跑前必须已加载带四个新字段的 `dist`**（当前 `dist` 已是该版本 ⇒ A6 在下一轮可观察），任务书写明「报告里的每个 artifact 都必须带 `digest`」。｜2026-11-20 第十一次补充（run-30 收尾）：**EB-V2c 验收轮（run-30）真实跑过但被暂停未收口**——退出码 1、run `state = paused`（**暂停 1**，与 run-29 的崩溃不同）、`reason = foreign_input` @05:46:38.220Z、越界 0、Git 写入 0。**三项正面事实**：①**`R-FIX-73` 的修复真实落盘**（写面 3/3 变更，`artifactListOf` 改为「该键有值才写」）且**本轮没有再崩溃**；②**A1 成立**（利奥的真实 0.2.0 报告被宿主接收）；③**A6 后半成立**——派给克莱尔的派工信封里 `reports[0]` 的四个新字段确实在、`artifacts[0]` 带 `digest` ⇒ **run-29 遗留的「交接信封带四个新字段」缺口闭合**，`R-FIX-74` 本轮不再阻碍观察。**一项决定性负面事实**：**A6 前半不成立**——克莱尔**没有交出报告**，原因**不是**她偷懒，而是**材料层**：白名单第 11–14 条的哈希命令**没有打印语句**（脚本只求值不输出，宿主侧复现实验逐条证明），而她的三种改写全部被权限层的整串匹配拒绝，而能承载打印脚手架的测试文件又不在她的写面 ⇒ **在本轮材料下「复核者独立重算摘要」结构上不可能**（`R-FIX-75`）。**另一项框架缺陷**：opencode 运行时在 background shell 作业完成时注入一条 `synthetic` 消息，`port.ts`/`attribution.ts` 把它判成 `foreign_input` ⇒ **一个角色只要用一次 `background` 就作废整轮**（`R-FIX-76`）。另**证伪**了 run-29 复核遗留的「隔离实例内 shell 的 stdout 会丢失」假设（真实输出全在 `state.content[].text` 里）。⇒ **F-02 仍未闭合**，**人工验收不得现在请签**（A6 前半未补齐）；须先排 **run-31（EB-V2d 验收轮）**：写面＝空或只读、白名单的哈希命令带打印语句并逐字给出、补 `workflow.test.ts` 的哈希命令、给复核者一条不依赖改写命令的独立摘要途径、显式禁止 `background`。｜2026-11-20 第十二次补充（run-31 收尾）：**EB-V2d 验收轮（run-31）真实跑过并成功收口**——06:10:44.516Z 启动、06:20:33.329Z `run.completed`（`reason = \"the Builder delivered and the Guardian approved\"`），work loop **退出码 0**，run `state = completed`，**暂停 0**，越界 0、Git 写入 0；派发 6、intent 3、报告 2、修复请求 1、事件 **986**（`dispatch.waiting` 948）、预算 `consumed 6 of 20`；写面变更恰 **5** 个文件且全在 `build/three-role-live/run-31/evidence/`，**角色写入产品代码 0**（被审实现已于前轮落盘）。**八项验收判据成立**：**A1**（两份真实 0.2.0 报告被宿主接收，各 12 键）、**A2**（信封 `reports[0]` 即报告本身，带 `report_id`/`artifacts[].version = sha256:…`）、**A6 后半**（信封带 `ac_refs`/`test_evidence`/`limitations`/`open_items`）、**A6 前半——本轮首次成立**（克莱尔**自己前台**跑白名单第 11–14、15、16 条，输出 64 位十六进制，与利奥报告的 `digest` **逐字一致**：`901440d2…`／`e1dbe276…`／`05870a0f…`／`75c8b73c…`；全程 `background` 0 次、`synthetic` 0 条）、**A7**（写面 5 文件、`outside: []`）、**A8**（宿主侧独立复跑 16 条命令 ＋ `validate-kit.py` ＝ **17/17 exit 0**，复算 9 个文件摘要逐字一致，`contract.test.ts` 43、`workflow.test.ts` 17 tests passed）、**A9**（三条断言仍在，且**真实触发**一次：克莱尔第一次交的是散文 ⇒ `answer.repair_requested`，`reason = invalid_report`，原文 `the guardian did not answer with a report: $ the body is not a JSON object`）、**A10**、**A11**（宿主侧用真实 `dist` ＋ 真实 `SchemaRegistry` 复现实验：缺 `digest` 的 artifact **不出现 `digest` 键**、信封 `report` 定义 **0 违规**，阴性对照旧写法 `digest: undefined` **出现 1 条违规**）⇒ **`R-FIX-73` 的修复在运行期真实生效**、**`R-FIX-74` 随之闭合**。**A3 只取证、不下结论**：`output_contract.schema_version = 0.2.0` 但 `required_fields` 仍只有 **6** 个 ⇒ **D3 未实现**，结论由负责人定。**新登记两条风险**（.sop/docs/risk.md 第十五次追加）：**R-FIX-77**（材料缺陷：白名单哈希命令的形态**依赖 shell**——经 `cmd.exe /c` 时内层双引号不被剥离、脚本退化成字符串字面量 ⇒ **exit 0 且无输出**，且**静默**，只看退出码的检查会误判为「通过」⇒ 哈希命令必须换形态、检查必须断言 stdout 匹配 `^[0-9a-f]{64}$`）与 **R-FIX-78**（运行时缺陷：隔离实例**模型工具调用 JSON 发射不稳定**——108 次工具调用中 **29 次 `tool.input-json` 解析失败未执行**（补一个 `}` 即可解析者 21/29），另 2 次 `permission.rejected` 属编排者误读授权面；shell 无一被权限层拒绝；不阻断轮次但逼出 ASCII 分块写）。另记一项**材料撞名**（非角色越界）：复核者脚本与构建者脚本同名 `digest.js` 同在写面 ⇒ 后写者覆盖先写者。⇒ **F-02 的人工验收现已可请签**（合同 §6.1「需人工验收」；助手与 Morgan 均不得代签）；**仍开放且须负责人决定**：`R-FIX-72`(a)(b)、**A3／D3 取舍**、真实 Desktop 目视（§10.2 的 20 条）、角色中文译名确认；既有未闭合项（`R-FIX-29`/`30`/`31`/`33`/`34`–`40`/`41`/`55`/`56`/`59`、F-03 的 `resume` note 通路未通）**均不因本轮收口而闭合**。｜2026-11-20 第十三次补充（**F-02 人工验收已签，本卡结项**）：负责人于 2026-11-20 书面答复（逐字）「签署 F-02 人工验收通过」⇒ **F-02（B1-S1-V）的人工验收完成**，批准记录 `docs/approvals/2026-11-20-F-02-owner-acceptance.json`（`self_signed = false`，转录负责人的书面答复，**助手与 Morgan 均未代签**）。验收依据＝run-31（EB-V2d 验收轮·第四次）宿主侧独立复核正本 `docs/reviews/2026-11-20-run-31-result.md`：work loop **退出码 0**、`run.completed` 的 `reason = \"the Builder delivered and the Guardian approved\"`、暂停 0、越界 0、Git 写入 0；**A1／A2／A6（前后两半）／A7／A8／A9／A10／A11 全部由宿主侧独立取证成立**（A6 前半为本轮首次：Claire 自己前台跑白名单第 11–14、15、16 条、输出 64 位十六进制且与 Leo 报告的 `digest` 逐字一致；A11 由真实 `dist` ＋ 真实 `SchemaRegistry` 的复现实验证明 ⇒ `R-FIX-73` 修复在运行期生效、`R-FIX-74` 随之闭合）。**本卡 `status` 改 `done`、`verification` 改 `passed`**（此前为 `in_progress`／`partial`）。**同批三项规格取舍的决策权由负责人明确交给宿主**（逐字：「太技术性了，我判断不了，应该站在业务角度给我决策」「不应该让我来决策，我已经给了业务需求了，应该有宿主来决策，是否符合业务需求」）⇒ 宿主已决策并落档：(a) ac_refs 空数组的固定原文**登记**进合同 §3.3 补充（既成行为、不改行为、不需新批准）；(b) **保留并执行**「0.2.0 的 `artifacts` 至少 1 项」，实现位置＝宿主侧按版本感知的检查（`contracts.ts`），**不用** schema 的无条件 `minItems`（会让历史 0.1.0 报告失效、违反合同「0.1.0 仍可读」）；(c) **实现 D3**（0.2.0 必填集合注入 `output_contract.required_fields`，落点 `protocol.ts`）——(b)(c) 排入 **F-10（`B1-S1-X`）** 的写面同轮落地。另：角色显示名固定为 **Morgan / Leo / Claire**（历史记录不改写）；**真实 Desktop 目视/一致性推迟**（负责人已观察到与 web 面板仍有差异），不阻塞 F-10／F-01／F-06。既有未闭合项（`R-FIX-29`/`30`/`31`/`33`/`34`–`40`/`41`/`55`/`56`/`59`、`R-FIX-76`／`77`／`78`、F-03 的 `resume` note 通路未通）**均不因本卡结项而闭合**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-160`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "**本卡（B1-S1-V / F-02）已结项**：人工验收已签（`docs/approvals/2026-11-20-F-02-owner-acceptance.json`），`status = done`、`verification = passed`。**后续不再在本卡上开轮次**；遗留项的落点如下——①**F-02 的两项已决未实现**（`R-FIX-72`(b) `artifacts` 至少 1 项的宿主侧版本感知检查、A3／D3 的 `required_fields` 注入）随 **F-10（`B1-S1-X`）** 的写面同轮实现；②**`R-FIX-77`**（白名单哈希命令形态依赖 shell ⇒ exit 0 且无输出且静默）与 **`R-FIX-78`**（隔离实例模型工具调用 JSON 发射不稳定，108 次调用中 29 次 `tool.input-json` 失败）的**材料侧缓解**在 **F-10 的轮次材料**里落实；③**`R-FIX-76`**（`synthetic` 被判 `foreign_input`）的框架侧修复落在 **F-01／F-06** 的写面内，材料侧**继续显式禁止 `background`**；④**真实 Desktop 目视/一致性**推迟到本需求组四张卡走完后单独立项；⑤需求组顺序不变：**F-10（`B1-S1-X`）→ F-01（`B1-S1-Y`）→ F-06（`B1-S1-Z`）**。"
     },
     {
@@ -3872,7 +3962,8 @@
       "phase": 1,
       "status": "in_progress",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-161"
       ],
       "depends_on": [
         "B1-S1",
@@ -3983,7 +4074,7 @@
           "status": "pending"
         }
       ],
-      "status_note": "2026-11-20：按负责人本轮指示「1、2、3、6 作为一个批次」，F-10 作为需求组 RG-2026-11-20-DH 的第 3 顺位需求登记为独立卡（此前只在需求池里，无执行卡）。排序理由：F-10 产出的事实清单与任务契约是 F-01（任务粒度与汇报触发点）的输入，故 F-10 先于 F-01。**本卡尚未开轮次**：待 F-02 的实现轮（run-26）与验收轮（EB-V2）收口后由宿主备轮次包（新标识/新端口/新尝试账本/批准记录，引用 RG 批准记录）开工。｜2026-11-20 补充（**F-02 已结项，本卡进入可开工状态**）：F-02（`B1-S1-V`）的人工验收已于 2026-11-20 由负责人签署（`docs/approvals/2026-11-20-F-02-owner-acceptance.json`，`self_signed = false`），本卡的前置**已解除**。本轮同时把 **F-02 的两项「已决未实现」**并入本卡写面：①`R-FIX-72`(b)「0.2.0 的 `artifacts` 至少 1 项」——由宿主侧**按交付版本感知**的报告检查执行（`contracts.ts`），**不用** schema 的无条件 `minItems`（会让历史 0.1.0 报告失效）；②A3／D3「把 0.2.0 的必填集合注入 `output_contract.required_fields`」——落点 `packages/maef-orchestrator/src/protocol.ts`（该文件已据此加入本卡 `implementation`，属 RG 写面并集之内，不需新的范围变化批准）。本卡的业务目标仍是 F-10「决策、任务背景与开发指南的准确交付」（**每类事实一个权威来源**，宿主核验可读性/状态/版本并交付；**Guardian 拿原始要求与同版成果**）；这两项并入的理由：D3 的注入点正是「装配进角色视图」，与 F-10 的目标同面，且 F-10 产出的事实清单与任务契约本就是 F-01 的输入（顺序 EB-X → EB-Y → EB-Z）。另：角色显示名固定为 **Morgan / Leo / Claire**；**真实 Desktop 目视/一致性推迟**（负责人已观察到与 web 面板仍有差异），不阻塞本组后续三张卡；`R-FIX-77`／`R-FIX-78`／`R-FIX-76` 的材料侧缓解须在本卡材料里落实。｜2026-11-20（第十四次补充，**定案并开工**）：F-10 的「事实清单载体 ＋ 装配落点」已定案（见本卡 checklist 的定案条目）：载体＝项目内的 `docs/facts.json`；装配＝`role_profile.project_rule_views`（既有封闭通道，**不改 `schemas/**`、不改 `policies/**`**）；宿主核验可读性／状态／版本与唯一权威来源，核验结果落 `store.ts` 的新事实表，运行中变更由既有 `viewMismatch` 绑定机制显式发现；原始要求与同版成果沿用 F-02 的 A6 口径（`task_input` ＋ 任务卡视图 ＋ `artifacts[].version`/`digest`），**不**拒收 0.1.0 交付（F-02 合同 §1.1 第 64 行、验收 A2）。本卡 `tests` 增加 `packages/maef-orchestrator/tests/contract.test.ts`（D3 改变其第 491 行既定期望；属 RG 写面并集）。**轮次＝run-32（执行批次 EB-X）**：新标识／新端口（56300／56400，先查占用）／新尝试账本（`C:/Users/<user>/AppData/Local/Temp/opencode/maef-run-32/attempt-ledger/run-32-attempt.json`）／新批准记录（`docs/approvals/2026-11-20-run-32-owner-approval.json`，`self_signed = false`，只转录负责人书面答复）／新 `package_digest`。**角色显示名 Morgan／Leo／Claire**；**真实 Desktop 目视/一致性推迟**（`R-FIX-80`），不阻塞本卡。｜2026-11-20（run-32 收口回填）：**run-32（EB-X）已跑并已由宿主侧独立复核**（正本＝`docs/reviews/2026-11-20-run-32-result.md`）：work loop **退出码 1**、run `state = paused`、暂停 1、原因 `incomplete_stream` ⇒ **失败定性＝L3（额度耗尽），不是实现缺陷**；**派发 2 / 意图 1 / 报告 0 / 事件 1039**，预算用掉 2/28，墙钟未耗尽。**F-10 的实现面真实落盘**（事实清单 fail-closed 读取、装配进 `role_profile.project_rule_views`、新表 `work_loop_fact_views`、**D3 按版本注入 `required_fields`**、**`R-FIX-72`(b) 的 0.2.0 `artifacts` ≥ 1 项**），但**本轮不成立任何验收判据**（Guardian 从未出场、报告数 0、**D3 与 `R-FIX-72`(b) 的运行期效果因旧 `dist` 不可观察**）。**新登记两条风险**：`R-FIX-81`（事实清单前提未同步夹具 ⇒ **编排器测试 107 例红**，宿主**不代修**，交角色）、`R-FIX-82`（运行绑定的 view 摘要含**实现派生量** ⇒ **run-32 已不可 resume**，属**口径问题、须负责人决定**）。**写面**：11 个角色文件全在批准范围、越界 0、**冻结 12 文件零变更**、`AGENTS.md` 已复原、Git 写入 0。**本卡状态保持 `in_progress`、验证保持 `pending`**（实现已落盘但**未被任何自动断言证明**、验收判据一条未成立）。**宿主侧另完成方案 A（resume 接线）的实现与测试**（4+3 例通过），产品面归属 `B1-S1-U`（F-03）。｜2026-11-20（**第十八次补充，R-FIX-82 口径已定并落地**）：负责人对「运行绑定的 view 摘要口径」三选一的书面答复逐字为「C 双轨：派生量与规则变更分开处置」，同日书面答复逐字为「额度够了，你继续往下执行」；批准记录＝`docs/approvals/2026-11-20-R-FIX-82-view-binding-owner-decision.json`（转录负责人的书面答复，`self_signed = false`，绑定 5 个产物 sha256）。宿主侧已把双轨口径实现落盘（`view-tracks.ts` 新增；`service.ts` 双轨判定＋`run.derived_view_change` 事件；`store.ts` 账本四列＋旧文件迁移；`types.ts` 类型扩展；新测试 `tests/view-tracks.test.ts` 5/5 通过；编排器套件 107 失败/665 通过/1 跳过，与决定前相比无新增失败，那 107 例仍全是 `R-FIX-81`；CLI＋runner 173/173）。**run-32 至此作废、由 run-33 接续**（口径 C 的实测：run-32 仍不可续跑，理由＝「绑定时还没有把规则与派生量分开」；且其规则轨确实变了——任务卡 sha `d910c4cc…`→`f09c069f…`，是**宿主自己**轮后回填 `.sop/tasks.json` 造成的，不是角色的改动）。本卡（F-10）的实现面仍**未闭合**：`R-FIX-81`（编排器 107 例红）由角色在 run-33 修，宿主不代修；D3、`R-FIX-72`(b) 与事实装配三件事的**运行期效果尚未被观察**（run-33 才第一次在新代码下开跑）。｜2026-11-20 补充（**run-33 / EB-X2 验收观察轮已跑并已复核**）：work loop **退出码 1**，run **paused**、暂停 1、`reason = \"policy_violation\"`（派发 1／意图 0／报告 0／会话 1／预算用掉 1 of 28／墙钟未耗尽）；**根因＝宿主材料缺陷 `R-FIX-83`（目录型路径规则缺 `/**`）**，定性 L1，**不是角色缺陷、不是产品缺陷**；run-33 **不可原地修复**（策略随 run 持久化）⇒ **作废，由 run-34 接续**。**本轮唯一的正面结论**：F-10 的事实装配在真实派工信封里**被观察到**（7 条 `project_rule_views`，5 条事实带 `reference`／`note`（`class=`/`status=`/`version=`）／`source`／`sha256`／`scope`／`content`；draft 与 superseded 显式可见；账本 `work_loop_fact_views` 三角色同一 `view_sha256`）。**仍未取证**：D3 的运行期效果、`R-FIX-72`(b) 的运行期效果、口径 C 的留痕事件（不出现不是缺陷）、`R-FIX-81`（套件仍 107 例红）。｜2026-11-20 补充（**run-34 / EB-X2 第二次尝试已跑并已复核**）：work loop **退出码 1**，run **停在 `active`**、**暂停 0 / 意图 0 / 报告 0 / 派发 1 / 会话 3**（只有编排者有消息）；**根因＝宿主材料缺陷 `R-FIX-84`**（任务书 15164 ＋ 契约 JSON 10615 ＋ 分隔 200 ＝ **25979 > 20000** ⇒ 拼装 assignment 时抛错、work loop 以 INTERNAL 退出、崩溃在 `commitIntent` 之前），定性 L1，**不是角色缺陷、不是产品缺陷**；**run-34 无人工恢复路径** ⇒ **作废，由 run-35 接续**。同时暴露 **`R-FIX-85`**（读面漏了本轮自己的目录 ⇒ 角色读不到本轮工具与证据脚本）与 **`R-FIX-86`**（产品侧：assignment 拼装失败不落暂停 ⇒ run 停在 `active` 无恢复路径；只记账不代修）。**本轮正面结论**：`R-FIX-83` 的修正生效（越界 0、权限层放行正常）、F-10 的事实装配第二次被真实观察到（7 条 `project_rule_views`）、编排者产出质量正面。**仍未取证**：D3、`R-FIX-72`(b)、口径 C 的留痕事件、事实装配在 Builder 与 Guardian 两侧、`R-FIX-81`（套件仍 107 例红）。｜2026-11-20 补充（**run-35 / EB-X2 第三次尝试已跑并已复核**）：work loop **退出码 0**、run **`state = completed`**、暂停 0 / 意图 3 / 报告 2 / 派发 6 / 事件 1626 / 会话 3，预算用掉 **6 of 28**，墙钟约 20 分未耗尽 ⇒ **本卡（F-10）的三条业务判据首次在运行期成立**（事实装配在 **Builder 与 Guardian 两侧各一次**、**D3 的 11 项**、**`R-FIX-72`(b) 的空 `artifacts` 被逐字拒收并留痕**），**`R-FIX-81` 主体闭合**（套件 107 例红 → **325 例 323 过 / 1 红 / 1 跳过**，被审文件**无 `.skip`／`.todo`／`.only`**），**`R-FIX-84`／`R-FIX-85` 的缓解生效**（任务书 6381 字符、合成长度实算门禁、读面含本轮目录 ⇒ run-34 的两个失败根因都没有复发）。**本卡状态保持 `in_progress`、验证保持 `pending`**：不是业务判据未成立，而是**唯一剩下的红例在写面之外**（`packages/maef-orchestrator/tests/baseline-fix.test.ts` 的 CTB-03，该文件自带局部助手不写事实清单）⇒ 判为 **L3**、交负责人裁决（**新登记 `R-FIX-87`**），处置＝**下一轮写面加上该文件**。另三条新登记**只记账**：`R-FIX-88`（宿主操作事故：轮次材料脚本硬编码输出路径 ⇒ 误跑旧 `s9dist.mjs` 改写了 run-34 的 `dist-baseline.json` **头部时间戳**，311 条记录逐行未变、已实测比对）、`R-FIX-89`（`package_digest` 只绑 5 个材料 ⇒ 角色真正读的长清单 `core/run-35-core.md` 不在绑定范围内）、`R-FIX-90`（`decision` 类事实没有 `current`；`docs/facts.json` 本轮只读、未被改动）。**仍未取证**：口径 C 的派生轨留痕事件（账本里**没有** `run.derived_view_change`；本轮**无人被要求制造**派生轨变化 ⇒ **不出现不是缺陷**）、**方案 A 的真实 resume**（本轮暂停 0，**没有可续跑对象**）、真实 Desktop 目视／一致性（`R-FIX-80`）、`R-FIX-86`（产品侧恢复路径缺失，**只记账不代修**）。复核正本＝`docs/reviews/2026-11-20-run-35-result.md`；风险台账＝**第二十一次追加**。",
+      "status_note": "2026-11-20：按负责人本轮指示「1、2、3、6 作为一个批次」，F-10 作为需求组 RG-2026-11-20-DH 的第 3 顺位需求登记为独立卡（此前只在需求池里，无执行卡）。排序理由：F-10 产出的事实清单与任务契约是 F-01（任务粒度与汇报触发点）的输入，故 F-10 先于 F-01。**本卡尚未开轮次**：待 F-02 的实现轮（run-26）与验收轮（EB-V2）收口后由宿主备轮次包（新标识/新端口/新尝试账本/批准记录，引用 RG 批准记录）开工。｜2026-11-20 补充（**F-02 已结项，本卡进入可开工状态**）：F-02（`B1-S1-V`）的人工验收已于 2026-11-20 由负责人签署（`docs/approvals/2026-11-20-F-02-owner-acceptance.json`，`self_signed = false`），本卡的前置**已解除**。本轮同时把 **F-02 的两项「已决未实现」**并入本卡写面：①`R-FIX-72`(b)「0.2.0 的 `artifacts` 至少 1 项」——由宿主侧**按交付版本感知**的报告检查执行（`contracts.ts`），**不用** schema 的无条件 `minItems`（会让历史 0.1.0 报告失效）；②A3／D3「把 0.2.0 的必填集合注入 `output_contract.required_fields`」——落点 `packages/maef-orchestrator/src/protocol.ts`（该文件已据此加入本卡 `implementation`，属 RG 写面并集之内，不需新的范围变化批准）。本卡的业务目标仍是 F-10「决策、任务背景与开发指南的准确交付」（**每类事实一个权威来源**，宿主核验可读性/状态/版本并交付；**Guardian 拿原始要求与同版成果**）；这两项并入的理由：D3 的注入点正是「装配进角色视图」，与 F-10 的目标同面，且 F-10 产出的事实清单与任务契约本就是 F-01 的输入（顺序 EB-X → EB-Y → EB-Z）。另：角色显示名固定为 **Morgan / Leo / Claire**；**真实 Desktop 目视/一致性推迟**（负责人已观察到与 web 面板仍有差异），不阻塞本组后续三张卡；`R-FIX-77`／`R-FIX-78`／`R-FIX-76` 的材料侧缓解须在本卡材料里落实。｜2026-11-20（第十四次补充，**定案并开工**）：F-10 的「事实清单载体 ＋ 装配落点」已定案（见本卡 checklist 的定案条目）：载体＝项目内的 `docs/facts.json`；装配＝`role_profile.project_rule_views`（既有封闭通道，**不改 `schemas/**`、不改 `policies/**`**）；宿主核验可读性／状态／版本与唯一权威来源，核验结果落 `store.ts` 的新事实表，运行中变更由既有 `viewMismatch` 绑定机制显式发现；原始要求与同版成果沿用 F-02 的 A6 口径（`task_input` ＋ 任务卡视图 ＋ `artifacts[].version`/`digest`），**不**拒收 0.1.0 交付（F-02 合同 §1.1 第 64 行、验收 A2）。本卡 `tests` 增加 `packages/maef-orchestrator/tests/contract.test.ts`（D3 改变其第 491 行既定期望；属 RG 写面并集）。**轮次＝run-32（执行批次 EB-X）**：新标识／新端口（56300／56400，先查占用）／新尝试账本（`C:/Users/<user>/AppData/Local/Temp/opencode/maef-run-32/attempt-ledger/run-32-attempt.json`）／新批准记录（`docs/approvals/2026-11-20-run-32-owner-approval.json`，`self_signed = false`，只转录负责人书面答复）／新 `package_digest`。**角色显示名 Morgan／Leo／Claire**；**真实 Desktop 目视/一致性推迟**（`R-FIX-80`），不阻塞本卡。｜2026-11-20（run-32 收口回填）：**run-32（EB-X）已跑并已由宿主侧独立复核**（正本＝`docs/reviews/2026-11-20-run-32-result.md`）：work loop **退出码 1**、run `state = paused`、暂停 1、原因 `incomplete_stream` ⇒ **失败定性＝L3（额度耗尽），不是实现缺陷**；**派发 2 / 意图 1 / 报告 0 / 事件 1039**，预算用掉 2/28，墙钟未耗尽。**F-10 的实现面真实落盘**（事实清单 fail-closed 读取、装配进 `role_profile.project_rule_views`、新表 `work_loop_fact_views`、**D3 按版本注入 `required_fields`**、**`R-FIX-72`(b) 的 0.2.0 `artifacts` ≥ 1 项**），但**本轮不成立任何验收判据**（Guardian 从未出场、报告数 0、**D3 与 `R-FIX-72`(b) 的运行期效果因旧 `dist` 不可观察**）。**新登记两条风险**：`R-FIX-81`（事实清单前提未同步夹具 ⇒ **编排器测试 107 例红**，宿主**不代修**，交角色）、`R-FIX-82`（运行绑定的 view 摘要含**实现派生量** ⇒ **run-32 已不可 resume**，属**口径问题、须负责人决定**）。**写面**：11 个角色文件全在批准范围、越界 0、**冻结 12 文件零变更**、`AGENTS.md` 已复原、Git 写入 0。**本卡状态保持 `in_progress`、验证保持 `pending`**（实现已落盘但**未被任何自动断言证明**、验收判据一条未成立）。**宿主侧另完成方案 A（resume 接线）的实现与测试**（4+3 例通过），产品面归属 `B1-S1-U`（F-03）。｜2026-11-20（**第十八次补充，R-FIX-82 口径已定并落地**）：负责人对「运行绑定的 view 摘要口径」三选一的书面答复逐字为「C 双轨：派生量与规则变更分开处置」，同日书面答复逐字为「额度够了，你继续往下执行」；批准记录＝`docs/approvals/2026-11-20-R-FIX-82-view-binding-owner-decision.json`（转录负责人的书面答复，`self_signed = false`，绑定 5 个产物 sha256）。宿主侧已把双轨口径实现落盘（`view-tracks.ts` 新增；`service.ts` 双轨判定＋`run.derived_view_change` 事件；`store.ts` 账本四列＋旧文件迁移；`types.ts` 类型扩展；新测试 `tests/view-tracks.test.ts` 5/5 通过；编排器套件 107 失败/665 通过/1 跳过，与决定前相比无新增失败，那 107 例仍全是 `R-FIX-81`；CLI＋runner 173/173）。**run-32 至此作废、由 run-33 接续**（口径 C 的实测：run-32 仍不可续跑，理由＝「绑定时还没有把规则与派生量分开」；且其规则轨确实变了——任务卡 sha `d910c4cc…`→`f09c069f…`，是**宿主自己**轮后回填 `.sop/tasks.json` 造成的，不是角色的改动）。本卡（F-10）的实现面仍**未闭合**：`R-FIX-81`（编排器 107 例红）由角色在 run-33 修，宿主不代修；D3、`R-FIX-72`(b) 与事实装配三件事的**运行期效果尚未被观察**（run-33 才第一次在新代码下开跑）。｜2026-11-20 补充（**run-33 / EB-X2 验收观察轮已跑并已复核**）：work loop **退出码 1**，run **paused**、暂停 1、`reason = \"policy_violation\"`（派发 1／意图 0／报告 0／会话 1／预算用掉 1 of 28／墙钟未耗尽）；**根因＝宿主材料缺陷 `R-FIX-83`（目录型路径规则缺 `/**`）**，定性 L1，**不是角色缺陷、不是产品缺陷**；run-33 **不可原地修复**（策略随 run 持久化）⇒ **作废，由 run-34 接续**。**本轮唯一的正面结论**：F-10 的事实装配在真实派工信封里**被观察到**（7 条 `project_rule_views`，5 条事实带 `reference`／`note`（`class=`/`status=`/`version=`）／`source`／`sha256`／`scope`／`content`；draft 与 superseded 显式可见；账本 `work_loop_fact_views` 三角色同一 `view_sha256`）。**仍未取证**：D3 的运行期效果、`R-FIX-72`(b) 的运行期效果、口径 C 的留痕事件（不出现不是缺陷）、`R-FIX-81`（套件仍 107 例红）。｜2026-11-20 补充（**run-34 / EB-X2 第二次尝试已跑并已复核**）：work loop **退出码 1**，run **停在 `active`**、**暂停 0 / 意图 0 / 报告 0 / 派发 1 / 会话 3**（只有编排者有消息）；**根因＝宿主材料缺陷 `R-FIX-84`**（任务书 15164 ＋ 契约 JSON 10615 ＋ 分隔 200 ＝ **25979 > 20000** ⇒ 拼装 assignment 时抛错、work loop 以 INTERNAL 退出、崩溃在 `commitIntent` 之前），定性 L1，**不是角色缺陷、不是产品缺陷**；**run-34 无人工恢复路径** ⇒ **作废，由 run-35 接续**。同时暴露 **`R-FIX-85`**（读面漏了本轮自己的目录 ⇒ 角色读不到本轮工具与证据脚本）与 **`R-FIX-86`**（产品侧：assignment 拼装失败不落暂停 ⇒ run 停在 `active` 无恢复路径；只记账不代修）。**本轮正面结论**：`R-FIX-83` 的修正生效（越界 0、权限层放行正常）、F-10 的事实装配第二次被真实观察到（7 条 `project_rule_views`）、编排者产出质量正面。**仍未取证**：D3、`R-FIX-72`(b)、口径 C 的留痕事件、事实装配在 Builder 与 Guardian 两侧、`R-FIX-81`（套件仍 107 例红）。｜2026-11-20 补充（**run-35 / EB-X2 第三次尝试已跑并已复核**）：work loop **退出码 0**、run **`state = completed`**、暂停 0 / 意图 3 / 报告 2 / 派发 6 / 事件 1626 / 会话 3，预算用掉 **6 of 28**，墙钟约 20 分未耗尽 ⇒ **本卡（F-10）的三条业务判据首次在运行期成立**（事实装配在 **Builder 与 Guardian 两侧各一次**、**D3 的 11 项**、**`R-FIX-72`(b) 的空 `artifacts` 被逐字拒收并留痕**），**`R-FIX-81` 主体闭合**（套件 107 例红 → **325 例 323 过 / 1 红 / 1 跳过**，被审文件**无 `.skip`／`.todo`／`.only`**），**`R-FIX-84`／`R-FIX-85` 的缓解生效**（任务书 6381 字符、合成长度实算门禁、读面含本轮目录 ⇒ run-34 的两个失败根因都没有复发）。**本卡状态保持 `in_progress`、验证保持 `pending`**：不是业务判据未成立，而是**唯一剩下的红例在写面之外**（`packages/maef-orchestrator/tests/baseline-fix.test.ts` 的 CTB-03，该文件自带局部助手不写事实清单）⇒ 判为 **L3**、交负责人裁决（**新登记 `R-FIX-87`**），处置＝**下一轮写面加上该文件**。另三条新登记**只记账**：`R-FIX-88`（宿主操作事故：轮次材料脚本硬编码输出路径 ⇒ 误跑旧 `s9dist.mjs` 改写了 run-34 的 `dist-baseline.json` **头部时间戳**，311 条记录逐行未变、已实测比对）、`R-FIX-89`（`package_digest` 只绑 5 个材料 ⇒ 角色真正读的长清单 `core/run-35-core.md` 不在绑定范围内）、`R-FIX-90`（`decision` 类事实没有 `current`；`docs/facts.json` 本轮只读、未被改动）。**仍未取证**：口径 C 的派生轨留痕事件（账本里**没有** `run.derived_view_change`；本轮**无人被要求制造**派生轨变化 ⇒ **不出现不是缺陷**）、**方案 A 的真实 resume**（本轮暂停 0，**没有可续跑对象**）、真实 Desktop 目视／一致性（`R-FIX-80`）、`R-FIX-86`（产品侧恢复路径缺失，**只记账不代修**）。复核正本＝`docs/reviews/2026-11-20-run-35-result.md`；风险台账＝**第二十一次追加**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-161`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **开 run-36（EB-Y，F-01 / `B1-S1-Y`）**：新标识／新端口（先查占用）／新临时根 `maef-run-36`／新尝试账本 `run-36-attempt.json`／新 `package_digest`／新批准记录（`self_signed = false`，只转录负责人书面答复）。2) **写面必须加上 `packages/maef-orchestrator/tests/baseline-fix.test.ts`**（`R-FIX-87`）：让该文件自带的 `writeProjectWithTwoTasks` 也写一份最小事实清单（最小改法：先调 `writeFixtureProject(dir, { taskRef })`，再用两任务账本覆盖 `.sop/tasks.json`）⇒ 把套件从 323 过 / 1 红推到**全绿**；该文件的改动**仍由角色做，宿主不代修**。3) **沿用 run-35 的四道门禁**：目录通配符形态（`dir/**`）、路径覆盖（读面含本轮目录、任务书引用的每个路径都在读面内）、**合成长度实算**（用编排器 dist 复算合成消息长度并断言 ≤ 19000）、材料自检；并按 `R-FIX-88` 把**轮次材料脚本的输出路径改成必填参数**（不得硬编码某个轮次目录）。4) **F-01 的产物**（`B1-S1-Y`）：目标／范围／完成条件／证据／汇报触发点写进任务契约，三类消息分开——**写面与观测面分开**，`packages/maef-orchestrator/**` 的**实现文件与本轮产物仍全部只读**。5) **轮后复核**＝写面恰好落内、越界 0、禁区未动、`AGENTS.md` 逐字复原、端口释放、Git 写入 0；套件是否**全绿**（不许用 skip／注释换来的绿）；账本是否出现 `run.derived_view_change`（**不出现不是缺陷**）；落档 `docs/reviews/2026-11-20-run-36-result.md` ＋ 风险台账第二十二次追加 ＋ `.sop/tasks.json` 回填 ＋ `docs/PROJECT_STATUS.md` 顶部块。6) **顺序**＝run-36（F-01，`B1-S1-Y`，EB-Y）→ F-06（`B1-S1-Z`，轮次号顺延）→ 真实 Desktop 目视（`R-FIX-80`，按负责人答复推迟）；既有未闭合项（`R-FIX-29`／`30`／`31`／`33`／`34`–`40`／`41`／`55`／`56`／`59`／`76`／`77`／`78`／`79`／`80`／`82`／`83`／`84`／`85`／`86`／`87`／`88`／`89`／`90`）**均不因本轮而闭合**；`R-FIX-86`、`R-FIX-89`、`R-FIX-90` **只记账、不代修**。"
     },
     {
@@ -3992,7 +4083,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-162"
       ],
       "depends_on": [
         "B1-S1",
@@ -4044,7 +4136,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21（**run-45 轮后，本卡整卡收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5**（F-01 整卡收口）。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **R1′–R5′ 全部成立**（宿主轮末独立复算，见本卡 checklist 最后一条）⇒ F-01 的验收链闭合：**A1–A8 于 run-42 成立 → A2 的运行期效果于 run-44 成立（`progress.notified`＝1、预算不因通知而增）→ run-45 复现确认不回归**。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **本卡状态转为 `done`、验证转为 `passed`**。**未闭合且不归本卡**：`R-FIX-107`（额度面）；`R-FIX-109`（类型门禁不覆盖 `tests/`）⇒ `B1-S1-AE`。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-01 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-01-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-42（实现轮）＋ run-44（运行期观察 R1–R5）＋ run-45（回归与整卡收口 R1′–R5′）：A1／A3–A8 在实现轮成立（A2 运行期本轮不可验）→ run-44 的 R1–R5 全部成立 → run-45 的 R1′–R5′ 全部成立、D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。",
+      "status_note": "2026-11-21（**run-45 轮后，本卡整卡收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5**（F-01 整卡收口）。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **R1′–R5′ 全部成立**（宿主轮末独立复算，见本卡 checklist 最后一条）⇒ F-01 的验收链闭合：**A1–A8 于 run-42 成立 → A2 的运行期效果于 run-44 成立（`progress.notified`＝1、预算不因通知而增）→ run-45 复现确认不回归**。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **本卡状态转为 `done`、验证转为 `passed`**。**未闭合且不归本卡**：`R-FIX-107`（额度面）；`R-FIX-109`（类型门禁不覆盖 `tests/`）⇒ `B1-S1-AE`。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-01 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-01-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-42（实现轮）＋ run-44（运行期观察 R1–R5）＋ run-45（回归与整卡收口 R1′–R5′）：A1／A3–A8 在实现轮成立（A2 运行期本轮不可验）→ run-44 的 R1–R5 全部成立 → run-45 的 R1′–R5′ 全部成立、D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-162`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-01 **无后续实现动作**——已收口，且**负责人已签人工验收**（2026-11-22）；后续任何口径深化**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：`R-FIX-107`（额度，**每次开跑前仍须探额度**）／`R-FIX-109`（类型门禁不覆盖 `tests/`，归 `B1-S1-AE`）／`R-FIX-105`（`tests/integration/**` 的 18 条红灯，归 `B1-S1-AE`）／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-19 依赖项（L3 缺口，**不判为缺陷**）。3) **不得**把本次验收外推为「没有别的缺陷」，**不得**写成「A2 在实现轮当场验过」（实现轮验不了，是 run-44／run-45 补证）。"
     },
     {
@@ -4053,7 +4145,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-163"
       ],
       "depends_on": [
         "B1-S1",
@@ -4067,8 +4160,8 @@
         "packages/maef-adapter-opencode/src/index.ts"
       ],
       "tests": [
-        "packages/maef-runner/tests",
-        "packages/maef-adapter-opencode/tests"
+        "packages/maef-runner/tests/derived-output.test.ts",
+        "packages/maef-adapter-opencode/tests/identity.test.ts"
       ],
       "evidence": [
         "docs/requirements/MAEF-followup-backlog.md",
@@ -4103,7 +4196,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21（**run-45 轮后，本卡整卡收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5**（F-06 整卡收口）。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **K1′–K5′ 全部成立**（宿主轮末独立复算，见本卡 checklist 最后一条）⇒ F-06 的验收链闭合：**实现层 B1–B7 于 run-43 成立 → 运行期观察（K1–K5）于 run-44 成立 → 本轮回归复现不回归**。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **口径边界（如实）**：「新接手者核对后再继续」在本轮由同一轮内的交接链路体现，**不是**一次全新会话接手的完整观察；**「未核对完就不许收口」的框架硬闸门仍未实现** ⇒ 留待后续卡，**不硬做**。 **本轮限制（如实）**：`R-FIX-109`（编排器包类型门禁不覆盖 `tests/`）**仍未闭合** ⇒ `checkpoint.test.ts` 的类型正确性**未经类型门禁证明**（本轮 `TS2345` 的消失由**独立读码**判定，不是由 `--noEmit` 证伪），归 `B1-S1-AE`；CLI 套件存在**既有时间戳抖动**（首次复跑 1 失败／128 通过，复跑与宿主复跑均 129 全过；该文件 sha256 与轮前基线逐字相同 ⇒ **本轮未引入**，CLI 侧属禁区，本轮不修）⇒ 观察项；复核者读面不含 `.maef/**` ⇒ R5′ 快照侧与 K4′ 落账侧对 Claire 不可验（由宿主轮末复算成立）；两个角色的证据正本文件**不带 digest**（白名单无针对证据文件的哈希命令）⇒ 已在各自 `limitations` 中如实写明。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-06 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-06-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-43（实现轮）＋ run-44（运行期观察 K1–K5）＋ run-45（回归与整卡收口 K1′–K5′）：B1–B8 在源码与单测层面成立 → run-44 的 K1–K5 全部成立 → run-45 的 K1′–K5′ 全部成立；同轮 D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**注意**：run-43 那一轮**没有**任何报告、复核者从未出场（额度 2056，框架 fail-closed 行为正确）⇒ 该轮的交付**未经独立复核**，运行期证据全部来自 run-44／run-45",
+      "status_note": "2026-11-21（**run-45 轮后，本卡整卡收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5**（F-06 整卡收口）。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **K1′–K5′ 全部成立**（宿主轮末独立复算，见本卡 checklist 最后一条）⇒ F-06 的验收链闭合：**实现层 B1–B7 于 run-43 成立 → 运行期观察（K1–K5）于 run-44 成立 → 本轮回归复现不回归**。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **口径边界（如实）**：「新接手者核对后再继续」在本轮由同一轮内的交接链路体现，**不是**一次全新会话接手的完整观察；**「未核对完就不许收口」的框架硬闸门仍未实现** ⇒ 留待后续卡，**不硬做**。 **本轮限制（如实）**：`R-FIX-109`（编排器包类型门禁不覆盖 `tests/`）**仍未闭合** ⇒ `checkpoint.test.ts` 的类型正确性**未经类型门禁证明**（本轮 `TS2345` 的消失由**独立读码**判定，不是由 `--noEmit` 证伪），归 `B1-S1-AE`；CLI 套件存在**既有时间戳抖动**（首次复跑 1 失败／128 通过，复跑与宿主复跑均 129 全过；该文件 sha256 与轮前基线逐字相同 ⇒ **本轮未引入**，CLI 侧属禁区，本轮不修）⇒ 观察项；复核者读面不含 `.maef/**` ⇒ R5′ 快照侧与 K4′ 落账侧对 Claire 不可验（由宿主轮末复算成立）；两个角色的证据正本文件**不带 digest**（白名单无针对证据文件的哈希命令）⇒ 已在各自 `limitations` 中如实写明。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-06 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-06-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-43（实现轮）＋ run-44（运行期观察 K1–K5）＋ run-45（回归与整卡收口 K1′–K5′）：B1–B8 在源码与单测层面成立 → run-44 的 K1–K5 全部成立 → run-45 的 K1′–K5′ 全部成立；同轮 D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**注意**：run-43 那一轮**没有**任何报告、复核者从未出场（额度 2056，框架 fail-closed 行为正确）⇒ 该轮的交付**未经独立复核**，运行期证据全部来自 run-44／run-45 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-163`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-06 **无后续实现动作**——已收口，且**负责人已签人工验收**（2026-11-22）；后续任何口径深化**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：`R-FIX-107`／`R-FIX-109`（归 `B1-S1-AE`）／`R-FIX-105`（归 `B1-S1-AE`）／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-19 依赖项（L3 缺口）／**检查点的另外三个触发点（`model_switch`／`session_end`／`fault`）本组未实测**。3) **不得**写成「检查点机制在所有触发点上成立」，**不得**外推为「没有别的缺陷」。"
     },
     {
@@ -4112,7 +4205,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-164"
       ],
       "depends_on": [
         "B1-S1",
@@ -4180,7 +4274,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "undefined｜2026-11-20 补充（**run-36 / EB-W1 第一轮＝实现轮已跑并已由宿主侧独立复核**）：work loop **退出码 1**、run `state = paused`、暂停 1、原因 `incomplete_stream`＝**provider 侧流中断**（Claire 的输出消息以 error 结束、角色不再工作 ⇒ 框架 fail-closed 暂停**行为正确**，**不是 MAEF 的逻辑缺陷**）；**派发 9 / 报告 3 / 事件 3968 / 会话 3**，预算用掉 **8 of 28**，墙钟约 1 小时 22 分**未耗尽**；运行器 **17 步门禁全过**；**越界 0**、**写面 15 个文件**（6 个产品/测试 ＋ 9 个证据；`src/types.ts`／`src/store.ts` 与轮前 sha256 逐字相同）、**Git 写入 0**、端口 **57100/57200 已释放**、`AGENTS.md` **逐字复原**。**正面结论（宿主侧逐文件核对，不采信角色自述）**：①F-21 三条交付真实落地（`renderTaskInput`＝一句话＋五要素索引表＋本轮增量；`deliveredRuleViews` 推导去重状态；`MAX_ENVELOPE_LENGTH`／`MAX_RUN_ENVELOPE_LENGTH` ＋ `checkEnvelopeLength` 超限抛错）；②**边界 N1–N6 全守住**；③**F-10／F-02 语义未退化**（`project_rule_views[].content` 原样透传、`reports[i]` 仍是报告本身、0.2.0 空 `artifacts` 仍被逐字拒收）；④**`R-FIX-87`（CTB-03）是真修**（补夹具 `writeFactsOfFixtureProject`，**不是** skip／注释换绿）；编排器套件宿主侧独立复跑 **338 过 / 1 跳过 / 18 文件**（run-35 基线 323 过 / 1 红 / 1 跳过 ⇒ CTB-03 收口），`packages/maef-orchestrator/**` 内 `.skip`／`.todo`／`.only` **0 命中**，`python scripts/validate-kit.py` 退出码 **0**（任务卡 33）。**宿主侧独立复算的改造前信封基线**：9 封合计 **390776** 字符、单封最大 **62029**、`task_input` 两档（5633／15674）、规则视图 **7 条 × 7 封 ＋ 2 条 × 2 封**、报告最多 **3 份**整份重发。**未收口**：Claire 的增量复核报告未交（正本停在第十节 `- MARK-10`）、Morgan 的 `summarize` 未发生；**runner 级 `resume` 在生产中必然被拒**（`R-FIX-92`：`packages/maef-runner/src/run.ts:221` 的 `readRunOf` 默认 `async () => null`，生产路径从未注入真实实现）⇒ **run-36 不可续跑**，已如实归档为 paused 证据，**宿主没有**改数据库、**没有**换 run 编号假装续跑、**没有**手工起实例走 CLI 级 `resume-run`。**新登记 `R-FIX-92`–`R-FIX-96`**（`R-FIX-93`＝run 级上限低于实测投影＝最高优先级；`R-FIX-94`＝去重把 `prepared` 当已投递；`R-FIX-95`＝索引缺长清单且无读面守卫；`R-FIX-96`＝F-21 口径过窄、**须负责人裁决**），**均未获任何例外绑定**。**本卡状态保持 `in_progress`、验证保持 `pending`**（运行期效果未观察且有必须修的实现缺陷）。复核正本＝`docs/reviews/2026-11-20-run-36-result.md`；风险台账＝**第二十二次追加**。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-36（实现轮）→ run-39（修复轮的重开轮）→ run-40（验收观察轮 O1–O8）→ run-44（收口轮之一）→ run-45（收口轮之二，整卡收口）：三条交付逐文件核对成立 → D1／D2／D3／D5／D6 五项修复成立 → run-40 的 O1–O8 全部成立 → run-45 的 D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**本次一并把本卡的台账状态同步**：`in_progress`／`pending` → **`done`／`passed`**。理由（三条，均可核对）：①本卡原 checklist 第 8 条写明「运行期效果未被观察 ＋ 存在必须修的实现缺陷 ⇒ 不得签为 done」，而**修复轮（B1-S1-AC）已修、验收观察轮（B1-S1-AD，run-40）已观察成立**；②**整卡收口**已在 run-45 完成（`state = completed`）；③**负责人人工验收已于 2026-11-22 签署**（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。三条**都不因本次补签而放宽判据**",
+      "status_note": "undefined｜2026-11-20 补充（**run-36 / EB-W1 第一轮＝实现轮已跑并已由宿主侧独立复核**）：work loop **退出码 1**、run `state = paused`、暂停 1、原因 `incomplete_stream`＝**provider 侧流中断**（Claire 的输出消息以 error 结束、角色不再工作 ⇒ 框架 fail-closed 暂停**行为正确**，**不是 MAEF 的逻辑缺陷**）；**派发 9 / 报告 3 / 事件 3968 / 会话 3**，预算用掉 **8 of 28**，墙钟约 1 小时 22 分**未耗尽**；运行器 **17 步门禁全过**；**越界 0**、**写面 15 个文件**（6 个产品/测试 ＋ 9 个证据；`src/types.ts`／`src/store.ts` 与轮前 sha256 逐字相同）、**Git 写入 0**、端口 **57100/57200 已释放**、`AGENTS.md` **逐字复原**。**正面结论（宿主侧逐文件核对，不采信角色自述）**：①F-21 三条交付真实落地（`renderTaskInput`＝一句话＋五要素索引表＋本轮增量；`deliveredRuleViews` 推导去重状态；`MAX_ENVELOPE_LENGTH`／`MAX_RUN_ENVELOPE_LENGTH` ＋ `checkEnvelopeLength` 超限抛错）；②**边界 N1–N6 全守住**；③**F-10／F-02 语义未退化**（`project_rule_views[].content` 原样透传、`reports[i]` 仍是报告本身、0.2.0 空 `artifacts` 仍被逐字拒收）；④**`R-FIX-87`（CTB-03）是真修**（补夹具 `writeFactsOfFixtureProject`，**不是** skip／注释换绿）；编排器套件宿主侧独立复跑 **338 过 / 1 跳过 / 18 文件**（run-35 基线 323 过 / 1 红 / 1 跳过 ⇒ CTB-03 收口），`packages/maef-orchestrator/**` 内 `.skip`／`.todo`／`.only` **0 命中**，`python scripts/validate-kit.py` 退出码 **0**（任务卡 33）。**宿主侧独立复算的改造前信封基线**：9 封合计 **390776** 字符、单封最大 **62029**、`task_input` 两档（5633／15674）、规则视图 **7 条 × 7 封 ＋ 2 条 × 2 封**、报告最多 **3 份**整份重发。**未收口**：Claire 的增量复核报告未交（正本停在第十节 `- MARK-10`）、Morgan 的 `summarize` 未发生；**runner 级 `resume` 在生产中必然被拒**（`R-FIX-92`：`packages/maef-runner/src/run.ts:221` 的 `readRunOf` 默认 `async () => null`，生产路径从未注入真实实现）⇒ **run-36 不可续跑**，已如实归档为 paused 证据，**宿主没有**改数据库、**没有**换 run 编号假装续跑、**没有**手工起实例走 CLI 级 `resume-run`。**新登记 `R-FIX-92`–`R-FIX-96`**（`R-FIX-93`＝run 级上限低于实测投影＝最高优先级；`R-FIX-94`＝去重把 `prepared` 当已投递；`R-FIX-95`＝索引缺长清单且无读面守卫；`R-FIX-96`＝F-21 口径过窄、**须负责人裁决**），**均未获任何例外绑定**。**本卡状态保持 `in_progress`、验证保持 `pending`**（运行期效果未观察且有必须修的实现缺陷）。复核正本＝`docs/reviews/2026-11-20-run-36-result.md`；风险台账＝**第二十二次追加**。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-36（实现轮）→ run-39（修复轮的重开轮）→ run-40（验收观察轮 O1–O8）→ run-44（收口轮之一）→ run-45（收口轮之二，整卡收口）：三条交付逐文件核对成立 → D1／D2／D3／D5／D6 五项修复成立 → run-40 的 O1–O8 全部成立 → run-45 的 D1–D6 全部成立，退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**本次一并把本卡的台账状态同步**：`in_progress`／`pending` → **`done`／`passed`**。理由（三条，均可核对）：①本卡原 checklist 第 8 条写明「运行期效果未被观察 ＋ 存在必须修的实现缺陷 ⇒ 不得签为 done」，而**修复轮（B1-S1-AC）已修、验收观察轮（B1-S1-AD，run-40）已观察成立**；②**整卡收口**已在 run-45 完成（`state = completed`）；③**负责人人工验收已于 2026-11-22 签署**（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。三条**都不因本次补签而放宽判据** 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-164`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-21（实现面）**无后续实现动作**——三条交付已落地并经运行期观察成立、整卡收口在 run-45，且**负责人已签人工验收**（2026-11-22）；后续任何口径深化（例如「报告正文按需取回」）**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：`R-FIX-92`（runner 级 `resume` 生产必拒）／`R-FIX-96`（F-21 口径是否扩展——负责人 2026-11-21 裁决「本轮不扩」）／`R-FIX-105`／`R-FIX-107`／`R-FIX-109`／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-19 依赖项（L3 缺口）。3) **不得**把 run-36／run-39／run-40／run-44 说成「收口成功」——这四轮都没有以 `completed` 收尾，**只有 run-45 收口**；**不得**外推为「没有别的缺陷」。"
     },
     {
@@ -4189,7 +4283,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-165"
       ],
       "depends_on": [
         "B1-S1",
@@ -4278,7 +4373,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21：run-48 轮后。需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W8（F-18／F-20 口径层收口轮之三）**。判据 **K1′–K6′ 全部成立**（宿主侧独立复算）：**K1′** 两条派工指令的覆盖度段**逐字相同（516 字符、字节相同、公共前缀恰终止于段末）**、**K2′** 复核者手段差集 **9 条**、**K3′** 四项声明齐全、**K4′** 前半（编排者无技术结论）＋后半（收口封逐句指到复核结论）**均成立**、**K5′** 写面外落盘 **0**、**K6′** 卫生全项成立。**run-48 退出码 0、`state = completed`、暂停 0**；派发 5 封（整轮 106929、单封最大 35556、派发 5 ≤7）、**意图 3**（含 1 次 `summarize`）、**报告 2**（构建者 `delivered` **2627**、复核者 **`approved`** **3884**，均 ≤4000）；三个角色都上场（会话消息 17／31／31）；实现面**零改动**（11 个基准摘要 11/11 逐字未变、`packages/**` 152 文件 changed 0）、删除 0、禁区 0、`AGENTS.md` 逐字复原、两端口释放、**Git 写入 0**（HEAD 仍 `6358b93`）。**run-47 的 D-1（intent 形态）本轮未重演**：两份 `dispatch` intent 只带契约允许的 10 个字段、四个 pause 专用字段全部省略、**`intent.accepted = 3`**、**补正通道 0 次**。**结论：F-18／F-20 的口径层收口成立**（三条 F-18 条款与三条 F-20 条款逐条有载体）。**仍未闭合**：人工验收未签（负责人签）、F-19 依赖项＝L3 缺口（不在本组）、F-27 与 `R-FIX-113`＝产品侧缺口（本轮未改框架）、**新登记 `R-FIX-114`**（宿主预置脚本 `index-bodies-stat.mjs` 与本轮索引体结构不匹配 ⇒ EISDIR；归宿主备料，不归因角色）、`R-FIX-109`（归 `B1-S1-AE`）、`R-FIX-96`（本轮不扩）。宿主另独立复跑两处 `tsc --noEmit`＝0、两套 vitest＝全绿、`validate-kit.py`＝0。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-18 与 F-20 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-18-owner-acceptance.json`（`self_signed = false`） 与 `docs/approvals/2026-11-22-F-20-owner-acceptance.json`。落签范围＝run-48（EB-W8 · 口径层收口轮之三）：K1′–K6′ 全部成立（覆盖度段字节相同、复核者手段差集 9 条、四项声明齐全、编排者无技术结论且收口封逐句指到复核结论、写面外落盘 0、卫生全项成立）；退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。",
+      "status_note": "2026-11-21：run-48 轮后。需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W8（F-18／F-20 口径层收口轮之三）**。判据 **K1′–K6′ 全部成立**（宿主侧独立复算）：**K1′** 两条派工指令的覆盖度段**逐字相同（516 字符、字节相同、公共前缀恰终止于段末）**、**K2′** 复核者手段差集 **9 条**、**K3′** 四项声明齐全、**K4′** 前半（编排者无技术结论）＋后半（收口封逐句指到复核结论）**均成立**、**K5′** 写面外落盘 **0**、**K6′** 卫生全项成立。**run-48 退出码 0、`state = completed`、暂停 0**；派发 5 封（整轮 106929、单封最大 35556、派发 5 ≤7）、**意图 3**（含 1 次 `summarize`）、**报告 2**（构建者 `delivered` **2627**、复核者 **`approved`** **3884**，均 ≤4000）；三个角色都上场（会话消息 17／31／31）；实现面**零改动**（11 个基准摘要 11/11 逐字未变、`packages/**` 152 文件 changed 0）、删除 0、禁区 0、`AGENTS.md` 逐字复原、两端口释放、**Git 写入 0**（HEAD 仍 `6358b93`）。**run-47 的 D-1（intent 形态）本轮未重演**：两份 `dispatch` intent 只带契约允许的 10 个字段、四个 pause 专用字段全部省略、**`intent.accepted = 3`**、**补正通道 0 次**。**结论：F-18／F-20 的口径层收口成立**（三条 F-18 条款与三条 F-20 条款逐条有载体）。**仍未闭合**：人工验收未签（负责人签）、F-19 依赖项＝L3 缺口（不在本组）、F-27 与 `R-FIX-113`＝产品侧缺口（本轮未改框架）、**新登记 `R-FIX-114`**（宿主预置脚本 `index-bodies-stat.mjs` 与本轮索引体结构不匹配 ⇒ EISDIR；归宿主备料，不归因角色）、`R-FIX-109`（归 `B1-S1-AE`）、`R-FIX-96`（本轮不扩）。宿主另独立复跑两处 `tsc --noEmit`＝0、两套 vitest＝全绿、`validate-kit.py`＝0。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-18 与 F-20 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-18-owner-acceptance.json`（`self_signed = false`） 与 `docs/approvals/2026-11-22-F-20-owner-acceptance.json`。落签范围＝run-48（EB-W8 · 口径层收口轮之三）：K1′–K6′ 全部成立（覆盖度段字节相同、复核者手段差集 9 条、四项声明齐全、编排者无技术结论且收口封逐句指到复核结论、写面外落盘 0、卫生全项成立）；退出码 0、run `state = completed`、暂停 0。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-165`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-18／F-20 **无后续实现动作**——口径层已收口，且**负责人已签人工验收**（2026-11-22）；后续任何口径深化**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：F-19 依赖项（L3 缺口，**不判为缺陷**）／`R-FIX-114`（宿主预置脚本与本轮索引体结构不兼容，归宿主备料）／`R-FIX-107`／`R-FIX-109`／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-27 与 `R-FIX-113`（产品侧缺口，本轮未改框架）／**`R-F30-16`（F-20 优先级两处写法不一致）仍待负责人一句话**。3) **不得**把「口径层收口」说成「框架层强制已具备」，**不得**外推为「没有别的缺陷」。"
     },
     {
@@ -4287,7 +4382,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-166"
       ],
       "depends_on": [
         "B1-S1",
@@ -4397,7 +4493,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21（**run-45 收口轮已成功收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5（F-21 收口轮 ＋ F-01／F-06 整卡收口）**。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **本轮成立的判据**：**D1–D6 全部成立**（均经宿主轮末独立复算，见本卡 checklist 最后一条）。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **本轮限制（如实）**：`R-FIX-109`（编排器包类型门禁不覆盖 `tests/`）**仍未闭合** ⇒ `checkpoint.test.ts` 的类型正确性**未经类型门禁证明**（本轮 `TS2345` 的消失由**独立读码**判定，不是由 `--noEmit` 证伪），归 `B1-S1-AE`；CLI 套件存在**既有时间戳抖动**（首次复跑 1 失败／128 通过，复跑与宿主复跑均 129 全过；该文件 sha256 与轮前基线逐字相同 ⇒ **本轮未引入**，CLI 侧属禁区，本轮不修）⇒ 观察项；复核者读面不含 `.maef/**` ⇒ R5′ 快照侧与 K4′ 落账侧对 Claire 不可验（由宿主轮末复算成立）；两个角色的证据正本文件**不带 digest**（白名单无针对证据文件的哈希命令）⇒ 已在各自 `limitations` 中如实写明。 **宿主材料笔误（如实披露）**：run-45 的合同与任务书把负责人新提的「复核发现缺陷时本轮内返工」写成「F-22」，实际编号应为 **F-27**（F-22 已被「复核结论可分类」占用）⇒ 该笔误已随材料进账本，**本轮不改已冻结材料**，在复核正本中如实记为宿主材料笔误，**落档用 F-27**；不影响本轮任何判据。 **本卡状态转为 `done`、验证转为 `passed`**：F-21 的缺陷修复层（run-39）、验收观察层（run-40）与收口层（run-44 报缺陷 → run-45 三行返工 → `approved` ＋ `summarize`）**已全部闭合**。**仍未闭合且不归本卡**：`R-FIX-109`（类型门禁不覆盖 `tests/`）⇒ `B1-S1-AE`；`R-FIX-107`（额度面）⇒ 每次开跑前查额度；`R-FIX-96`（口径扩展）⇒ 负责人已裁决「本轮不扩」，深化留待 F-21 正式收口后独立一轮。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-36（实现轮）→ run-39（修复轮的重开轮）→ run-40（验收观察轮 O1–O8）→ run-44（收口轮之一）→ run-45（收口轮之二，整卡收口）：本卡的缺陷修复轮与 F-21 整卡收口均已成立（run-39 五项修复成立、run-40 的 O1–O8 全部成立、run-45 的 D1–D6 全部成立，退出码 0、`state = completed`、暂停 0）。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。",
+      "status_note": "2026-11-21（**run-45 收口轮已成功收口**）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W5（F-21 收口轮 ＋ F-01／F-06 整卡收口）**。**run-45（EB-W5 · F-21 收口轮 ＋ F-01／F-06 整卡收口）已跑完并经宿主侧独立复核**（2026-11-21，正本 `docs/reviews/2026-11-21-run-45-result.md`）：`run_id = run_a08401fe840e4e37a4441ea6ee520773`、`package_digest = c7e350a6…39500b2`、端口 **57190/57290**（轮后已释放）、临时根 `maef-run-45`、尝试账本 `run-45-attempt.json`、批准记录 `docs/approvals/2026-11-21-run-45-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 **23 条**逐字同序同数、写面 **2 项**、任务书 **4763 字符** ≤6000、任务书 16 个路径全在只读面且在磁盘、两端口空闲）／**GATE4 PASS**（合成 builder 13703／guardian 13586；信封投影 8 封＝**138213** ≤140000、单封最大 **33369** ≤40000）；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；provider 走 **START 通路**（`minimax-cn-coding-plan` / `MINIMAX_API_KEY_STARTER` / `MiniMax-M2.7-highspeed`）。账本：**派发 5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、预算 12／0／5；事件：`dispatch.waiting` 622／**`handoff.acknowledged` 8**／**`progress.notified` 1**／**`checkpoint.written` 1**／`report.accepted` 2／`intent.accepted` 3／**`run.completed` 1**；**报告 2**（Leo `delivered` 报告体整串 **2648**／Claire **`approved`** 报告体整串 **3284**，均 ≤4000）；**意图 3**，第三条为 **`decision = \"summarize\"`**；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）。 **本轮成立的判据**：**D1–D6 全部成立**（均经宿主轮末独立复算，见本卡 checklist 最后一条）。 **卫生**：写面变更 **10 个文件全在写面内、越界 0、删除 0**、**Git 写入 0**（`git status --short` 轮前 290 行 → 轮后 292 行，差额 +2 ＝宿主自己的两份准备文档；无 staged／无 commit；HEAD 仍 `6358b93`）、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9198b12b9729ec0260933b575d836220ddeebd7bfa382c91e6a2d98e9`）、**两端口已释放**、未写 `dist`、未联网、未改 `schemas/**` 与 `policies/**`、未注册桌面插件、未改 `~/.maef/panel-scope.json`、**未代签人工验收**。 **本轮限制（如实）**：`R-FIX-109`（编排器包类型门禁不覆盖 `tests/`）**仍未闭合** ⇒ `checkpoint.test.ts` 的类型正确性**未经类型门禁证明**（本轮 `TS2345` 的消失由**独立读码**判定，不是由 `--noEmit` 证伪），归 `B1-S1-AE`；CLI 套件存在**既有时间戳抖动**（首次复跑 1 失败／128 通过，复跑与宿主复跑均 129 全过；该文件 sha256 与轮前基线逐字相同 ⇒ **本轮未引入**，CLI 侧属禁区，本轮不修）⇒ 观察项；复核者读面不含 `.maef/**` ⇒ R5′ 快照侧与 K4′ 落账侧对 Claire 不可验（由宿主轮末复算成立）；两个角色的证据正本文件**不带 digest**（白名单无针对证据文件的哈希命令）⇒ 已在各自 `limitations` 中如实写明。 **宿主材料笔误（如实披露）**：run-45 的合同与任务书把负责人新提的「复核发现缺陷时本轮内返工」写成「F-22」，实际编号应为 **F-27**（F-22 已被「复核结论可分类」占用）⇒ 该笔误已随材料进账本，**本轮不改已冻结材料**，在复核正本中如实记为宿主材料笔误，**落档用 F-27**；不影响本轮任何判据。 **本卡状态转为 `done`、验证转为 `passed`**：F-21 的缺陷修复层（run-39）、验收观察层（run-40）与收口层（run-44 报缺陷 → run-45 三行返工 → `approved` ＋ `summarize`）**已全部闭合**。**仍未闭合且不归本卡**：`R-FIX-109`（类型门禁不覆盖 `tests/`）⇒ `B1-S1-AE`；`R-FIX-107`（额度面）⇒ 每次开跑前查额度；`R-FIX-96`（口径扩展）⇒ 负责人已裁决「本轮不扩」，深化留待 F-21 正式收口后独立一轮。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-36（实现轮）→ run-39（修复轮的重开轮）→ run-40（验收观察轮 O1–O8）→ run-44（收口轮之一）→ run-45（收口轮之二，整卡收口）：本卡的缺陷修复轮与 F-21 整卡收口均已成立（run-39 五项修复成立、run-40 的 O1–O8 全部成立、run-45 的 D1–D6 全部成立，退出码 0、`state = completed`、暂停 0）。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-166`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-21（修复轮）**无后续实现动作**——本卡已收口（`done`／`passed`），且**负责人已签人工验收**（2026-11-22）；后续任何口径深化**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：`R-FIX-92`／`R-FIX-96`／`R-FIX-105`／`R-FIX-107`／`R-FIX-109`／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-19 依赖项（L3 缺口）。3) **不得**代签、不得外推为「没有别的缺陷」、不得把 run-39 的复核结论说成完整（她的会话被截断、无落盘证据）。"
     },
     {
@@ -4406,7 +4502,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-167"
       ],
       "depends_on": [
         "B1-S1",
@@ -4456,7 +4553,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21（run-40 轮后）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W1 第三轮（F-21 验收观察轮）**，观察内容与判据不变。**run-40 已跑完**：四道门禁全过，O1–O8 全部成立（宿主侧独立复核，正本 `docs/reviews/2026-11-21-run-40-result.md`）：实测 **5 封合计 100972**、**单封最大 31528**（≤140000／≤40000，run-39 的 40143 超限**未复现**），产品闸 80638／508009 与宿主闸 48000／160000 **都未误伤合法信封**；**D5 运行期生效**（`body-1.md` 6994 字／`body-2.md` 8457 字，落盘副本与源文件**逐字一致**）；**D6 运行期生效**（索引 5 条路径逐条可达，**零** `permission.rejected: read`）；F-10／F-02 未退化（视图 7 条字段齐全、`draft`／`superseded` 显式可见；seq4 的 `reports[0]` 就是 Leo 报告本体＝**F-02 运行期证到**）；写面越界 0、Git 写入 0、`AGENTS.md` 逐字复原、端口释放、changed 0／removed 0；编排器 353 过 / 1 跳过、CLI 119 过；报告正文 Leo 1360／Claire 2543 字符（≤3000 ⇒ **`R-FIX-100` 未重犯**）。**轮以编排者主动 `pause` 收尾**（退出码 1、`state = paused`、暂停 1、`orchestrator_pause`）——**不是超时、不是框架失败**；**Morgan 的 `summarize` 未发生** ⇒ **F-21 收口轮待排**（run-44 候选）。**唯一缺陷＝宿主预置证据脚本**（`evidence/envelope-stats.mjs` 每次运行重写 `envelope-stats.txt` ⇒ 交付快照事后不可复验）⇒ 新登记 **`R-FIX-102`**（宿主侧，下一轮即修：改为不覆盖既有快照），**不是** MAEF 实现缺陷。**风险口径**：`R-FIX-92`／`R-FIX-96`（**须负责人裁决**，未裁决前取保守上限）／`R-FIX-97`／`R-FIX-98`／`R-FIX-99` **均不在本卡处置范围**；本卡**只观察、不改实现**。**返工口径**：L1／L2 本轮内解决（返工上限 3 次），L3 才 pause 并交负责人。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-40（验收观察轮 O1–O8）＋ run-44／run-45（运行期与回归复现）：观察内容全部取证并成立：run-40 的 O1–O8 全部成立（新上限实测未误伤合法信封、D5 运行期生效、D6 运行期生效、F-10／F-02 未退化）、run-45 复现确认不回归。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**本次一并把本卡的台账状态同步**：`in_progress`／`pending` → **`done`／`passed`**。理由：①本卡是**只观察、不改实现**的观察轮，其观察内容**已全部取证**（run-40 O1–O8 成立，run-45 复现确认）；②**负责人人工验收已于 2026-11-22 签署**（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。两条**都不因本次补签而放宽判据**",
+      "status_note": "2026-11-21（run-40 轮后）：本卡＝需求组 `RG-2026-11-20-DW` / 执行批次 **EB-W1 第三轮（F-21 验收观察轮）**，观察内容与判据不变。**run-40 已跑完**：四道门禁全过，O1–O8 全部成立（宿主侧独立复核，正本 `docs/reviews/2026-11-21-run-40-result.md`）：实测 **5 封合计 100972**、**单封最大 31528**（≤140000／≤40000，run-39 的 40143 超限**未复现**），产品闸 80638／508009 与宿主闸 48000／160000 **都未误伤合法信封**；**D5 运行期生效**（`body-1.md` 6994 字／`body-2.md` 8457 字，落盘副本与源文件**逐字一致**）；**D6 运行期生效**（索引 5 条路径逐条可达，**零** `permission.rejected: read`）；F-10／F-02 未退化（视图 7 条字段齐全、`draft`／`superseded` 显式可见；seq4 的 `reports[0]` 就是 Leo 报告本体＝**F-02 运行期证到**）；写面越界 0、Git 写入 0、`AGENTS.md` 逐字复原、端口释放、changed 0／removed 0；编排器 353 过 / 1 跳过、CLI 119 过；报告正文 Leo 1360／Claire 2543 字符（≤3000 ⇒ **`R-FIX-100` 未重犯**）。**轮以编排者主动 `pause` 收尾**（退出码 1、`state = paused`、暂停 1、`orchestrator_pause`）——**不是超时、不是框架失败**；**Morgan 的 `summarize` 未发生** ⇒ **F-21 收口轮待排**（run-44 候选）。**唯一缺陷＝宿主预置证据脚本**（`evidence/envelope-stats.mjs` 每次运行重写 `envelope-stats.txt` ⇒ 交付快照事后不可复验）⇒ 新登记 **`R-FIX-102`**（宿主侧，下一轮即修：改为不覆盖既有快照），**不是** MAEF 实现缺陷。**风险口径**：`R-FIX-92`／`R-FIX-96`（**须负责人裁决**，未裁决前取保守上限）／`R-FIX-97`／`R-FIX-98`／`R-FIX-99` **均不在本卡处置范围**；本卡**只观察、不改实现**。**返工口径**：L1／L2 本轮内解决（返工上限 3 次），L3 才 pause 并交负责人。｜2026-11-22（**负责人人工验收补签**）：负责人在答复「F-01／F-06／F-18／F-20／F-21，补签吧」中**本人签署** F-21 的人工验收；宿主**逐字转录**成 `docs/approvals/2026-11-22-F-21-owner-acceptance.json`（`self_signed = false`）。落签范围＝run-40（验收观察轮 O1–O8）＋ run-44／run-45（运行期与回归复现）：观察内容全部取证并成立：run-40 的 O1–O8 全部成立（新上限实测未误伤合法信封、D5 运行期生效、D6 运行期生效、F-10／F-02 未退化）、run-45 复现确认不回归。**这次没有证明什么**：**不证明「没有别的缺陷」**、**不覆盖** F-19 依赖项（L3 缺口，**不判为缺陷**）、**不构成**对 `R-FIX-107`／`R-FIX-109`／`R-FIX-105`／`R-FIX-116` 的闭合或例外签发、**不构成**发布／部署／生产访问授权。｜**本次一并把本卡的台账状态同步**：`in_progress`／`pending` → **`done`／`passed`**。理由：①本卡是**只观察、不改实现**的观察轮，其观察内容**已全部取证**（run-40 O1–O8 成立，run-45 复现确认）；②**负责人人工验收已于 2026-11-22 签署**（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。两条**都不因本次补签而放宽判据** 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-167`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) F-21（验收观察轮）**无后续实现动作**——观察内容已全部取证（run-40 的 O1–O8 成立、run-45 复现确认），且**负责人已签人工验收**（2026-11-22）；后续任何口径深化**另立轮次**，不改本卡判据。2) **仍开放、不因本次验收而闭合**：`R-FIX-92`／`R-FIX-105`／`R-FIX-107`／`R-FIX-109`／`R-FIX-116`／白名单 glob 通配位（归 `B1-S1-AH`）／F-19 依赖项（L3 缺口）。3) 本卡**只观察、不改实现**的边界不变：若后续发现缺陷，**另立修复卡**，不得在本卡内顺手改。"
     },
     {
@@ -4465,7 +4562,8 @@
       "phase": 1,
       "status": "planned",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-168"
       ],
       "depends_on": [
         "B1-S1",
@@ -4507,7 +4605,7 @@
           "status": "pending"
         }
       ],
-      "status_note": "2026-11-21 建立：本卡＝需求组 `RG-2026-11-20-DW` 的**配套健壮性一轮**（与 F-21 的功能修复轮并行排期，不在同一批次内混做）。四项来源＝**run-37 的中断**（`R-FIX-97`：runner 无信号处理 ⇒ `AGENTS.md` 留在 held 处）与 **run-38 的失败**（`R-FIX-98`：适配器丢弃底层 `cause` ⇒ 直接成因无法定性；`R-FIX-99`：传输层瞬时失败无可重试口径；并承接既有 `R-FIX-92`：runner 级 `resume` 在生产中必拒）。**归属**＝**产品侧缺陷**，不是材料问题、不是权限问题、不是角色失败。**与 `B1-S1-AC` 的边界**：`AC` 改的是编排器与 CLI 的信封与索引语义；本卡改的是 **runner 的生命周期与恢复** ＋ **适配器的错误保真**，**两卡不共用写面**（除 `packages/maef-cli/src/work-loop-commands.ts` 外的 CLI 侧不做改动）。**风险口径**：四项**均未获任何例外绑定**；`R-FIX-99` 的重试窗口若负责人未裁决，**取默认 fail-closed 的窄实现**。",
+      "status_note": "2026-11-21 建立：本卡＝需求组 `RG-2026-11-20-DW` 的**配套健壮性一轮**（与 F-21 的功能修复轮并行排期，不在同一批次内混做）。四项来源＝**run-37 的中断**（`R-FIX-97`：runner 无信号处理 ⇒ `AGENTS.md` 留在 held 处）与 **run-38 的失败**（`R-FIX-98`：适配器丢弃底层 `cause` ⇒ 直接成因无法定性；`R-FIX-99`：传输层瞬时失败无可重试口径；并承接既有 `R-FIX-92`：runner 级 `resume` 在生产中必拒）。**归属**＝**产品侧缺陷**，不是材料问题、不是权限问题、不是角色失败。**与 `B1-S1-AC` 的边界**：`AC` 改的是编排器与 CLI 的信封与索引语义；本卡改的是 **runner 的生命周期与恢复** ＋ **适配器的错误保真**，**两卡不共用写面**（除 `packages/maef-cli/src/work-loop-commands.ts` 外的 CLI 侧不做改动）。**风险口径**：四项**均未获任何例外绑定**；`R-FIX-99` 的重试窗口若负责人未裁决，**取默认 fail-closed 的窄实现**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-168`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) 宿主备齐本卡材料（长清单、写面与禁区清单、命令白名单、证据预置脚本、**新标识／新端口／新临时根／新尝试账本／新 `package_digest`／新批准记录**，`self_signed = false`，只转录负责人书面答复）。2) 过四道门禁：`python scripts/validate-kit.py` 退出码 0；`maef work-loop plan` problems `[]`；材料自检（白名单逐字一致、写面不多不少、摘要逐字一致、目录形态带 `/**`、任务书引用的每个路径都在读面内）；合成长度实算 ≤19000。3) **detached 启动**（宿主任务与进程树解绑、不给后台任务设超时），监控至收口；失败即停、保留现场、不重跑、不扩权。4) 轮后宿主侧独立复核并落档 `docs/reviews/…-result.md` ＋ 风险台账追加 ＋ 任务账本回填 ＋ `docs/PROJECT_STATUS.md` 顶部块。5) **须负责人裁决一项**：`R-FIX-99` 的重试窗口口径（未裁决前取默认 fail-closed 的窄实现）。"
     },
     {
@@ -4516,7 +4614,8 @@
       "phase": 1,
       "status": "done",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-169"
       ],
       "depends_on": [
         "B1-S1",
@@ -4627,7 +4726,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-21（负责人新提）：登记为 F-27 ＋ 本卡 ⇒ **八项设计定案已作出**（合同第 3 节，`R-FIX-113` 并入本卡）⇒ **run-49（EB-W9）实现轮已跑完并经宿主侧独立复核**（正本 `docs/reviews/2026-11-21-run-49-result.md`）：四道门禁全过，**退出码 1**、run **`state = paused`**、**暂停 1**（`reason = incomplete_stream`）。**成立**：**D2′**（宿主轮末独立复跑两套 vitest 与两处 `tsc --noEmit`，退出码全 0；编排器套件 399 → 404 passed／1 skipped＝**恰好 +5**、CLI 129 → 129、既有 25 条 `it` 一条未删、断言一条未改）、**D3′**（五条必测用例**按断言**逐条成立，`expect` 数 12／8／4／10／5）、**D4′**（两个事件 kind `rework.dispatched`／`rework.exhausted` 在源码存在，**未改 `store.ts`**）；**不成立**：**D1′／D5′**（两项子项均为**非角色**写入）、**D6′**（**角色侧**报告体 4244 > 4000）。**实现面恰好 2 个文件变** ⇒ **协议面零改动**；**角色写面外落盘 0**、删除 0、`AGENTS.md` 逐字未变、两端口已释放、**Git 写入 0**。⇒ **实现面闭合，但 run-49 不构成 F-27 收口**。 2026-11-22：**run-50（EB-W10 · F-27 运行期观察轮）已跑完并经宿主侧独立复核与落档**（正本 `docs/reviews/2026-11-22-run-50-result.md`）：**四道门禁全过**，宿主**开跑前已重建 `dist`** ⇒ 运行中的 Core 用的就是 run-49 的实现；**退出码 1**、run **`state = paused`**、**暂停 1**（`reason = incomplete_stream`——**上游 Token Plan 用量上限 2056 触顶**）。**E1′ 成立**（`rework.dispatched` **恰好 1 条**，`target_role = builder`、`review_report_id` 指向那份 **`defect_found`** 复核报告、`rounds_used = 1/2` ⇒ **F-27 核心行为在运行期已证**）、**E5′ 成立**、**E6′ 成立**；**E2′／E3′／E4′ 不成立**（返工后**无**新报告、**无**第二次复核 `approved`、**无** `summarize`）⇒ **归因＝额度面（`R-FIX-107` 的延伸），非实现缺陷、非框架失控、非角色违规** ⇒ **F-27 本轮未收口**（状态**保持** `in_progress`／验证**保持** `pending`）。**实现面恰好 1 个文件变**（测试文件；`src/service.ts` 两阶段零变更）、`schemas/**` 0、`policies/**` 0、`packages/*/dist/**` **315** 文件零变更；宿主轮末独立复跑：编排器 **406 passed／1 skipped**（＝ 404 ＋ 2）、CLI **129**、两处 `--noEmit` 退出码 0／0、既有 31 条 `it` 未删改。**新登记 `R-FIX-116`**（`rework.dispatched` 写在意图事务之外，引入变更＝run-49 的实现，归 `B1-S1-AE`）、**更正 R49-4 归因**（2056 额度触顶）、**R50-1**（角色侧 `instruction` 超 4000）、**R50-2**（额度·项目级容量事实）、**R50-4**（宿主侧记录）。 2026-11-22（run-51 备料）：**run-51（EB-W11 · 运行期链条补完轮）开跑前的备料与四道门禁已完成**（合同、长清单、任务书 5939 字符、执行计划、3 个证据脚本、批准记录 `self_signed = false`；`validate-kit.py` 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 8 条、写面 1 项、两端口空闲）／**GATE4 PASS**（163430 ≤180000、单封 33563 ≤40000、10 项））。**本轮做轻、不改实现面**（写面只有本轮证据目录；白名单不含 `tsc`；不重建 `dist`），阶段二交付物＝**一个只读账本的复算脚本**（由宿主轮末独立复跑验证）。**两阶段仍公开** ⇒ 阶段一复核按整卡必然 `defect_found` ⇒ 编排者**本轮内**派返工（**不是 `pause`**）⇒ 阶段二补齐 ⇒ `approved` ⇒ `summarize` ⇒ `completed`；**本轮不得以 `pause` 收场**。**额度纪律**：出现 2056 立即如实写明并**停止本组**，把「START 套餐额度不足以跑完一个完整轮次」作为**需负责人决定的资源问题**上交。**账本更新在开跑前完成 ⇒ 轮窗口内宿主对仓库零写入**。 2026-11-22（**run-51 轮后，本卡整卡收口**）：**run-51（EB-W11 · F-27 运行期链条补完轮）已跑完并经宿主侧独立复核**（正本 `docs/reviews/2026-11-22-run-51-result.md`）：`run_id = run_045879e6ed8f404d87a816bca0fd87b0`、`package_digest = 9305342dcd7c6026164df0268aa42fce25cc572317d4d906c47ccf8be1c0800f`、端口 **57410/57480**（轮后已释放）、临时根 `maef-run-51`、尝试账本 `run-51-attempt.json`、批准记录 `docs/approvals/2026-11-22-run-51-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 **0**／`work-loop plan` `ok: true`、`problems: []`／**GATE3 PASS**（白名单 **8** 条逐字同序同数、写面 **1** 项、任务书 **5939 字符**、两端口空闲）／**GATE4 PASS**（投影 **10** 项＝**163430** ≤180000、单封 **33563** ≤40000））；材料校验 `check51.mjs` **MATERIAL CHECK PASS**；provider 走 START 通路、**开跑前已探额度**（`/models` 200、一次小调用 200，凭据值未打印未落盘）。**退出码 0**、run **`state = completed`**、**暂停 0**、启动 **00:12:04Z** → 收尾 **00:32:29Z**（约 **20 分钟**）、预算 **20** 消耗 **12**；**意图 5**（`intent.accepted = 5`）、**报告 4**（3226／3169／2852／3892，均 ≤4000）、派发行 **12**（完成 9 ＋ 补正被拒 3）、事件 **1911**（**`rework.dispatched` 恰好 1 条**（seq 807，00:20:02.456Z，target_role=builder、`review_report_id` 指向那份 `defect_found` 报告、rounds_used 1/2）／`answer.repair_requested` **3**／`run.completed` **1**；**无 `run.paused`、无 `rework.exhausted`**）。**判据 E1′–E6′ 全部成立 ＋ 回归项 R1 成立 ⇒ F-27 收口（技术判定）**：实现面零变更（`packages/**` 152 文件、`schemas/**` 0、`policies/**` 0、**`dist/**` 315 文件零变更**）、角色写面外落盘 **0**、删除 **0**、`AGENTS.md` 逐字未变、两端口释放、**Git 写入 0**；宿主轮末独立复跑单文件 vitest **32 passed**、`workflow.test.ts` sha 未变；**AC-51-2 的脚本由宿主独立复跑并与宿主复算逐项比对（12 项全一致、mismatches = 0）**。**如实登记**：**R51-1**（整轮信封总量超定案⑤）、**R51-2**（派发行数超定案⑤）、**R51-3**（`instruction` 两次超 3000 目标值，**R50-1 重演一次**）、**R51-4**（三次 L1 拒收轮内解决）。**未闭合**：**`R-FIX-116`**、**`R-FIX-109`**、**`R-FIX-107`**（额度面——本轮未触顶≠已解决）、F-19 依赖项（L3 缺口，**不得判为缺陷**）。**人工验收未签**（负责人签，宿主与三个角色均不得代签）——**技术判定通过 ≠ 已验收**。**2026-11-22 更新：人工验收已由负责人本人签署**——答复原话「签署 F-27 人工验收通过」，宿主逐字转录成 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`（`self_signed = false`）。**技术判定通过 ＋ 人工验收通过，F-27 至此收口**；但 `R-FIX-116`／`R-FIX-109`／`R-FIX-107` **仍全部未闭合**，F-19 的 L3 缺口**不判为缺陷**，**不证明没有别的缺陷**。",
+      "status_note": "2026-11-21（负责人新提）：登记为 F-27 ＋ 本卡 ⇒ **八项设计定案已作出**（合同第 3 节，`R-FIX-113` 并入本卡）⇒ **run-49（EB-W9）实现轮已跑完并经宿主侧独立复核**（正本 `docs/reviews/2026-11-21-run-49-result.md`）：四道门禁全过，**退出码 1**、run **`state = paused`**、**暂停 1**（`reason = incomplete_stream`）。**成立**：**D2′**（宿主轮末独立复跑两套 vitest 与两处 `tsc --noEmit`，退出码全 0；编排器套件 399 → 404 passed／1 skipped＝**恰好 +5**、CLI 129 → 129、既有 25 条 `it` 一条未删、断言一条未改）、**D3′**（五条必测用例**按断言**逐条成立，`expect` 数 12／8／4／10／5）、**D4′**（两个事件 kind `rework.dispatched`／`rework.exhausted` 在源码存在，**未改 `store.ts`**）；**不成立**：**D1′／D5′**（两项子项均为**非角色**写入）、**D6′**（**角色侧**报告体 4244 > 4000）。**实现面恰好 2 个文件变** ⇒ **协议面零改动**；**角色写面外落盘 0**、删除 0、`AGENTS.md` 逐字未变、两端口已释放、**Git 写入 0**。⇒ **实现面闭合，但 run-49 不构成 F-27 收口**。 2026-11-22：**run-50（EB-W10 · F-27 运行期观察轮）已跑完并经宿主侧独立复核与落档**（正本 `docs/reviews/2026-11-22-run-50-result.md`）：**四道门禁全过**，宿主**开跑前已重建 `dist`** ⇒ 运行中的 Core 用的就是 run-49 的实现；**退出码 1**、run **`state = paused`**、**暂停 1**（`reason = incomplete_stream`——**上游 Token Plan 用量上限 2056 触顶**）。**E1′ 成立**（`rework.dispatched` **恰好 1 条**，`target_role = builder`、`review_report_id` 指向那份 **`defect_found`** 复核报告、`rounds_used = 1/2` ⇒ **F-27 核心行为在运行期已证**）、**E5′ 成立**、**E6′ 成立**；**E2′／E3′／E4′ 不成立**（返工后**无**新报告、**无**第二次复核 `approved`、**无** `summarize`）⇒ **归因＝额度面（`R-FIX-107` 的延伸），非实现缺陷、非框架失控、非角色违规** ⇒ **F-27 本轮未收口**（状态**保持** `in_progress`／验证**保持** `pending`）。**实现面恰好 1 个文件变**（测试文件；`src/service.ts` 两阶段零变更）、`schemas/**` 0、`policies/**` 0、`packages/*/dist/**` **315** 文件零变更；宿主轮末独立复跑：编排器 **406 passed／1 skipped**（＝ 404 ＋ 2）、CLI **129**、两处 `--noEmit` 退出码 0／0、既有 31 条 `it` 未删改。**新登记 `R-FIX-116`**（`rework.dispatched` 写在意图事务之外，引入变更＝run-49 的实现，归 `B1-S1-AE`）、**更正 R49-4 归因**（2056 额度触顶）、**R50-1**（角色侧 `instruction` 超 4000）、**R50-2**（额度·项目级容量事实）、**R50-4**（宿主侧记录）。 2026-11-22（run-51 备料）：**run-51（EB-W11 · 运行期链条补完轮）开跑前的备料与四道门禁已完成**（合同、长清单、任务书 5939 字符、执行计划、3 个证据脚本、批准记录 `self_signed = false`；`validate-kit.py` 0／`work-loop plan` `ok: true`／**GATE3 PASS**（白名单 8 条、写面 1 项、两端口空闲）／**GATE4 PASS**（163430 ≤180000、单封 33563 ≤40000、10 项））。**本轮做轻、不改实现面**（写面只有本轮证据目录；白名单不含 `tsc`；不重建 `dist`），阶段二交付物＝**一个只读账本的复算脚本**（由宿主轮末独立复跑验证）。**两阶段仍公开** ⇒ 阶段一复核按整卡必然 `defect_found` ⇒ 编排者**本轮内**派返工（**不是 `pause`**）⇒ 阶段二补齐 ⇒ `approved` ⇒ `summarize` ⇒ `completed`；**本轮不得以 `pause` 收场**。**额度纪律**：出现 2056 立即如实写明并**停止本组**，把「START 套餐额度不足以跑完一个完整轮次」作为**需负责人决定的资源问题**上交。**账本更新在开跑前完成 ⇒ 轮窗口内宿主对仓库零写入**。 2026-11-22（**run-51 轮后，本卡整卡收口**）：**run-51（EB-W11 · F-27 运行期链条补完轮）已跑完并经宿主侧独立复核**（正本 `docs/reviews/2026-11-22-run-51-result.md`）：`run_id = run_045879e6ed8f404d87a816bca0fd87b0`、`package_digest = 9305342dcd7c6026164df0268aa42fce25cc572317d4d906c47ccf8be1c0800f`、端口 **57410/57480**（轮后已释放）、临时根 `maef-run-51`、尝试账本 `run-51-attempt.json`、批准记录 `docs/approvals/2026-11-22-run-51-owner-approval.json`（`self_signed = false`）；**四道门禁全过**（`validate-kit.py` 退出码 **0**／`work-loop plan` `ok: true`、`problems: []`／**GATE3 PASS**（白名单 **8** 条逐字同序同数、写面 **1** 项、任务书 **5939 字符**、两端口空闲）／**GATE4 PASS**（投影 **10** 项＝**163430** ≤180000、单封 **33563** ≤40000））；材料校验 `check51.mjs` **MATERIAL CHECK PASS**；provider 走 START 通路、**开跑前已探额度**（`/models` 200、一次小调用 200，凭据值未打印未落盘）。**退出码 0**、run **`state = completed`**、**暂停 0**、启动 **00:12:04Z** → 收尾 **00:32:29Z**（约 **20 分钟**）、预算 **20** 消耗 **12**；**意图 5**（`intent.accepted = 5`）、**报告 4**（3226／3169／2852／3892，均 ≤4000）、派发行 **12**（完成 9 ＋ 补正被拒 3）、事件 **1911**（**`rework.dispatched` 恰好 1 条**（seq 807，00:20:02.456Z，target_role=builder、`review_report_id` 指向那份 `defect_found` 报告、rounds_used 1/2）／`answer.repair_requested` **3**／`run.completed` **1**；**无 `run.paused`、无 `rework.exhausted`**）。**判据 E1′–E6′ 全部成立 ＋ 回归项 R1 成立 ⇒ F-27 收口（技术判定）**：实现面零变更（`packages/**` 152 文件、`schemas/**` 0、`policies/**` 0、**`dist/**` 315 文件零变更**）、角色写面外落盘 **0**、删除 **0**、`AGENTS.md` 逐字未变、两端口释放、**Git 写入 0**；宿主轮末独立复跑单文件 vitest **32 passed**、`workflow.test.ts` sha 未变；**AC-51-2 的脚本由宿主独立复跑并与宿主复算逐项比对（12 项全一致、mismatches = 0）**。**如实登记**：**R51-1**（整轮信封总量超定案⑤）、**R51-2**（派发行数超定案⑤）、**R51-3**（`instruction` 两次超 3000 目标值，**R50-1 重演一次**）、**R51-4**（三次 L1 拒收轮内解决）。**未闭合**：**`R-FIX-116`**、**`R-FIX-109`**、**`R-FIX-107`**（额度面——本轮未触顶≠已解决）、F-19 依赖项（L3 缺口，**不得判为缺陷**）。**人工验收未签**（负责人签，宿主与三个角色均不得代签）——**技术判定通过 ≠ 已验收**。**2026-11-22 更新：人工验收已由负责人本人签署**——答复原话「签署 F-27 人工验收通过」，宿主逐字转录成 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`（`self_signed = false`）。**技术判定通过 ＋ 人工验收通过，F-27 至此收口**；但 `R-FIX-116`／`R-FIX-109`／`R-FIX-107` **仍全部未闭合**，F-19 的 L3 缺口**不判为缺陷**，**不证明没有别的缺陷**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-169`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **本卡（`B1-S1-AF` / F-27）已整卡收口**：`status = done`、`verification = passed`（判据 E1′–E6′ ＋ 回归项 R1 全部成立，正本 `docs/reviews/2026-11-22-run-51-result.md`）；**本卡不再开轮次**。2) **人工验收已由负责人本人签署**（2026-11-22，原话「签署 F-27 人工验收通过」；记录 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`，`self_signed = false`）⇒ **本卡连同人工验收一并收口**；宿主与三个角色**均未代签**；宿主**不代签、不自签批准、不签发风险例外**。3) **遗留项的落点（本卡不承接）**：**`R-FIX-116`**（`rework.dispatched` 事件写在意图事务之外 ⇒ 窄崩溃窗口内事件行可能丢）、**`R-FIX-109`**（类型门禁不覆盖 `tests/`）、**`R-FIX-107`**（额度面）均归 **`B1-S1-AE`**，**本组不扩权改框架实现**；F-19 依赖项（「框架核验覆盖度」与「写侧拒绝路径证据」）是 **L3 缺口**，**不得判为缺陷**。4) **若后续另立轮次**（由 Morgan 依常设授权定案）：①信封投影按**实际派发行**计量并为框架补正派发留余量（**R51-1／R51-2**）；②`instruction` 目标压到 ≤3000 并在交答复前做字符自检（**R51-3**，**R50-1 已重演一次**）；③**额度问题仍未解决**（本轮未触顶≠已解决）⇒ **开跑前仍须探额度**（值不打印、不落盘），一旦出现 2056 立即**如实写明**（**不切 provider、不降级模型、不扩权**）并把「**START 套餐额度不足以跑完一个完整轮次**」作为**需负责人决定的资源问题**上交。5) **本组（`RG-2026-11-20-DW`）的收口状态**：F-27 已收口，余下未闭合项均已登记并归口，**不在本组继续开轮**。"
     },
     {
@@ -4636,7 +4735,8 @@
       "phase": 1,
       "status": "planned",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-170"
       ],
       "depends_on": [
         "B1-S1",
@@ -4687,7 +4787,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-22：**准备阶段**（**未开跑**）。合同 `docs/plans/2026-11-22-run-54-contract.md` 与可观测性卡 `docs/plans/2026-11-22-observability-card.md` 已落成；批次计划 **EB-W12 行**已登记；需求池新增 **F-31／F-32／F-33** 并保留 F-27「已收口（技术判定）、人工验收待签」。**run-54 的身份材料（新 `run_id`／新 `package_digest`／新端口对／新临时根／新尝试账本／新批准记录）尚未生成**——`package_digest` 未定 ⇒ **批准记录不得现在签发**（须绑本轮摘要，且 `self_signed = false`、只转录负责人书面答复）。**本卡尚未开跑**，判据 AC-52-1 – AC-52-8 全部**未验证**。",
+      "status_note": "2026-11-22：**准备阶段**（**未开跑**）。合同 `docs/plans/2026-11-22-run-54-contract.md` 与可观测性卡 `docs/plans/2026-11-22-observability-card.md` 已落成；批次计划 **EB-W12 行**已登记；需求池新增 **F-31／F-32／F-33** 并保留 F-27「已收口（技术判定）、人工验收待签」。**run-54 的身份材料（新 `run_id`／新 `package_digest`／新端口对／新临时根／新尝试账本／新批准记录）尚未生成**——`package_digest` 未定 ⇒ **批准记录不得现在签发**（须绑本轮摘要，且 `self_signed = false`、只转录负责人书面答复）。**本卡尚未开跑**，判据 AC-52-1 – AC-52-8 全部**未验证**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-170`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **下一步（开跑前）**：按合同 §6 落盘备料（长清单、任务书、`charcount.mjs`、三个证据脚本并改写路径指向 `run-54`、按实际派发行计量的投影、`check52.mjs`），**开跑前探额度**，**开跑前**把本卡 `status` 由 `planned` 改为 `in_progress`（**轮窗口内宿主对仓库零写**），再生成**新身份材料**与**新批准记录**（`self_signed = false`，绑本轮 `package_digest`）。2) **轮内**：三角色按合同交付；**失败即停、保留现场、不重跑同一轮、不扩权**；一旦出现上游 2056 ⇒ **不切 provider、不降级模型、不扩权**，如实写明并**停止本组**。3) **轮后**：宿主侧**独立复算** AC-52-1 – AC-52-8，落档 `docs/reviews/…-run-54-result.md` ＋ 风险台账追加 ＋ 任务账本回填 ＋ `docs/PROJECT_STATUS.md` 顶部块 ＋ 需求池 F-31–F-33 行 ＋ 批次计划 EB-W12 行。4) **不闭合项的落点**：`R-FIX-116`／`R-FIX-109`／glob 通配位 → `B1-S1-AH`；`R-FIX-107` → 每次开跑前探额度 ＋ 上交负责人；F-19 依赖项 → L3 缺口；**人工验收 → 负责人签**（宿主**不代签、不自签批准、不签发风险例外**）。"
     },
     {
@@ -4696,7 +4796,8 @@
       "phase": 1,
       "status": "planned",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-171"
       ],
       "depends_on": [
         "B1-S1",
@@ -4746,7 +4847,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-22：**新开卡（planned，未开跑）**。承接 run-50／run-51 登记的 `R-FIX-116`／`R-FIX-109` 与 F-33 的 glob 部分，并**更正**了此前「归 `B1-S1-AE`」的记法（**只改归属，不改风险内容，不代表已闭合**）。**开卡不等于授权写代码**：本卡是框架侧的实现卡，每一轮仍须按合同开轮、签发绑定该轮 `package_digest` 的批准记录（`self_signed = false`）。`R-FIX-107`（额度面）**不归本卡**。",
+      "status_note": "2026-11-22：**新开卡（planned，未开跑）**。承接 run-50／run-51 登记的 `R-FIX-116`／`R-FIX-109` 与 F-33 的 glob 部分，并**更正**了此前「归 `B1-S1-AE`」的记法（**只改归属，不改风险内容，不代表已闭合**）。**开卡不等于授权写代码**：本卡是框架侧的实现卡，每一轮仍须按合同开轮、签发绑定该轮 `package_digest` 的批准记录（`self_signed = false`）。`R-FIX-107`（额度面）**不归本卡**。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-171`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **下一步（排期时）**：由 Morgan 在常设授权范围内**切分**本卡——建议**先做 `R-FIX-109`**（门禁配置，改动面最小、风险最低），再 **`R-FIX-116`**（事务口径，需先定「同事务 or 可重算」的取舍并补断言），glob 通配位**最后**（涉及白名单安全口径）。2) **开跑前**：切分理由写进该轮合同与派工指令；**探额度**；**账本更新在开跑前完成**；生成**新身份材料**与**新批准记录**（`self_signed = false`）。3) **轮后**：宿主独立复算并落档正本 ＋ 风险台账追加 ＋ 任务账本回填 ＋ `docs/PROJECT_STATUS.md` 顶部块。4) **未闭合项不得被顺带说成已闭合**：`R-FIX-116` 在真实崩溃复现前不得称已闭合；`R-FIX-107` 每次开跑前仍须探额度；F-19 依赖项仍是 **L3 缺口**；**人工验收仍待负责人签**。"
     },
     {
@@ -4755,7 +4856,8 @@
       "phase": 1,
       "status": "in_progress",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-172"
       ],
       "depends_on": [
         "B1-S1",
@@ -4795,7 +4897,7 @@
           "status": "pending"
         }
       ],
-      "status_note": "2026-11-22：规则与请求包已落成（两份新文档 ＋ 需求池 **F-34** 行 ＋ 更新记录 ＋ run-54 合同 §4 口径条款）。**F-27 人工验收未签**，等负责人本人签字。**2026-11-22 更新：负责人本人已答复「签署 F-27 人工验收通过」** ⇒ 宿主逐字转录成 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`（`self_signed = false`），**F-27 的人工验收待签项已闭合**。本卡（F-34 规则）**仍为 `in_progress`**——写作规则是**持续义务**，不因一次验收而收口。",
+      "status_note": "2026-11-22：规则与请求包已落成（两份新文档 ＋ 需求池 **F-34** 行 ＋ 更新记录 ＋ run-54 合同 §4 口径条款）。**F-27 人工验收未签**，等负责人本人签字。**2026-11-22 更新：负责人本人已答复「签署 F-27 人工验收通过」** ⇒ 宿主逐字转录成 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`（`self_signed = false`），**F-27 的人工验收待签项已闭合**。本卡（F-34 规则）**仍为 `in_progress`**——写作规则是**持续义务**，不因一次验收而收口。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-172`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **F-27 的人工验收已完成**（负责人本人签署，记录 `docs/approvals/2026-11-22-F-27-owner-acceptance.json`）；2) 此后每一轮面向负责人的材料**按本卡规则写并自检**；3) 若负责人将来推翻该验收，**逐字记录推翻的原话**，不删改本条记录；3) 此后每一轮面向负责人的材料**按本卡规则写并自检**。"
     },
     {
@@ -4804,7 +4906,8 @@
       "phase": 1,
       "status": "in_progress",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-173"
       ],
       "depends_on": [
         "B1-S1",
@@ -4895,7 +4998,7 @@
           "status": "completed"
         }
       ],
-      "status_note": "2026-11-22（run-52 跑后）：**run-52（路径 B）已真实运行并以「暂停」结束**（03:49:46–03:58:52Z，框架预算 6/20，用时 546 秒）。**没有走到收口，没有任何对比结论。**定性：**不是三个角色不配合，是宿主备料缺陷**——唯一交付物只给了写权限、没给读权限，复核者读不到内容、如实报 `blocked`，编排者按规矩暂停交回宿主。**run-52 不重跑、不改名，现场全部保留**；正本 `docs/reviews/2026-11-22-run-52-result.md`（含 AC-F30-1 – AC-F30-10 逐条结论、M1–M4 实测值、**M5 明确记「本轮没有 token 口径」**、缺陷与修法）。**run-53（路径 A）未开跑**（按负责人指示「run-52 完成后先停止，等我的指令再开始 run-53」）。**本卡保持 `in_progress`**（待负责人在甲／乙／丙三选项中定案）。**2026-11-22 补充（负责人定案「甲」后）**：负责人书面答复「甲：两条路径各补跑一轮（推荐）」⇒ **路径 B 换新轮次号 run-55 补跑、路径 A 仍用 run-53**（**run-52 不重跑、不改名**；其交付物已归档到仓库外并把仓库里那个文件清空）。**run-55 开跑前的备料与门禁已完成**：两套任务材料**同时**重新写好（路径 B 928 字符、路径 A 2180 字符，各比初版多一句「交付物可读／数字符／基线」）；**宿主三处缺陷已修**（`R-F30-7` 交付物进三角色只读面、`R-F30-8` 白名单加 `charcount.mjs`、`R-F30-9` 留基线快照 `build/three-role-live/run-55/baseline/baseline.md`）；额度探测 **HTTP 200、无 2056**（值未打印未落盘）；**GATE3 PASS**（白名单 8 条逐字同序同数、摘要与批准记录一致、`self_signed = false`、任务书每个路径在只读面内且在磁盘上、两端口 57710／57780 空闲）；**GATE4 PASS**（投影 8 封／138917／最大 33457）。批准记录 `docs/approvals/2026-11-22-run-55-owner-approval.json`（`self_signed = false`，绑摘要 `d22055f6…`）。**run-55 尚未开跑**（下一步＝`sup` ＋ `launch`）。**已知偏差**：路径 B 任务书 803→928、路径 A 2020→2180（薄契约阈值由 800 放宽到 928，Morgan 依常设授权定案，负责人可推翻）。**2026-11-22 补充（run-55 跑完后）**：**run-55 已真实跑完并收口**——状态 **completed**（5/20 预算、0 暂停、0 次 2056、188 秒、5 信封、2 份角色报告）；复核者**自己读到交付物**并判 approved（A1–A7 全过、Q1–Q5 共 5/5）；宿主独立复算 M1＝971（口径①）／4167（口径②，**两个口径都写进正本**）、M2＝105559／5、M3＝3717、M4＝188、**M5 未能验证**（账本与报告里都没有 token 字段）；原文件与 `AGENTS.md` 均已复原，删除 0，但 `.git/objects` 仍有 **5 个游离 blob**（来源未确认）⇒ **不得写「Git 写入 0」**。**三条需要负责人知道的事**：①**「薄契约 ≤800 字符」这一维度在本组不成立**（路径 B 实测 947、路径 A 实测 2234，两边都超 800）；②**M1 的口径会直接改变「输入是不是更短」的答案**（口径②下路径 B 反而更长）；③**5 个游离对象的来源未确认**。正本：`docs/reviews/2026-11-22-run-55-result.md`。**下一步**：隔离 → 开跑 run-53（需重新生成批准记录，材料摘要已变）→ 两轮齐后宿主盲评 → 最终对比文件。**2026-11-22 补充（两轮都跑完后）**：**run-53 也跑完了（completed、261 秒、5 信封、0 暂停、0 次 2056），F-30 这一对样本已齐**。**宿主独立复算**：路径 B（run-55）M1＝971（口径①）／4167（口径②）、M2＝105559、M3＝3717、M4＝188 秒；路径 A（run-53）M1＝2258、M2＝102473、M3＝3281、M4＝261 秒；**两轮 M5 都「未能验证」**（轮次账本无任何 token 字段）。**质量分打平**：轮内复核者两边 5/5，宿主盲评两边 4/5（x1 失分在 V1 未解释，x2 失分在 Python／Node／pnpm／git 未解释；更宽松读法下两边都 5/5，结论不变；宿主盲评只算「部分盲」，因轮末复算时已知两份交付物的字符数与 sha256）。**按开跑前定死的决策规则**：结论落在第三行「**本次样本不足以判定**」——质量同分且 M1＋M2 差异 1.72%（口径①）／4.77%（口径②）都 < 10%；**且路径 B 的 M1＋M2 在两口径下都比路径 A 更大**（106530 vs 104731；109726 vs 104731）⇒ F-30 的「少一层 ⇒ 更短」在本组**没有测到任何支持证据**（省掉的只是宿主代写那一层，编排者轮内又写了 4143 字符的需求任务书，比路径 A 的 2234 还长）。**十条判据最终**：AC-F30-1/2/3/4/5/6/7/9/10 **成立**，AC-F30-8 **部分成立**（删除 0、原文件未变、AGENTS.md 复原、端口释放、零 2056；但每轮仍多 5 个游离 blob ⇒ **不得写「Git 写入 0」**）。**新登记 `R-F30-15`**：宿主在 run-53 轮窗口内写了 `.sop/docs/risk.md`（07:34:14Z），违反「轮窗口内宿主对仓库只读」；经核查该文件不在任何角色的只读面、不是交付物也不是只读输入，**未影响角色可见内容**，但纪律上仍是违规。**本组没证明什么**：哪种路径更好（按规则不下结论）、输入更短／更快／更省（无 token 口径、时间单样本）、内容语义完全对齐、负责人事前确认计划再执行、三类小任务成对比较、「没有别的缺陷」。**下一步由负责人定**：是否接受「不足以判定」、是否补样本（需另一次资源授权）、M1 用哪个口径、10% 阈值是否认可、要不要人工验收。**2026-11-22 补充（负责人答复后）**：负责人书面答复逐字已转录成 `docs/approvals/2026-11-22-F-30-owner-decision.json`（`self_signed = false`）——**接受**本组结论、**不补样本**、**M1 口径无须再选**（两个口径下结论相同）、**认可 10% 阈值**；并定下后续开发**走路径 B**（着重 Morgan、弱化 Build Agent）。**本卡的判定结果＝「本次样本不足以判定」**（按开跑前定死的决策规则第三行）⇒ **不改成默认路径、也不说新方式更差**。**`verification` 由 `pending` 改为 `partial`，而 `status` 保持 `in_progress`——这是台账硬约束**（`scripts/validate-kit.py` 断言「`status = done` 时 `verification` 必须为 `passed`」）⇒ **本卡不能写成 done**，因为 **AC-F30-8（卫生与额度）只部分成立**（每轮 `.git/objects` 仍多 5 个游离 blob，来源未确认 ⇒ **不得写「Git 写入 0」**）且 **M5（token）两轮都「未能验证」**（账本与角色报告均无 token 字段）。**如实写明：两轮的真实运行、对比与负责人的决定都已完成**，此处保留 `in_progress` 只是**不谎报全绿**的记账选择；**AC-F30-1/2/3/4/5/6/7/9/10 已验证成立**。**未闭合欠账一条不少**：`R-FIX-107`／`R-FIX-116`／`R-FIX-109`／白名单 glob 通配位（归 `B1-S1-AH`）、`R-F30-10`（游离 blob 来源）、`R-F30-13`（M1 口径歧义——现已无判定影响）、`R-F30-14`（「薄契约 ≤800」维度失效）、`R-F30-15`（宿主在 run-53 轮窗口内写台账的纪律违规）、**新登记 `R-F30-16`**（F-20 优先级在需求池两处写法不一致）。**这次没证明什么**：哪种路径更好、输入更短／更快／更省（**无 token 口径**、时间单样本）、内容语义完全对齐、负责人事前确认计划再执行、三类小任务成对比较（负责人已决定不执行）、「没有别的缺陷」。｜2026-11-25 负责人裁定（harness 问答）：F-30 补签**已交付范围**验收记录 docs/approvals/2026-11-25-F-30-owner-acceptance.json（self_signed=false，只转录未代签）——收口范围＝路径 B 结论已接受、后续方向已定（着重 Morgan、弱化 Build）、薄 Build 入口已接线；残余保留：直接对接 Morgan 的页面未做（负责人「以后再做」）、R-FIX-117 普通 Build 仍可绕过入口、R-F30-29／30／31、R-F30-10（每轮 5 个游离 blob，来源未确认⇒不得写「Git 写入 0」）、M5 无 token 口径。**本卡状态维持 in_progress／partial**（负责人签的是需求条目层面的已交付范围，不代替本卡自身收口）。",
+      "status_note": "2026-11-22（run-52 跑后）：**run-52（路径 B）已真实运行并以「暂停」结束**（03:49:46–03:58:52Z，框架预算 6/20，用时 546 秒）。**没有走到收口，没有任何对比结论。**定性：**不是三个角色不配合，是宿主备料缺陷**——唯一交付物只给了写权限、没给读权限，复核者读不到内容、如实报 `blocked`，编排者按规矩暂停交回宿主。**run-52 不重跑、不改名，现场全部保留**；正本 `docs/reviews/2026-11-22-run-52-result.md`（含 AC-F30-1 – AC-F30-10 逐条结论、M1–M4 实测值、**M5 明确记「本轮没有 token 口径」**、缺陷与修法）。**run-53（路径 A）未开跑**（按负责人指示「run-52 完成后先停止，等我的指令再开始 run-53」）。**本卡保持 `in_progress`**（待负责人在甲／乙／丙三选项中定案）。**2026-11-22 补充（负责人定案「甲」后）**：负责人书面答复「甲：两条路径各补跑一轮（推荐）」⇒ **路径 B 换新轮次号 run-55 补跑、路径 A 仍用 run-53**（**run-52 不重跑、不改名**；其交付物已归档到仓库外并把仓库里那个文件清空）。**run-55 开跑前的备料与门禁已完成**：两套任务材料**同时**重新写好（路径 B 928 字符、路径 A 2180 字符，各比初版多一句「交付物可读／数字符／基线」）；**宿主三处缺陷已修**（`R-F30-7` 交付物进三角色只读面、`R-F30-8` 白名单加 `charcount.mjs`、`R-F30-9` 留基线快照 `build/three-role-live/run-55/baseline/baseline.md`）；额度探测 **HTTP 200、无 2056**（值未打印未落盘）；**GATE3 PASS**（白名单 8 条逐字同序同数、摘要与批准记录一致、`self_signed = false`、任务书每个路径在只读面内且在磁盘上、两端口 57710／57780 空闲）；**GATE4 PASS**（投影 8 封／138917／最大 33457）。批准记录 `docs/approvals/2026-11-22-run-55-owner-approval.json`（`self_signed = false`，绑摘要 `d22055f6…`）。**run-55 尚未开跑**（下一步＝`sup` ＋ `launch`）。**已知偏差**：路径 B 任务书 803→928、路径 A 2020→2180（薄契约阈值由 800 放宽到 928，Morgan 依常设授权定案，负责人可推翻）。**2026-11-22 补充（run-55 跑完后）**：**run-55 已真实跑完并收口**——状态 **completed**（5/20 预算、0 暂停、0 次 2056、188 秒、5 信封、2 份角色报告）；复核者**自己读到交付物**并判 approved（A1–A7 全过、Q1–Q5 共 5/5）；宿主独立复算 M1＝971（口径①）／4167（口径②，**两个口径都写进正本**）、M2＝105559／5、M3＝3717、M4＝188、**M5 未能验证**（账本与报告里都没有 token 字段）；原文件与 `AGENTS.md` 均已复原，删除 0，但 `.git/objects` 仍有 **5 个游离 blob**（来源未确认）⇒ **不得写「Git 写入 0」**。**三条需要负责人知道的事**：①**「薄契约 ≤800 字符」这一维度在本组不成立**（路径 B 实测 947、路径 A 实测 2234，两边都超 800）；②**M1 的口径会直接改变「输入是不是更短」的答案**（口径②下路径 B 反而更长）；③**5 个游离对象的来源未确认**。正本：`docs/reviews/2026-11-22-run-55-result.md`。**下一步**：隔离 → 开跑 run-53（需重新生成批准记录，材料摘要已变）→ 两轮齐后宿主盲评 → 最终对比文件。**2026-11-22 补充（两轮都跑完后）**：**run-53 也跑完了（completed、261 秒、5 信封、0 暂停、0 次 2056），F-30 这一对样本已齐**。**宿主独立复算**：路径 B（run-55）M1＝971（口径①）／4167（口径②）、M2＝105559、M3＝3717、M4＝188 秒；路径 A（run-53）M1＝2258、M2＝102473、M3＝3281、M4＝261 秒；**两轮 M5 都「未能验证」**（轮次账本无任何 token 字段）。**质量分打平**：轮内复核者两边 5/5，宿主盲评两边 4/5（x1 失分在 V1 未解释，x2 失分在 Python／Node／pnpm／git 未解释；更宽松读法下两边都 5/5，结论不变；宿主盲评只算「部分盲」，因轮末复算时已知两份交付物的字符数与 sha256）。**按开跑前定死的决策规则**：结论落在第三行「**本次样本不足以判定**」——质量同分且 M1＋M2 差异 1.72%（口径①）／4.77%（口径②）都 < 10%；**且路径 B 的 M1＋M2 在两口径下都比路径 A 更大**（106530 vs 104731；109726 vs 104731）⇒ F-30 的「少一层 ⇒ 更短」在本组**没有测到任何支持证据**（省掉的只是宿主代写那一层，编排者轮内又写了 4143 字符的需求任务书，比路径 A 的 2234 还长）。**十条判据最终**：AC-F30-1/2/3/4/5/6/7/9/10 **成立**，AC-F30-8 **部分成立**（删除 0、原文件未变、AGENTS.md 复原、端口释放、零 2056；但每轮仍多 5 个游离 blob ⇒ **不得写「Git 写入 0」**）。**新登记 `R-F30-15`**：宿主在 run-53 轮窗口内写了 `.sop/docs/risk.md`（07:34:14Z），违反「轮窗口内宿主对仓库只读」；经核查该文件不在任何角色的只读面、不是交付物也不是只读输入，**未影响角色可见内容**，但纪律上仍是违规。**本组没证明什么**：哪种路径更好（按规则不下结论）、输入更短／更快／更省（无 token 口径、时间单样本）、内容语义完全对齐、负责人事前确认计划再执行、三类小任务成对比较、「没有别的缺陷」。**下一步由负责人定**：是否接受「不足以判定」、是否补样本（需另一次资源授权）、M1 用哪个口径、10% 阈值是否认可、要不要人工验收。**2026-11-22 补充（负责人答复后）**：负责人书面答复逐字已转录成 `docs/approvals/2026-11-22-F-30-owner-decision.json`（`self_signed = false`）——**接受**本组结论、**不补样本**、**M1 口径无须再选**（两个口径下结论相同）、**认可 10% 阈值**；并定下后续开发**走路径 B**（着重 Morgan、弱化 Build Agent）。**本卡的判定结果＝「本次样本不足以判定」**（按开跑前定死的决策规则第三行）⇒ **不改成默认路径、也不说新方式更差**。**`verification` 由 `pending` 改为 `partial`，而 `status` 保持 `in_progress`——这是台账硬约束**（`scripts/validate-kit.py` 断言「`status = done` 时 `verification` 必须为 `passed`」）⇒ **本卡不能写成 done**，因为 **AC-F30-8（卫生与额度）只部分成立**（每轮 `.git/objects` 仍多 5 个游离 blob，来源未确认 ⇒ **不得写「Git 写入 0」**）且 **M5（token）两轮都「未能验证」**（账本与角色报告均无 token 字段）。**如实写明：两轮的真实运行、对比与负责人的决定都已完成**，此处保留 `in_progress` 只是**不谎报全绿**的记账选择；**AC-F30-1/2/3/4/5/6/7/9/10 已验证成立**。**未闭合欠账一条不少**：`R-FIX-107`／`R-FIX-116`／`R-FIX-109`／白名单 glob 通配位（归 `B1-S1-AH`）、`R-F30-10`（游离 blob 来源）、`R-F30-13`（M1 口径歧义——现已无判定影响）、`R-F30-14`（「薄契约 ≤800」维度失效）、`R-F30-15`（宿主在 run-53 轮窗口内写台账的纪律违规）、**新登记 `R-F30-16`**（F-20 优先级在需求池两处写法不一致）。**这次没证明什么**：哪种路径更好、输入更短／更快／更省（**无 token 口径**、时间单样本）、内容语义完全对齐、负责人事前确认计划再执行、三类小任务成对比较（负责人已决定不执行）、「没有别的缺陷」。｜2026-11-25 负责人裁定（harness 问答）：F-30 补签**已交付范围**验收记录 docs/approvals/2026-11-25-F-30-owner-acceptance.json（self_signed=false，只转录未代签）——收口范围＝路径 B 结论已接受、后续方向已定（着重 Morgan、弱化 Build）、薄 Build 入口已接线；残余保留：直接对接 Morgan 的页面未做（负责人「以后再做」）、R-FIX-117 普通 Build 仍可绕过入口、R-F30-29／30／31、R-F30-10（每轮 5 个游离 blob，来源未确认⇒不得写「Git 写入 0」）、M5 无 token 口径。**本卡状态维持 in_progress／partial**（负责人签的是需求条目层面的已交付范围，不代替本卡自身收口）。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-173`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "next_action": "1) **F-30 的两轮、对比与负责人的决定都已完成**（结论＝「本次样本不足以判定」；负责人已接受、已决定不补样本、已认可 10% 阈值；后续开发**走路径 B**）。正本：`docs/reviews/2026-11-22-F-30-run-53-and-comparison.md`；决定记录：`docs/approvals/2026-11-22-F-30-owner-decision.json`。2) **本卡不再开轮次**；遗留项的落点：`R-FIX-116`／`R-FIX-109`／glob 通配位 → `B1-S1-AH`；`R-FIX-107`（额度面，**每次开跑前仍须探额度**）→ 不归本卡；`R-F30-10`（游离 blob 来源未确认）、`R-F30-13`／`14`／`15` → 如实登记，不掩盖。3) **「直接对接 Morgan 的页面」不在本卡**：需求池 F-30 条目正文**已登记**该方向（Desktop／未来手机 Web 入口、Morgan 主导需求理解与规划、Build 不再是需求书编写的必经角色）⇒ 负责人说「以后再做」⇒ **另立需求与落点，不插队当前主线、不在本卡偷偷做**。4) **下一步由负责人定的两件小事**：① 补签 F-01／F-06／F-18／F-20／F-21 这 5 条**人工验收**（技术面已跑完，只差一句话）；② **F-20 优先级在需求池两处写法不同**（总览「中」／排序视图「必」，`R-F30-16`）——以哪个为准。5) **下一步若继续**：只做负责人授权范围内的准备与留证，**不擅自扩样本、不擅自改口径、不擅自改阈值、不擅自开新轮次**。",
       "required_task_ids": [
         "P0-001",
@@ -5511,7 +5614,8 @@
       "status": "done",
       "verification": "passed",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-174"
       ],
       "depends_on": [],
       "owner": "Codex（负责人明确授权本次限定修复）；OpenCode 接收",
@@ -5582,7 +5686,7 @@
       "delivery_disposition": "backlog",
       "defer_reason": "工程测试维护不扩大当前release；不代签旧AC或产品验收",
       "next_action": "接收限定修复证据；文件链接案例在有权限的环境补测，其他lint/security/SOP阻塞另行处理",
-      "status_note": "负责人明确授权「你操作吧，我授权」。仅修测试夹具及断言；AC-013用于既有检查的可复跑维护，不宣称历史准备故事或产品验收完成。 全量最终1450通过/0失败/1跳过；三个测试文件定向eslint退出0；跳过项为环境未验证。技术验证通过不代替人工验收。 ｜2026-11-25 负责人裁定（harness 问答「照此处理」）：本卡收口为 done/passed，**技术验证通过不代替人工验收**——本卡不含任何人工验收结论，助手未代签。收口范围＝本卡自身声明的三处测试夹具/断言修正与其证据（docs/reviews/2026-11-23-test-contract-drift-fix-result.md、docs/reviews/2026-11-23-eighteen-test-failures-diagnosis.md、build/codex-test-drift-fix-final-20261123.json）；残余保留：文件链接案例需在有权限的环境补测（skip 项）、全局 lint/security 与 SOP 阻塞另行处理、delivery_disposition 维持 backlog（本卡不属任何 release 的必需产品故事）。本卡状态由 in_progress 定为 done 是宿主按既有证据做的记账动作，未放宽任何判据。"
+      "status_note": "负责人明确授权「你操作吧，我授权」。仅修测试夹具及断言；AC-013用于既有检查的可复跑维护，不宣称历史准备故事或产品验收完成。 全量最终1450通过/0失败/1跳过；三个测试文件定向eslint退出0；跳过项为环境未验证。技术验证通过不代替人工验收。 ｜2026-11-25 负责人裁定（harness 问答「照此处理」）：本卡收口为 done/passed，**技术验证通过不代替人工验收**——本卡不含任何人工验收结论，助手未代签。收口范围＝本卡自身声明的三处测试夹具/断言修正与其证据（docs/reviews/2026-11-23-test-contract-drift-fix-result.md、docs/reviews/2026-11-23-eighteen-test-failures-diagnosis.md、build/codex-test-drift-fix-final-20261123.json）；残余保留：文件链接案例需在有权限的环境补测（skip 项）、全局 lint/security 与 SOP 阻塞另行处理、delivery_disposition 维持 backlog（本卡不属任何 release 的必需产品故事）。本卡状态由 in_progress 定为 done 是宿主按既有证据做的记账动作，未放宽任何判据。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-174`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。"
     },
     {
       "id": "B1-S1-AR",
@@ -5819,8 +5923,7 @@
       "depends_on": [],
       "owner": "Codex（负责人明确要求：记录并执行，Web-only）",
       "implementation": [
-        "tools/maef-web/business-view.mjs",
-        "C:/Users/<user>/Desktop/MAEF面板/maef-live-panel.mjs"
+        "tools/maef-web/business-view.mjs"
       ],
       "tests": [
         "tests/web-business/business-view.test.ts"
@@ -5899,7 +6002,7 @@
       "delivery_disposition": "backlog",
       "defer_reason": "只交付Web切片，不扩大release，不自签人工验收",
       "next_action": "负责人刷新Web看板查看，后续需求结构化编号/人工审批接入另立范围",
-      "status_note": "本轮仅Web，使用既有权威账本只读投影；11项定向测试通过，run58显示1份输入与1条任务；原时间轴/会话/两秒轮询五段逐字节保持。 后续负责人明确要求两表呈现：已实现编号关联、红灰状态及消息活动工作时长；14项测试通过。"
+      "status_note": "本轮仅Web，使用既有权威账本只读投影；11项定向测试通过，run58显示1份输入与1条任务；原时间轴/会话/两秒轮询五段逐字节保持。 后续负责人明确要求两表呈现：已实现编号关联、红灰状态及消息活动工作时长；14项测试通过。 2026-12-02（第三段·三-1）：本卡的 `implementation` 原声明了一个**仓外绝对路径**（桌面上的面板部署副本）。门禁的路径检查**只接受仓内相对路径的文件**，绝对路径一律判「路径不存在」——所以这一条长期是红项。改法＝把声明改回**仓内**的真实源文件（`tools/maef-web/business-view.mjs`，本来就在声明里）；**桌面上的部署副本没有被删、没有被移动**，它的部署留痕在仓内的 `build/web-business/deployment-change.json` 与`docs/reviews/2026-11-24-web-business-overview-result.md`（都已在 `evidence` 里）。改前／改后见 `.sop/docs/validation.md` 的「读数四十一」。"
     },
     {
       "id": "B1-S1-AU",
@@ -7411,7 +7514,8 @@
       "status": "done",
       "verification": "passed",
       "ac_ids": [
-        "AC-013"
+        "AC-013",
+        "AC-175"
       ],
       "depends_on": [
         "B1-S1-AQ",
@@ -7441,7 +7545,7 @@
       ],
       "owner": "OpenCode（宿主侧记账与视图同步）；验收结论由负责人本人给出",
       "next_action": "待负责人对本批次的记账动作复核；助手不代签任何验收",
-      "status_note": "2026-11-25 收口批次：负责人逐项点选后落档三份范围受限验收记录（F-35／F-36／F-30，self_signed=false，只转录未代签），账本四卡按裁定对齐（AQ→done/passed；K/M/N 的 verification 由 passed 回落 partial、status 维持 in_progress），P/N/Q/BH 的证据路径做事实修正，新建本卡记录该批次。真实读数：python .sop/runtime/sop.py task done B1-S1-AQ --note … 退出码 0（输出「任务 B1-S1-AQ 已转换为 done/passed」）；python scripts/validate-kit.py 退出码 0（65 卡、131 负例、17 必需 AC、依赖无环）；python .sop/runtime/sop.py audit（L0）退出码 0「L0 audit 通过」；python .sop/runtime/sop.py audit --stage L3 退出码 1，问题由 27 条降为 20 条（本批相关 6 条已清），剩余 20 条属既有卡（B1-S1 基础卡的目录型路径、B1-S1-Z 的 tests 目录、B1-S1-AT 的仓外绝对路径），不属本批裁定范围、未改。Git 写入 0 次：两仓 HEAD 未变（MAEF 6358b93、业务仓 ca872d4），暂存区 0 行。未代签、未自签、未签发风险例外、未扩权；未改 release 范围。本卡是账本与视图一致性的维护卡，不含任何人工验收结论；F-09／F-22 经核对不可收口，其表格行未动。",
+      "status_note": "2026-11-25 收口批次：负责人逐项点选后落档三份范围受限验收记录（F-35／F-36／F-30，self_signed=false，只转录未代签），账本四卡按裁定对齐（AQ→done/passed；K/M/N 的 verification 由 passed 回落 partial、status 维持 in_progress），P/N/Q/BH 的证据路径做事实修正，新建本卡记录该批次。真实读数：python .sop/runtime/sop.py task done B1-S1-AQ --note … 退出码 0（输出「任务 B1-S1-AQ 已转换为 done/passed」）；python scripts/validate-kit.py 退出码 0（65 卡、131 负例、17 必需 AC、依赖无环）；python .sop/runtime/sop.py audit（L0）退出码 0「L0 audit 通过」；python .sop/runtime/sop.py audit --stage L3 退出码 1，问题由 27 条降为 20 条（本批相关 6 条已清），剩余 20 条属既有卡（B1-S1 基础卡的目录型路径、B1-S1-Z 的 tests 目录、B1-S1-AT 的仓外绝对路径），不属本批裁定范围、未改。Git 写入 0 次：两仓 HEAD 未变（MAEF 6358b93、业务仓 ca872d4），暂存区 0 行。未代签、未自签、未签发风险例外、未扩权；未改 release 范围。本卡是账本与视图一致性的维护卡，不含任何人工验收结论；F-09／F-22 经核对不可收口，其表格行未动。 2026-12-02（第三段·三-2，`R-FIX-245`）：本卡原先只挂一条**通用**验收条目（`AC-013`），**已交付并已验证的行为没有各自的验收条目**——补上属于本卡的一条 `AC-175`，写清这条行为凭什么算成立（判据、证据、机器怎么查）；**卡的状态与验证结论一律未动**，只补条目。逐条见 `.sop/docs/requirements.md` 的对应小节与 `.sop/docs/validation.md` 的「读数四十二」。",
       "defer_reason": "本卡是需求池视图与账本的一致性维护卡，不属于任何 release 的必需产品故事；AC-013 用于既有检查的可复跑维护。",
       "delivery_disposition": "backlog"
     },
@@ -8223,13 +8327,14 @@
         "packages/maef-orchestrator/tests/policy.test.ts"
       ],
       "evidence": [
-        "build/three-role-live/run-68/evidence",
+        "build/three-role-live/run-68/evidence/run-68-execution-2026-11-26T07-27-55-954Z.json",
+        "build/three-role-live/run-68/evidence/run-68-closure-6ab4650d-2575-4b77-a037-f3d1d872ce1a.json",
         ".sop/docs/validation.md",
         ".sop/docs/risk.md"
       ],
       "owner": "负责人（MAEF 项目所有者）2026-11-26 批准「按摘要开跑」run-68；本卡是那一轮开跑前暴露的框架缺陷的修正，助手在已授权的实现范围内落地，未代签验收、未代批申请、未扩权",
       "next_action": "业务轮改开 run-69（新材料、新摘要、重新请负责人批准）",
-      "status_note": "2026-11-26 run-68 真实轮次在开跑前被拒：work loop 退出码 1，stderr 逐字「the scope of the task is not usable: commands: the request is outside the scope the human granted for commands」，三个角色一个都没出场，轮次账本未建立（0 派发／0 意图／0 报告）。根因：编排器侧的任务授权自检（packages/maef-orchestrator/src/policy.ts 的 validateTaskPolicy → checkScopeSubset(\"commands\", 角色命令清单, 授权上限)）把带参数形态的授权行本身当成一次请求来读，行尾的 ` *` 被判成带通配符的参数 ⇒ 角色清单里那 4 条（构建者 2 条、复核者 2 条）被判越权。修正：授权行与授权上限逐字相同时判为在这一行之内；请求侧读法、运行时白名单、读面／写面／网络面／模型／预算均未放宽。反例用例 6 例（packages/maef-orchestrator/tests/command-argument-marker-grant.test.ts）：授权行在上限内、上限外的命令仍被拒、上限不带形态时带形态仍被拒、链式命令仍被拒、请求侧读法未变。门禁真实退出码：pnpm run build 0；两份策略测试 0（39 通过）；pnpm run test:unit 0（91 文件／1158 通过／1 跳过）；python scripts/validate-kit.py 0；python .sop/runtime/sop.py audit 0；sync --stage L0 0；guard --stage L0 0。未做／未验证：修正的真实轮次效果要 run-69 取证；run-68 的一次尝试已消费、不能原地重跑，材料与批准记录保留不覆盖；人工验收待负责人，助手不代签；Git 写入 0 次。",
+      "status_note": "2026-11-26 run-68 真实轮次在开跑前被拒：work loop 退出码 1，stderr 逐字「the scope of the task is not usable: commands: the request is outside the scope the human granted for commands」，三个角色一个都没出场，轮次账本未建立（0 派发／0 意图／0 报告）。根因：编排器侧的任务授权自检（packages/maef-orchestrator/src/policy.ts 的 validateTaskPolicy → checkScopeSubset(\"commands\", 角色命令清单, 授权上限)）把带参数形态的授权行本身当成一次请求来读，行尾的 ` *` 被判成带通配符的参数 ⇒ 角色清单里那 4 条（构建者 2 条、复核者 2 条）被判越权。修正：授权行与授权上限逐字相同时判为在这一行之内；请求侧读法、运行时白名单、读面／写面／网络面／模型／预算均未放宽。反例用例 6 例（packages/maef-orchestrator/tests/command-argument-marker-grant.test.ts）：授权行在上限内、上限外的命令仍被拒、上限不带形态时带形态仍被拒、链式命令仍被拒、请求侧读法未变。门禁真实退出码：pnpm run build 0；两份策略测试 0（39 通过）；pnpm run test:unit 0（91 文件／1158 通过／1 跳过）；python scripts/validate-kit.py 0；python .sop/runtime/sop.py audit 0；sync --stage L0 0；guard --stage L0 0。未做／未验证：修正的真实轮次效果要 run-69 取证；run-68 的一次尝试已消费、不能原地重跑，材料与批准记录保留不覆盖；人工验收待负责人，助手不代签；Git 写入 0 次。 2026-12-02（发布范围切换前的一处更正）：本卡的 `evidence` 原声明为**目录** `build/three-role-live/run-68/evidence`，而固定门禁的证据检查只认**文件**（`is_file()`），所以 L3 审计与 L4 交付门禁都判这一张「证据不存在或为空」。改法＝把这处目录声明改成该目录内**真实存在的两个文件**（run-68 的执行记录与轮末汇总）；改前／改后见 `.sop/docs/validation.md`。证据内容一字未改，只是把「指向哪里」写准了。",
       "defer_reason": "本卡是框架维护卡，不属于 release 的必需产品故事；AC-115 用于「授权自检不误杀已批准口径」的可复跑维护",
       "delivery_disposition": "backlog",
       "round_acceptance_ac_ids": [
@@ -8261,19 +8366,23 @@
         "build/three-role-live/run-69/approval/approval.json"
       ],
       "tests": [
-        "build/three-role-live/run-68/evidence",
-        "build/three-role-live/run-69/evidence"
+        "build/three-role-live/run-69/evidence/recompute-after.json",
+        "build/three-role-live/run-69/evidence/dump-reports.json"
       ],
       "evidence": [
-        "build/three-role-live/run-68/evidence",
+        "build/three-role-live/run-68/evidence/run-68-execution-2026-11-26T07-27-55-954Z.json",
         "build/three-role-live/run-68/approval/approval.json",
-        "build/three-role-live/run-69/evidence",
+        "build/three-role-live/run-69/evidence/run-69-execution-2026-11-26T07-51-09-994Z.json",
+        "build/three-role-live/run-69/evidence/run-69-closure-7ba783ae-f229-428c-a982-e0f18eb1d496.json",
+        "build/three-role-live/run-69/evidence/recompute-after.json",
+        "build/three-role-live/run-69/evidence/dump-reports.json",
         "build/three-role-live/run-69/approval/approval.json",
-        "build/three-role-live/run-69/approval/owner-acceptance.md"
+        "build/three-role-live/run-69/approval/owner-acceptance.md",
+        ".sop/docs/validation.md"
       ],
       "owner": "负责人 2026-11-26 在批准请求里点选「批准，按摘要开跑」（逐字转录于 build/three-role-live/run-68/approval/owner-words.md）；同批三问的答复：命令行保持白名单靠带参数形态覆盖、复核者独立验证先用现有能力做一轮、还没实施的那几项暂时都不做；run-69 同样点选「批准，按摘要开跑」（逐字转录于 build/three-role-live/run-69/approval/owner-words.md，材料摘要 e0c2a729…de41）；2026-11-26 验收与裁定原话「不用独立复核了／验收／接受」（逐字落档 build/three-role-live/run-69/approval/owner-acceptance.md）",
       "next_action": "本卡已按负责人 2026-11-26 的验收收口：不续跑复核者、结论验收通过、构建者 2 次真实厂商调用与全量测试的偏差被接受。仍开放项各自另走：框架误判修复（把自身后台命令完成通知排除出外来输入判定）待负责人另给一句话，另开维护卡；受控拒写取证与厂商调用计数闸门由团队补；业务落库未验证与「过去写过没有」不可答如实保留，不再本卡追",
-      "status_note": "run-69（新材料、新摘要；负责人 2026-11-26 批准「批准，按摘要开跑」，材料摘要 e0c2a729…de41）：备料 0、prepare 0、冻结任务书 8367 字符（原始 8384）、执行计划 0、摘要 0、grant-check within_grant=true、批准记录 0（self_signed=false）、plan 0 全部通过；run 退出码 1，状态 paused，原因 foreign_input。三个角色都出场：派发 7（完成 3／被拒 4）、编排者意图 2、角色报告 1 份（构建者 delivered，rpt_ec1b92d2）、预算消耗 7／16。三条读数：① 源码写面收窄在运行时真的拒写——未取证（本轮无人尝试写只读源码；read_only_face.changed=[] 只能证明无人写）；② 带参数形态的检索命令真实跑通（构建者与复核者各自用 search.cmd --root/--pattern 退出 0 并拿到命中行；位置参数形式被拒 arguments_unknown）；③ 轮末框架核对只读声明零变化——通过（轮末复算退出码 0：新增 3、修改 124、删除 0、写面外变更 0、结论 clean，127 个变更全在 Java/meetus-api/target/ 内；越界 breaches 空、runtime_violations 空）。业务结论（构建者单方，复核者未交报告）：设计如此——savePortrait 全库 4 处命中且无外部调用方（PortraitService.java:35、PortraitServiceImpl.java:90/106/1532），画像读路径 ElderController:106 → PortraitServiceImpl.getPortraitMap:63 为现算、不读该表，elder_portrait 0 行是必然；另有 AiAnalysisServiceImpl.compareVersions:108 读该表做版本对比；版本口径不一致（遗留写路径写 1，现役用 v1／incrementVersion）。限制：库里无写入审计，只能答现有代码路径会不会写；接上写入路径会不会成功未验证；落库未验证（本轮未跑 submit，176 个字段是否入库不得推断）。本轮偏差（如实登记）：构建者超出任务书，真实调用厂商 2 次（parse 1、report 1；任务书写明目标 0 次），并跑了全量 607 项用例（任务书要求定向用例、全量只在最后一次）。框架缺陷：编排者把派工之后收到的任何非 assistant 消息判为外来输入，复核者自己后台命令的完成通知（msg_216d50610001FJyci5fkwt1ciL，synthetic/source=shell/state=completed）撞上该判定，派工被拒（seq 1477）、轮次暂停（seq 1478）。新登记风险 R-FIX-172（团队欠框架修复）、R-FIX-173（待负责人裁定：是否续跑让复核者补交）、R-FIX-174（待负责人裁定：是否接受 2 次厂商调用与全量测试偏差）、R-FIX-175（团队欠厂商调用计数闸门）、R-FIX-176（团队欠受控拒写取证），更正 COR-010。人工验收待负责人本人，助手不代签；Git 写入 0 次。负责人裁定与验收（2026-11-26，逐字落档 build/three-role-live/run-69/approval/owner-acceptance.md）：原话「不用独立复核了／验收／接受」——①不续跑复核者，本轮业务结论按构建者单方结论验收并标明「单方结论、无复核者背书」；②本轮业务结论（设计如此）验收通过；③构建者 2 次真实厂商调用与全量测试（607 项）的偏差被接受，本轮就此收口。据此本卡 done／passed；验收口径的两处豁免（复核者独立核对豁免；源码写面收窄的运行时拒写未取证、不作为验收依据）与一处接受（厂商调用 2 次）已追加登记在 .sop/docs/requirements.md 同日一节，AC-116 正文一字未改。仍开放：框架误判是否现在修（负责人未答复）；受控拒写取证；厂商调用计数闸门；业务落库未验证；「过去写过没有」不可答。",
+      "status_note": "run-69（新材料、新摘要；负责人 2026-11-26 批准「批准，按摘要开跑」，材料摘要 e0c2a729…de41）：备料 0、prepare 0、冻结任务书 8367 字符（原始 8384）、执行计划 0、摘要 0、grant-check within_grant=true、批准记录 0（self_signed=false）、plan 0 全部通过；run 退出码 1，状态 paused，原因 foreign_input。三个角色都出场：派发 7（完成 3／被拒 4）、编排者意图 2、角色报告 1 份（构建者 delivered，rpt_ec1b92d2）、预算消耗 7／16。三条读数：① 源码写面收窄在运行时真的拒写——未取证（本轮无人尝试写只读源码；read_only_face.changed=[] 只能证明无人写）；② 带参数形态的检索命令真实跑通（构建者与复核者各自用 search.cmd --root/--pattern 退出 0 并拿到命中行；位置参数形式被拒 arguments_unknown）；③ 轮末框架核对只读声明零变化——通过（轮末复算退出码 0：新增 3、修改 124、删除 0、写面外变更 0、结论 clean，127 个变更全在 Java/meetus-api/target/ 内；越界 breaches 空、runtime_violations 空）。业务结论（构建者单方，复核者未交报告）：设计如此——savePortrait 全库 4 处命中且无外部调用方（PortraitService.java:35、PortraitServiceImpl.java:90/106/1532），画像读路径 ElderController:106 → PortraitServiceImpl.getPortraitMap:63 为现算、不读该表，elder_portrait 0 行是必然；另有 AiAnalysisServiceImpl.compareVersions:108 读该表做版本对比；版本口径不一致（遗留写路径写 1，现役用 v1／incrementVersion）。限制：库里无写入审计，只能答现有代码路径会不会写；接上写入路径会不会成功未验证；落库未验证（本轮未跑 submit，176 个字段是否入库不得推断）。本轮偏差（如实登记）：构建者超出任务书，真实调用厂商 2 次（parse 1、report 1；任务书写明目标 0 次），并跑了全量 607 项用例（任务书要求定向用例、全量只在最后一次）。框架缺陷：编排者把派工之后收到的任何非 assistant 消息判为外来输入，复核者自己后台命令的完成通知（msg_216d50610001FJyci5fkwt1ciL，synthetic/source=shell/state=completed）撞上该判定，派工被拒（seq 1477）、轮次暂停（seq 1478）。新登记风险 R-FIX-172（团队欠框架修复）、R-FIX-173（待负责人裁定：是否续跑让复核者补交）、R-FIX-174（待负责人裁定：是否接受 2 次厂商调用与全量测试偏差）、R-FIX-175（团队欠厂商调用计数闸门）、R-FIX-176（团队欠受控拒写取证），更正 COR-010。人工验收待负责人本人，助手不代签；Git 写入 0 次。负责人裁定与验收（2026-11-26，逐字落档 build/three-role-live/run-69/approval/owner-acceptance.md）：原话「不用独立复核了／验收／接受」——①不续跑复核者，本轮业务结论按构建者单方结论验收并标明「单方结论、无复核者背书」；②本轮业务结论（设计如此）验收通过；③构建者 2 次真实厂商调用与全量测试（607 项）的偏差被接受，本轮就此收口。据此本卡 done／passed；验收口径的两处豁免（复核者独立核对豁免；源码写面收窄的运行时拒写未取证、不作为验收依据）与一处接受（厂商调用 2 次）已追加登记在 .sop/docs/requirements.md 同日一节，AC-116 正文一字未改。仍开放：框架误判是否现在修（负责人未答复）；受控拒写取证；厂商调用计数闸门；业务落库未验证；「过去写过没有」不可答。 2026-12-02（发布范围切换前的一处更正）：本卡的 `evidence` 与 `tests` 原声明为**目录** `build/three-role-live/run-68/evidence` 与 `build/three-role-live/run-69/evidence`，同样被门禁判成「路径不存在」（门禁只认文件）。改法＝改成两轮目录里**真实存在的文件**（执行记录、轮末汇总、写面复算、报告导出、批准记录、负责人验收转录），并把 `.sop/docs/validation.md`（这一轮读数的正本，**在版本库里**）补进 `evidence`；改前／改后见 `.sop/docs/validation.md`。证据内容一字未改。",
       "defer_reason": "本卡是业务轮卡，不属于 release 的必需产品故事；AC-116 用于「结论带源码行号、复核者独立核对、收窄读数可复算」的可复跑取证",
       "delivery_disposition": "backlog",
       "round_acceptance_ac_ids": [
@@ -9166,7 +9275,7 @@
       "tests": [
         "scripts/validate-kit.py",
         "tests/project/checked-documents.test.ts",
-        ".sop/runtime/tests"
+        ".sop/runtime/tests/test_sop.py"
       ],
       "evidence": [
         ".sop/checked-documents.json",
@@ -9540,6 +9649,769 @@
       "next_action": "① 等业务仓 ASR 工具链责任方排查该用例的进程启动时序并给出读数；② 读数到了以后把本卡的实测写进 `.sop/docs/validation.md`；③ 由负责人决定是否接受并签字关闭；助手不改业务仓代码、不代跑那一侧的命令。",
       "defer_reason": "缺陷在业务仓那一侧（ASR 工具链），助手不代理业务仓改代码；本卡在 MAEF 这边只做登记与跟踪，直到业务侧给出读数或负责人签字关闭。",
       "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DC",
+      "title": "「本轮不需要交付」有专门的说明形态：角色报告契约 0.4.0 与 outcome = no_delivery_required（不放宽「先有交付、后有评审」这条结构约束）",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-156"
+      ],
+      "depends_on": [],
+      "owner": "OpenCode（宿主侧实现与记账）；验收结论由负责人本人给出",
+      "implementation": [
+        "schemas/work-loop-report.schema.json",
+        "schemas/work-loop-envelope.schema.json",
+        "packages/maef-orchestrator/src/contracts.ts",
+        "packages/maef-orchestrator/src/schema.ts",
+        "packages/maef-orchestrator/src/service.ts",
+        "packages/maef-orchestrator/src/stage-reading.ts",
+        "packages/maef-orchestrator/src/protocol.ts",
+        "packages/maef-orchestrator/tests/no-delivery-declaration.test.ts",
+        "tests/fixtures/native-service.ts",
+        ".sop/docs/requirements.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/validation.md",
+        "docs/interfaces.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/no-delivery-declaration.test.ts",
+        "packages/maef-orchestrator/tests/contract.test.ts",
+        "packages/maef-orchestrator/tests/structured-contract.test.ts",
+        "scripts/validate-kit.py"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/interfaces.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "schemas/work-loop-report.schema.json",
+          "schemas/work-loop-envelope.schema.json",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "tests/fixtures/native-service.ts",
+          ".sop/tasks.json",
+          ".sop/docs/requirements.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/validation.md",
+          "docs/interfaces.md",
+          "docs/roadmap.md",
+          "docs/START-HERE.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/PROJECT_STATUS.md"
+        ],
+        "excluded": [
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "改业务仓的常设授权档 maef/standing-grants.json（负责人的文件）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "报告契约 0.4.0 能写出 outcome = no_delivery_required，并且必须带 reason／review_target／acceptance_basis 三字段",
+          "声明形态下 artifacts 必须为空；复核者的报告仍须至少一件 artifact",
+          "旧版本 0.1.0–0.3.0 的取值集合与必填性逐字不变",
+          "宿主校验器对四种错法判红：缺字段、声明却带产物、非声明却带声明、旧版本带声明"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；本地用例证明的是机制成立，不替真实轮次签字",
+        "evidence_required": [
+          "本地用例的逐条读数（用例名与通过／失败）",
+          "契约文件的版本与字段清单"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "报告契约升 0.4.0，outcome 增 no_delivery_required，新增 no_delivery 三字段与条件式",
+          "status": "completed"
+        },
+        {
+          "item": "宿主校验器支持 allOf／if／then／else／not 五个关键字（本轮第一个失败根因）",
+          "status": "completed"
+        },
+        {
+          "item": "原生线假服务的契约版本白名单补 0.4.0（本轮第二个失败根因）",
+          "status": "completed"
+        },
+        {
+          "item": "阶段读数与派工文案改为「已有交付（或一份「本轮无需交付」的说明）等待评审」",
+          "status": "completed"
+        },
+        {
+          "item": "本地用例 no-delivery-declaration.test.ts（11 例）",
+          "status": "completed"
+        },
+        {
+          "item": "真实轮次里的正例：构建者交一份 no_delivery_required 说明并被复核者接受",
+          "status": "pending"
+        }
+      ],
+      "status_note": "2026-12-02 负责人第二段清单第 9 条（「本轮不需要交付」的表达方式），裁定走**乙**：**不放宽**框架那条结构约束（先有交付、后有评审），改为允许交一份**说明**再请复核者评审。落地：角色报告契约 0.3.0 → 0.4.0，outcome 增 no_delivery_required，新增 no_delivery{reason, review_target, acceptance_basis} 三字段；声明形态下 artifacts 必须为空；复核者的报告仍须至少一件 artifact；旧版本 0.1.0–0.3.0 的语义逐字不变（schema 用条件式分别固定）。本轮排掉两个失败根因：(a) 宿主校验器不认 allOf／if／then／else／not，src/schema.ts 增加这五个关键字的支持与求值；(b) 原生线假服务 tests/fixtures/native-service.ts 的 readContract 版本白名单只到 0.3.0，把新契约当成不认识的版本拒掉——补 0.4.0。另有一个**既存**失败（tests/priority-batch 的 check-output 用例）在 npm run build 重建 packages/*/dist 之后转绿，根因是 dist 过期，不是代码缺陷。未闭合：真实轮次里的正例尚未取证，如实记未取证；本卡保持 in_progress／verification=partial。未代签、未扩权、未发风险例外；Git 写入 0 次。",
+      "next_action": "① 下一轮真实轮次若确实不需要交付，由负责人在任务书里写明「本轮无需交付」，取回正例读数（构建者交 no_delivery_required 说明 → 复核者接受）；② 该读数到了以后写进 .sop/docs/validation.md 并把本卡收口；③ 「哪些轮次算本轮无需交付」是业务判断，由负责人定，助手不代裁。",
+      "defer_reason": "本卡是框架维护卡，不属于 release 的必需产品故事；AC-156 用于报告契约的一个新形态",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DD",
+      "title": "角色规范资产升版 0.3.0：编排者职责里写进阶段规则与「本轮无需交付」（只新增三条规范正文，别处一字未改）",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-157"
+      ],
+      "depends_on": [],
+      "owner": "OpenCode（宿主侧实现与记账）；批准与验收结论由负责人本人给出",
+      "implementation": [
+        "policies/coding-team.json",
+        "policies/coding-team.approval.json",
+        "docs/proposals/CODING_TEAM_BASELINE-0.3-review.md",
+        "packages/maef-orchestrator/tests/baseline.test.ts",
+        "packages/maef-orchestrator/tests/baseline-fix.test.ts",
+        "examples/work-loop-envelope.json",
+        ".sop/docs/requirements.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/validation.md",
+        "docs/interfaces.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/baseline.test.ts",
+        "packages/maef-orchestrator/tests/baseline-fix.test.ts",
+        "scripts/validate-kit.py"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/proposals/CODING_TEAM_BASELINE-0.3-review.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "policies/coding-team.json",
+          "policies/coding-team.approval.json",
+          "docs/proposals/CODING_TEAM_BASELINE-0.3-review.md",
+          "packages/maef-orchestrator/tests/**",
+          "examples/work-loop-envelope.json",
+          ".sop/tasks.json",
+          ".sop/docs/requirements.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/validation.md",
+          "docs/interfaces.md",
+          "docs/roadmap.md",
+          "docs/START-HERE.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/PROJECT_STATUS.md"
+        ],
+        "excluded": [
+          "改 schemas/coding-team-baseline.schema.json 的形状（schema_version 的 const 不动）",
+          "改 packages/maef-orchestrator/src/baseline.ts 的 BASELINE_SCHEMA_VERSION（形状版本不动）",
+          "改共同底线八条、三个角色的其余条目、最低交付、输出契约引用与项目规则引用",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "资产只新增三条规范正文（编排者必须做到第 5、6 条与禁止第 6 条），别处一字未改",
+          "批准稿载明被批准的规范全文，批准锚点与资产逐字一致",
+          "正文里不写死返工次数（上限的唯一来源是代码里的 MAX_REWORK_ROUNDS）",
+          "机器可查：批准稿正文与资产逐字比对、版本与摘要比对、编排者视图里出现新增那几条"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；本地用例证明的是资产与批准记录一致，不证明模型读懂与否",
+        "evidence_required": [
+          "批准稿与其摘要",
+          "资产内容摘要与锚点摘要",
+          "本地用例的逐条读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "资产新增三条规范正文（编排者必须做到第 5、6 条、禁止第 6 条）",
+          "status": "completed"
+        },
+        {
+          "item": "重算内容摘要并写回资产与锚点",
+          "status": "completed"
+        },
+        {
+          "item": "批准稿载明被批准的规范全文（共同底线八条与三角色正文）",
+          "status": "completed"
+        },
+        {
+          "item": "锚点与资产逐字一致（版本／摘要／文档／文档摘要／批准文字）",
+          "status": "completed"
+        },
+        {
+          "item": "本地用例：批准稿解析比对、版本断言、编排者视图出现新增那几条",
+          "status": "completed"
+        },
+        {
+          "item": "真实轮次里的正例：编排者按自己规范正文里的阶段规则派工",
+          "status": "pending"
+        }
+      ],
+      "status_note": "2026-12-02 负责人第二段清单第 11 条（角色规范资产是否升版把阶段规则写进编排者职责）。负责人答复：「第二段你准备好的，都按你的建议来，可以开始了」——助手不代裁、不代签，批准记录里写的是**负责人原话**。落地：policies/coding-team.json 0.2.0 → 0.3.0，相对 0.2.0 **只新增三条规范正文**——编排者「必须做到」第 5 条（按宿主给的阶段读数组织派工）、第 6 条（本轮确实不需要做东西时先交一份「本轮无需交付」的说明再请审查角色评审）、「禁止」第 6 条（不得把阶段规则当成可以绕过的建议）；共同底线八条、三个角色的其余条目、最低交付、输出契约引用与项目规则引用一字未改。批准来源 docs/proposals/CODING_TEAM_BASELINE-0.3-review.md 载明被批准的规范全文（sha256 47a53eea…d111）；资产内容摘要 ca12c53f…8df0，锚点 policies/coding-team.approval.json 与资产逐字一致。资产的**形状**未变：schema_version 仍是 0.2.0，schemas/coding-team-baseline.schema.json 的 const 与 src/baseline.ts 的 BASELINE_SCHEMA_VERSION 不动。正文里不写死返工次数（上限的唯一来源是代码里的 MAX_REWORK_ROUNDS），按「以阶段读数里给的次数为准」引用。未闭合：真实轮次里的正例尚未取证，如实记未取证；本卡保持 in_progress／verification=partial。草案稿 docs/proposals/CODING_TEAM_BASELINE-0.3-draft.md 保留原样（历史草案，不是批准来源）。未代签、未扩权、未发风险例外；Git 写入 0 次。",
+      "next_action": "① 下一轮真实轮次取回正例读数：编排者在真实轮次里按自己规范正文里的阶段规则派工（不跳阶段、不超返工次数）；② 读数到了以后写进 .sop/docs/validation.md 并把本卡收口；③ 0.3.0 只对本轮起的新轮次生效，已在跑的轮次继续固定它自己的版本。",
+      "defer_reason": "本卡是框架维护卡，不属于 release 的必需产品故事；AC-157 用于角色规范资产的一次受控升版",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DE",
+      "title": "账本的发布范围受控切换：从旧准备包切到「已交付并验证」的 42 张卡（候选二，两段式路线第一段）",
+      "phase": 1,
+      "status": "done",
+      "verification": "passed",
+      "ac_ids": [
+        "AC-158"
+      ],
+      "depends_on": [],
+      "owner": "OpenCode（宿主侧执行与记账）；切换的裁定依据是负责人 2026-12-02 的答复「第二段你准备好的，都按你的建议来，可以开始了」；助手不代签、不代批",
+      "implementation": [
+        ".sop/tasks.json",
+        ".sop/docs/requirements.md",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/validation.md",
+        "docs/roadmap.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/reviews/2026-12-02-release-scope-candidates.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "tests/project/canonical-sync.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        ".sop/docs/requirements.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/reviews/2026-12-02-release-scope-candidates.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          ".sop/tasks.json",
+          ".sop/docs/requirements.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/validation.md",
+          "docs/interfaces.md",
+          "docs/roadmap.md",
+          "docs/START-HERE.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/reviews/2026-12-02-release-scope-candidates.md"
+        ],
+        "excluded": [
+          "改伞卡 B1-S1 的 status／verification（属负责人的裁定范围）",
+          "改任何角色的写面／命令面／网络面",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "预览命令不写文件；写入用同一条命令加 --apply",
+          "新范围＝42 张 done+passed 的卡，required_ac_ids 自动推出 61 条",
+          "旧范围进 release_history（closed_as=scope_replaced），不覆盖不删除",
+          "切之前那两张卡的目录式证据声明改指真实文件后，L3 审计与 L4 交付门禁不再报证据缺失"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工验收",
+        "evidence_required": [
+          "预览输出（applied=false、missing_backlog_decision 为空）",
+          "写入后的 release 与 release_history",
+          "L3 审计与 L4 交付门禁的读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "更正两张卡的目录式 evidence／tests 声明为真实文件",
+          "status": "completed"
+        },
+        {
+          "item": "预览 release open（不加 --apply），确认 missing_backlog_decision 为空",
+          "status": "completed"
+        },
+        {
+          "item": "同一条命令加 --apply 写入，旧范围进 release_history",
+          "status": "completed"
+        },
+        {
+          "item": "正本与账本同步（计划正本、需求池视图、入口指纹、分流台账、读数正本、项目状态）",
+          "status": "completed"
+        },
+        {
+          "item": "两段式路线的后半段：阶段四收口后切「阶段四产品故事」",
+          "status": "pending"
+        }
+      ],
+      "status_note": "2026-12-02 负责人第二段清单第 10 条（账本发布范围的受控切换），裁定走候选二＋两段式路线。执行顺序：① 先更正两处证据声明——B1-S1-CA 的 evidence 与 B1-S1-CB 的 evidence／tests 原声明为目录 build/three-role-live/run-68/evidence 与 …/run-69/evidence，而门禁的证据检查用 is_file()，目录一律判「路径不存在」，故这两张卡在 L3 审计与 L4 交付门禁里都被判证据缺失；改指目录内真实存在的文件（执行记录、轮末汇总、写面复算、报告导出、批准记录、负责人验收转录），并把 .sop/docs/validation.md 补进 B1-S1-CB 的 evidence；证据内容一字未改。② 预览 python .sop/runtime/sop.py release open b1-s1-verified-2026-12 --task …（42 张）：applied=false，missing_backlog_decision 为空，被移出而未完结的卡只有伞卡 B1-S1（它已带齐 delivery_disposition=backlog 与 defer_reason／owner／next_action）。③ 同一条命令加 --apply 写入：新 release.required_task_ids＝42 张，required_ac_ids＝自动推出的 61 条，旧范围进 release_history（closed_as=scope_replaced、unfinished_task_ids=[B1-S1]）。④ 读数：validate-kit.py 的 required_acs 由 17 变为 61、退出码 0；L3 审计里那两条 evidence 缺失消失（其余红项是既存的目录式路径声明，不在本卡范围）；L4 交付门禁对本次范围的 42 张卡不再报证据缺失（但 L4 完整门禁仍红：Git checkpoint、人工复核、自动检查时效——如实登记，未代签、未发布）。未闭合：伞卡 B1-S1 的状态仍与事实不符（属另一次账本改动，助手不代改）；两段式路线的后半段等阶段四收口。未代签、未扩权、未发风险例外；Git 写入 0 次；厂商调用 0 次。",
+      "next_action": "① 阶段四收口后走同一条命令把范围切到「阶段四产品故事」（候选三），先预览后 --apply；② 伞卡 B1-S1 的状态与事实不符这件事等负责人裁；③ L4 的 Git checkpoint 与人工复核两栏仍是红的，等负责人签字与提交。",
+      "defer_reason": "两段式路线的后半段等阶段四收口；本卡已完成的是第一段（切到已交付并验证的那一批）",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DF",
+      "title": "第三段·三-1：把账本里「目录／带锚点路径／仓外绝对路径」式的旧声明改指真实存在的文件，让机器审计的存量红项清零",
+      "phase": 1,
+      "status": "done",
+      "verification": "passed",
+      "ac_ids": [
+        "AC-159"
+      ],
+      "depends_on": [],
+      "owner": "OpenCode（宿主侧执行与记账）。第三段是助手自拟段落，依据是负责人 2026-12-02 的指示「完成第二段后你自己可以自行开展第三段了，需要我审核的如不影响工作开展可以后续通知我」；不代裁、不代签、不扩权",
+      "implementation": [
+        ".sop/tasks.json",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        "docs/roadmap.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/plans/2026-12-02-third-segment-plan.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "tests/project/canonical-sync.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/plans/2026-12-02-third-segment-plan.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          ".sop/tasks.json",
+          ".sop/docs/requirements.md",
+          ".sop/docs/validation.md",
+          "docs/roadmap.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/START-HERE.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/plans/2026-12-02-third-segment-plan.md"
+        ],
+        "excluded": [
+          "改任何卡片的状态、验收条目归属以外的语义字段（status／verification／ac_ids 本卡不动）",
+          "改伞卡 B1-S1 的 status／verification",
+          "改任何角色的写面／命令面／网络面",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "改指的文件**全部真实存在**且非空（`os.path.isfile`）",
+          "python .sop/runtime/sop.py audit --stage L3 的存量红项由 23 条变为 0 条",
+          "python scripts/validate-kit.py 退出码 0，任务卡数与分流行数与本卡登记的一致",
+          "全量测试与入口同代对账不因这次改动变红"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工验收",
+        "evidence_required": [
+          "改前／改后逐条表",
+          "audit --stage L3 的前后输出",
+          "门禁读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "把目录式声明改指目录内真实文件",
+          "status": "completed"
+        },
+        {
+          "item": "把带锚点的路径声明改成该文件本身（门禁不解析锚点）",
+          "status": "completed"
+        },
+        {
+          "item": "把仓外绝对路径改回仓内源文件，并在卡上说明部署副本的留痕位置",
+          "status": "completed"
+        },
+        {
+          "item": "跑 L3 审计与全量门禁，读数登记",
+          "status": "completed"
+        }
+      ],
+      "status_note": "2026-12-02 第三段·三-1（助手自拟段落，依据负责人 2026-12-02「可以自行开展第三段」的指示）。固定门禁的路径检查（`declared_path_exists`）**只认仓内相对路径的文件**：`is_file()` 判目录为「路径不存在」，绝对路径直接判否，`路径::锚点` 这种写法整体当路径查也判否。账本里有 9 张卡共 23 条声明是这三种旧写法，于是 L3 审计长期挂 23 条红项——红项会掩盖新红项。改法＝**只改「指向哪里」，不改任何证据内容、不改任何卡片的状态**：目录式声明改成该目录内**真实存在的文件**；带锚点的改成该文件本身；仓外绝对路径改回仓内源文件（桌面上的部署副本没有被删也没有被移动，它的部署留痕在仓内的 `build/web-business/deployment-change.json` 与两份 review 文档里，都已在 `evidence` 中）。逐条改前／改后见 `.sop/docs/validation.md` 的「读数四十一」。 读数（改完之后当场跑的）：`python .sop/runtime/sop.py audit --stage L3` 由 **23 条红项变为 0 条**（退出码 **0**）；`python scripts/validate-kit.py` 退出码 **0**（任务卡 **112**、发布范围验收条目 **61**、分流 **126** 行）；编译 **0**、类型检查 **0**；全量测试 **153 个文件／2161 条通过／1 条跳过／0 失败**；正本同代对账 **3 个文件／23 条全过**；固定 SOP 的 sync／check／audit／guard（阶段 L0）全部 **0**。L4 交付门禁**仍是红的**（Git checkpoint、人工复核、自动检查时效）——**未代签、未代跑**，如实登记。",
+      "next_action": "进入第三段·三-2（`R-FIX-245`：给 16 张只挂一条通用验收条目的卡补各自的验收条目并回填 `ac_ids`）",
+      "defer_reason": "",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DG",
+      "title": "第三段·三-2：给 16 张只挂通用验收条目的卡补各自的验收条目并回填（`R-FIX-245`）",
+      "phase": 1,
+      "status": "done",
+      "verification": "passed",
+      "ac_ids": [
+        "AC-176"
+      ],
+      "depends_on": [
+        "B1-S1-DF"
+      ],
+      "owner": "OpenCode（宿主侧执行与记账）。第三段是助手自拟段落，依据是负责人 2026-12-02 的指示「可以自行开展第三段」；不代裁、不代签、不扩权",
+      "implementation": [
+        ".sop/docs/requirements.md",
+        ".sop/tasks.json",
+        "docs/roadmap.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/plans/2026-12-02-third-segment-plan.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "tests/project/canonical-sync.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          ".sop/docs/requirements.md",
+          ".sop/tasks.json",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/validation.md",
+          "docs/roadmap.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/START-HERE.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/plans/2026-12-02-third-segment-plan.md"
+        ],
+        "excluded": [
+          "改任何卡片的状态、验证结论、发布归属",
+          "把本地用例的通过写成真实轮次的读数",
+          "改伞卡 B1-S1 的 status／verification",
+          "改任何角色的写面／命令面／网络面",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "16 张卡各挂一条本批新增的条目，且原来的 AC-013 保留",
+          "需求正本里 AC-160…AC-175 每条都能在账本里找到挂它的卡",
+          "计划正本里这 16 条验收条目都定位到了阶段（阶段二 9 条、阶段三 7 条）",
+          "python scripts/validate-kit.py 退出码 0；需求池视图的条目总数与覆盖统计一致",
+          "全量测试与正本同代对账不因这次改动变红"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工验收",
+        "evidence_required": [
+          "逐卡的改前／改后（只补条目，状态未动）",
+          "门禁读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "需求正本新增 AC-160…AC-176（每条对一张卡或一条通则）",
+          "status": "completed"
+        },
+        {
+          "item": "16 张卡的 ac_ids 各回填一条自己的条目（AC-013 保留）",
+          "status": "completed"
+        },
+        {
+          "item": "计划正本定位这 16 条验收条目",
+          "status": "completed"
+        },
+        {
+          "item": "需求池视图的条目总数与覆盖统计改齐",
+          "status": "completed"
+        },
+        {
+          "item": "分流台账里 R-FIX-245 由「待修」改为「已闭合」",
+          "status": "completed"
+        },
+        {
+          "item": "跑全量门禁并登记读数",
+          "status": "completed"
+        }
+      ],
+      "status_note": "2026-12-02 第三段·三-2。分流台账 `R-FIX-245` 记的是：16 张卡只挂一条通用验收条目（`AC-013`），已交付并已验证的框架行为没有各自的验收条目——**验收对不上交付**。本卡补齐：需求正本新增 `AC-160`…`AC-175`（每条对一张卡，判据与证据都取自该卡自己已有的记录）与通则 `AC-176`；16 张卡的 `ac_ids` 各回填一条自己的条目，**`AC-013` 保留**（它说的是「接手者能复跑检查」，是另一件事）；计划正本把这 16 条定位到阶段（阶段二 9、阶段三 7），`AC-176` 作为横向通则单列；需求池视图的数字与覆盖统计随之改齐。**没有追溯改判**：卡的状态与验证结论一律未动；其中 `B1-S1-AE`／`B1-S1-AG`／`B1-S1-AH` 三张仍是 `planned`、未开跑，新条目里如实写着「未取证」；`B1-S1-AJ`（双路径对比）与 `B1-S1-AF`（F-27 返工）的条目里，未取证的轮次结论也写着未取证。 读数（改完之后当场跑的）：`python scripts/validate-kit.py` 退出码 **0**（任务卡 **113**、发布范围验收条目 **61**、分流 **126 行**＝已闭合 **87**／待修 **22**／等裁定 **17**）；编译 **0**、类型检查 **0**；全量测试 **153 个文件／2161 条通过／1 条跳过／0 失败**；正本同代对账 **3 个文件／23 条全过**；固定 SOP 的 sync／check／audit／guard（阶段 L0）全部 **0**；L3 审计 **0 条红项**。",
+      "next_action": "跑完全量门禁并登记读数；随后进入第三段·三-3（`R-FIX-252`：把固定 SOP 运行时上的本地追加做成可重放的补丁 ＋ 同步后核对）",
+      "defer_reason": "",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DH",
+      "title": "第三段·三-3：固定门禁运行时上的本地追加做成可重放的补丁 ＋ 每次同步后核对（`R-FIX-252`）",
+      "phase": 1,
+      "status": "done",
+      "verification": "passed",
+      "ac_ids": [
+        "AC-177",
+        "AC-178"
+      ],
+      "depends_on": [
+        "B1-S1-DF",
+        "B1-S1-DG"
+      ],
+      "owner": "OpenCode（宿主侧执行与记账）。第三段是助手自拟段落，依据是负责人 2026-12-02 的指示「可以自行开展第三段」；不代裁、不代签、不扩权",
+      "implementation": [
+        "scripts/sop-local-extension/manifest.json",
+        "scripts/sop-local-extension/blocks/checked_documents.py",
+        "scripts/sop-local-extension/extension.py",
+        "scripts/sop-local-extension/apply.py",
+        "scripts/sop-local-extension/README.md",
+        "scripts/validate-kit.py",
+        ".sop/docs/requirements.md",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/validation.md",
+        ".sop/tasks.json",
+        "docs/roadmap.md",
+        "docs/interfaces.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/plans/2026-12-02-third-segment-plan.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "tests/project/sop-local-extension.test.ts",
+        "tests/project/canonical-sync.test.ts"
+      ],
+      "evidence": [
+        "scripts/sop-local-extension/manifest.json",
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "scripts/sop-local-extension/**",
+          "scripts/validate-kit.py",
+          ".sop/docs/requirements.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/validation.md",
+          ".sop/tasks.json",
+          "docs/roadmap.md",
+          "docs/interfaces.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/START-HERE.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/plans/2026-12-02-third-segment-plan.md",
+          "tests/project/sop-local-extension.test.ts"
+        ],
+        "excluded": [
+          "改 .sop/runtime/sop.py 里的任何一个字（钉住的外部件；本地追加逐字写成数据，不在运行时里改）",
+          "改上游固定 SOP 的任何文件（F:/projects/vibe-coding-sop，只读比对）",
+          "改任何卡片的状态、验证结论、发布归属",
+          "改伞卡 B1-S1 的 status／verification",
+          "改任何角色的写面／命令面／网络面",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "把追加从运行时撤下，剩下的**逐字等于**钉住的那份固定文件（sha256 相等）",
+          "把追加重放到那份固定文件上，**逐字等于**当前运行时",
+          "python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py 退出码 0",
+          "python scripts/validate-kit.py 退出码 0（新增断言：本地追加在位）",
+          "tests/project/sop-local-extension.test.ts 5 条全过（真实仓库绿；冲掉追加的副本红；改过追加的副本红）",
+          "全量测试与正本同代对账不因这次改动变红"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工验收",
+        "evidence_required": [
+          "改前／改后（本地追加的逐字内容与锚点清单）",
+          "撤下与重放的逐字比对读数",
+          "门禁读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "把本地追加逐字写成数据（代码块 ＋ 四条锚点式操作 ＋ 清单）",
+          "status": "completed"
+        },
+        {
+          "item": "写出重放与撤下的规则（锚点唯一、可逆、逐字读写）",
+          "status": "completed"
+        },
+        {
+          "item": "写出核对命令（--verify，退出码 0＝在位）与重放命令（--base／--out）",
+          "status": "completed"
+        },
+        {
+          "item": "把「追加在位」挂进结构校验（撤下⇒底本逐字相等；重放⇒逐字还原）",
+          "status": "completed"
+        },
+        {
+          "item": "写机械检查（真实仓库绿；冲掉追加的副本红；改过追加的副本红）",
+          "status": "completed"
+        },
+        {
+          "item": "分流台账里 R-FIX-252 由「待修」改为「已闭合」，并写明只走了哪一条关闭路径",
+          "status": "completed"
+        },
+        {
+          "item": "跑全量门禁并登记读数",
+          "status": "completed"
+        }
+      ],
+      "status_note": "2026-12-02 第三段·三-3。分流台账 `R-FIX-252` 记的是：固定门禁运行时（`.sop/runtime/sop.py`，钉住的外部件 Vibe0.3.7）上的本地追加，**会在重新同步固定 SOP 时被冲掉**——冲掉之后声明文件还在仓库里，**看起来像还生效，实际上正本已经不再受检**，**门禁静默变弱，没有任何东西会说出来**。本卡把那处追加**逐字写成数据**：一份代码块 ＋ 四条**锚点式**操作（每条点名它挂靠的那一行原文，这一行在底本里必须恰好出现一次，不匹配就拒绝），于是它可以被**重放**到一份新的固定运行时上，也可以被**撤下**来与钉住的文件逐字比对。**没有改运行时里的任何一个字**（钉住的外部件），**没有改上游**（上游化到固定 SOP 下一版是另一条关闭路径，本机做不到，如实登记）。 —— 2026-12-02 收口：走的是关闭路径里的**第二条**（上游化到固定 SOP 的下一版本机做不到，如实登记）。**钉住的运行时一个字未改**（追加是纯新增），**上游固定 SOP 一个字未改**。实测：`apply.py --verify .sop/runtime/sop.py` 退出码 **0**；从上游重放出的文件与当前运行时**逐字相同**；`scripts/validate-kit.py` 退出码 0（新增「本地追加在位」断言）；`tests/project/sop-local-extension.test.ts` **5 条全过**（真实仓库绿／冲掉追加的副本红／改过追加的副本红）。",
+      "next_action": "已收口。第三段·三-4（负责人决策包）已接续；本卡的后续动作只有一个：每次同步固定 SOP 之后跑 `python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py`（退出码 0＝在位），以及把这次追加**上游化**到固定 SOP 的下一版（那一条本机做不到，如实登记）",
+      "defer_reason": "",
+      "delivery_disposition": "backlog"
+    },
+    {
+      "id": "B1-S1-DI",
+      "title": "第三段·三-4：为仍需负责人裁定或签字的剩余项备料（负责人决策包）",
+      "phase": 1,
+      "status": "done",
+      "verification": "passed",
+      "ac_ids": [
+        "AC-179",
+        "AC-180"
+      ],
+      "depends_on": [
+        "B1-S1-DF",
+        "B1-S1-DG",
+        "B1-S1-DH"
+      ],
+      "owner": "OpenCode（宿主侧执行与记账）。第三段是助手自拟段落，依据是负责人 2026-12-02 的指示「可以自行开展第三段」；只备料，不代裁、不代签、不代批",
+      "implementation": [
+        "docs/reviews/2026-12-02-owner-decision-packet.md",
+        "tests/project/owner-decision-packet.test.ts",
+        ".sop/docs/requirements.md",
+        ".sop/tasks.json",
+        "docs/roadmap.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/plans/2026-12-02-third-segment-plan.md"
+      ],
+      "tests": [
+        "tests/project/owner-decision-packet.test.ts",
+        "scripts/validate-kit.py"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-02-owner-decision-packet.md",
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "docs/reviews/2026-12-02-owner-decision-packet.md",
+          "tests/project/owner-decision-packet.test.ts",
+          ".sop/docs/requirements.md",
+          ".sop/tasks.json",
+          "docs/roadmap.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/START-HERE.md",
+          ".sop/docs/validation.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/plans/2026-12-02-third-segment-plan.md"
+        ],
+        "excluded": [
+          "改任何分流台账条目的分类（owner_decision 仍是 owner_decision）",
+          "改伞卡 B1-S1 的 status／verification",
+          "改任何卡片的状态、验证结论、发布归属",
+          "签任何人工验收、录任何批准记录",
+          "改任何角色的写面／命令面／网络面",
+          "业务仓 meet-us 的任何文件（业务仓只读）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "分流台账里每一条 owner_decision 都在决策包里有自己的一节（17 条）",
+          "决策包里的每一条决策项在台账里仍然是开放的",
+          "决策包的每一节都写明「需要你回答什么」，且没有「已批准／已裁定／已签字」",
+          "伞卡那一节照抄账本里它现在的状态",
+          "tests/project/owner-decision-packet.test.ts 6 条全过",
+          "全量门禁读数如实登记"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工裁定，也不是人工验收",
+        "evidence_required": [
+          "决策包与分流台账的对照",
+          "门禁读数"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "把 17 条 owner_decision 逐条备料（现在的事实／需要你回答的／不回答的后果）",
+          "status": "completed"
+        },
+        {
+          "item": "补上伞卡 B1-S1 的状态、R-FIX-197、真实轮次的四样输入",
+          "status": "completed"
+        },
+        {
+          "item": "人工验收那两件：指向已有材料包，不复述、不代签",
+          "status": "completed"
+        },
+        {
+          "item": "写机器检查（不漏／不过期／不越界／照抄账本）",
+          "status": "completed"
+        },
+        {
+          "item": "登记读数并把本卡收为 done/passed",
+          "status": "completed"
+        }
+      ],
+      "status_note": "2026-12-02 第三段·三-4。分流台账里有 17 条分流是 `owner_decision`——等负责人裁定，助手只备料、不代裁；伞卡 `B1-S1` 的状态与事实不符、`R-FIX-197` 也需要一次范围裁定；人工验收那边两件材料齐可以签、三件材料还不存在。这些事分散在台账、验收材料包与状态文档里，负责人回来要自己拼，还容易漏。本卡把它们收成**一份可以直接答复的决策包**：每条写明现在的事实、需要回答的那一句、不回答的后果，以及答复之后谁做什么。**包不落任何决定**：分流台账的分类一个都没有因为这份包而改变，**伞卡的状态没有代改**，**没有任何人工验收被代签**。 —— 2026-12-02 收口：决策包落在 `docs/reviews/2026-12-02-owner-decision-packet.md`，覆盖分流台账**全部 17 条** `owner_decision` ＋ 伞卡 `B1-S1` 的状态 ＋ `R-FIX-197` ＋ 真实轮次要负责人给的四样东西 ＋ 人工验收那两件可签的（**指路**到既有材料包，不复述、不代签）。`tests/project/owner-decision-packet.test.ts` **6 条全过**：不漏／不过期／不越界／照抄账本／指路材料包／包里不落任何决定。**分流台账的分类一个都没有改变**，**伞卡的状态没有代改**，**没有任何人工验收被代签**，**没有开任何真实轮次**。",
+      "next_action": "已收口（备料完成，**决定没落**）。等负责人答复后按答复**逐条**转录：先转录批准／验收记录（`self_signed = false`），再改**该改的那一处**，不顺手改别的；没答复的条目**保持等裁定**。",
+      "defer_reason": "",
+      "delivery_disposition": "backlog"
+    }
+  ],
+  "release_history": [
+    {
+      "id": "b1-s1-team-initialization",
+      "required_task_ids": [
+        "B1-S1"
+      ],
+      "required_ac_ids": [
+        "AC-015",
+        "AC-016",
+        "AC-017",
+        "AC-018",
+        "AC-019",
+        "AC-020",
+        "AC-021",
+        "AC-022",
+        "AC-023",
+        "AC-024",
+        "AC-025",
+        "AC-026",
+        "AC-027",
+        "AC-028",
+        "AC-029",
+        "AC-030",
+        "AC-031"
+      ],
+      "superseded_at": "2026-12-02T08:14:22.519221+00:00",
+      "closed_as": "scope_replaced",
+      "unfinished_task_ids": [
+        "B1-S1"
+      ]
     }
   ]
 }

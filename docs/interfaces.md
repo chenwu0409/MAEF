@@ -43,6 +43,7 @@
 | I-28 | 项目清单 `project-manifest` | 文件 | `schemas/project-manifest.schema.json` | `packages/maef-core/src/` |
 | I-29 | 代理运行 `agent-run` / 审批 `approval` / 安全发现 `security-finding` | 文件 | `schemas/agent-run.schema.json`、`schemas/approval.schema.json`、`schemas/security-finding.schema.json` | `packages/maef-core/src/` |
 | I-30 | 常设授权档 | 文件 | `templates/rounds/standing-grants.json` | `packages/maef-runner/src/` |
+| I-31 | 固定门禁运行时的本地扩展（可重放补丁） | 文件 | `scripts/sop-local-extension/manifest.json` | `scripts/sop-local-extension/extension.py`、`scripts/sop-local-extension/apply.py` |
 
 ---
 
@@ -221,17 +222,18 @@
 |---|---|---|---|---|---|
 | I-15 | 宿主信封 `work-loop-envelope` | 宿主 | 角色 | `schemas/work-loop-envelope.schema.json` | 0.6.0 |
 | I-16 | 编排者的回答 `work-loop-intent` | 编排者 | 宿主 | `schemas/work-loop-intent.schema.json` | 0.2.0 |
-| I-17 | 角色报告 `work-loop-report` | 构建者／复核者 | 宿主 | `schemas/work-loop-report.schema.json` | 0.3.0 |
+| I-17 | 角色报告 `work-loop-report` | 构建者／复核者 | 宿主 | `schemas/work-loop-report.schema.json` | 0.4.0 |
 
 - **I-15 有三种**：契约信封（把人的任务原文交给编排者）、控制信封（把已有的报告交给编排者决定）、派工信封（把指令交给构建者或复核者）。每种都带 `role_profile`，`role_profile.output_contract` 里带着**该角色自己的回答契约**（`schema_id`、`schema_version`、`required_fields`、`field_limits`、`enums`、契约原文）——**这是「接口随消息送达」的机制**：角色不需要去别处找自己该填什么。
 - **I-16**：编排者的决定。`decision` 取值与 `plan` 的结构以契约文件为准；`instruction` 的长度上限是 **5200**（目标 4000，允许 30% 余量），`files` 只表示**申请写入**，`read_files` 只引用**既有读面**。
-- **I-17**：构建者与复核者的交付。版本 0.1.0 的字段是四个（`outcome`／`summary`／`artifacts`／`findings`），0.2.0 加了五个可核验字段，0.3.0 把发现写成**对象**并给复核者加了验证计划。**版本不同、字段不同**，宿主按角色被派的**那一版**校验。
+- **I-17**：构建者与复核者的交付。版本 0.1.0 的字段是四个（`outcome`／`summary`／`artifacts`／`findings`），0.2.0 加了五个可核验字段，0.3.0 把发现写成**对象**并给复核者加了验证计划，0.4.0 加了**「本轮无需交付」的说明形态**。**版本不同、字段不同**，宿主按角色被派的**那一版**校验。
+- **I-17 的 0.4.0 说明形态**：`outcome` 的取值里多一个 `no_delivery_required`——**本轮确实不需要交付**（不是「交付了但没改动」）。写这个取值时必须同时写 `no_delivery` 这个对象，它有三个必填字段：`reason`（为什么本轮不需要交付）、`review_target`（请谁／评审什么）、`acceptance_basis`（凭什么认为不需要交付）；此时 `artifacts` 必须为空。**复核者的报告仍须至少一件 artifact**——「无需交付」是**构建者一侧**的形态。旧版本 0.1.0–0.3.0 的取值集合与必填性**逐字不变**（用 schema 的条件式分别固定），所以按旧版本被派的角色不受影响。
 
 **失败与拒收码**：`INVALID_INTENT`、`INVALID_REPORT`、`SCHEMA_ERROR`；被拒时宿主发**一次**补正，补正说明里点名字段、值与限制，**不重做业务成果**。
 
 **幂等与重试**：一条消息一个键（见 I-12）；补正次数有上限；超限就是拒收并记录。
 
-**覆盖测试**：`packages/maef-orchestrator/tests/contract.test.ts`、`structured-contract.test.ts`、`report-shape-leniency.test.ts`、`repair*.test.ts`、`knowledge-reference-repair.test.ts`、`packages/maef-adapter-opencode/tests/instruction-contract.test.ts`。
+**覆盖测试**：`packages/maef-orchestrator/tests/contract.test.ts`、`structured-contract.test.ts`、`report-shape-leniency.test.ts`、`repair*.test.ts`、`knowledge-reference-repair.test.ts`、`no-delivery-declaration.test.ts`（0.4.0 的说明形态：11 例）、`packages/maef-adapter-opencode/tests/instruction-contract.test.ts`。
 
 **真实轮次读数**：r5 里被拒的三次派工全部带着机器可判的固定码（`knowledge_reference_invalid`、`paused:stage_violation`、`invalid_report`）；r5 的两份报告是 I-17 的 0.1.0 与 0.2.0 形状。
 
@@ -243,7 +245,7 @@
 |---|---|---|---|---|
 | I-18 | 任务契约 `task-contract` | **文件**（不是消息正文） | `schemas/task-contract.schema.json`（0.3.0） | 一次派工的合同：目标、验收条目、读面、写面、命令、网络、期望产物、验证命令、安全默认值、汇报触发条件、三类消息（进度／暂停／交付） |
 | I-19 | 派工范围 `dispatch_scope` | 消息内嵌 | `packages/maef-orchestrator/src/dispatch-scope.ts` | 每个角色**实际**的读／写／命令面；空数组表示「没授权」，不是「没提」 |
-| I-20 | 阶段读数 | 消息内嵌（附注或任务输入的一节） | `packages/maef-orchestrator/src/stage-reading.ts` | 宿主自己读出来的：阶段规则、当前该谁上、合法 `knowledge_refs` id 清单 |
+| I-20 | 阶段读数 | 消息内嵌（附注或任务输入的一节） | `packages/maef-orchestrator/src/stage-reading.ts` | 宿主自己读出来的：阶段规则、当前该谁上、合法 `knowledge_refs` id 清单；**本轮确实不需要交付时**，读数与编排者职责（I-21 的 0.3.0）指向同一个动作：先交一份 `no_delivery_required` 的说明（I-17 的 0.4.0 形态）再请复核者评审 |
 
 **关键约定**
 
@@ -253,7 +255,7 @@
 
 **覆盖测试**：`packages/maef-orchestrator/tests/task-contract` 相关用例在 `contract.test.ts`、`workflow.test.ts`；`stage-reading.test.ts`（9 条）；`packages/maef-runner/tests/gate-e6-task-length.test.ts`。
 
-**真实轮次读数**：r5 证明**规则不随消息送达时角色只能猜**——编排者连错两次（一次填错 `knowledge_refs`、一次跳过构建者），代价是一次尝试、2/16 预算、约 2.5 分钟模型调用作废、白花两段续跑与 4 次派工预算，并撞上厂商速率限制。beta.11 加的 I-20 **在真实轮次里还没有读数**，等 `meetus-004-r6`。
+**真实轮次读数**：r5 证明**规则不随消息送达时角色只能猜**——编排者连错两次（一次填错 `knowledge_refs`、一次跳过构建者），代价是一次尝试、2/16 预算、约 2.5 分钟模型调用作废、白花两段续跑与 4 次派工预算，并撞上厂商速率限制。beta.11 加的 I-20 在合并轮 `meetus-004-r6`（2026-12-02）里**第一次拿到读数**：派工 **5 次全部完成**、暂停 **0**、被拒 **0**、失败 **0**，**没有**出现 r5 那两种被拦的情况（`docs/reviews/2026-12-02-meetus-004-r6-round-result.md`）。**但那是「没有犯错」的读数，不是「规则被读懂」的读数**——I-20 的规则正文直到 0.3.0 才写进编排者自己的规范（I-21）。
 
 ---
 
@@ -261,7 +263,7 @@
 
 | 编号 | 名称 | 作用 | 唯一来源 | 覆盖测试 |
 |---|---|---|---|---|
-| I-21 | 角色规范资产 | 三个角色的职责、禁止项、交付要求、团队共同规则；每轮按**版本＋摘要**绑定 | `policies/coding-team.json`（0.2.0）＋ `policies/coding-team.approval.json`（批准锚点） | `packages/maef-orchestrator/tests/baseline*.test.ts`、`packages/maef-adapter-opencode/tests/standing-grants.test.ts` |
+| I-21 | 角色规范资产 | 三个角色的职责、禁止项、交付要求、团队共同规则；每轮按**版本＋摘要**绑定 | `policies/coding-team.json`（**0.3.0**）＋ `policies/coding-team.approval.json`（批准锚点） | `packages/maef-orchestrator/tests/baseline*.test.ts`、`packages/maef-adapter-opencode/tests/standing-grants.test.ts` |
 | I-22 | 轮次说明书 `round-spec` | 一轮的全部冻结参数（端口、目录、角色、预算、证据目录、尝试账本…） | `schemas/round-spec.schema.json` | `packages/maef-runner/tests/round-spec.test.ts` |
 | I-23 | 预算授权 `budget-grant` | 负责人**显式**追加的预算（派工数、时长、到期） | `schemas/budget-grant.schema.json` | `packages/maef-orchestrator/tests/volume-grant.test.ts`、`packages/maef-cli/tests/resume-grant-release.test.ts` |
 | I-24 | 批次计划／批次批准 | 一批任务的范围、预算、可数停止条件与负责人的一次批准 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json` | `packages/maef-orchestrator/tests/batch-plan.test.ts`、`packages/maef-cli/tests/batch-commands.test.ts` |
@@ -271,8 +273,35 @@
 | I-28 | 项目清单 `project-manifest` | 项目的根、框架版本、SOP、执行方式、适配器与安全设置 | `schemas/project-manifest.schema.json` | `packages/maef-core/tests/migration.test.ts` |
 | I-29 | 代理运行／审批／安全发现 | 单次运行记录、审批单、安全发现单 | `schemas/agent-run.schema.json`、`approval.schema.json`、`security-finding.schema.json` | `packages/maef-core/tests/runtime.test.ts` |
 | I-30 | 常设授权档 | 负责人一次性批准的读面／写面／固定命令／网络目标，每轮沿用 | `templates/rounds/standing-grants.json` | `packages/maef-adapter-opencode/tests/standing-grants.test.ts`、`packages/maef-cli/tests/grant-comparison.test.ts` |
+| I-31 | 固定门禁运行时的本地扩展（可重放补丁） | 让**钉住的**固定门禁运行时（`.sop/runtime/sop.py`，外部件 Vibe0.3.7）也能检查本项目的三份可读正本；这处追加**逐字写成数据**，因此**可逆、可重放**，被冲掉时**机器判红** | `scripts/sop-local-extension/manifest.json`（钉住哪一份文件、代码块在哪、四条锚点式操作）＋ `scripts/sop-local-extension/blocks/checked_documents.py` | `tests/project/sop-local-extension.test.ts`（5 条）、`scripts/validate-kit.py`（结构校验里的「追加在位」断言） |
 
 **真实轮次读数（跨条目）**：r5（beta.10）的账本里有 `run.derived_view_change` 事件 **2242** 条（每条点名 `docs/year-normalization-unification-2026-11-27.md`），写面 `removed` 的 **133** 项**全部**在 `Java/meetus-api/target/**` 下、`outside` 为空、越界 0、运行期违规 0，全量 Maven **636** 条 ＝ 汇总工具 **636** 条。
+
+---
+
+## I-31　固定门禁运行时的本地扩展（可重放补丁）
+
+**类别**：仓库内的**维护件**（不是运行时接口，但有自己的输入／输出／失败口径，因此也在这里登记）。
+
+**输入**：钉住的那份固定 SOP 文件（`sop.py`，Vibe0.3.7，提交 `f70a8d66c0faa4f02762f6e6d4f734957f16aa45`，
+逐字 sha256 记在 `scripts/sop-local-extension/manifest.json` 里）＋ 一份清单。
+
+**输出**：`python scripts/sop-local-extension/apply.py --base <固定文件> --out <运行时>` 写出**加了追加**的运行时；
+`python scripts/sop-local-extension/apply.py --verify <运行时>` **不写任何文件**，只判在位。
+
+**失败**：底本的逐字 sha256 与清单不符 ⇒ **拒绝**（不猜、不凑）；锚点行在底本里**不恰好出现一次** ⇒ **拒绝**；
+撤下追加后剩下的**不等于**钉住的那份文件 ⇒ 判红；重放回去**不逐字等于**运行时 ⇒ 判红。
+
+**幂等与重放**：重放是**幂等**的——对同一份底本重放，结果永远逐字相同；对已经是加了追加的运行时再重放，
+脚本**先撤下再重放**，结果不变。
+
+**为什么在这份文件里**：这处追加是本项目对**钉住的外部件**的唯一改动，它决定了固定门禁**看不看**本项目的正本。
+写在这里，是为了让「门禁到底看什么」有一个可以查的地方——`.sop/checked-documents.json` 说**什么算必备**，
+`scripts/sop-local-extension/` 说**门禁靠什么做到**。
+
+**覆盖测试**：`tests/project/sop-local-extension.test.ts`（5 条：真实仓库判绿、**故意冲掉追加的副本**判红、
+**故意改过追加的副本**判红、撤下⇒底本逐字相等、重放⇒逐字还原）；结构校验
+`python scripts/validate-kit.py` 里另有一道「追加在位」的断言。
 
 ---
 

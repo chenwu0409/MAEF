@@ -191,13 +191,34 @@ export interface ReportVerificationRoute {
   readonly covers?: readonly string[];
 }
 
+/**
+ * The declaration of a round that needs no delivery.
+ *
+ * The report of the version 0.4.0 carries it when the outcome of the
+ * Builder is `no_delivery_required`: it names why the round needs no
+ * delivery, what the reviewer is to look at and how the acceptance
+ * entries of the round are judged. It is the object of the review of such
+ * a round, so that the review is not a review of nothing.
+ */
+export interface ReportNoDelivery {
+  readonly reason: string;
+  readonly review_target: string;
+  readonly acceptance_basis: string;
+}
+
 export interface ReportDocument {
   readonly schema_version: string;
   readonly run_id: string;
   readonly dispatch_id: string;
   readonly role: WorkLoopRole;
   readonly session_id?: string;
-  readonly outcome: "delivered" | "approved" | "defect_found" | "needs_rework" | "blocked";
+  readonly outcome:
+    | "delivered"
+    | "approved"
+    | "defect_found"
+    | "needs_rework"
+    | "blocked"
+    | "no_delivery_required";
   readonly summary: string;
   /**
    * The artifacts of the delivery.
@@ -228,6 +249,13 @@ export interface ReportDocument {
   readonly verification_plan?: ReportVerificationPlan;
   /** The acceptance criteria or the requirements this delivery answers. */
   readonly ac_refs?: readonly string[];
+  /**
+   * The declaration of a round that needs no delivery.
+   *
+   * The version 0.4.0 of the report carries it, and only when the outcome
+   * is `no_delivery_required`; the earlier versions do not carry it.
+   */
+  readonly no_delivery?: ReportNoDelivery;
   /** The commands that were run, with their exit code. */
   readonly test_evidence?: readonly ReportTestEvidence[];
   /** The things this delivery did not cover. */
@@ -841,6 +869,16 @@ interface ReportVersionRules {
    * declare.
    */
   readonly commandRequests: boolean;
+  /**
+   * Whether the report of this version may carry the declaration of a
+   * round that needs no delivery.
+   *
+   * The version 0.4.0 opens the form: the Builder may write the outcome
+   * `no_delivery_required` and carries the declaration in the field
+   * `no_delivery`. The earlier versions do not know the form, and a report
+   * of one of them that writes it is refused.
+   */
+  readonly noDeliveryDeclaration: boolean;
 }
 
 /**
@@ -851,7 +889,8 @@ interface ReportVersionRules {
  * those six and the five fields that make a delivery verifiable. The
  * version 0.3.0 carries the same eleven fields and writes the findings as
  * objects, so that a finding may be read against the acceptance criteria
- * it belongs to.
+ * it belongs to. The version 0.4.0 carries the same fields and opens the
+ * one form of a round that needs no delivery.
  */
 const REPORT_VERSION_RULES: Readonly<Record<string, ReportVersionRules>> = {
   "0.1.0": {
@@ -861,6 +900,7 @@ const REPORT_VERSION_RULES: Readonly<Record<string, ReportVersionRules>> = {
     structuredFindings: false,
     verificationPlanForGuardian: false,
     commandRequests: false,
+    noDeliveryDeclaration: false,
   },
   "0.2.0": {
     required: ["artifacts", "ac_refs", "test_evidence", "limitations", "open_items"],
@@ -869,6 +909,7 @@ const REPORT_VERSION_RULES: Readonly<Record<string, ReportVersionRules>> = {
     structuredFindings: false,
     verificationPlanForGuardian: false,
     commandRequests: false,
+    noDeliveryDeclaration: false,
   },
   "0.3.0": {
     required: ["artifacts", "ac_refs", "test_evidence", "limitations", "open_items"],
@@ -877,6 +918,16 @@ const REPORT_VERSION_RULES: Readonly<Record<string, ReportVersionRules>> = {
     structuredFindings: true,
     verificationPlanForGuardian: true,
     commandRequests: true,
+    noDeliveryDeclaration: false,
+  },
+  "0.4.0": {
+    required: ["artifacts", "ac_refs", "test_evidence", "limitations", "open_items"],
+    structuredArtifacts: true,
+    atLeastOneArtifact: true,
+    structuredFindings: true,
+    verificationPlanForGuardian: true,
+    commandRequests: true,
+    noDeliveryDeclaration: true,
   },
 };
 
@@ -919,6 +970,25 @@ const FINDING_FIELDS: readonly string[] = [
 const COMMAND_REQUEST_FIELDS: readonly string[] = ["command", "purpose"];
 
 /**
+ * The outcome of a report that declares that the round needs no delivery.
+ *
+ * It is the one outcome of the version 0.4.0: the Builder writes it, and
+ * the report carries the declaration of the round in the field
+ * `no_delivery`.
+ */
+export const NO_DELIVERY_OUTCOME = "no_delivery_required";
+
+/**
+ * The fields that the declaration of a round that needs no delivery has to
+ * carry.
+ *
+ * They are the fields the schema declares for the declaration, and the
+ * host checks them itself, because the host knows which version of the
+ * contract the report names and the schema does not.
+ */
+const NO_DELIVERY_FIELDS: readonly string[] = ["reason", "review_target", "acceptance_basis"];
+
+/**
  * The problems of a report that the version of the report decides.
  *
  * The version of the report is read out of the report itself: a report
@@ -956,12 +1026,22 @@ export function checkVersionedReport(report: unknown): SchemaViolation[] {
   }
   if (rules.structuredArtifacts) {
     const artifacts = body["artifacts"];
+    // The declaration of a round that needs no delivery names no artifact:
+    // the round delivers nothing, and a report that claims a delivery in
+    // the same breath hides what the round is.
+    const declaration = rules.noDeliveryDeclaration && body["outcome"] === NO_DELIVERY_OUTCOME;
     if (Array.isArray(artifacts)) {
-      if (rules.atLeastOneArtifact && artifacts.length === 0) {
+      if (rules.atLeastOneArtifact && artifacts.length === 0 && !declaration) {
         // The delivery of the version 0.2.0 names at least one artifact.
         // The refusal is written in the words of the host: the path of the
         // field and the reason the field is not there.
         violations.push({ path: "$.artifacts", message: "at least one artifact is required" });
+      }
+      if (declaration && artifacts.length > 0) {
+        violations.push({
+          path: "$.artifacts",
+          message: "a declaration of a round that needs no delivery names no artifact",
+        });
       }
       artifacts.forEach((entry, index) => {
         const path = `$.artifacts[${index}].path`;
@@ -971,6 +1051,36 @@ export function checkVersionedReport(report: unknown): SchemaViolation[] {
         }
       });
     }
+  }
+  // The declaration of a round that needs no delivery: the version that
+  // opens the form carries it when the outcome asks for it, and no report
+  // of another version and no report with another outcome carries it.
+  if (rules.noDeliveryDeclaration) {
+    const declaration = body["outcome"] === NO_DELIVERY_OUTCOME;
+    if (declaration) {
+      const field = body["no_delivery"];
+      if (!hasOwn(body, "no_delivery")) {
+        violations.push({ path: "$.no_delivery", message: "the required property is missing" });
+      } else if (typeof field !== "object" || field === null || Array.isArray(field)) {
+        violations.push({ path: "$.no_delivery", message: "the declaration is an object" });
+      } else {
+        for (const name of NO_DELIVERY_FIELDS) {
+          if (!hasOwn(field as Record<string, unknown>, name)) {
+            violations.push({ path: `$.no_delivery.${name}`, message: "the required property is missing" });
+          }
+        }
+      }
+    } else if (hasOwn(body, "no_delivery")) {
+      violations.push({
+        path: "$.no_delivery",
+        message: `the report of the version ${version} does not carry the declaration of a round that needs no delivery`,
+      });
+    }
+  } else if (hasOwn(body, "no_delivery")) {
+    violations.push({
+      path: "$.no_delivery",
+      message: `the report of the version ${version} does not carry the declaration of a round that needs no delivery`,
+    });
   }
   const findings = body["findings"];
   if (Array.isArray(findings)) {

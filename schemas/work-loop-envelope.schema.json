@@ -577,7 +577,8 @@
             "approved",
             "defect_found",
             "needs_rework",
-            "blocked"
+            "blocked",
+            "no_delivery_required"
           ]
         },
         "summary": {
@@ -876,6 +877,33 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1000
+          }
+        },
+        "no_delivery": {
+          "description": "The declaration of a round that needs no delivery, as the Builder wrote it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "review_target",
+            "acceptance_basis"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "review_target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "acceptance_basis": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
           }
         }
       }

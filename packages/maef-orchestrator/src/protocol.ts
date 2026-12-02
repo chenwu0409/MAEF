@@ -61,7 +61,7 @@ import { resolveSchemaDir, SchemaRegistry, validateAgainstSchema } from "./schem
 import { WorkLoopError } from "./errors.js";
 import type { WorkLoopRole } from "./types.js";
 import { intentVersionRules, reportVersionRules } from "./contracts.js";
-import type { ReportArtifact, ReportCommandRequest, ReportFinding, ReportTestEvidence, ReportVerificationPlan } from "./contracts.js";
+import type { ReportArtifact, ReportCommandRequest, ReportFinding, ReportNoDelivery, ReportTestEvidence, ReportVerificationPlan } from "./contracts.js";
 import { roleBaselineView, type CodingTeamBaseline, type RoleBaselineView } from "./baseline.js";
 import type { ProjectRuleView } from "./project-rules.js";
 
@@ -431,6 +431,15 @@ export interface ReportContent {
    * open. The key is written when the report carries it.
    */
   readonly open_items?: readonly string[];
+  /**
+   * The declaration of a round that needs no delivery, as the role wrote
+   * it.
+   *
+   * The key is written when the report carries it: the report of the
+   * Builder of the version 0.4.0 that declares that the round needs no
+   * delivery carries it, and every other report carries no key.
+   */
+  readonly no_delivery?: ReportNoDelivery;
 }
 
 export interface ContractEnvelope {

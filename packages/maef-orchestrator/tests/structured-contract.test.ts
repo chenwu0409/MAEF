@@ -170,10 +170,10 @@ describe("the structured findings of the version 0.3.0 of the report", () => {
     expect(problems).toEqual([]);
   });
 
-  it("asks the role for the version 0.3.0 and keeps the older ones readable", () => {
+  it("asks the role for the version 0.4.0 and keeps the older ones readable", () => {
     const schema = registry.load("work-loop-report");
-    expect(answerSchemaVersions(schema)).toEqual(["0.1.0", "0.2.0", "0.3.0"]);
-    expect(answerSchemaVersion(schema)).toBe("0.3.0");
+    expect(answerSchemaVersions(schema)).toEqual(["0.1.0", "0.2.0", "0.3.0", "0.4.0"]);
+    expect(answerSchemaVersion(schema)).toBe("0.4.0");
     expect(reportVersionRules("0.3.0")?.structuredFindings).toBe(true);
     expect(reportVersionRules("0.2.0")?.structuredFindings).toBe(false);
     expect(reportVersionRules("0.1.0")?.structuredFindings).toBe(false);

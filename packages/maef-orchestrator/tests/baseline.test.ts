@@ -36,8 +36,8 @@ import type { RoleBinding, WorkLoopStartInput } from "../src/types";
  *   asset does not take the place of that one while the run is going.
  */
 
-const APPROVED_SOURCE = "docs/proposals/CODING_TEAM_BASELINE-0.2-review.md";
-const APPROVED_DIGEST = "a8970e1b36c684a20265376044d40e845b431fdb618f88945151f12a5fc84455";
+const APPROVED_SOURCE = "docs/proposals/CODING_TEAM_BASELINE-0.3-review.md";
+const APPROVED_DIGEST = "47a53eea3cef5345e2302ae2d4b15e18f3c0ee4848a65423b3e3238f8c5cd111";
 const ASSET_PATH = "policies/coding-team.json";
 
 const ROLES: readonly RoleBinding[] = [
@@ -146,7 +146,7 @@ describe("the normative asset of the coding team baseline", () => {
     const baseline = loadCodingTeamBaseline();
     expect(baseline.path.endsWith(join("policies", "coding-team.json"))).toBe(true);
     expect(baseline.baselineId).toBe("maef.coding-team");
-    expect(baseline.version).toBe("0.2.0");
+    expect(baseline.version).toBe("0.3.0");
     expect(baseline.schemaVersion).toBe("0.2.0");
   });
 
@@ -331,6 +331,17 @@ describe("the binding of a run", () => {
     expect(view.forbidden).toEqual(baseline.roles.guardian.forbidden);
     expect(view.outputSchema).toBe("work-loop-report");
     expect(view.projectRules.map((rule) => rule.reference)).toContain(".sop/docs/constitution.md");
+  });
+
+  it("carries the stage rule and the no-delivery note into the view of the Orchestrator", () => {
+    // 0.3.0 writes the stage rule and the note about a round that needs
+    // no delivery into the duty of the Orchestrator itself, so that the
+    // role and the framework say the same thing.
+    const baseline = loadCodingTeamBaseline();
+    const view = roleBaselineView(baseline, "orchestrator");
+    expect(view.mustDo.some((rule) => rule.includes("阶段读数"))).toBe(true);
+    expect(view.mustDo.some((rule) => rule.includes("本轮无需交付"))).toBe(true);
+    expect(view.forbidden.some((rule) => rule.includes("阶段规则当成可以绕过的建议"))).toBe(true);
   });
 
   it("does not change the rules of a run when the asset changes", async () => {
