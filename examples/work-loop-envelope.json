@@ -61,8 +61,8 @@
   "role_profile": {
     "role": "orchestrator",
     "baseline_id": "maef.coding-team",
-    "baseline_version": "0.2.0",
-    "baseline_sha256": "f8a755baeb1492df62c6a63a49072a32dfdc059b505953aacb1480535c7c1579",
+    "baseline_version": "0.3.0",
+    "baseline_sha256": "e705c90a67b636006f5db984eb6b9e11207ee7b20c7249b414e72b1554144387",
     "common_rules": [
       {
         "id": "BASE-01",

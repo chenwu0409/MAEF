@@ -3190,3 +3190,323 @@ beta.2 的 30 项**全部仍然通过**（受影响回归已做）；整包读�
 - **没有改角色规范资产**（仍是 0.2.0）、**没有**改批准锚点、**没有**动发布范围（`release` 字段未改、`release open` 一次也没跑）。
 - **没有 Git 写入**（提交与推送都要负责人另行开口）、**没有发布、没有部署**。
 - **第 12 条**（桌面插件与 web 面板口径统一）按负责人指示**暂缓**，本次没做。
+
+## 2026-12-02 追加（第三十九次）：第二段清单第 9、11 条落地后的固定门禁读数（读数三十九）
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+### 一、这一节改了什么
+
+**第 9 条（「本轮不需要交付」的表达方式，走方案乙）**
+
+1. **契约**：角色报告契约 `schemas/work-loop-report.schema.json` 升 **0.4.0**（`$id` 与 `schema_version` 枚举），`outcome` 枚举加 `no_delivery_required`，新增 `no_delivery` 属性（`reason`／`review_target`／`acceptance_basis` 三个必填字段）与三条 `allOf` 条件式；`schemas/work-loop-envelope.schema.json` 的 `$defs.report` 同步。旧版本 0.1.0–0.3.0 的取值集合与必填性**逐字不变**。
+2. **宿主校验器**：`packages/maef-orchestrator/src/schema.ts` 增加 `allOf`／`if`／`then`／`else`／`not` 五个关键字的支持与求值（`SUPPORTED_KEYWORDS`、`assertSupported` 递归检查、`validateAgainstSchema` 的语义实现）；`src/contracts.ts` 增加 0.4.0 的版本规则、`ReportNoDelivery` 类型与声明形态校验；`src/service.ts` 的收口判定接受声明形态、补正说明在 0.4.0 时提示声明写法；`src/stage-reading.ts` 的阶段规则文本与派工文案改为「已有交付（**或一份「本轮无需交付」的说明**）等待评审」。
+3. **用例**：新增 `packages/maef-orchestrator/tests/no-delivery-declaration.test.ts`（**11 例**）。
+
+**第 11 条（角色规范资产升版 0.3.0）**
+
+1. **资产** `policies/coding-team.json`：`baseline_version` 与 `effective.approved_version` → **0.3.0**；编排者「必须做到」新增第 5 条（按宿主给的阶段读数组织派工）与第 6 条（本轮确实不需要交付时先交一份「本轮无需交付」的说明再请审查角色评审），「禁止」新增第 6 条（不得把阶段规则当成可以绕过的建议）；共同底线八条、三个角色的其余条目、最低交付、输出契约引用与项目规则引用**一字未改**。
+2. **摘要**：`effective.content_sha256` 重算为 `ca12c53fa4d0afbb1c6e5c2307427a7ce029867e6642440998559d0cd51e8df0`（口径：`baseline_id`／`baseline_version`／`common_rules`／`output_contracts`／`project_rules`／`roles` 的 canonical JSON SHA-256；该口径先用 **HEAD 版的 0.2.0** 复算验证，得 `fb20967b…99057f`，与当时资产声明的值**逐字一致**，脚本口径可信）。
+3. **批准稿** `docs/proposals/CODING_TEAM_BASELINE-0.3-review.md`（sha256 `47a53eea3cef5345e2302ae2d4b15e18f3c0ee4848a65423b3e3238f8c5cd111`）：与 0.1／0.2 稿同一写法——开头写明负责人答复与修订范围，正文**载明被批准的规范全文**。
+4. **锚点** `policies/coding-team.approval.json`：版本／内容摘要／批准文档／文档摘要／批准文字与资产**逐字一致**（批准文字＝负责人原话「第二段你准备好的，都按你的建议来，可以开始了」，批准日期 2026-12-02）。
+5. **形状未变**：`schema_version` 仍是 `0.2.0`；`schemas/coding-team-baseline.schema.json` 的 const 与 `packages/maef-orchestrator/src/baseline.ts` 的 `BASELINE_SCHEMA_VERSION` **不动**。
+6. **用例与样例**：`packages/maef-orchestrator/tests/baseline.test.ts` 的批准稿来源与摘要常量、版本断言（`baseline.version` → `0.3.0`，`baseline.schemaVersion` 仍是 `0.2.0`）、**新增一条**「编排者视图里出现阶段规则那一条与「本轮无需交付」那一条」；`baseline-fix.test.ts` 的「不是批准版本」断言改 `0.3.0`；生成样例 `examples/work-loop-envelope.json` 的 `baseline_version`／`baseline_sha256` 同步（`e705c90a…4387`，＝资产字节摘要）。
+
+### 二、这一节排掉的两个失败根因（如实记录，不当成新发现）
+
+1. **宿主校验器不认条件式关键字**：0.4.0 的条件式用 `allOf`／`if`／`then`／`else`／`not` 表达，而 `packages/maef-orchestrator/src/schema.ts` 原来只认基础关键字，**把这些写法当成不支持**。修法＝在校验器里补上这五个关键字的支持与求值（不是把条件式改写成别的写法）。
+2. **原生线假服务只认到 0.3.0**：`tests/fixtures/native-service.ts` 的 `readContract` 版本白名单停在 0.3.0，把 0.4.0 契约当成**不认识的版本**拒掉。修法＝白名单补 `0.4.0`。
+3. **一个既存失败（不是本轮改出来的）**：`tests/priority-batch/priority-features.test.ts` 的 check-output 用例在**重建 `packages/*/dist` 之后**转绿——根因是 `dist` 过期（测试直接用 `packages/maef-cli/dist/cli.js`），**不是代码缺陷**。本轮复现时按顺序跑 `npm run build` 之后全量转绿，如实记这一事实。
+
+### 三、这一节之后的固定门禁读数
+
+（下面是**这一节改动之后**在同一台机器上真实跑出来的读数，命令与退出码原样登记。）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 编译 | `npm run build` | 0 | `tsc -b tsconfig.build.json` 无错 |
+| 类型检查 | `npm run typecheck` | 0 | `tsc -b tsconfig.build.json --force` 无错 |
+| 全量测试 | `npx vitest run` | 0 | **153 个测试文件全通过；2161 条通过、1 条跳过、0 条失败** |
+| 报告契约定向 | `npx vitest run packages/maef-orchestrator/tests/no-delivery-declaration.test.ts` | 0 | **11 例**全通过 |
+| 角色规范资产定向 | `npx vitest run packages/maef-orchestrator/tests/baseline.test.ts packages/maef-orchestrator/tests/baseline-delivery.test.ts packages/maef-orchestrator/tests/baseline-residuals.test.ts` | 0 | 3 个文件、**45 条通过、1 条跳过** |
+| 正本同代对账 | `npx vitest run tests/project/canonical-sync.test.ts tests/project/entry-docs.test.ts tests/project/checked-documents.test.ts` | 0 | 3 个文件、**23 条**全通过 |
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 **110**、风险裁定分流 **126** 行（已闭合 85／待修 23／等负责人裁定 18）、反例拒绝 196、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING`（如实：这三项本轮没有跑，也不代签） |
+| SOP 状态同步 | `python .sop/runtime/sop.py sync` | 0 | L0 状态同步完成（这个摘要覆盖整个仓库的内容，所以每次再改一个字它就会变；本节只登记它「跑通了」这一事实，不把它当指纹用——同代对账由入口文件第十节那三条指纹负责） |
+| SOP 阶段检查 | `python .sop/runtime/sop.py check --stage L0` | 0 | L0 检查通过 |
+| SOP 审计 | `python .sop/runtime/sop.py audit` | 0 | L0 audit 通过 |
+| SOP 守卫 | `python .sop/runtime/sop.py guard --stage L0` | 0 | L0 guard 通过：当前阶段门禁已满足，可继续下一切片或按交付顺序收口 |
+
+### 四、这一节没有做什么（如实登记）
+
+- **没有开任何真实业务轮次**：上面 11 条读数全部来自本地门禁与对既有文件的读；**厂商调用 0 次**；没有连开发库、没有执行 DDL。
+- **没有代签**：任何人工验收都没有签；`MEETUS-AC-009` 的机器判词是复核者给的「成立」，**人工验收仍待负责人签字**。
+- **没有代裁**：第 9 条与第 11 条的**决定**是负责人给的（「第二段你准备好的，都按你的建议来，可以开始了」），本节记的是**按那个决定落地**；批准记录里写的是**负责人原话**，助手不代签。账本发布范围的受控切换（`R-FIX-246`）、是否再开一轮补读数（`R-FIX-260`）、是否改业务仓常设授权档（`R-FIX-262`）**仍在负责人手上**。
+- **真实轮次里的正例没有取证**：「构建者交一份 `no_delivery_required` 说明并被复核者接受」与「编排者按自己规范正文里的阶段规则派工」这两件事**都还没在真实轮次里发生过**，如实记**未取证**；本地用例证明的是机制成立，不是模型读懂与否。
+- **没有动业务仓**：业务仓只读；授权档与 `maef/standing-grants.json` 是负责人的文件，**没有改**。
+- **没有 Git 写入**（提交与推送都要负责人另行开口）、**没有发布、没有部署**。
+- **第 12 条**（桌面插件与 web 面板口径统一）按负责人指示**暂缓**，这一节没做。
+
+## 2026-12-02 追加（第四十次）：第二段清单第 10 条（账本发布范围受控切换）落地后的固定门禁读数（读数四十）
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+### 一、切之前的一处更正（改前／改后）
+
+**为什么必须先更正**：固定门禁的证据检查（`sop.py` 的 `evidence_path_exists`）用 `is_file()`，**目录一律判「路径不存在」**。`B1-S1-CA` 与 `B1-S1-CB` 两张卡的 `evidence`／`tests` 声明的是**目录**，所以它们在 **L3 审计**与 **L4 交付门禁**里都被判「证据不存在或为空」——**证据本身是有的**（两轮目录里都有真实文件），错的只是「指向哪里」。**证据内容一字未改。**
+
+| 卡 | 字段 | 改前 | 改后 |
+|---|---|---|---|
+| `B1-S1-CA` | `evidence` | `build/three-role-live/run-68/evidence`（**目录**） | `build/three-role-live/run-68/evidence/run-68-execution-2026-11-26T07-27-55-954Z.json`、`build/three-role-live/run-68/evidence/run-68-closure-6ab4650d-2575-4b77-a037-f3d1d872ce1a.json`（＋原有的 `.sop/docs/validation.md`、`.sop/docs/risk.md`） |
+| `B1-S1-CB` | `evidence` | `build/three-role-live/run-68/evidence`、`build/three-role-live/run-69/evidence`（**目录**）＋三个批准／验收文件 | run-68 的执行记录；run-69 的执行记录、轮末汇总、写面复算（`recompute-after.json`）、报告导出（`dump-reports.json`）；三个批准／验收文件（`approval.json` ×2、`owner-acceptance.md`）；**另补** `.sop/docs/validation.md`（读数正本，**在版本库里**） |
+| `B1-S1-CB` | `tests` | `build/three-role-live/run-68/evidence`、`build/three-role-live/run-69/evidence`（**目录**） | `build/three-role-live/run-69/evidence/recompute-after.json`、`build/three-role-live/run-69/evidence/dump-reports.json` |
+
+**更正后的实测**：L3 审计输出里那两条「evidence 不存在或为空」（任务 #83＝`B1-S1-CA`、任务 #84＝`B1-S1-CB`）**消失**。
+
+### 二、切换本身（先预览、后写入）
+
+固定命令（**门禁运行时里本来就有**，没有新代码、没有新契约）：
+
+```
+python .sop/runtime/sop.py release open b1-s1-verified-2026-12 --task <卡号> [--task <卡号> …] [--apply]
+```
+
+**预览**（不加 `--apply`）：退出码 **0**，`applied: false`；`previous_release = b1-s1-team-initialization`；`displaced_unfinished = ["B1-S1"]`；`missing_backlog_decision = []`（伞卡 `B1-S1` 已带齐 `delivery_disposition = backlog` 与 `defer_reason`／`owner`／`next_action`）；`required_ac_ids` 由所选 42 张卡的 `ac_ids` 自动推出 **61 条**。
+
+**写入**（同一条命令加 `--apply`）：退出码 **0**。写后读回：`.sop/tasks.json` 的 `release.id = b1-s1-verified-2026-12`、`release.required_task_ids` **42 张**、`release.required_ac_ids` **61 条**、`release_history` **1 条**（`id = b1-s1-team-initialization`、`closed_as = scope_replaced`、`unfinished_task_ids = ["B1-S1"]`、`superseded_at = 2026-12-02T08:14:22.519221+00:00`）。
+
+**写后的一处格式复原（如实登记）**：门禁的 `write_json` 写出的 `.sop/tasks.json` 用 **LF** 换行，而本仓账本的约定是 **CRLF**（`json.dumps(ensure_ascii=False, indent=2)` 的「\n」→「\r\n」、结尾 `\r\r\n`）。写后按本仓约定复原了一次（**内容逐字未改**，只是换行字节）；复原后实测 `crlf 9886 / lone-lf 0 / 尾字节 b' ]\r\n}\r\r\n'`。
+
+### 三、这一节之后的固定门禁读数
+
+（下面是**这一节改动之后**在同一台机器上真实跑出来的读数，命令与退出码原样登记。）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 **111**、`required_acs` **61**（原 17）、风险裁定分流 **126** 行、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING`（如实：这两项本轮没有跑，也不代签） |
+| L3 审计 | `python .sop/runtime/sop.py audit --stage L3` | **非 0（红）** | 本次范围那两张卡的「evidence 不存在或为空」**已消失**；仍有**既存**红项——目录式路径声明：任务 #1／#3（`docs/acceptance.md::…`）、#4／#5（`schemas`／`examples`／`docs/adr`）、#6、#8（伞卡 `B1-S1` 的 10 条目录式 `implementation`／`tests`）、#31、#51、#105。如实登记，**不冒充已修** |
+| L4 交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 本次范围的 42 张卡**不再报证据缺失**；红项＝每张 required task **缺 Git checkpoint**（42 张全缺）、人工复核未完成（acceptance／release 两栏）、自动检查未运行或已过期（verify）、自动门禁未通过（security）、同步记录已过期。如实登记，**不代签、不代跑** |
+| 正本同代对账 | `npx vitest run tests/project/canonical-sync.test.ts tests/project/entry-docs.test.ts tests/project/checked-documents.test.ts` | 见下 | 入口 10.1 的三条指纹已刷新（`.sop/tasks.json`＝`6f5eb26d…3bbacf`、`docs/roadmap.md`＝`dc0f4657…3f0d33`、`docs/interfaces.md` 仍是 `eb81a9c3…a8c40e4`）；入口 10.3 的「等负责人裁定」清单由 18 条改为 **17 条**（`R-FIX-246` 已闭合） |
+| 全量测试 | `npx vitest run` | 见下 | 见本节末尾的汇总 |
+
+### 四、这一节没有做什么（如实登记）
+
+- **没有发布**：切换**只替换范围**，**不表示旧版本已发布**，也不表示这一版可以发布；L4 完整交付门禁**本轮是红的**（Git checkpoint、人工复核、自动检查时效）。
+- **没有改伞卡 `B1-S1` 的状态**：仍 `blocked`／`blocked`，与事实不符——**属另一次账本改动**，助手不代改。
+- **没有做两段式路线的后半段**（阶段四收口后切「阶段四产品故事」）。
+- **没有代签人工验收**、**没有开真实轮次**、**没有厂商调用**、**没有改业务仓**（业务仓只读；授权档是负责人的文件）。
+- **没有 Git 写入**（提交与推送都要负责人另行开口）、**没有发布、没有部署**。
+
+## 2026-12-02 追加（第四十一次）：第三段·三-1——账本里「指向哪里」的旧写法改指真实存在的文件，机器审计的存量红项清零（读数四十一）
+
+（本节只追加，不改写上面任何一节。第三段是**助手自拟段落**，依据是负责人 2026-12-02 的指示「完成第二段后，你自己可以自行开展第三段了，需要我审核的，如不影响工作开展，可以后续通知我……我不希望你的工作因我不在而中断」；段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`。）
+
+### 一、为什么要做这一件
+
+固定门禁的路径检查（`.sop/runtime/sop.py` 的 `declared_path_exists`）**只认仓内相对路径的文件**：
+
+- **目录**用 `is_file()` 判否 ⇒ 一律「路径不存在」；
+- **绝对路径**直接判否（仓外的文件不在仓内，门禁不认）；
+- **`路径::锚点`** 这种写法整体当成一个路径去查 ⇒ 也判否。
+
+账本里有 **9 张卡、23 条声明**用的是这三种旧写法，于是 L3 审计长期挂 **23 条红项**。**红项会掩盖新红项**——真出问题时这 23 条旧红项会淹没新红项，这本身就是可用性上的损失。
+
+### 二、改前／改后（逐条）
+
+| 卡 | 字段 | 改前 | 改后 |
+|---|---|---|---|
+| `P0-001` | `tests` | `docs/acceptance.md::P0-001` | `docs/acceptance.md` |
+| `P0-003` | `tests` | `docs/acceptance.md::P0-003` | `docs/acceptance.md` |
+| `P1-001` | `implementation` | `schemas`、`examples`、`docs/protocols.md` | `schemas/work-loop-report.schema.json`、`schemas/work-loop-envelope.schema.json`、`examples/work-loop-envelope.json`、`docs/protocols.md` |
+| `P1-002` | `implementation` | `docs/adr`、`docs/architecture.md` | `docs/adr/ADR-0001.md`、`docs/adr/TEMPLATE.md`、`docs/architecture.md` |
+| `P1-002` | `tests` | `docs/acceptance.md::P1-002` | `docs/acceptance.md` |
+| `P1-003` | `tests` | `docs/compatibility-tests.md`、`docs/acceptance.md::P1-003` | `docs/compatibility-tests.md`、`docs/acceptance.md` |
+| `B1-S1`（伞卡） | `implementation` | `packages/maef-core`、`packages/maef-adapter-opencode`、`packages/maef-cli`、`schemas`、`tests/integration`、`packages/maef-gui`、`plugins/maef-desktop-panel` | 各自的**源文件**：`packages/maef-core/src/index.ts`、`packages/maef-adapter-opencode/src/index.ts`、`packages/maef-cli/src/cli.ts`、`schemas/work-loop-report.schema.json`、`schemas/work-loop-envelope.schema.json`、`tests/integration/cli-process.test.ts`、`tests/integration/core-http.test.ts`、`packages/maef-gui/src/index.ts`、`plugins/maef-desktop-panel/src/main.ts` |
+| `B1-S1`（伞卡） | `tests` | `packages/maef-core/tests`、`packages/maef-adapter-opencode/tests`、`tests/integration/cli-process.test.ts`、`tests/integration`、`packages/maef-gui/tests`、`tests/integration/gui-parity.test.ts` | `packages/maef-core/tests/core.test.ts`、`packages/maef-adapter-opencode/tests/identity.test.ts`、`tests/integration/cli-process.test.ts`、`tests/integration/core-http.test.ts`、`packages/maef-gui/tests/view-model.test.ts`、`tests/integration/gui-parity.test.ts` |
+| `B1-S1-Z` | `tests` | `packages/maef-runner/tests`、`packages/maef-adapter-opencode/tests` | `packages/maef-runner/tests/derived-output.test.ts`、`packages/maef-adapter-opencode/tests/identity.test.ts` |
+| `B1-S1-AT` | `implementation` | `tools/maef-web/business-view.mjs`、**仓外绝对路径**（桌面上的面板部署副本） | `tools/maef-web/business-view.mjs`（仓外那份**没有删、没有移动**；它的部署留痕在仓内已有的 `evidence`：`build/web-business/deployment-change.json` 与两份 review 文档，已写进卡上的说明） |
+| `B1-S1-CZ` | `tests` | `scripts/validate-kit.py`、`tests/project/checked-documents.test.ts`、`.sop/runtime/tests` | `scripts/validate-kit.py`、`tests/project/checked-documents.test.ts`、`.sop/runtime/tests/test_sop.py` |
+
+**只改「指向哪里」**：卡片的状态、验证结论、验收条目归属、**证据文件的内容**一律未动；伞卡 `B1-S1` 的 `blocked` 状态**也没有动**（那属另一次账本改动，仍等负责人裁定）。
+
+### 三、读数
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 机器审计（改前） | `python .sop/runtime/sop.py audit --stage L3` | **非 0（红）** | **23 条**红项（9 张卡的目录式／带锚点／仓外绝对路径声明） |
+| 机器审计（改后） | 同上 | **0** | **0 条**红项 |
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 **112**、`required_acs` **61**、分流 **126** 行、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING`（如实：这两项本轮没有跑，也不代签） |
+| 编译 | `npm run build` | 0 | —— |
+| 类型检查 | `npm run typecheck` | 0 | —— |
+| 全量测试 | `npx vitest run` | 0 | **153 个文件／2161 条通过／1 条跳过／0 失败** |
+| 正本同代对账 | `npx vitest run tests/project/canonical-sync.test.ts tests/project/entry-docs.test.ts tests/project/checked-documents.test.ts` | 0 | **3 个文件／23 条全过**（入口 10.1 的三条指纹已随本次改动刷新） |
+| 固定 SOP 门禁 | `python .sop/runtime/sop.py sync｜check｜audit｜guard --stage L0` | 全部 **0** | L0 全部通过 |
+| 完整交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 红项＝每张 required task **缺 Git checkpoint**、人工复核未完成（acceptance／release）、自动检查未运行或已过期（verify）、自动门禁未通过（security）、同步记录已过期、复核范围已变——**这些是既存红项，本轮没有代签、没有代跑**，如实登记 |
+
+### 四、这一节没有做什么（如实登记）
+
+- **没有改任何卡片的状态**（伞卡 `B1-S1` 仍是 `blocked`／`blocked`）；**没有改任何证据文件的内容**。
+- **没有碰业务仓**（业务仓只读；授权档是负责人的文件）。
+- **没有开真实轮次、没有厂商调用、没有代签人工验收**。
+- **没有 Git 写入**（提交与推送等负责人说「提交」）、**没有发布、没有部署**。
+- 第三段的其余三件（`R-FIX-245` 补验收条目、`R-FIX-252` 可重放补丁、仍需负责人裁定的备料）**尚未开始**。
+
+## 2026-12-02 追加（第四十二次）：第三段·三-2——16 张只挂通用验收条目的卡各补一条自己的条目（读数四十二）
+
+（本节只追加，不改写上面任何一节。第三段是**助手自拟段落**，依据是负责人 2026-12-02 的指示；段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`。）
+
+### 一、这一件做什么
+
+分流台账的 `R-FIX-245` 记的是：**16 张卡只挂一条通用验收条目**（`AC-013`）——**已交付并已验证的框架行为没有各自的验收条目**。后果是**验收对不上交付**：看一张卡问「这条行为凭什么算成立」，只能看到一句「接手者能复跑检查」。
+
+改法：**只补条目，不追溯改判**。
+
+### 二、改前／改后（逐卡）
+
+| 卡 | 改前的 `ac_ids` | 改后的 `ac_ids` |
+|---|---|---|
+| `B1-S1-V` | `AC-013` | `AC-013`、`AC-160`（F-02 最小可核验成果交接） |
+| `B1-S1-X` | `AC-013` | `AC-013`、`AC-161`（F-10 决策、任务背景与开发指南的准确交付） |
+| `B1-S1-Y` | `AC-013` | `AC-013`、`AC-162`（F-01 任务粒度、检查点与汇报频率） |
+| `B1-S1-Z` | `AC-013` | `AC-013`、`AC-163`（F-06 上下文压缩、换模型与会话结束前后的可靠交接） |
+| `B1-S1-AA` | `AC-013` | `AC-013`、`AC-164`（F-21 Agent 之间的通信只走摘要与索引） |
+| `B1-S1-AB` | `AC-013` | `AC-013`、`AC-165`（F-18 ＋ F-20 复核独立于交付自证） |
+| `B1-S1-AC` | `AC-013` | `AC-013`、`AC-166`（F-21 缺陷修复轮） |
+| `B1-S1-AD` | `AC-013` | `AC-013`、`AC-167`（F-21 验收观察轮） |
+| `B1-S1-AE` | `AC-013` | `AC-013`、`AC-168`（runner 与适配器的健壮性一轮）——**未开跑，条目里写着未取证** |
+| `B1-S1-AF` | `AC-013` | `AC-013`、`AC-169`（F-27 本轮内返工） |
+| `B1-S1-AG` | `AC-013` | `AC-013`、`AC-170`（F-31／F-32／F-33 备料能力优化与运行期验证轮）——**未开跑** |
+| `B1-S1-AH` | `AC-013` | `AC-013`、`AC-171`（框架侧收口卡）——**未开跑** |
+| `B1-S1-AI` | `AC-013` | `AC-013`、`AC-172`（F-34 面向负责人的报告与审批材料的可读性） |
+| `B1-S1-AJ` | `AC-013` | `AC-013`、`AC-173`（F-30 同任务双路径对比）——**对比结论尚未产出** |
+| `B1-S1-AQ` | `AC-013` | `AC-013`、`AC-174`（维护回归：修复模拟报告格式与三处现行契约断言） |
+| `B1-S1-BI` | `AC-013` | `AC-013`、`AC-175`（F 视图收口批次） |
+
+**另外新增一条通则 `AC-176`**（横向规则，不属于某一个阶段）：**已交付并已验证的框架行为卡必须挂自己的验收条目**，不得只挂通用条目；新增条目必须在计划正本里定位并回填；补条目**不追溯改判**。
+
+**每条新条目的判据与证据都取自该卡自己已有的记录**（它自己的判据编号、它自己的正本、它自己的测试文件），**没有替任何卡新造结论**；**卡的状态与验证结论一律未动**。
+
+### 三、连带改动的正本
+
+- 计划正本：阶段二加 `AC-160`…`AC-168`（9 条）、阶段三加 `AC-169`…`AC-175`（7 条）；`AC-176` 作为**横向通则**单列（与 `AC-148`…`AC-153` 同排）。
+- 需求池视图：验收条目 **159 → 176 条**、实际有效 **153 → 170 条**、任务卡 **112 → 113 张**、进行中 **52 → 53 张**；覆盖统计随之改齐（已完结覆盖 **74**、进行中 **69**、受阻 **23**、计划中 **4**、已作废 **6**）。
+- 分流台账：`R-FIX-245` 由「**待修**」改为「**已闭合**」；分流 126 行＝已闭合 **87**／待修 **22**／等负责人裁定 **17**。
+- 入口文件：10.1 的三条指纹随本次改动刷新。
+
+### 四、读数
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 **113**、`required_acs` **61**、分流 **126** 行、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING` |
+| 编译 | `npm run build` | 0 | —— |
+| 类型检查 | `npm run typecheck` | 0 | —— |
+| 全量测试 | `npx vitest run` | 0 | **153 个文件／2161 条通过／1 条跳过／0 失败** |
+| 正本同代对账 | `npx vitest run tests/project/canonical-sync.test.ts tests/project/entry-docs.test.ts tests/project/checked-documents.test.ts` | 0 | **3 个文件／23 条全过** |
+| 固定 SOP 门禁 | `python .sop/runtime/sop.py sync｜check｜audit｜guard --stage L0` | 全部 **0** | L0 全部通过 |
+| 机器审计 | `python .sop/runtime/sop.py audit --stage L3` | **0** | **0 条红项**（承接读数四十一） |
+| 完整交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 红项＝Git checkpoint 缺失、人工复核未完成、自动检查未运行或已过期（verify）、自动门禁未通过（security）、同步记录已过期、复核范围已变——**既存红项，未代签、未代跑**，如实登记 |
+
+### 五、这一节没有做什么（如实登记）
+
+- **没有追溯改判任何卡**：状态、验证结论、发布归属一律未动。
+- **没有把本地用例的通过写成真实轮次的读数**：`B1-S1-AE`／`AG`／`AH` 三张仍未开跑，`B1-S1-AJ`／`AF` 的轮次结论仍未取证，新条目里**如实写着未取证**。
+- **没有代签任何人工验收**；条目里引用的验收记录都是**负责人自己签的**（`self_signed = false`）。
+- **没有开真实轮次、没有厂商调用、没有改业务仓、没有 Git 写入、没有发布与部署**。
+
+## 2026-12-02 追加（第四十三次）：第三段·三-3——固定门禁运行时上的本地追加做成可重放的补丁，并在每次同步后核对（读数四十三）
+
+（本节只追加，不改写上面任何一节。第三段是**助手自拟段落**，依据是负责人 2026-12-02 的指示；段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`。）
+
+### 一、这一件做什么
+
+分流台账的 `R-FIX-252` 记的是：为了让固定门禁检查本项目自己的三份可读正本，固定门禁的运行时
+（`.sop/runtime/sop.py`，**钉住的外部件** Vibe0.3.7）上有一处**本地追加**——三个通用函数
+（`checked_documents`／`project_document_digest`／`project_document_issues`）与三处挂接
+（`check`／`sync`／发布复核范围）。
+
+问题是：运行时是**外部件**，`init` 与任何一次重新拷贝固定包**都会覆盖它**。于是这处追加会被冲掉；
+冲掉之后，声明文件 `.sop/checked-documents.json` 还留在仓库里——**看起来像还生效，实际上正本已经不再受检**，
+也就是**门禁静默变弱，而没有任何东西会说出来**。
+
+改法：**不改运行时里的任何一个字**，而是把这处追加**逐字写成数据**，让它可以被**重放**、可以被**逐字核对**、
+被冲掉时**机器判红**。
+
+### 二、改前／改后
+
+| 方面 | 改前 | 改后 |
+|---|---|---|
+| 追加的形态 | 只活在 `.sop/runtime/sop.py` 里（与上游逐字比对：**4 处差异**＝插入 100 行代码块（上游行 998 之前）、`review_scope` 的 payload 一行改三行、`inspection()` 内插一行、`audit_project` 内插一行；**块本体 4596 字节**） | **逐字写成数据**：`scripts/sop-local-extension/blocks/checked_documents.py`（**4596 字节**，逐字）＋ `scripts/sop-local-extension/manifest.json`（钉住：包 `vibe-coding-sop`、版本 `0.3.7`、提交 `f70a8d66c0faa4f02762f6e6d4f734957f16aa45`、上游 `sop.py` 逐字 sha256 `81dd5f17d3e1f21a2a1da767d5a4e6b8b83b20523e0fdf74e8d6614e00d76bce`、当前运行时逐字 sha256 `0eadd842918b6a36e2e0a332eafe6b7f6a0c048f50afcf31ac2c8f6ae2ac9331`）＋ **四条锚点式操作**（`block`／`release_scope_digest`／`check_call`／`sync_call`；每条点名它挂靠的**那一行原文**，该行在底本里**必须恰好出现一次**，不匹配就**拒绝**，不猜不凑） |
+| 同步之后谁来看 | **没有人，也没有任何东西**会发现追加被冲掉 | **固定命令**：`python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py`（退出码 **0**＝逐字在位；非 0＝不在位或被改过，并逐条说明差在哪） |
+| 能不能重放 | **不能**（那段代码只能靠记忆再敲一遍） | **能**：`--base <固定文件> --out <运行时>`；实测从上游重放出的文件与当前运行时**逐字相同** |
+| 门禁里有没有这一道 | **没有** | **有**：`scripts/validate-kit.py` 新增断言（撤下追加 ⇒ 剩下的**必须逐字等于**钉住的那份固定文件；重放 ⇒ **必须逐字还原**运行时） |
+| 机器检查 | **没有** | `tests/project/sop-local-extension.test.ts`（**5 条**：真实仓库绿／**故意冲掉追加的副本**红／**故意改过追加的副本**红／撤下⇒底本逐字相等／重放⇒逐字还原） |
+| 分流台账 | `R-FIX-252`＝**待修**（欠修，未开始） | `R-FIX-252`＝**已闭合**，写明走的是关闭路径里的**第二条**（上游化到固定 SOP 的下一版**本机做不到**，如实登记） |
+| 计划正本／接口正本 | 阶段三无 `AC-177`；接口正本无 I-31 | 阶段三加 `AC-177`、横向通则加 `AC-178`；接口正本加 **I-31**（清单行 ＋ 明细行 ＋ 新章节「I-31　固定门禁运行时的本地扩展（可重放补丁）」） |
+
+### 三、读数
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| **追加在位核对** | `python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py` | **0** | `the runtime holds the local extension, byte for byte: MAEF-SOP-LOCAL-EXT-1` |
+| **重放** | `python scripts/sop-local-extension/apply.py --base F:\projects\vibe-coding-sop\sop.py --out <临时文件>` | **0** | 重放出的文件与当前 `.sop/runtime/sop.py` **逐字相同**（逐字比对结果 `True`） |
+| **底本逐字比对** | 撤下追加后与上游固定文件比对 | —— | 上游逐字 sha256 `81dd5f17…76bce`、运行时逐字 sha256 `0eadd842…9331`；撤下后**逐字相等** |
+| 结构校验 | `python scripts/validate-kit.py` | **0** | 任务卡 **115**、`required_acs` **61**、分流 **126** 行、依赖无环；新增字段 `sop_local_extension: MAEF-SOP-LOCAL-EXT-1`；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING` |
+| 编译 | `npm run build` | **0** | —— |
+| 类型检查 | `npm run typecheck` | **0** | —— |
+| 全量测试 | `npx vitest run` | **0** | **155 个文件／2172 条通过／1 条跳过／0 失败**（附注：vitest 结束时对 `tests/packaging/runtime-startup.test.ts` 报了一次 worker 终止超时**警告**，该文件**用例全部通过**，退出码 0） |
+| 本件机械检查 | `npx vitest run tests/project/sop-local-extension.test.ts` | **0** | **1 个文件／5 条全过** |
+| 固定 SOP 门禁 | `python .sop/runtime/sop.py sync｜check｜audit｜guard --stage L0` | 全部 **0** | 状态同步完成（L0；**540c步指纹随内容变化，不作固定值引用**）、L0 检查通过、L0 audit 通过、L0 guard 通过 |
+| 机器审计 | `python .sop/runtime/sop.py audit --stage L3` | **0** | **0 条红项**（承接读数四十一） |
+| 完整交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 红项＝`.sop/docs/` 里 plan 的 5 个必备章节内容缺失、development／tasks／regression／validation／risk／environments 文档「尚未填写或有阻塞澄清」、若干卡缺 `delivery_disposition`／`defer_reason`、环境记录与声明不一致、**L4 Git 工作区不干净**、required task 缺 Git checkpoint、最终 checkpoint 缺失或不是当前 HEAD、同步记录已过期、复核范围已变、人工复核待完成（acceptance／release）、自动检查未运行或已过期（verify）、自动门禁未通过（security）——**既存红项，未代签、未代跑**，如实登记 |
+
+### 四、这一节没有做什么（如实登记）
+
+- **没有改钉住的运行时里的任何一个字**：追加是纯新增，三处挂接各插一行；**上游固定 SOP 一个字未改**。
+- **没有上游化**（关闭路径的第一条）——那是固定 SOP 的下一版的事，**本机做不到**，如实登记；本节按关闭路径的第二条（留可重放的补丁 ＋ 每次同步后核对）闭合。
+- **没有改任何既有卡片的状态、验证结论或发布归属**；只新落一张卡 `B1-S1-DH`（`done`／`passed`）。
+- **没有开真实轮次、没有厂商调用、没有改业务仓、没有代签任何验收、没有 Git 写入、没有发布与部署**。
+
+## 2026-12-02 追加（第四十四次）：第三段·三-4——为仍需负责人裁定或签字的剩余项备料（读数四十四）
+
+（本节只追加，不改写上面任何一节。第三段是**助手自拟段落**，依据是负责人 2026-12-02 的指示；段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`。）
+
+### 一、这一件做什么
+
+分流台账里有 **17 条**分流是 `owner_decision`——**等负责人裁定**，助手只备料、**不代裁**；伞卡 `B1-S1` 的状态与事实不符，
+`R-FIX-197`（桌面看板仍按老约定读运行目录）也需要一次范围裁定；人工验收那边**两件材料齐、可以签**，
+**三件材料还不存在**；真实轮次还缺负责人给的**四样东西**（三角色各自的 provider／model、本轮预算、冻结摘要的批准、
+本轮接受的风险与依赖例外）。
+
+这些事**分散在三处**（分流台账、签字材料包、项目状态文档），负责人回来要自己拼，**容易漏**。
+这一件把它们收成**一份可以直接答复的决策包**，**但不落任何决定**。
+
+### 二、改前／改后
+
+| 方面 | 改前 | 改后 |
+|---|---|---|
+| 待裁定项在哪儿 | **散在三处**：分流台账（17 行，每行几行字）、签字材料包（签字那一类）、项目状态文档（伞卡状态、`R-FIX-197`）；负责人要自己拼 | **一份决策包** `docs/reviews/2026-12-02-owner-decision-packet.md`：每条写三件事——**现在的事实**（逐条对台账与账本）、**需要负责人回答的那一句**、**不回答的后果**；再加「答复之后谁做什么」 |
+| 伞卡 `B1-S1` | 状态与事实不符这件事只在正文里提过一句 | 包里**照抄**它现在的事实（`status: blocked`／`verification: blocked` 与它自己的 `defer_reason`），请负责人定口径；**状态一个字没改** |
+| 人工验收 | 材料在 `docs/acceptance/2026-12-02-pending-human-acceptance-pack.md` | 包里**指路**到那份材料包（不复制、不代签）；**没有任何验收被签** |
+| 分流台账的分类 | 126 行＝已闭合 **87**／待修 **22**／等负责人裁定 **17** | 126 行＝已闭合 **88**／待修 **21**／等负责人裁定 **17**（变化**只来自上一节**的 `R-FIX-252`；本节**一条分类都没改**） |
+| 机器检查 | **没有** | `tests/project/owner-decision-packet.test.ts`（**6 条**：**不漏**（台账里每条 `owner_decision` 在包里都有自己的一节）／**不过期**（包里的每条在台账里仍是开放的）／**不越界**（每节都写明「需要你回答什么」，且没有「已批准／已裁定／已签字」）／**照抄账本**（伞卡那节必须含它现在的状态）／**指路材料包**／**包里自述不落任何决定**） |
+| 计划正本 | 阶段三无 `AC-179`／`AC-180` | 阶段三加 `AC-179`（决策包）、`AC-180`（与台账两向一致且不越界）；卡 `B1-S1-DI` 定位在阶段三 |
+
+### 三、读数
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 本件机械检查 | `npx vitest run tests/project/owner-decision-packet.test.ts` | **0** | **1 个文件／6 条全过** |
+| 结构校验 | `python scripts/validate-kit.py` | **0** | 任务卡 **115**、`required_acs` **61**、分流 **126** 行、依赖无环 |
+| 编译 | `npm run build` | **0** | —— |
+| 类型检查 | `npm run typecheck` | **0** | —— |
+| 全量测试 | `npx vitest run` | **0** | **155 个文件／2172 条通过／1 条跳过／0 失败** |
+| 正本同代对账等四件 | `npx vitest run tests/project/canonical-sync.test.ts tests/project/entry-docs.test.ts tests/project/checked-documents.test.ts tests/project/sop-local-extension.test.ts tests/project/owner-decision-packet.test.ts` | **0** | **5 个文件／34 条全过** |
+| 固定 SOP 门禁 | `python .sop/runtime/sop.py sync｜check｜audit｜guard --stage L0` | 全部 **0** | L0 全部通过 |
+| 机器审计 | `python .sop/runtime/sop.py audit --stage L3` | **0** | **0 条红项** |
+| 完整交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 与读数四十三**同一批既存红项**（Git checkpoint、人工复核、检查时效、同步记录、复核范围等）——**未代签、未代跑**，如实登记 |
+
+### 四、这一节没有做什么（如实登记）
+
+- **没有代裁任何一条** `owner_decision`；**没有改分流台账的任何一条分类**；**没有改伞卡 `B1-S1` 的状态**。
+- **没有代签任何人工验收**，**没有录任何批准记录**。
+- **没有开真实轮次**（负责人要给的四样东西**一件都没给**）；没有厂商调用；没有改业务仓；没有 Git 写入；没有发布与部署。
+- 决策包里的事实**全部来自台账与账本**，**没有新的读数**；它是一份**可以直接答复的材料**，不是结论。

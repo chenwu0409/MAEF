@@ -697,18 +697,18 @@ describe("the work loop with the synthetic stand-in", () => {
       expect(note).not.toBe("");
       const version = versionInNote(note);
       expect(version).not.toBe("");
-      // The contract of the repository declares the version 0.3.0 since
+      // The contract of the repository declares the version 0.4.0 since
       // the switch, and the note names the greatest version that the
       // contract declares.
-      expect(version).toBe("0.3.0");
+      expect(version).toBe("0.4.0");
     } finally {
       close();
     }
   });
 
-  it("names the fields of the version 0.3.0 under the contract of the repository", async () => {
+  it("names the fields of the version 0.4.0 under the contract of the repository", async () => {
     // The contract of the report of the repository declares the version
-    // 0.3.0: the note of the host is written for that version, and it has
+    // 0.4.0: the note of the host is written for that version, and it has
     // to name the fields of that version. Nothing is faked here: the run
     // reads the contract of the repository.
     const { service, input, port, close } = harness(missingArtifactsScript);
@@ -720,7 +720,7 @@ describe("the work loop with the synthetic stand-in", () => {
       expect(note).not.toBe("");
       // The version the role has to write is the greatest version the
       // contract declares.
-      expect(versionInNote(note)).toBe("0.3.0");
+      expect(versionInNote(note)).toBe("0.4.0");
 
       // The four fields of the version 0.3.0 are named, and the shape of
       // each one of them is written down.

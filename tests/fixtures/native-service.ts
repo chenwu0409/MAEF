@@ -320,7 +320,14 @@ function readContract(envelope: Record<string, unknown>): ReceivedContract | nul
   if (contract === null || typeof contract !== "object" || Array.isArray(contract)) return null;
   const contractRecord = contract as Record<string, unknown>;
   const schemaVersion = contractRecord["schema_version"];
-  if (schemaVersion !== "0.1.0" && schemaVersion !== "0.2.0" && schemaVersion !== "0.3.0") return null;
+  if (
+    schemaVersion !== "0.1.0" &&
+    schemaVersion !== "0.2.0" &&
+    schemaVersion !== "0.3.0" &&
+    schemaVersion !== "0.4.0"
+  ) {
+    return null;
+  }
   const required = contractRecord["required_fields"];
   if (!Array.isArray(required) || required.length === 0) return null;
   const document = contractRecord["document"];
@@ -370,9 +377,10 @@ function buildAnswer(
     known["test_evidence"] = [];
     known["limitations"] = ["Scripted fixture only; no real model or application validation."];
     known["open_items"] = [];
-    if (contract.schemaVersion === "0.3.0") {
-      // The findings of the version 0.3.0 are objects, and the reviewer of
-      // that version carries the plan of its verification.
+    if (contract.schemaVersion === "0.3.0" || contract.schemaVersion === "0.4.0") {
+      // The findings of the version 0.3.0 and of the version 0.4.0 are
+      // objects, and the reviewer of that version carries the plan of its
+      // verification.
       const findings = Array.isArray(values["findings"]) ? values["findings"] : [];
       known["findings"] = findings.map((finding) =>
         typeof finding === "string" ? findingOf(finding) : finding,

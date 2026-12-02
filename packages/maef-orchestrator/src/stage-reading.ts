@@ -65,14 +65,16 @@ export function renderStageReading(
     reading.next === "builder"
       ? "builder（施工角色）：先让施工角色交付，尚无交付可供评审"
       : reading.next === "guardian"
-        ? "guardian（审查角色）：已有交付等待评审，让审查角色评审这一份交付"
+        ? "guardian（审查角色）：已有交付（或一份「本轮无需交付」的说明）等待评审，让审查角色评审这一份交付"
         : reading.next === "human"
           ? "无：本轮返工次数已用尽，等一个人来决定"
           : "无：最新评审已通过且没有待返工项，本轮应收口（summarize），不要再派工";
   const head = "【宿主：阶段规则与当前阶段】";
   const rule =
     `阶段规则：先由施工角色交付，再由审查角色评审；施工角色只有在审查角色要求返工时才能再被派工；` +
-    `一轮最多返工 ${MAX_REWORK_ROUNDS} 次。`;
+    `一轮最多返工 ${MAX_REWORK_ROUNDS} 次。` +
+    `本轮确实不需要交付时，让施工角色先交一份「本轮无需交付」的说明（outcome 写 no_delivery_required）再请审查角色评审；` +
+    `不要用一份没有实质改动的交付冒充交付。`;
   const counts = `当前可派工：${next}（已交付 ${reading.deliveries} 次、已评审 ${reading.reviews} 次、返工已用 ${reading.reworkSpent}/${MAX_REWORK_ROUNDS}）。`;
   const base = [head, rule, counts];
   const idsLine = (list: readonly string[]): string =>

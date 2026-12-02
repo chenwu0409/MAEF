@@ -217,7 +217,7 @@ describe("CTB-01 the approval of the content that is in force", () => {
     writeJson(path, asset);
 
     expect(() => loadCodingTeamBaseline({ policyDir: dir })).toThrow(
-      /is not the approved version 0\.2\.0/,
+      /is not the approved version 0\.3\.0/,
     );
   });
 

@@ -62,6 +62,7 @@ import {
   COMMAND_REQUEST_FIELD,
   COMMAND_REQUEST_RULE,
   intentVersionRules,
+  NO_DELIVERY_OUTCOME,
   normalizeIntent,
   normalizeReport,
   parseIntent,
@@ -75,6 +76,7 @@ import {
   type ReportCommandRequest,
   type ReportDocument,
   type ReportFinding,
+  type ReportNoDelivery,
   type ReportTestEvidence,
   type ReportVerificationPlan,
 } from "./contracts.js";
@@ -3667,6 +3669,11 @@ export class WorkLoopService {
     // findings of the version 0.3.0 are objects and not texts, and the
     // Guardian of that version has to carry the verification plan.
     const structuredFindings = reportVersionRules(schemaVersion)?.structuredFindings === true;
+    // The form of a round that needs no delivery: the contract of the
+    // version that opens it names the outcome and the declaration, and the
+    // note tells the role how to write them. The versions that do not know
+    // the form keep the note they always had.
+    const declarationForm = reportVersionRules(schemaVersion)?.noDeliveryDeclaration === true;
     const planForGuardian =
       reportVersionRules(schemaVersion)?.verificationPlanForGuardian === true &&
       dispatch.targetRole === "guardian";
@@ -3701,6 +3708,11 @@ export class WorkLoopService {
                 ? `summary 是一个字符串；findings 的每一项是一个对象：{"summary": "<发现>", "reviewed_version": "<被审版本>", "ac_refs": ["AC-..."], "severity": "blocker|major|minor|info", "evidence": {"reproduction": "<复现步骤>", "observed": "<观察到的结果>", "command": "<命令>"}, "recommended_action": "<建议动作>", "status": "open|accepted|fixed|rejected"}；findings 可以是空数组。`
                 : `summary 是一个字符串；findings 的每一项都只是一个字符串。`,
               `artifacts 的每一项是一个对象：{"kind": "file|dir|test|other", "path": "<项目根相对路径>", "version": "<版本，建议 sha256:<摘要>>", "digest": "<64 位小写十六进制>"}；artifacts 至少写一项。`,
+              ...(declarationForm
+                ? [
+                    `本轮确实不需要交付时：outcome 写 "no_delivery_required"，artifacts 写 []，并写 "no_delivery"：{"reason": "<为什么本轮不需要交付>", "review_target": "<复核者该看什么>", "acceptance_basis": "<验收条目怎么判>"}。`,
+                  ]
+                : []),
               `ac_refs 是字符串数组，每一项是 AC 编号或需求编号；ac_refs 至少写一项。`,
               `test_evidence 是数组，每一项是 {"command": "<整串命令>", "exit_code": <整数>, "covers": ["<被覆盖的改动或 AC>"]}。`,
               `limitations 与 open_items 都是字符串数组；test_evidence、limitations、open_items 可以是空数组，但三个字段本身都要写出来。`,
@@ -4356,6 +4368,12 @@ export class WorkLoopService {
   /**
    * The closure of a run: a delivery of the Builder and a review of the
    * Guardian that belongs to it.
+   *
+   * A round that needs no delivery closes like any other round: the
+   * Builder hands back the declaration of the round and the Guardian
+   * reviews that declaration and the state it points at. The stage rule
+   * stays the same — there is a delivery in front of the review — and the
+   * only difference is the form the delivery takes.
    */
   private checkClosure(
     run: RunRecord,
@@ -4367,8 +4385,10 @@ export class WorkLoopService {
       return { ok: false, reason: "the run has no delivery of the Builder" };
     }
     const delivery = deliveries[deliveries.length - 1]!;
-    if (delivery.body["outcome"] !== "delivered") {
-      return { ok: false, reason: `the newest delivery of the Builder is ${String(delivery.body["outcome"])}` };
+    const outcome = String(delivery.body["outcome"]);
+    const declared = outcome === NO_DELIVERY_OUTCOME;
+    if (outcome !== "delivered" && !declared) {
+      return { ok: false, reason: `the newest delivery of the Builder is ${outcome}` };
     }
     if (reviews.length === 0) {
       return { ok: false, reason: "the run has no review of the Guardian" };
@@ -4382,7 +4402,9 @@ export class WorkLoopService {
     }
     return {
       ok: true,
-      reason: "the Builder delivered and the Guardian approved this delivery",
+      reason: declared
+        ? "the Builder declared that this round needs no delivery and the Guardian approved that declaration"
+        : "the Builder delivered and the Guardian approved this delivery",
       builderReport: delivery.reportId,
       guardianReport: review.reportId,
     };
@@ -4715,6 +4737,38 @@ export function contentOfReport(report: ReportRecord): ReportContent {
     ...verifiableFieldsOf(body),
     ...verificationPlanOf(body),
     ...commandRequestListOf(body["command_requests"]),
+    ...noDeliveryOf(body),
+  };
+}
+
+/**
+ * The declaration of a round that needs no delivery, as the role wrote it.
+ *
+ * The declaration is the object of the review of such a round, so the
+ * host hands it on as it is. A report that carries no declaration carries
+ * no key: a key with an empty value would be read by the next role as a
+ * declaration that says nothing.
+ */
+function noDeliveryOf(body: Record<string, unknown>): { no_delivery?: ReportNoDelivery } {
+  const declaration = body["no_delivery"];
+  if (typeof declaration !== "object" || declaration === null || Array.isArray(declaration)) return {};
+  const record = declaration as Record<string, unknown>;
+  const reason = record["reason"];
+  const reviewTarget = record["review_target"];
+  const acceptanceBasis = record["acceptance_basis"];
+  if (
+    typeof reason !== "string" ||
+    typeof reviewTarget !== "string" ||
+    typeof acceptanceBasis !== "string"
+  ) {
+    return {};
+  }
+  return {
+    no_delivery: {
+      reason,
+      review_target: reviewTarget,
+      acceptance_basis: acceptanceBasis,
+    },
   };
 }
 

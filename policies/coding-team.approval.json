@@ -1,10 +1,10 @@
 {
   "schema_version": "0.1.0",
   "baseline_id": "maef.coding-team",
-  "approved_version": "0.2.0",
-  "approved_content_sha256": "fb20967bd2eb71da82d57996d984e9e5d547cd1133b311017ebfbeb6ce99057f",
-  "approval_document": "docs/proposals/CODING_TEAM_BASELINE-0.2-review.md",
-  "approval_document_sha256": "a8970e1b36c684a20265376044d40e845b431fdb618f88945151f12a5fc84455",
-  "approved_on": "2026-11-25",
-  "approval": "照建议改，出新版本（推荐）"
+  "approved_version": "0.3.0",
+  "approved_content_sha256": "ca12c53fa4d0afbb1c6e5c2307427a7ce029867e6642440998559d0cd51e8df0",
+  "approval_document": "docs/proposals/CODING_TEAM_BASELINE-0.3-review.md",
+  "approval_document_sha256": "47a53eea3cef5345e2302ae2d4b15e18f3c0ee4848a65423b3e3238f8c5cd111",
+  "approved_on": "2026-12-02",
+  "approval": "第二段你准备好的，都按你的建议来，可以开始了"
 }

@@ -542,13 +542,15 @@ describe("the versioned report contract", () => {
   });
 
   it("gives the versions of the contract of the repository", () => {
-    // The contract of the report declares three versions since the switch:
+    // The contract of the report declares four versions since the switch:
     // the version 0.1.0 stays readable, the version 0.2.0 is the one that
-    // made a delivery verifiable, and the version 0.3.0 is the one that
-    // writes the findings as objects. The host asks for the greatest one.
+    // made a delivery verifiable, the version 0.3.0 is the one that
+    // writes the findings as objects, and the version 0.4.0 is the one that
+    // opens the form of a round that needs no delivery. The host asks for
+    // the greatest one.
     const schema = registry.load("work-loop-report");
-    expect(answerSchemaVersions(schema)).toEqual(["0.1.0", "0.2.0", "0.3.0"]);
-    expect(answerSchemaVersion(schema)).toBe("0.3.0");
+    expect(answerSchemaVersions(schema)).toEqual(["0.1.0", "0.2.0", "0.3.0", "0.4.0"]);
+    expect(answerSchemaVersion(schema)).toBe("0.4.0");
     expect(answerSchemaVersion(schema)).not.toBe("");
   });
 
@@ -582,14 +584,14 @@ describe("the versioned report contract", () => {
     // has to write the version 0.1.0.
     const schema = registry.load("work-loop-report");
     const schemaId = String(schema["$id"]);
-    expect(schemaId.split("/").slice(-2, -1)[0]).toBe("0.3.0");
+    expect(schemaId.split("/").slice(-2, -1)[0]).toBe("0.4.0");
 
     // The profile that the host writes into the message of the role: the
     // version it names is the one of the id of the contract.
     const baseline = loadCodingTeamBaseline();
     const view = roleBaselineView(baseline, "builder");
     const profile = roleProfileOf("builder", view, schema);
-    expect(profile.output_contract.schema_version).toBe("0.3.0");
+    expect(profile.output_contract.schema_version).toBe("0.4.0");
     expect(profile.output_contract.schema_id).toBe(schemaId);
     // The fields the role is told about are the eleven of the version
     // 0.2.0: the six that every version carries and the five that make

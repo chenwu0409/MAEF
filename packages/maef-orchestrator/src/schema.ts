@@ -52,6 +52,11 @@ const SUPPORTED_KEYWORDS = new Set([
   "maxLength",
   "pattern",
   "format",
+  "allOf",
+  "if",
+  "then",
+  "else",
+  "not",
   "$ref",
   "$defs",
   "definitions",
@@ -145,6 +150,15 @@ export function assertSupported(schema: JsonSchema, path = "#"): void {
     if (keyword === "items" && isPlainObject(value)) assertSupported(value, `${path}/items`);
     if (keyword === "additionalProperties" && isPlainObject(value)) {
       assertSupported(value, `${path}/additionalProperties`);
+    }
+    if (keyword === "allOf" && Array.isArray(value)) {
+      value.forEach((entry, index) => {
+        if (isPlainObject(entry)) assertSupported(entry, `${path}/allOf/${index}`);
+      });
+    }
+    for (const branch of ["if", "then", "else", "not"] as const) {
+      const child = schema[branch];
+      if (isPlainObject(child)) assertSupported(child, `${path}/${branch}`);
     }
   }
 }
@@ -245,6 +259,35 @@ export function validateAgainstSchema(
     violations.push(
       ...validateAgainstSchema(value, resolved.schema, { registry: context.registry, root: resolved.root }, path),
     );
+  }
+
+  // The rules that depend on the value of the document: every branch of
+  // `allOf` has to hold, `not` has to fail, and the branch of `if` that
+  // matches the document decides whether `then` or `else` holds. A
+  // contract that says "a report of this version may write this value"
+  // says it here, and not only in the code of the host.
+  const branches = schema["allOf"];
+  if (Array.isArray(branches)) {
+    branches.forEach((branch, index) => {
+      if (!isPlainObject(branch)) return;
+      violations.push(
+        ...validateAgainstSchema(value, branch, context, `${path}/allOf/${index}`),
+      );
+    });
+  }
+  const negated = schema["not"];
+  if (isPlainObject(negated)) {
+    if (validateAgainstSchema(value, negated, context, path).length === 0) {
+      violations.push({ path, message: "the document must not match the rule it may not match" });
+    }
+  }
+  const condition = schema["if"];
+  if (isPlainObject(condition)) {
+    const matched = validateAgainstSchema(value, condition, context, path).length === 0;
+    const branch = matched ? schema["then"] : schema["else"];
+    if (isPlainObject(branch)) {
+      violations.push(...validateAgainstSchema(value, branch, context, path));
+    }
   }
 
   const expectedType = schema["type"];
