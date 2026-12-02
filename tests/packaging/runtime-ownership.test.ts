@@ -45,7 +45,7 @@ function coreRecord(overrides: Record<string, unknown> = {}) {
   return {
     pid: 4242,
     started_at: "2026-11-27T07:00:00.000Z",
-    start_token: "2026-11-27T07:00:00.000Z",
+    start_token: "synthetic-start-token-0001",
     entry: CLI,
     args: CORE_ARGS,
     ...overrides,
@@ -56,7 +56,7 @@ function coreRecord(overrides: Record<string, unknown> = {}) {
 function coreIdentity(overrides: Record<string, unknown> = {}) {
   return {
     pid: 4242,
-    startToken: "2026-11-27T07:00:00.000Z",
+    startToken: "synthetic-start-token-0001",
     startedAt: Date.parse("2026-11-27T07:00:00.000Z"),
     commandLine: `"C:\\Program Files\\nodejs\\node.exe" "${CLI}" ${CORE_ARGS.join(" ")}`,
     ...overrides,
@@ -106,7 +106,7 @@ describe("the proof of the ownership of a process", () => {
     // is a different one, so this is not the process this package started.
     const verdict = runtime.decideOwnership(
       coreRecord(),
-      coreIdentity({ startToken: "2026-11-27T08:30:00.000Z" }),
+      coreIdentity({ startToken: "synthetic-start-token-0002" }),
       CORE_EXPECTATION,
     );
     expect(verdict.owned).toBe(false);

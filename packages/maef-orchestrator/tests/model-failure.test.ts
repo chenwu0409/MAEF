@@ -54,7 +54,7 @@ const UPSTREAM_QUOTA_TEXT =
   "已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)";
 
 /** A secret that may never reach the ledger. */
-const SECRET = "sk-synthetic-secret-4711";
+const SECRET = "synthetic-secret-4711";
 
 let workspace: string;
 let projectDir: string;
@@ -122,6 +122,18 @@ function faultPort(options: Partial<FakePortOptions>, failure: ModelFailure): Fa
   );
 }
 
+/**
+ * A port whose read of the session fails.
+ *
+ * The message of the error of a port is not under the control of the
+ * host: it may carry the raw text of the upstream and even a secret.
+ */
+class FailingReadPort extends FakeWorkLoopPort {
+  override async readMessages(): Promise<PortPage> {
+    throw new Error(`the native request failed: api_key=${SECRET}`);
+  }
+}
+
 describe("the classes of a model fault", () => {
   it.each([
     ["insufficient_quota: the plan of the account is exhausted", "quota_exhausted"],
@@ -146,6 +158,36 @@ describe("the classes of a model fault", () => {
     expect(
       classifyModelFailure({ status: 429, message: UPSTREAM_QUOTA_TEXT }).category,
     ).toBe("quota_exhausted");
+  });
+
+  it("tells a rate limit that names the plan apart from an exhausted quota", () => {
+    // The upstream that has a plan says "Your plan rate limit exceeded".
+    // That is a rate limit of the provider and not the exhaustion of the
+    // quota: the two need a different recovery, and only the rate limit
+    // has a moment of recovery.
+    const failure = classifyModelFailure({ message: "Your plan rate limit exceeded" }, { now: 0, retryAfterSeconds: 30 });
+    expect(failure.category).toBe("rate_limited");
+    expect(failure.retryAt).toBe("1970-01-01T00:00:30.000Z");
+  });
+
+  it.each([
+    ["超过速率限制"],
+    ["每分钟最多 100 次请求"],
+    ["RPM exceeded"],
+    ["the request limit was reached"],
+  ])("reads the rate limit %s as a rate limit and not as an unknown fault", (message) => {
+    const failure = classifyModelFailure({ message }, { now: 0, retryAfterSeconds: 30 });
+    expect(failure.category).toBe("rate_limited");
+    expect(failure.retryAt).toBe("1970-01-01T00:00:30.000Z");
+  });
+
+  it("keeps the exhaustion of the quota a quota and not a rate limit", () => {
+    // The name of the quota itself is the wording that decides: the
+    // recovery of an exhausted quota is not a moment of time but the
+    // decision of the owner of the account.
+    const failure = classifyModelFailure({ message: "API request quota exceeded" }, { now: 0, retryAfterSeconds: 30 });
+    expect(failure.category).toBe("quota_exhausted");
+    expect(failure.retryAt).toBeNull();
   });
 
   it("uses only an explicit retry-after signal and never invents a reset time", () => {
@@ -279,6 +321,33 @@ describe("a known terminal model fault", () => {
 });
 
 describe("an unknown outcome", () => {
+  it("keeps the raw text of a port error out of the record of the run", async () => {
+    // The port failed to read the session and its error carried the
+    // secret of a credential. The host writes down what it knows — that
+    // the read failed and why — and the text of the error stays with the
+    // port: the ledger may not become a place where a secret is kept.
+    const port = new FailingReadPort({
+      roleBySession: roleMapOf(ROLES),
+      script: directPassScript,
+    });
+    const service = openService(port, "epoch_one", "owner_one");
+    try {
+      const started = service.start(makeInput());
+      const status = await service.advance(started.run.runId);
+
+      expect(status.dispatches[0]?.status).toBe("unknown");
+      // The raw text of the error is nowhere in the records of the run.
+      expect(JSON.stringify(status.events)).not.toContain(SECRET);
+      expect(JSON.stringify(status.pauses)).not.toContain(SECRET);
+      // The host still says what happened, in its own words.
+      const event = status.events.find((entry) => entry.kind === "dispatch.unknown");
+      expect(event?.detail["reason"]).toBe("read_failed");
+      expect(String(event?.detail["detail"])).toBe("the messages of the session could not be read");
+    } finally {
+      service.close();
+    }
+  });
+
   it("keeps the key of the dispatch and is never sent again", async () => {
     const port = new FakeWorkLoopPort({
       roleBySession: roleMapOf(ROLES),

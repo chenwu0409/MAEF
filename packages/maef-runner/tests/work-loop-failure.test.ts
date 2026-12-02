@@ -26,7 +26,7 @@ describe("the failure of a stopped work loop", () => {
   });
 
   it("does not repeat the output of the child", () => {
-    const secret = "the-value-of-a-credential";
+    const secret = "fake-credential-value-0000";
     const failure = workLoopFailureOf({
       exit_code: 1,
       timed_out: false,
