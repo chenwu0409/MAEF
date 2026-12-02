@@ -5906,7 +5906,7 @@
       "title": "F-04 模型故障分类与可信终态暂停",
       "phase": 1,
       "status": "in_progress",
-      "verification": "pending",
+      "verification": "partial",
       "ac_ids": [
         "AC-068"
       ],
@@ -5927,7 +5927,12 @@
         "build/priority-batch-final-20261124.json",
         "build/priority-batch-clock-fix-20261124.json",
         "build/priority-batch-verified-20261124.json",
-        "build/priority-batch-source-snapshot-20261124.json"
+        "build/priority-batch-source-snapshot-20261124.json",
+        "docs/reviews/2026-12-01-B1-S1-AU-f04-builder-delivery.md",
+        "docs/reviews/2026-12-02-B1-S1-AU-f04-guardian-review.md",
+        "build/three-role-live/run-71r2/evidence/builder-report-rpt_1a855297b9204585997bdbbe44fc3541.json",
+        "build/three-role-live/run-71r2/approval/approval.json",
+        ".sop/docs/validation.md"
       ],
       "implementation_scope": {
         "allowed": [
@@ -5989,21 +5994,37 @@
           "status": "completed"
         },
         {
-          "item": "独立复核与实际运行验收",
+          "item": "真实运行验证（框架仓真实轮次 run-71r2）",
+          "status": "completed"
+        },
+        {
+          "item": "独立复核（复核者只读复核，报告 rpt_bd3c104184dd4b97b4da8a9ac180622a，判定 defect_found）",
+          "status": "completed"
+        },
+        {
+          "item": "返工：复核者查出的判定缺陷（R-FIX-255）与交付说明路径更正（R-FIX-256）",
+          "status": "pending"
+        },
+        {
+          "item": "运行期那一面：一次真实模型故障→分类事件→可信终态暂停",
+          "status": "pending"
+        },
+        {
+          "item": "人工验收与签字（负责人）",
           "status": "pending"
         }
       ],
       "delivery_disposition": "backlog",
-      "defer_reason": "本地实现和合成验证，不冒充人工验收，不扩大release",
-      "next_action": "独立复核后在另行批准的真实运行中验证",
-      "status_note": "分类不保存秘密原文；完整稳定边界才结算已知失败；未知结果保留原键，不自动重发或换模型；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成。 最终全量1503通过/0失败/1环境跳过，结构校验15/15/131；全局lint/security仍红，未自签验收。"
+      "defer_reason": "实现面与复核面已由真实轮次 run-71r2 取证，复核者查出的缺陷已登记为欠修；运行期那一面（真实模型故障）与人工验收缺证，不冒充已完成，不扩大 release",
+      "next_action": "先还复核者查出的欠账：R-FIX-255（额度与速率限制的判定口径，需另走一轮返工并重新复核）与 R-FIX-256（交付说明引用了两个不存在的文件路径）；运行期那一面仍未取证，需在负责人批准后另跑一轮，故意造成一次真实模型故障（额度耗尽或限速）并取到 model.failure 事件与可信终态暂停的读数；人工验收待负责人签字。",
+      "status_note": "分类不保存秘密原文；完整稳定边界才结算已知失败；未知结果保留原键，不自动重发或换模型；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成……最终全量503通过/0失败/1环境跳过，结构校验5/15/131；全局lint/security仍红，未自签验收。【本卡原「独立复核与实际运行验证」一项按实际读数拆成多项。2026-12-01 真实轮次 run-71r2（绑定本卡，验收条目 AC-068）】构建者交付 1 份报告（rpt_1a855297b9204585997bdbbe44fc3541，outcome=delivered，ac_refs=[AC-068]，4 份产物各带 sha256、4 条发现、8 条限制全部未验证、4 条未决项、7 条测试证据），并改了一处：packages/maef-orchestrator/src/model-failure.ts 原先读不出上游的中文额度措辞（判成 unknown／rate_limited），修法是把额度措辞并入额度判定，先写红用例再改实现转绿；新增用例 packages/maef-orchestrator/tests/model-failure.test.ts（7 条）与 packages/maef-adapter-opencode/tests/model-fault-mapping.test.ts（9 条）。轮次最终收口读数：state=paused、预算消耗 10/16、派发 10 次（完成 5／失败 0／被拒 5／未收敛 0）、角色报告 2 份（建设者交付 1／监督者通过 0／其他或未知 1）、编排决定 3 条、acceptance=not_assessed；两次暂停原因分别是 budget_exhausted 与 policy_violation。复核者独立复核已交付（报告 rpt_bd3c104184dd4b97b4da8a9ac180622a，outcome=defect_found，6 条发现：严重 1／一般 3／提示 2，8 条未决项、9 条测试证据、13 条限制），全文见 docs/reviews/2026-12-02-B1-S1-AU-f04-guardian-review.md：AC-068 三条子句在当前树上成立（分类不保存秘密原文、完整稳定边界才结算已知失败、未知结果保留原键且不自动重发），但 F-04「额度耗尽与速率限制分开记录」不成立——「Your plan rate limit exceeded」被判成 quota_exhausted 且可信恢复时刻丢失，根因是 model-failure.ts:31 的额度正则含 plan.{0,30}(exhaust|limit) 且额度分支排在速率分支之前；这是当前树上的既有缺陷，不是本轮改出来的，登记为 R-FIX-255，本轮不代修。「不自动换模型」只有代码级证据，无自动化反例。运行期那一面仍未取证：本轮没有发生一次真实模型故障（额度耗尽／限速／网络超时／报文格式），所以「运行期分类与可信终态暂停」没有真实读数；人工验收仍待负责人签字，未自签。"
     },
     {
       "id": "B1-S1-AV",
       "title": "F-03 预算预警与同运行授权接续",
       "phase": 1,
       "status": "in_progress",
-      "verification": "pending",
+      "verification": "partial",
       "ac_ids": [
         "AC-069"
       ],
@@ -6027,7 +6048,10 @@
         "build/priority-batch-final-20261124.json",
         "build/priority-batch-clock-fix-20261124.json",
         "build/priority-batch-verified-20261124.json",
-        "build/priority-batch-source-snapshot-20261124.json"
+        "build/priority-batch-source-snapshot-20261124.json",
+        "build/three-role-live/run-71r2/approval/budget-grant.json",
+        "build/three-role-live/run-71r2/approval/resume-note.md",
+        ".sop/docs/validation.md"
       ],
       "implementation_scope": {
         "allowed": [
@@ -6090,21 +6114,29 @@
           "status": "completed"
         },
         {
-          "item": "独立复核与实际运行验收",
+          "item": "真实运行验证（框架仓真实轮次 run-71r2 的预算预警与同运行接续）",
+          "status": "completed"
+        },
+        {
+          "item": "独立复核（复核者只读复核）",
+          "status": "pending"
+        },
+        {
+          "item": "人工验收与签字（负责人）",
           "status": "pending"
         }
       ],
       "delivery_disposition": "backlog",
-      "defer_reason": "本地实现和合成验证，不冒充人工验收，不扩大release",
-      "next_action": "独立复核后在另行批准的真实运行中验证",
-      "status_note": "追加绑定run与原预算/期限，原子幂等；相同run继续不重发旧键；不扩文件/命令/网络或付费权限；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成。 最终全量1503通过/0失败/1环境跳过，结构校验15/15/131；全局lint/security仍红，未自签验收。"
+      "defer_reason": "接续与预算预警已由真实轮次 run-71r2 取证；独立复核与人工验收缺证，不冒充已完成，不扩大 release",
+      "next_action": "接续机制已有真实轮次读数；仍需复核者对 F-03 的独立复核，以及负责人的人工验收签字。",
+      "status_note": "追加绑定run与原预算/期限，原子幂等；相同run继续不重发旧键；不扩文件/命令/网络或付费权限；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成……最终全量503通过/0失败/1环境跳过，结构校验5/15/131；全局lint/security仍红，未自签验收。【本卡原「独立复核与实际运行验证」一项按实际读数拆成多项。2026-12-01 真实轮次 run-71r2（同一轮次内取到 F-03 的真实读数）】预算预警真实读数：已用 3、已占 1、剩 2、总额 6，可选动作含 append_with_explicit_grant，下一步写明「保留产物并请求一次有界的显式授权，不自动延长」；预算用尽即停，原因 budget_exhausted，收口读数的 recovery.kind=request_budget_or_time（要的是追加次数或时限，不是重开一轮）。同运行接续真实读数：按固定入口 work-loop resume 附有界显式授权（build/three-role-live/run-71r2/approval/budget-grant.json，期望总额 6、期望期限 2026-12-01T16:51:24.048Z、追加 10 次、墙钟延长 0、到期 2026-12-01T17:30:00.000Z），宿主核验 within_grant=true 且超出授权清单为空；接续后预算 6→16、墙钟期限不变，同一 run 继续、未新建会话、未重发旧消息键（same_run=true、creates_sessions=false、replays_original_message=false），旧消息键未重发。独立复核尚未发生，人工验收待负责人，未自签。"
     },
     {
       "id": "B1-S1-AW",
       "title": "F-32 交付篇幅和契约自检工具",
       "phase": 1,
       "status": "in_progress",
-      "verification": "pending",
+      "verification": "partial",
       "ac_ids": [
         "AC-070"
       ],
@@ -6122,7 +6154,9 @@
         "build/priority-batch-final-20261124.json",
         "build/priority-batch-clock-fix-20261124.json",
         "build/priority-batch-verified-20261124.json",
-        "build/priority-batch-source-snapshot-20261124.json"
+        "build/priority-batch-source-snapshot-20261124.json",
+        "build/three-role-live/run-71r2/run.stdout.log",
+        ".sop/docs/validation.md"
       ],
       "implementation_scope": {
         "allowed": [
@@ -6181,14 +6215,22 @@
           "status": "completed"
         },
         {
-          "item": "独立复核与实际运行验收",
+          "item": "真实运行验证（框架仓真实轮次 run-71r2 的契约自检读数）",
+          "status": "completed"
+        },
+        {
+          "item": "独立复核（复核者只读复核）",
+          "status": "pending"
+        },
+        {
+          "item": "人工验收与签字（负责人）",
           "status": "pending"
         }
       ],
       "delivery_disposition": "backlog",
-      "defer_reason": "本地实现和合成验证，不冒充人工验收，不扩大release",
-      "next_action": "独立复核后在另行批准的真实运行中验证",
-      "status_note": "按真实根契约和解析器计量正文及字段；不回显正文、不截断或自动发送；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成。 最终全量1503通过/0失败/1环境跳过，结构校验15/15/131；全局lint/security仍红，未自签验收。"
+      "defer_reason": "契约自检已由真实轮次 run-71r2 取证；独立复核与人工验收缺证，不冒充已完成，不扩大 release",
+      "next_action": "契约自检已有真实轮次读数；仍需复核者对 F-32 的独立复核，以及负责人的人工验收签字。",
+      "status_note": "按真实根契约和解析器计量正文及字段；不回显正文、不截断或自动发送；五项按负责人顺序实施，状态唯一权威在本账本，未自签完成……最终全量503通过/0失败/1环境跳过，结构校验5/15/131；全局lint/security仍红，未自签验收。【本卡原「独立复核与实际运行验证」一项按实际读数拆成多项。2026-12-01 真实轮次 run-71r2（同一轮次内取到 F-32 的真实读数）】对构建者的真实交付跑契约自检：maef work-loop check-output --role builder 读数为 valid=true、正文 9,559 字符、违规计数 0、摘要 1,067/4,000；该工具在真实轮次里按真实根契约与解析器计量了正文与字段，未回显正文、未截断、未自动发送。独立复核尚未发生，人工验收待负责人，未自签。"
     },
     {
       "id": "B1-S1-AX",
