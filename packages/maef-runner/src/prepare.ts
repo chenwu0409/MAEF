@@ -29,12 +29,104 @@ export function composeManagedTask(request: string, binding?: string): string {
   return task;
 }
 
+/**
+ * A line of the template that has not been filled in.
+ *
+ * A placeholder is not an item of the list: an unfilled line proves
+ * nothing, and a round that carries only placeholders carries no list.
+ */
+const PLACEHOLDER_ITEM = /待填|待补|待定|TODO|待写|\(fill in\)/i;
+
+/** A heading of the request, with its level. */
+interface Heading {
+  readonly level: number;
+  readonly text: string;
+}
+
+function headingOf(line: string): Heading | null {
+  const match = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(line);
+  if (match === null) return null;
+  return { level: match[1]!.length, text: match[2]!.trim() };
+}
+
+/** A row of a table of the request, without the pipes at its ends. */
+function cellsOf(row: string): string {
+  return row.replace(/^\|/, "").replace(/\|$/, "").trim();
+}
+
+/** A row that separates the header of a table from its items. */
+function isTableSeparator(row: string): boolean {
+  return /^\|[\s:\-|]+\|?$/.test(row) && row.includes("-");
+}
+
+/**
+ * The list of what the round has to prove.
+ *
+ * A round without a list of what it has to prove is a round whose success
+ * nobody can judge: the roles report what they did, and nothing says which
+ * of it was the point. The list lives in the request of the round, under a
+ * heading that carries 要验清单, and every item of it names a reading or a
+ * judgement.
+ *
+ * An item is a bullet (`- `, `* `), a numbered item (`1. `) or a row of a
+ * table. The prose under the heading explains the list and is not an item
+ * of it, a heading of the same level ends the section, and a placeholder
+ * that was never filled in is not an item either.
+ *
+ * The list is read from the **request** of the round, never from the
+ * managed task: the injected instructions mention the list as well, and
+ * they are not the list.
+ */
+export function readVerificationChecklist(request: string): string[] {
+  const lines = request.split(/\r?\n/);
+  const start = lines.findIndex((line) => {
+    const heading = headingOf(line);
+    return heading !== null && heading.text.includes("要验清单");
+  });
+  if (start < 0) return [];
+  const level = headingOf(lines[start]!)!.level;
+  const items: string[] = [];
+  const add = (body: string): void => {
+    const text = body.trim();
+    if (text === "") return;
+    if (PLACEHOLDER_ITEM.test(text)) return;
+    items.push(text);
+  };
+  // The rows of the table that is being read.
+  let table: string[] = [];
+  const flushTable = (): void => {
+    if (table.length === 0) return;
+    const separator = table.findIndex(isTableSeparator);
+    const rows = separator < 0 ? table.slice(1) : table.slice(separator + 1);
+    for (const row of rows) add(cellsOf(row));
+    table = [];
+  };
+  for (const line of lines.slice(start + 1)) {
+    const heading = headingOf(line);
+    // A heading of the same level (or of a higher one) ends the section.
+    if (heading !== null && heading.level <= level) break;
+    const text = line.trim();
+    if (text.startsWith("|")) {
+      table.push(text);
+      continue;
+    }
+    flushTable();
+    if (text === "") continue;
+    const item = /^([-*+]|\d+[.)])\s+(.*)$/.exec(text);
+    if (item === null) continue;
+    add(item[2]!);
+  }
+  flushTable();
+  return items;
+}
+
 export interface PreparedRound {
   ok: boolean;
   problem:
     | "prepare_refused"
     | "model_selection_required"
     | "unsupported_provider"
+    | "verification_checklist_missing"
     | TaskBindingProblem
     | null;
   spec_file: string | null;
@@ -84,7 +176,19 @@ export function prepareRound({ specFile, requestFile, ownerChoice, ownerRoles }:
     if (routes.some(r => !r)) return { ...refused, problem: "unsupported_provider" };
     const route = routes[0]!;
     const roleModels = Object.fromEntries(MODEL_ROLES.map((r, i) => [r, { ...roleChoice.roles[r], credential_env: routes[i]!.credentialEnv }]));
-    const task = composeManagedTask(readFileSync(requestFile, "utf8"), taskBindingText(bound.binding));
+    const request = readFileSync(requestFile, "utf8");
+    // A round without a list of what it has to prove is not frozen. The
+    // list is what the round is judged by, and it goes into the task book
+    // that the owner approves: a round that names none is refused here,
+    // before any material exists.
+    if (readVerificationChecklist(request).length === 0) {
+      return {
+        ...refused,
+        problem: "verification_checklist_missing",
+        reason: "the request of the round names no verification checklist: write what this round has to prove under a heading that carries 要验清单, one bullet per line or one row of a table; a placeholder that was not filled in does not count",
+      };
+    }
+    const task = composeManagedTask(request, taskBindingText(bound.binding));
     if (configRecord.scope !== undefined && (!configRecord.scope || typeof configRecord.scope !== "object" || Array.isArray(configRecord.scope))) return refused;
     const scope = { ...(configRecord.scope as Record<string, unknown> | undefined), provider_id: choice.providerId, model_id: choice.modelId, role_models: roleChoice.roles };
     if (existsSync(paths.ledgerFile) || !verifyRootChain(paths.packageRoot).ok) return refused;

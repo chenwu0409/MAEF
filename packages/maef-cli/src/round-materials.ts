@@ -1544,6 +1544,22 @@ export interface RecomputeOptions {
     /** The file of the provenance of the copy. */
     readonly provenanceFile: string;
   };
+  /**
+   * The reading of the run itself (the evidence the runner wrote).
+   *
+   * A round is read twice: once by the runner, at the moment the roles of
+   * the round started, and once by the host, at the end. The runner knows
+   * which files changed **during** the round. A file that differs from the
+   * snapshot of the preparation but that the runner did not see change is a
+   * file that was already different when the round began: it is the
+   * preparation of the host (the files the host writes before a round
+   * starts), not a breach of the round by a role.
+   *
+   * Without this reading the recompute keeps the older behaviour: every
+   * difference against the snapshot of the preparation is counted as a
+   * change of the round.
+   */
+  readonly evidenceFile?: string;
 }
 
 /**
@@ -1589,6 +1605,22 @@ export interface RecomputeResult {
   } | null;
   /** What the recompute was able to see. */
   readonly coverage: RecomputeCoverage;
+  /**
+   * The changes the round itself made.
+   *
+   * They are the changes the reading of the run records. When no reading of
+   * the run is given, every difference against the snapshot of the
+   * preparation is counted as a change of the round.
+   */
+  readonly changedByTheRound: readonly string[];
+  /**
+   * The differences that the round did not make.
+   *
+   * They were already different when the round began: the preparation of the
+   * host, or the products of a build. They are counted and shown, and they
+   * are never a breach of the round.
+   */
+  readonly beforeTheRound: readonly string[];
   /**
    * The conclusion of the recompute.
    *
@@ -1715,6 +1747,53 @@ function underRoot(path: string, root: string): boolean {
 }
 
 /**
+ * The reading of the run: the files the round itself changed.
+ *
+ * The runner reads the project at the moment the roles of the round start
+ * and at the moment they stop. The evidence it writes carries the changes
+ * of that window. The host's own writes before the round began are not in
+ * that window, and the recompute must not count them as a breach of the
+ * round.
+ */
+interface RoundReading {
+  /** The files the run records as changed during the round. */
+  readonly changed: ReadonlySet<string>;
+  /** False when the reading cannot be read: the reading fails closed. */
+  readonly ok: boolean;
+  readonly problem: string | null;
+}
+
+function readRoundReading(file: string): RoundReading {
+  const empty: RoundReading = { changed: new Set(), ok: false, problem: null };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return { ...empty, problem: "the reading of the run cannot be read" };
+  }
+  const evidence = parsed as {
+    write_face?: { added?: unknown; modified?: unknown; removed?: unknown; outside?: unknown };
+    read_only_face?: { changed?: unknown };
+    scope_breach?: { breaches?: unknown; deleted_outside?: unknown };
+  };
+  if (evidence.write_face === undefined && evidence.scope_breach === undefined) {
+    return { ...empty, problem: "the reading of the run does not carry the changes of the round" };
+  }
+  const list = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+  const changed = new Set<string>([
+    ...list(evidence.write_face?.added),
+    ...list(evidence.write_face?.modified),
+    ...list(evidence.write_face?.removed),
+    ...list(evidence.write_face?.outside),
+    ...list(evidence.read_only_face?.changed),
+    ...list(evidence.scope_breach?.breaches),
+    ...list(evidence.scope_breach?.deleted_outside),
+  ]);
+  return { changed, ok: true, problem: null };
+}
+
+/**
  * Compares the project against the snapshot of the round and says what the
  * round wrote. It does not trust what the roles say about themselves.
  *
@@ -1728,6 +1807,7 @@ export function recomputeRound(options: RecomputeOptions): RecomputeResult {
     ok: false, problem, outFile: null, added: [], modified: [], removed: [], outsideWriteFace: [],
     reviewerCopyChanges: null,
     coverage: emptyCoverage, conclusion: "unknown",
+    changedByTheRound: [], beforeTheRound: [],
   });
   let spec: { roles?: Record<string, { write?: unknown } | undefined> };
   let before: Baseline | null = null;
@@ -1774,7 +1854,21 @@ export function recomputeRound(options: RecomputeOptions): RecomputeResult {
   }
   // The rule that the framework uses, not a prefix of our own.
   const inside = (file: string): boolean => face.some((rule) => isInsideScope("files", file, rule));
-  const outside = [...added, ...modified, ...removed].filter((file) => !inside(file)).sort();
+
+  // The reading of the run, when it is given, tells which of the
+  // differences the round itself made. A difference that the run did not
+  // record is a file that was already different when the round began: the
+  // preparation of the host, or the products of a build. It is counted and
+  // shown, and it is never a breach of the round.
+  const differences = [...added, ...modified, ...removed];
+  let reading: RoundReading | null = null;
+  if (options.evidenceFile !== undefined) {
+    reading = readRoundReading(options.evidenceFile);
+    if (!reading.ok) return failed(reading.problem ?? "the reading of the run cannot be read");
+  }
+  const changedByTheRound = (reading === null ? differences : differences.filter((file) => reading!.changed.has(file))).sort();
+  const beforeTheRound = (reading === null ? [] : differences.filter((file) => !reading!.changed.has(file))).sort();
+  const outside = changedByTheRound.filter((file) => !inside(file)).sort();
 
   // What the reading could not see.
   const uncovered = face.filter((rule) => {
@@ -1823,6 +1917,11 @@ export function recomputeRound(options: RecomputeOptions): RecomputeResult {
     added: added.sort(),
     modified: modified.sort(),
     removed: removed.sort(),
+    // The changes the round itself made, and the differences that were
+    // already there when the round began. The two are counted apart: the
+    // preparation of the host is not a change of the round.
+    changed_by_the_round: changedByTheRound,
+    before_the_round: beforeTheRound,
     outside_write_face: outside,
     write_face: face,
     // The changes of the copy of the delivery: they belong to the
@@ -1849,6 +1948,7 @@ export function recomputeRound(options: RecomputeOptions): RecomputeResult {
     ok: true, problem: null, outFile: options.outFile,
     added: added.sort(), modified: modified.sort(), removed: removed.sort(),
     outsideWriteFace: outside, reviewerCopyChanges: copyChanges, coverage, conclusion,
+    changedByTheRound, beforeTheRound,
   };
 }
 

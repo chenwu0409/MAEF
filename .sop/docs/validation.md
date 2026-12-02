@@ -3106,3 +3106,41 @@ beta.2 的 30 项**全部仍然通过**（受影响回归已做）；整包读�
 **这一节说明的事**：落账这一轮改动（18 条要验读数逐条落账、4 条新登记风险的裁定分流、台账卡片更新、入口文件与正本指纹刷新）**没有把任何一道固定门禁弄红**。上面 7 条读数是这次改动之后当场跑出来的，不是改动之前的旧读数。
 
 **这一节没有做什么（如实登记）**：**没有厂商调用**（0 次）；**没有再跑一轮真实业务轮**（这一节只是门禁读数，不是新一轮实况）；**没有 Git 写入**（提交与推送都要负责人另行开口）；**没有代签人工验收**（`MEETUS-AC-009` 的机器结论是「成立」，人工验收仍待负责人签字）；**没有把 7 条未取证的读数改写成通过**；框架侧**仍不强制**拒开没有要验清单的轮次（已知边界，已登记为欠修）。
+
+## 2026-12-02 追加（第三十七次）：负责人交代的「第一段」四件事的读数
+
+（本节只追加，不改写上面任何一行。负责人 2026-12-02 指示「先完成第一段」；第一段是四件宿主侧能独立做完的事。下面每一条都写清**改前是什么、改后是什么、读数在哪里、边界在哪里**。）
+
+### 一、四件事的读数
+
+| 事项 | 改前 | 改后 | 读数（落点与用例） |
+|---|---|---|---|
+| 轮末复算把宿主自己的备料算成「写面之外」（`R-FIX-261`） | 复算拿备料快照与收工时的项目相比，**所有**差异都算成「这一轮改的」；宿主开跑前写的角色模型文件因此被算成越界，结论 `changes_outside_write_face`、退出码非 0 | 复算多一个入口参数 `--evidence <轮次证据文件>`：读那一轮自己的读数（运行器在角色开跑前后各读一次项目），差异分成「这一轮自己改的」与「开跑前就已经不一样的」；只有前者参与越界判定，后者照实列出但不算越界；读数读不出来时**失败关闭**（结论 `unknown`、退出码非 0），不谎称干净；不传读数时行为与从前一字不差 | 落点：`packages/maef-cli/src/round-materials.ts`、`packages/maef-cli/src/cli.ts`；本地用例三条（`packages/maef-cli/tests/round-materials.test.ts`）：「does not count the preparation of the host as a breach of the round」「still calls a change of the round outside the write face a breach」「fails closed when the reading of the run cannot be read」；该文件 **49 条全通过** |
+| 入口文档检查在根指令文件被暂存时以 ENOENT 失败（`R-FIX-254`） | 检查直接读仓库根 `AGENTS.md`；轮次运行期间宿主把它暂存走，检查就崩掉，读的人只看到一条失败，看不出是环境造成的 | 检查先读根指令文件，给出三种可区分的判词：**在仓库里**／**被某一轮暂存**（读那一轮的暂存副本）／**仓库里根本没有**；被暂存时不再崩；文件真的不在时**仍判失败**（门禁不放松） | 落点：`tests/project/root-instruction-file.ts`（读法）、`tests/project/entry-docs.test.ts`（检查与新用例）；新用例「tells a held root instruction file apart from a missing one」；该文件 **9 条全通过** |
+| 预算预警没有本地用例（F-03 的本地那一半） | 预警只在剩余派发次数 ≤ 2 时发出，本地无任何用例守着；上一轮真实业务轮里该分支**没有触发**（那轮剩 19 次），这一面既无轮内读数也无本地用例 | 新增本地用例：额度宽松时**不**发预警；额度只剩 1 次派发时**发出**预警，预警写明总额、剩余与可选动作（申请追加／收窄范围／等待／停止），并且**不**自己批任何额度（无 `budget.granted`） | 落点：`packages/maef-orchestrator/tests/workflow.test.ts`；用例「warns the owner when the remaining dispatch budget is low」；该文件 **39 条全通过**。**边界（如实登记）**：本地用例守住的是判定口径，**替不了轮内实况**；「预警在真实轮次里真的发生」仍要等一轮真的用尽额度的轮次 |
+| 框架在准备阶段不拒开没有要验清单的轮次 | 准备阶段只检查任务书非空与长度上限，请求里有没有清单没人管；这一条靠规程、模板与门禁一起守 | 准备阶段读**请求**里带「要验清单」的标题，读不到条目就以 `verification_checklist_missing` 拒掉（退出码 3），**拒在任何材料落盘之前**；条目可以写成一行一个的列表，也可以写成表格的一行；没填写的占位行不算条目；标题下的说明文字不算条目；同级标题结束本节 | 落点：`packages/maef-runner/src/prepare.ts`、`templates/rounds/morgan-led-task.md`、`packages/maef-runner/tests/prepare.test.ts`；新用例七条：「refuses a round whose request names no verification checklist」「refuses a round whose checklist is still an unfilled placeholder」「freezes a round whose request carries a list of what it has to prove」「reads the list of the request and not the prose of the injected instructions」「counts no item when the request names no list at all」「reads the rows of a table as the items of the list」「counts no item from the template of the round, because the template was not filled in」；该文件 **17 条全通过**。**实测读数**：对真实业务轮的任务书原文读出 **18 条**（与轮次台账登记的 18 条一致）；对未填写的模板读出 **0 条**（即模板本身会被拒绝） |
+
+### 二、这一节之后的固定门禁读数
+
+（下面是**这一节改动之后**在同一台机器上真实跑出来的读数，命令与退出码原样登记。）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 项目级机器检查 | `npx vitest run tests/project` | 0 | 5 个文件、**43 条**用例全通过（含正本与账本同代检查、真实轮次登记表检查、入口文档地图检查、受检正本清单检查） |
+| 全量测试 | `npx vitest run` | 0 | **152 个测试文件全通过；2149 条通过、1 条跳过、0 条失败**（耗时约 150 秒） |
+| 类型检查 | `npm run typecheck` | 0 | `tsc -b tsconfig.build.json --force` 无错 |
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 107、风险裁定分流 126 行、反例拒绝 196、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING`（如实：这三项本轮没有跑，也不代签） |
+| SOP 状态同步 | `python .sop/runtime/sop.py sync` | 0 | L0 状态同步完成 |
+| SOP 阶段检查 | `python .sop/runtime/sop.py check --stage L0` | 0 | L0 检查通过 |
+| SOP 审计 | `python .sop/runtime/sop.py audit` | 0 | L0 audit 通过 |
+| SOP 守卫 | `python .sop/runtime/sop.py guard --stage L0` | 0 | L0 guard 通过：当前阶段门禁已满足，可继续下一切片或按交付顺序收口 |
+
+### 三、这一节没有做什么（如实登记）
+
+- **没有开任何真实业务轮次**：上面四条的读数全部来自本地门禁与对既有文件的读；没有厂商调用、没有连开发库、没有执行 DDL。
+- **没有改业务仓的授权档**（那是负责人的文件）、没有改业务仓的代码。
+- **没有 Git 推送、没有发布、没有部署。**
+- **没有代签人工验收**：`MEETUS-AC-009` 的人工验收仍待负责人签字。
+- **没有把 7 条未取证的读数改写成通过**：A5、B2、B3、B4、C1、C2、C3 仍等负责人裁定是否再开一轮真的暂停或真的断网的轮次（`R-FIX-260`）。
+- **没有触碰** `R-FIX-262`（复核者申请把 `maef.guardian` 用例加进业务仓定向清单，等负责人改授权档）与 `R-FIX-263`（业务仓全量套件的一次无关偶发失败，等负责人裁定）。
+- **本地用例不是真实平台验证，也不是人工验收**：本节的「全绿」只说明这四件事在本地被守住了，不替负责人签字。

@@ -440,7 +440,7 @@ describe("the selection of the model", () => {
       const draft = { ...fixture.spec, project_dir: directory,
         materials: { ...fixture.spec.materials, config: configPath } };
       writeFileSync(fixture.specFile, JSON.stringify(draft));
-      writeFileSync(fixture.taskInputFile, `check the rule ${TASK_MARKER}`);
+      writeFileSync(fixture.taskInputFile, `check the rule ${TASK_MARKER}\n\n## 本轮要验清单\n\n- the rule is checked -> the report of the run names the marker\n`);
       const prepared = prepareRound({ specFile: fixture.specFile, requestFile: fixture.taskInputFile,
         ownerChoice: { providerId: PROVIDER_ID, modelId: MODEL_ID, source: "synthetic-owner-reply", reuse: "once" } });
       expect(prepared.ok).toBe(true);
@@ -489,7 +489,7 @@ describe("the selection of the model", () => {
       const draftConfig = JSON.parse(readFileSync(configPath, "utf8")); draftConfig.base_url = service.baseUrl;
       writeFileSync(configPath, JSON.stringify(draftConfig));
       const draft = { ...fixture.spec, project_dir: directory, materials: { ...fixture.spec.materials, config: configPath } };
-      writeFileSync(fixture.specFile, JSON.stringify(draft)); writeFileSync(fixture.taskInputFile, `check ${TASK_MARKER}`);
+      writeFileSync(fixture.specFile, JSON.stringify(draft)); writeFileSync(fixture.taskInputFile, `check ${TASK_MARKER}\n\n## 本轮要验清单\n\n- the marker is checked -> the report of the run names the marker\n`);
       const prepared = prepareRound({ specFile: fixture.specFile, requestFile: fixture.taskInputFile,
         ownerRoles: { roles, source: "synthetic-three-role-owner-reply", reuse: "once" } });
       expect(prepared.ok).toBe(true); const spec = readRoundSpec(prepared.spec_file!);

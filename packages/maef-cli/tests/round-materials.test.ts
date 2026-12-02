@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { checkScopeSubset } from "@maef/orchestrator";
 import type { WriteLocationRule } from "@maef/adapter-opencode";
 import { validateRoundSpec } from "../../maef-runner/dist/round-spec.js";
@@ -1084,5 +1084,104 @@ describe("the copy of the delivery that the reviewer verifies", () => {
     const read = readCopyProvenance(file);
     expect(read?.delivery_digest).toBe(copied.provenance?.delivery_digest);
     expect(read?.files).toHaveLength(1);
+  });
+});
+describe("the recompute against the reading of the run", () => {
+  /**
+   * The reading of the run: the files the round itself changed.
+   *
+   * The runner reads the project when the roles of the round start and
+   * when they stop. The evidence carries the changes of that window.
+   */
+  /**
+   * A baseline whose digests are the digests of the files themselves.
+   *
+   * The snapshot of a round carries the digest of the content of every
+   * file under its roots. A baseline whose digests are made up would make
+   * every file of the project look changed, and the reading of the run
+   * could not tell a change of the round from a file that was always
+   * there.
+   */
+  function baselineOfTheProject(roots: readonly string[], projectDir: string): { file: string } {
+    const dir = mkdtempSync(join(tmpdir(), "maef-baseline-"));
+    const file = join(dir, "baseline-before.json");
+    const map: Record<string, string> = {};
+    const stack = [...roots];
+    while (stack.length > 0) {
+      const root = stack.pop()!;
+      const full = join(projectDir, root);
+      if (!existsSync(full)) continue;
+      const entries = readdirSync(full, { withFileTypes: true });
+      for (const entry of entries) {
+        const path = join(full, entry.name);
+        if (entry.isDirectory()) { stack.push(relative(projectDir, path).split("\\").join("/")); continue; }
+        map[relative(projectDir, path).split("\\").join("/")] =
+          createHash("sha256").update(readFileSync(path)).digest("hex");
+      }
+    }
+    writeFileSync(file, JSON.stringify({ roots: [...roots], files: map }), "utf8");
+    return { file };
+  }
+
+  function readingOfRun(file: string, changed: readonly string[]): string {
+    writeFileSync(file, JSON.stringify({
+      write_face: { added: [], modified: [], removed: [], outside: [] },
+      read_only_face: { changed: [] },
+      scope_breach: { breaches: [...changed], deleted_outside: [] },
+    }), "utf8");
+    return file;
+  }
+
+  it("does not count the preparation of the host as a breach of the round", () => {
+    const round = syntheticRound();
+    const spec = specWith(["src/**"]);
+    const baseline = baselineOfTheProject(["src", "prep"], round.project);
+    // The host writes its own preparation into the project before the
+    // round starts. It is not a change of the round, and the round's own
+    // reading does not record it.
+    mkdirSync(join(round.project, "prep"), { recursive: true });
+    writeFileSync(join(round.project, "prep", "role-models.json"), "{}\n", "utf8");
+    const evidence = readingOfRun(join(round.root, "execution.json"), []);
+    const result = recomputeRound({
+      specFile: spec.file, baselineFile: baseline.file, projectDir: round.project,
+      outFile: join(round.root, "recompute.json"), evidenceFile: evidence,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.beforeTheRound).toEqual(["prep/role-models.json"]);
+    expect(result.outsideWriteFace).toEqual([]);
+    expect(result.conclusion).toBe("clean");
+  });
+
+  it("still calls a change of the round outside the write face a breach", () => {
+    const round = syntheticRound();
+    const spec = specWith(["src/**"]);
+    const baseline = baselineOfTheProject(["src", "prep"], round.project);
+    mkdirSync(join(round.project, "prep"), { recursive: true });
+    writeFileSync(join(round.project, "prep", "role-models.json"), "{}\n", "utf8");
+    // The round's own reading says that the file changed while the roles
+    // ran: the host's preparation is not what happened here.
+    const evidence = readingOfRun(join(round.root, "execution.json"), ["prep/role-models.json"]);
+    const result = recomputeRound({
+      specFile: spec.file, baselineFile: baseline.file, projectDir: round.project,
+      outFile: join(round.root, "recompute.json"), evidenceFile: evidence,
+    });
+    expect(result.ok).toBe(true);
+    expect(result.beforeTheRound).toEqual([]);
+    expect(result.outsideWriteFace).toContain("prep/role-models.json");
+    expect(result.conclusion).toBe("changes_outside_write_face");
+  });
+
+  it("fails closed when the reading of the run cannot be read", () => {
+    const round = syntheticRound();
+    const spec = specWith(["src/**"]);
+    const baseline = baselineOf(["src"], []);
+    const result = recomputeRound({
+      specFile: spec.file, baselineFile: baseline.file, projectDir: round.project,
+      outFile: join(round.root, "recompute.json"),
+      evidenceFile: join(round.root, "no-such-evidence.json"),
+    });
+    expect(result.ok).toBe(false);
+    expect(result.problem).toContain("reading of the run");
+    expect(result.conclusion).toBe("unknown");
   });
 });

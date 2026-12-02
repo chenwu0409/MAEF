@@ -76,6 +76,7 @@ Usage:
   maef work-loop approval --spec <frozen-spec-file> --owner-words <file>
       --answer-source <text> --out <file> [--owner-decision <text>]
   maef work-loop recompute --spec <file> --baseline <file> --project-dir <path> --out <file>
+      [--evidence <file>]
       (exit 0: the reading was complete and nothing changed outside the write face;
        exit 3: something changed outside the write face, or the reading was not complete)
   maef work-loop grant-check --spec <file> --profile <standing-grant.json> [--facts <file>]
@@ -681,11 +682,18 @@ async function main(): Promise<number> {
         const baselineFile = optionValueOf(argv, "baseline");
         const projectDir = optionValueOf(argv, "project-dir");
         const outFile = optionValueOf(argv, "out");
+        // The reading of the run itself, when it is given: it says which
+        // of the differences the round itself made. The preparation of the
+        // host is then not counted as a breach of the round.
+        const evidenceFile = optionValueOf(argv, "evidence");
         if (!specFile || !baselineFile || !projectDir || !outFile) {
-          process.stderr.write("maef work-loop recompute --spec <file> --baseline <file> --project-dir <path> --out <file>\n");
+          process.stderr.write("maef work-loop recompute --spec <file> --baseline <file> --project-dir <path> --out <file> [--evidence <file>]\n");
           return 2;
         }
-        const result = recomputeRound({ specFile, baselineFile, projectDir, outFile });
+        const result = recomputeRound({
+          specFile, baselineFile, projectDir, outFile,
+          ...(evidenceFile ? { evidenceFile } : {}),
+        });
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
         // 0 means the reading was complete and it found nothing outside of
         // the write face. 3 means that it found something, or that it could

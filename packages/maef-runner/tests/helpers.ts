@@ -204,7 +204,7 @@ export function makeRoundFixture(
   );
   const taskInputFile = writeFile(
     join(materialsRoot, "tasks", "task-input.md"),
-    options.taskInput ?? "# the task of the fixture\n\none small step at a time.\n",
+    options.taskInput ?? "# the task of the fixture\n\none small step at a time.\n\n## 本轮要验清单\n\n- the fixture takes one small step at a time\n",
   );
   const planFile = writeFile(
     join(materialsRoot, "plan", "plan.md"),
