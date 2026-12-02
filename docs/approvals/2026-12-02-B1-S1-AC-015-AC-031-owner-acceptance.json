@@ -1,0 +1,120 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1",
+  "requirement_id": "AC-015…AC-031",
+  "run_scope": "伞卡 `B1-S1` 那 17 条验收条目的**签字范围**（不是伞卡整卡交付，也不是其中 3 条留白条目的通过）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-02",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": true,
+  "answer_source": "负责人在当前对话中的明确书面答复（原话逐字：「14 条签、3 条留白」，同一轮另有一句「按你的建议来」）。该答复是对伞卡那 17 条验收条目签字范围的正面回答，助手把它如实转录并绑定实际范围与证据摘要。**这不是助手自行批准，也不是助手自签验收人**：验收人仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复「14 条签、3 条留白」⇒ 伞卡 `B1-S1` 的 17 条验收条目（`AC-015`…`AC-031`）的人工验收**按范围通过**：**签 14 条**（`AC-015`…`AC-021`、`AC-023`、`AC-026`…`AC-031`），**留白 3 条**（`AC-022`、`AC-024`、`AC-025`）。留白的 3 条**不因这次签字变成通过**，仍按未取证／不在本阶段范围登记；「明确不覆盖」栏所列各项同样不因这次签字而变成通过。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "`AC-015` 新注册合成目录，GUI 或 CLI 可选择 simple/team，选择后创建对应绑定记录",
+      "`AC-016` simple 恰好一个普通 Agent Session；team 恰好三个互异顶层角色 Session、无父会话",
+      "`AC-017` 重复初始化返回既有绑定，Session 数不增加",
+      "`AC-018` 同项目同 client_request_id、不同请求内容 → CONFLICT",
+      "`AC-019` 不同 key 对同一项目已有活动/成功实例且 mode 相同 → 原实例/原 operation，不新建；另一 mode → MODE_CONFLICT；partial/unknown 仍占活动名额",
+      "`AC-020` 并发请求串行化，仅创建一组 Session",
+      "`AC-021` 已知部分失败保留已完成 Session，状态 partial；显式恢复仅续做确认未成功的步骤，不因过期锁自动重发",
+      "`AC-023` 查询既有绑定返回真实 Session 状态；不存在 → reconciliation_required",
+      "`AC-026` 非目标/未注册项目清空旧数据、不查询",
+      "`AC-027` 新项目注册流程：用户确认允许目录后才注册/创建",
+      "`AC-028` 绝对路径作为项目根目录合法，经 realpath/授权校验",
+      "`AC-029` 错误目录/越权根目录/junction 逃逸被拒绝，无 Session 创建",
+      "`AC-030` 模式冲突返回 MODE_CONFLICT，保持原实例",
+      "`AC-031` Core 独立进程可发现/认证；Desktop 关闭后 CLI 可查询，重启核对持久身份；错误服务/令牌被拒，停止不影响 OpenCode 共享服务",
+      "支撑读数：`packages/maef-core/tests/core.test.ts` 22 条、`packages/maef-adapter-opencode/tests/identity.test.ts` 6 条、`tests/integration/cli-process.test.ts` 1 条、`tests/integration/core-http.test.ts` 3 条、`packages/maef-gui/tests/view-model.test.ts` 14 条、`tests/integration/gui-parity.test.ts` 16 条；`.sop/evidence/b1-s1-b/result.json`；`.sop/evidence/b1-session-binding/2026-11-16T08-39-33-849Z-37fcd1.json` 20 条实测全过（原生 2.3.0、simple/team 各一条持久 session、重复初始化 session 数 4→4 且 reused=true、Core 重启换 epoch 后按持久 id 重新接上且不新增 session、另一数据域同 id 返回 404 且 listLength=0）"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不覆盖 `AC-022`**——结果未知的真实故障窗口**复跑**没做，独立复核者对这一条的复核也没做；本地用例守着机制本身，但本地用例不能替真实故障窗口签字",
+      "**不覆盖 `AC-024`**——「换库检出」（整库复制/备份还原/历史回滚后的身份一致性）**按既有裁定不在本阶段范围**，**永远不得声称**已通过",
+      "**不覆盖 `AC-025`**——图形面板与命令行**双入口一致**未做完：桌面插件从未在真实 Desktop 里加载过（全局插件注册未获批）",
+      "**不覆盖**「伞卡整卡已交付」——卡片 `B1-S1` 的状态**仍是** `in_progress`／`partial`，`delivery_disposition=backlog` 与 `defer_reason` **一个字未改**；签字 ≠ 整卡交付",
+      "**不覆盖**原生持久数据实例身份（换库检出）——**永远不得声称**",
+      "**不覆盖**F-19 复核者隔离执行器——本机没有 docker／podman／Windows 沙箱，**结构性缺口，不能靠签字闭合**",
+      "**不覆盖**`AC-068` 运行期的模型故障分类与可信终态暂停（真实故障没发生过）",
+      "**不覆盖**L3／L4 门禁的既有红项，也不覆盖任何一轮真跑没取到的读数",
+      "**不构成**发布／部署／生产访问授权，**不扩大** release 范围，**不解除**任何既有禁制",
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "`R-FIX-266`（阶段四演示验收需要负责人给三样东西：三个角色各自的模型与预算、批准全局插件注册、是否现在就跑演示）——**仍未闭合**",
+    "`R-FIX-260`（B 段四条、C 段三条读数本机取不到）——**仍未闭合**",
+    "`R-FIX-181`（轮内没有任何命令被权限层拒绝）——**仍未闭合**",
+    "`R-FIX-262`（复核者自己的用例要进业务仓定向清单）——**仍未闭合**，本轮走甲路",
+    "F-19 依赖项（复核者的操作系统级隔离执行器）——**不判为缺陷**，归属未定；**不能靠签字闭合**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/acceptance/2026-12-02-pending-human-acceptance-pack.md",
+      "sha256": "c4f79db23c32568adccfc9de8833a72f5bce5124851f00ad1013514f7e91f4df"
+    },
+    {
+      "path": ".sop/evidence/b1-s1-b/result.json",
+      "sha256": "018dff168e51102146564224e0e64733adb268e1f9e3fc3bae105ee80d7a1172"
+    },
+    {
+      "path": ".sop/evidence/b1-session-binding/2026-11-16T08-39-33-849Z-37fcd1.json",
+      "sha256": "d368b03172a95cd36794d09a86fd7e9420b255e50bde363c16f2309e2562bb96"
+    },
+    {
+      "path": "packages/maef-core/src/core.ts",
+      "sha256": "e9770d084c22db598efc39e34d014b9893e4e34a68930e44d83542719ff60727"
+    },
+    {
+      "path": "packages/maef-core/tests/core.test.ts",
+      "sha256": "84bc97b5320a975bf166d3cfed7743a16060a649f489a736e9b2a62a692a994a"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/tests/identity.test.ts",
+      "sha256": "25e41ae2a33037a59c0006e587d8163a2bb4e4a4a80d822886ea2208717bfef3"
+    },
+    {
+      "path": "tests/integration/cli-process.test.ts",
+      "sha256": "cd36b09e6deb42b9a703ad06fce499a3790fbd375fcf1973d5433c687b801862"
+    },
+    {
+      "path": "tests/integration/core-http.test.ts",
+      "sha256": "9337508d834c69939b7a8d1849fd3380cc9e26d64901e298d725216c3c920435"
+    },
+    {
+      "path": "packages/maef-gui/tests/view-model.test.ts",
+      "sha256": "06dabac1b0a4d1b76043e0a3e46be91c5d90d2b4e64a6c61d2f83b210eb381a1"
+    },
+    {
+      "path": "tests/integration/gui-parity.test.ts",
+      "sha256": "13010676254c90563181552ca0e946dcb834105acabb906aa61be2a83fbd6e20"
+    },
+    {
+      "path": "docs/reviews/B1-S1-B-takeover-result.md",
+      "sha256": "ae0649241bacef8acac2e0fa224d7b50bd053426b7abca9ba4fe98d7565c52e4"
+    },
+    {
+      "path": "docs/reviews/B1-session-binding-gui-slice-result.md",
+      "sha256": "9b93b8eeb2f1f2b61f234cd70711e8112a152beeab987e66c016ac6c60a068e4"
+    },
+    {
+      "path": "docs/reviews/B1-gui-boundary-fix-result.md",
+      "sha256": "843bd62f3b532cef3c4297bfec00c98872befaa7a4929c7a26fd657ed94b307e"
+    },
+    {
+      "path": "docs/reviews/B1-gui-review-fixes-result.md",
+      "sha256": "ace0a038d0aac356706a6d1b05490235b1affb2edc4e66aea5cb9f1b50031167"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签、未签发风险例外、未扩权",
+    "未把留白的 3 条（`AC-022`／`AC-024`／`AC-025`）写成通过",
+    "未改伞卡 `B1-S1` 的状态（仍 `in_progress`／`partial`）、`delivery_disposition` 与 `defer_reason`",
+    "未改任何机器判词，未把未取证写成读数",
+    "未改业务仓 `maef/standing-grants.json`（那是负责人的文件）",
+    "未做 Git 写入、未推送、未发布、未部署、未生产访问"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。",
+  "note_on_the_pack_digest": "`docs/acceptance/2026-12-02-pending-human-acceptance-pack.md` 在本记录转录**之后**又补了「第六节：伞卡这 17 条的签字范围与转录」，所以先前两份记录（`2026-12-02-MEETUS-AC-009-owner-acceptance.json`、`2026-12-02-real-round-protocol-owner-acceptance.json`）里绑定的该文件摘要 `fef551ac…` 指的是**那一时刻的版本**，不是现在的版本；本记录绑定的是补写后的实测值 `c4f79db2…`。"
+}
