@@ -3,8 +3,8 @@
   "target_stage": "L0",
   "last_sync": {
     "stage": "L0",
-    "fingerprint": "8ce148f5c53dcf5760cff731159eff778c3669056951b5d8e295785157abbb9d",
-    "synced_at": "2026-12-02T13:19:11.894868+00:00"
+    "fingerprint": "a9e5e29ce1ed79090ad99374f37c7b8cdefd6609425d009c8e489d426b5aadf3",
+    "synced_at": "2026-12-02T15:57:03.130257+00:00"
   },
   "git": {
     "required": true,

@@ -3708,3 +3708,74 @@ AssertionError: The triage row R-FIX-248 is closed and still waits
 - **没有 Git 写入**：全部改动**未提交、未推送**（MAEF 仓 HEAD 仍是 `5c2a9d6`）。
 - **没有改上游固定 SOP**：占位符规则的收窄仍由本地可重放补丁实现（逐字核对通过）；这一轮改的只是**本项目自己文档里引用规则的方式**。
 - **没有处理其余模板里的既有占位写法**：`validation.md`／`development.md`／`environments.md`／`handover.md`／`regression.md`／`tasks.md` 里的模板占位仍是既有 L4 红项，本轮不动。
+
+## 2026-12-02 追加（第四十八次）：伞卡 14 签／3 留白的签字落地门禁读数，与真实轮 `meetus-004-r8` 的轮末读数
+
+（本节只追加，不改写上面任何一节。）
+
+### 一、这一节记录的是哪一轮改动
+
+两件事的收口读数：
+
+1. **伞卡 `B1-S1` 那 17 条验收条目（`AC-015`…`AC-031`）的人工验收签字范围**：负责人 2026-12-02 逐字给出「**14 条签、3 条留白**」，助手如实转录为 `docs/approvals/2026-12-02-B1-S1-AC-015-AC-031-owner-acceptance.json`（`self_signed = false`，验收人仍是负责人本人，助手只当记录者）。签 14 条（`AC-015`…`AC-021`、`AC-023`、`AC-026`…`AC-031`），留白 3 条（`AC-022`、`AC-024`、`AC-025`）。**伞卡卡片状态不变**（仍 `in_progress`／`partial`，`delivery_disposition = backlog` 与 `defer_reason` 一个字未改）——**签字不等于整卡交付**。
+2. **真实业务轮 `meetus-004-r8`（补取轮之二）的轮末落账**：12 条要验读数＝**3 条成立**（轮末写面核对、真实厂商额度读数、运行时留痕）／**9 条未取证**；轮子停在 `active`，**根因未取证**。底稿 `docs/reviews/2026-12-02-meetus-004-r8-round-result.md`；台账 `.sop/real-round-registry.json` 的 `meetus-004-r8` 回填 **20** 条读数；`.sop/docs/risk.md` 第四十四次追加；`.sop/docs/risk-triage.md` 由 129 行变为 **133 行＝已闭合 104／待修 27／等负责人裁定 2**（新登记 `R-FIX-267`／`R-FIX-268`／`R-FIX-269`／`R-FIX-270`）。
+
+### 二、固定门禁读数（真命令、真退出码）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 结构校验 | `python scripts/validate-kit.py` | **0** | 契约 **17**、正例夹具 **17**、负例拒收 **196**、任务卡 **116**、`required_ac_ids` **61**、分流台账 **133** 行、压缩回归 **20** 问／**3** 组、依赖无环、本地追加 `MAEF-SOP-LOCAL-EXT-1` |
+| 类型检查 | `npx tsc -b tsconfig.build.json --force` | **0** | 无输出（编排者包编译通过） |
+| 全量测试 | `npx vitest run` | **0** | **156 个文件 / 2176 条通过 / 1 条跳过 / 0 失败**（111.54 秒） |
+| 项目侧测试 | `npx vitest run tests/project` | **0** | **7 个文件 / 54 条全过**（含正本同代对账 6 条、决策包 6 条、真实轮台账 9 条、入口文档 9 条、本地追加 5 条、受检文档 8 条、桌面面板项目解析 11 条） |
+| 固定门禁·同步 | `python .sop/runtime/sop.py sync` | **0** | L0 状态摘要记在 `.sop/sync.json` 的 `fingerprint` 栏（本节落笔前读取为 `b61cb9b7e52a960082d90480c28e994f105552ae9c9ca8d77472ced56557cbc4`；**该摘要把 `.sop/docs/*.md` 计入**，因此本节自身落笔会把它推到下一个值——**以 `.sop/sync.json` 为准，不以本行抄下来的字面为准**） |
+| 固定门禁·检查 L0 | `python .sop/runtime/sop.py check --stage L0` | **0** | L0 检查通过 |
+| 固定门禁·审计 L0 | `python .sop/runtime/sop.py audit --stage L0` | **0** | L0 audit 通过 |
+| 固定门禁·守门 L0 | `python .sop/runtime/sop.py guard --stage L0` | **0** | L0 guard 通过 |
+| 机器审计 L3 | `python .sop/runtime/sop.py audit --stage L3` | **0** | **0 条红项** |
+| 本地补丁核对 | `python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py` | **0** | 「the runtime holds the local extension, byte for byte: MAEF-SOP-LOCAL-EXT-1」 |
+| 固定门禁·检查 L2 | `python .sop/runtime/sop.py check --stage L2` | **非 0（红）** | **3 条既有红项**：ⓞ 同步记录已过期；ⓞ requirements 复核范围已变；ⓞ design 复核范围已变 |
+| 完整交付门禁 L4 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | **89 条既有红项**（构成为：required task 缺 Git checkpoint 42 条、计划正本缺章节正文 5 条、文档未填写 5 条〔development／tasks／regression／validation／environments〕、任务不在本次 release 且未完成 11 条、对应 backlog 缺 defer_reason 11 条、backlog 缺 next_action 1 条、同步记录已过期 1 条、requirements／design／acceptance／release 复核范围已变 4 条、L4 最后一处 Git checkpoint 1 条、Git 工作区不干净 1 条、环境记录与项目声明的交付环境不一致 1 条、运行时 verify 1 条、自动门禁 security 未通过 1 条） |
+
+**L2 的 3 条与 L4 的 89 条都是既有红项，与上一节（读数四十七）同数**：本轮**没有新增红项，也没有消掉旧红项**。「同步记录已过期」这一条的原因与上一节相同——项目目标阶段是 L0，同步按 L0 写记录，L2／L4 按自己那一级的指纹比对，**两者不能同时满足**，因此保持按目标阶段同步，如实记为既有红项，不靠改门禁或改状态文件去消它。
+
+### 三、这一轮被机器抓住的一次自己的错（如实登记）
+
+第一次跑 `npx vitest run tests/project`，**退出码 1**，两条失败：
+
+1. **`tests/project/canonical-sync.test.ts`**：「入口文件记录的对账值与仓库对不上」——`.sop/tasks.json` 的指纹是 `73e36b44…`，仓库里的实际值是 `e7621493…`。原因：本轮改了账本（`B1-S1-DJ` 的 `status_note` 与三处清单），**入口 10.1 的三条指纹因此过期**。这是既有不变量被正确触发，不是缺陷。
+2. **`tests/project/real-round-registry.test.ts`**：「`R-FIX-267` 这一条仍然是 `fix_owed`，但它在台账里没有落点」。原因：新登记的 `R-FIX-267` 被写进了 `.sop/docs/risk-triage.md` 与轮末底稿，却**漏了写进 `.sop/real-round-registry.json` 的 r8 条目**（那一轮只把 `AC-078` 当作它的宿主条目）。**门禁守的规则是：一条还开着的欠修，必须在真实轮台账里有一个自己的位置**。
+
+**改法**：① 刷新入口 10.1 的三条指纹（`.sop/tasks.json` → `e7621493…`、`docs/roadmap.md` → `ac1a318b…`、`docs/interfaces.md` → `6021ec05…`）；② 给 `R-FIX-267` 在 r8 台账条目里补上**自己的**条目（不挂在 `AC-078` 下面），台账该轮由 19 条变为 **20** 条。改后 `npx vitest run tests/project` 与全量 `npx vitest run` 均 **0**。
+
+**这一条说明**：本轮新增欠修时，**「台账里写一条」与「真实轮台账里给它一个位置」是两处落点**，少一处门禁就判红；这不是门禁苛刻，是「还开着的欠修不许被忘掉」这条规则本身。
+
+### 四、r8 的轮末读数（业务侧，如实登记）
+
+| 项 | 读数 |
+|---|---|
+| 运行号／材料摘要／端口 | `run_555b3d8aab064110b3dd09322c50c33d`／`d5435af4…ae51`／52770（隔离实例）・52771（Core） |
+| 派工／报告／暂停／预算 | **4** 次（第 4 次给复核者，停在 `sent`、没有报告）／**1** 份（构建者 `delivered`，`ac_refs=["MEETUS-AC-009"]`）／**0** 次／消耗 3／24（第 4 次派工只预留未消费） |
+| 厂商调用／写面越界／只读面变更／Git 写入 | **0**／**0**／**0**／**0** |
+| 轮末独立复算 | **`clean`**：写面之外 **0** 条、只读面变更 **0** 条、**136** 个变更全部落在写面内、覆盖完整 |
+| 真实厂商额度读数 | `state = available`（厂商答了这一次请求）、`remaining = null`（**剩余额度仍按老口径记「未知」，不给数字**） |
+| 事件账本 | **1046** 条，末条 `seq 1046` @ `2026-12-02T13:55:03.835Z`；意图 2 条；轮次状态 `active`（`deadline_at 2026-12-02T16:46:25Z`） |
+| 轮子停在哪里 | 隔离实例与 Core 进程**都已退出**（端口无监听）；实例日志末行 `13:46:21Z` 且**无报错行**；`run.stderr.log` 只有一条 SQLite 的 ExperimentalWarning（169 字节）；`run.stdout.log` 空。**没有退出码、没有崩溃栈 ⇒ 根因未取证**，**不写成「框架崩了」，也不写成「正常结束」** |
+| 权限拒绝实测 | **15 次**：读 **10**（全是「读不到 `maef-tools/**`、`target/maef-targeted-tests.txt`、`target/maef-requests/**`」）、命令白名单外 **4**（`findstr`×2、`dir /b`、`git diff --stat -- <路径>`）、外部目录 **1**。**没有一次写被拒** ⇒ 写面拒写那条**如实记未取证**（拒写机制未被触发） |
+
+**9 条未取证的原因**：这一轮**既没有发生一次暂停，也没有制造网络故障**——那七条读数（B2／B3／B4、C1／C2／C3）**没有现场就没有对象**。另外两条（G1 复核者的单独定向读数、D1 复核者三态结论）是因为**复核者被派工后只做了 8 次工具调用就被宿主中断**，没有跑到定向这一步、没有写报告。
+
+**一处偏离（如实登记）**：本轮执行计划要求编排者**首条决定先派复核者**（为触发阶段拒绝），**实际先派了构建者**，阶段拒绝因此没有发生。**这一条不写成「编排者违规」**——阶段规则本身不禁止先派构建者；事实是**B 段能不能取到，取决于编排者这一次选了哪个派工顺序**，这件事此前没有被任何机制保证（已登记为 `R-FIX-268`）。
+
+**这一轮不可续跑**：隔离实例的口令每轮随机生成、**只经进程环境传递、不落盘**（配置里只有环境变量名 `OPENCODE_PASSWORD`），实例停掉后**无法用同一凭据重启同一轮**；`maef work-loop resume` 需要负责人逐字给一句话（`--note`），本轮没有这样的字。已登记为 `R-FIX-270`，**等负责人裁定**。
+
+### 五、这一节明确没有做的事（如实登记）
+
+- **没有代签任何人工验收**：伞卡那 17 条的签字范围**就是负责人本人给定的那一版**（14 签／3 留白），助手只转录；留白的 3 条**不因这次签字变成通过**；`MEETUS-AC-009` 的签字范围**未因 r8 改变**。
+- **没有厂商调用**（0 次）、没有连开发库、没有执行 DDL、没有访问生产、没有发布与部署。
+- **没有 Git 写入**：本轮改动全部**未提交、未推送**（MAEF 仓 HEAD 仍是 `792296a`；工作区有 14 项改动）。
+- **没有改业务仓**：业务仓 `maef/standing-grants.json`（负责人的文件）**一个字未改**。
+- **没有把没跑到的读数写成读数**：9 条按未取证落账并写明原因；**没有制造「本地服务不可达」**去换读数。
+- **没有替负责人决定续跑还是重开**：这一轮不可续跑是事实，`R-FIX-270` 等负责人一句。
+- **没有改上游固定 SOP**：占位符规则的收窄仍由本地可重放补丁实现（逐字核对通过）。
+- **没有处理其余模板里的既有占位写法**：`validation.md`／`development.md`／`environments.md`／`handover.md`／`regression.md`／`tasks.md` 里的模板占位仍是既有 L4 红项。
