@@ -1,0 +1,70 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-CY",
+  "requirement_id": "AC-154",
+  "run_scope": "真实业务轮的规程本身（不覆盖任何一轮的人工验收）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-02",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": true,
+  "answer_source": "负责人在当前对话中的明确书面答复（原话逐字：「1、我签字」）。该答复是对 `docs/acceptance/2026-12-02-pending-human-acceptance-pack.md` 第三节「需要您做的唯一决定」的正面回答。本文件由助手如实转录并绑定实际范围与证据摘要，不是助手自行批准，也不是助手自签验收人：验收人仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复「我签字」⇒ 真实业务轮的**规程**（按批次开、每轮带要验清单、真跑发现固定成本地回归集）这一件的人工验收**通过**，范围限于本文件「接受」栏所列。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "规程正本 `docs/real-round-protocol.md`：三条门槛、要验清单、四种归宿、门禁判什么与判不到什么",
+      "轮次台账 `.sop/real-round-registry.json`：每轮带一份要验清单与逐条发现，真跑的发现逐条有归宿",
+      "机器检查 `tests/project/real-round-registry.test.ts` 9 条：对真实仓库判绿；对**故意改坏的副本**判红（把一条本地用例指向不存在的用例名即判红）",
+      "两个模板带上「本轮要验清单」：`templates/rounds/morgan-led-task.md` 与 `templates/rounds/morgan-led-instructions.md`",
+      "框架侧真的会拒：准备阶段读不到要验清单的轮次以 `verification_checklist_missing` 退出码 3 拒开，拒在任何材料落盘之前；对真实业务轮的任务书原文实测读出 18 条（与轮次台账登记的一致），对未填写的模板实测读出 0 条"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不覆盖**「本地回归集已补齐」——仍开放的欠修里还有一条「本地用例待补」（`R-FIX-254`）",
+      "**不覆盖**「每一轮真跑都会发生」——台账里只有已经跑过的那几轮",
+      "**不覆盖**任何一轮的人工验收（业务轮的人工验收另见 `docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json`）",
+      "**不覆盖**伞卡 `B1-S1` 的 17 条验收条目（`AC-015`…`AC-031`）——签字范围另等负责人给一句",
+      "**不构成**发布／部署／生产访问授权，**不扩大** release 范围，**不解除**任何既有禁制",
+      "**不能证明这个系统没有别的缺陷**"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "`R-FIX-254`（根指令文件被暂存时的入口文档检查区分判词与本地用例）——**仍未闭合**",
+    "`R-FIX-260`（B 段四条、C 段三条读数本机取不到）——**仍未闭合**",
+    "`R-FIX-262`（复核者自己的用例要进业务仓定向清单）——**仍未闭合**",
+    "`R-FIX-181`（轮内没有任何命令被权限层拒绝）——**仍未闭合**",
+    "F-19 依赖项（复核者的操作系统级隔离执行器）——归属未定，**不能靠签字闭合**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/real-round-protocol.md",
+      "sha256": "12ff4251bf25b8d4dac67ce9d55f5ca309f4c0336f2bed67a9d914c579b1c1b5"
+    },
+    {
+      "path": ".sop/real-round-registry.json",
+      "sha256": "61a2d353a120b761137aae8fbad3f371c372dcfdc24cfa3a2bf41e541dc82c92"
+    },
+    {
+      "path": "tests/project/real-round-registry.test.ts",
+      "sha256": "e42e607032f0550c504de13aa952e6ab1fa7233d6d4f53be483f37559fc55d66"
+    },
+    {
+      "path": "templates/rounds/morgan-led-task.md",
+      "sha256": "524116b96b37f873296f36d0a1928686d38bdcc1a4fdbe17f9de636859e76321"
+    },
+    {
+      "path": "templates/rounds/morgan-led-instructions.md",
+      "sha256": "b2d8fcf2778203d5ec54e36b6a957b0db485c96a821793863151b84fabf0b472"
+    },
+    {
+      "path": "docs/acceptance/2026-12-02-pending-human-acceptance-pack.md",
+      "sha256": "fef551acb39970614697178617278cad902d34bf1f5c44bb9f74165bd9238ce0"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签、未签发风险例外、未扩权",
+    "未做 Git 写入、未推送、未发布、未部署、未生产访问",
+    "未把「本地回归集已补齐」写成已完成"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

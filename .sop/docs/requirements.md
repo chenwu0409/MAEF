@@ -836,3 +836,83 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
   依据：分流台账的分类与入口文件 10.3 的两向一致口径（台账与入口不同代要判红，决策包与台账同理）。
   落点：`tests/project/owner-decision-packet.test.ts`、`.sop/docs/requirements.md`、`.sop/tasks.json`、
   `docs/roadmap.md`、`.sop/docs/validation.md`、`docs/PROJECT_STATUS.md`。
+
+## 2026-12-02 追加：第四段——负责人的长期授权落档、十七条待裁定项的建议与低风险执行（`AC-181`、`AC-182`、`AC-183`、`AC-184`）
+
+（本节只追加，不改写上面任何一节的正文与编号。第四段的依据是负责人 2026-12-02 的直接指令，原话逐字转录在 `docs/approvals/2026-12-02-owner-standing-authorization.json`（`self_signed = false`，助手只是记录者），人话版在 `docs/reviews/2026-12-02-owner-standing-authorization.md`。）
+
+**为什么做这一件**：分流台账里曾有 **17 条**分流是 `owner_decision`——等负责人裁定，助手只备料、不代裁。负责人 2026-12-02 给了一段长期授权：**低风险且不违背核心目标、架构设计与既定计划任务的既定工作，助手自行推进**；**预算由助手估算**（相对基线成本增加不超过 30% 留冗余，不再就预算问负责人）；**三角色沿用既有模型**；**有违背的例外必须明确告知**。于是这 17 条需要有人给建议、需要有人执行、需要有人**如实报告边界**。
+
+- **AC-181**（负责人的长期授权**逐字落档**，且**不扩权**）：
+  ① 授权的**原话逐字**转录成一份机器可校验的记录（`docs/approvals/2026-12-02-owner-standing-authorization.json`，`self_signed = false`——**助手不是批准人，也不是验收人**）；
+  ② 记录里写明**它授权什么**（先给建议再推进、预算由助手估算且成本增幅不超过 30%、三角色沿用既有模型、有违背的例外先说明）与**它不授权什么**（人工验收签字与签收、发布／部署／生产访问、Git push、改业务仓授权档、凭据、把未取证写成成立、超 30% 或换了花费面的花费）；
+  ③ **机器可查**：JSON 可解析、`self_signed` 为 `false`、`runtime_approval` 与 `human_acceptance` 均为 `false`、人话版与机器版**同时在仓**；
+  ④ 使用方式写明：某轮真实轮次的冻结摘要批准记录**写明来源是这份授权**，**不得写成负责人对那一轮逐字说过的话**。
+  依据：负责人 2026-12-02 的直接指令。落点：`docs/approvals/2026-12-02-owner-standing-authorization.json`、`docs/reviews/2026-12-02-owner-standing-authorization.md`。
+- **AC-182**（**十七条待裁定项逐条有建议与依据**，低风险的**直接执行**，剩下的**如实留在清单上**）：
+  ① 建议书**逐条**写明「要验什么 → 建议 → 依据 → 我已经做的动作 → 需要负责人知道的例外」（`docs/reviews/2026-12-02-owner-decision-recommendation.md`，**18 节**＝17 条 ＋ 伞卡）；
+  ② 分流台账**随之改判**（`.sop/docs/risk-triage.md`），风险台账**追加**一节逐条写明「改前 → 改后 → 依据」（`.sop/docs/risk.md`，**只追加不改写历史正文**）；
+  ③ **不代裁**：仍然需要负责人回话的那一条**继续留在** `owner_decision`，并在决策包 `docs/reviews/2026-12-02-owner-decision-packet.md` 里占一节（写明「需要你回答」）；
+  ④ **机器可查**：结构校验断言分流台账每一行的分类与「决定」栏自洽（`owner_decision` 的「决定」栏**必须含「待」且不得含「已批准」**；已闭合／待修的**不得含「待」**）；决策包的两条机器检查（`tests/project/owner-decision-packet.test.ts`）判「不漏／不过期／不越界／照抄账本／指路签字材料包／明说不落决定」。
+  依据：负责人 2026-12-02 的直接指令；分流台账与决策包的分类口径。落点：`docs/reviews/2026-12-02-owner-decision-recommendation.md`、`.sop/docs/risk-triage.md`、`.sop/docs/risk.md`、`docs/reviews/2026-12-02-owner-decision-packet.md`、`tests/project/owner-decision-packet.test.ts`。
+- **AC-183**（伞卡 `B1-S1` 的状态**改判**为与事实相符，且**未变的部分一个字没变**）：
+  ① `status` 由 `blocked` 改为 `in_progress`、`verification` 由 `blocked` 改为 `partial`，**依据写进卡片自身**（为什么大部分已交付、为什么不是 `done`）；
+  ② **未变的**：`delivery_disposition` 仍是 `backlog`、`defer_reason` 仍在、**17 条验收条目仍未签**、原生数据存储身份仍**不在本地开发阶段的范围内**且**永远不能声称**、**不做 done／passed 声称**；
+  ③ **机器可查**：账本里这张卡的状态与验证值与计划正本、需求池视图、入口文件里的说法**同一代**（`tests/project/canonical-sync.test.ts` 判计划正本与账本、入口与仓库、待裁定清单两向一致、视图数字）。
+  依据：伞卡自身的 `defer_reason` 与已交付证据；负责人 2026-12-02 的长期授权（低风险既定工作自行推进）。落点：`.sop/tasks.json`、`docs/roadmap.md`、`docs/requirements/MAEF-followup-backlog.md`、`docs/START-HERE.md`。
+- **AC-184**（**下一轮真实业务轮 `meetus-004-r7`** 的开跑与轮末落账，**取回那 7 条只可能在轮内取到的读数**）：
+  ① **走固定路线**：备料（package）→ 准备（prepare）→ 批准（approval）→ 计划（plan）→ 开跑（run），冻结摘要的批准记录**写明来源是 2026-12-02 的站立授权**（不冒充负责人对这一轮逐字说过的话）；
+  ② **三角色沿用既有模型**（`minimax-cn-coding-plan-go`／`MiniMax-M2.7-highspeed`，三者同一个，逐个列出、不互相顶替、不自动兜底）；**预算由助手估算**（相对上一轮 24 次逻辑派工留 30% 冗余：24 次逻辑派工／墙钟 10,800,000 ms／单请求 600,000 ms）；
+  ③ **要验清单 7 条**：`R-FIX-260` 里的 B2／B3／B4（轮内制造阶段拒绝，再用站立授权给出的「继续」决定走一次恢复、同一决定再走一次被拒——**决定来源写明是站立授权**）与 C1／C2／C3（**轮内不可达代理**制造真实的连接失败，只让这一轮实例出网失败，不动本机网络，因此**不需要负责人到场断网**）；**A5 按负责人 2026-12-02 对 r6 的原话「不做探针，如实记未取证」继续如实记未取证**；
+  ④ **`R-FIX-262` 走甲路**：不动业务仓的常设授权档，由构建者在轮内把复核者那几类用例写进定向清单（`Java/meetus-api/target/maef-targeted-tests.txt`，在构建者既有写面内），复核者用已有白名单的 `verify-target.cmd` 重跑；
+  ⑤ **轮末逐条落账**：取到的写成立、没取到的**如实记未取证**，**不代签人工验收**（`MEETUS-AC-009` 仍等负责人一句「签」）；轮次登记进 `.sop/real-round-registry.json`（带**要验清单**与**逐条发现**）。
+  依据：负责人 2026-12-02 的长期授权（预算由助手估算、三角色沿用既有模型）与 r6 轮末的读数与建议书第 16／17 条。落点：`docs/reviews/2026-12-02-next-real-round-request.md`、`.sop/real-round-registry.json`、`docs/reviews/2026-12-02-meetus-004-r7-round-result.md`、`.sop/docs/validation.md`、`.sop/tasks.json`。
+
+## 2026-12-02 追加：第四段续——负责人三件回话与两处收口（签字两件、占位符规则收窄、命令清单投影）
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+**这一节记的是什么**：负责人 2026-12-02 的三句原话（「1、我签字」「2、按你的建议」「复核者2条命令，放行」）各自落在哪、覆盖什么、不覆盖什么；以及两处收口。**这一节不新增验收条目编号**：三件回话产生的是**人工验收与授权记录**（落在 `docs/approvals/`），不是新的业务能力条目；两处收口落在既有卡片 `B1-S1-DJ` 的实现与证据里（新增文件 `packages/maef-orchestrator/src/guardian-command-grant.ts` 及其覆盖用例已登记在该卡的实现与测试两栏）。依据与读数见 `.sop/docs/validation.md` 的「读数四十七」与 `.sop/docs/risk.md` 的第四十一次。
+
+### 一、两件签字（人工验收的范围与不覆盖项）
+
+| 事项 | 覆盖 | **明确不覆盖** | 落点 |
+|---|---|---|---|
+| 业务轮人工验收 `MEETUS-AC-009` | r6 的 8 条发现（复核者独立判定成立）、r7 的复核者独立重跑（定向 23 例／全量 653 例，失败 0）、两轮的轮末写面复算 `clean`（写面之外 0 条、只读面变更 0 条、厂商调用 0 次） | r6 的 7 条与 r7 的 4 条未取证读数；「入库前归一化的真实落库效果」；业务仓那次无关偶发失败；`R-FIX-262`；伞卡那 17 条；发布／部署／生产访问；**不能证明这个系统没有别的缺陷** | `docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json` |
+| 真实业务轮的规程 | 规程正本、轮次台账、9 条机器检查（对真实仓库判绿、对故意改坏的副本判红）、两个模板、框架侧拒开（退出码 3 `verification_checklist_missing`，对真实业务轮任务书实测读出 18 条） | 「本地回归集已补齐」（`R-FIX-254` 仍是「本地用例待补」）；「每一轮真跑都会发生」；任何一轮的人工验收；伞卡那 17 条 | `docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json` |
+
+两份记录都 `self_signed=false`、`human_acceptance=true`：**验收人仍是负责人本人，助手只当记录者**。
+
+### 二、`R-FIX-248`：占位符规则的本地收窄（改的是门禁判词的边界，不是业务能力）
+
+- **要什么**：固定门禁的占位符正则把 `.todo` 这类**测试标记名**当成待填空位，误判 `risk` 文档 4 处历史正文；这一误判从 **L2** 这一级起看得见。
+- **按谁的话做**：负责人 2026-12-02 答复「2、按你的建议」，走建议的**第三条路**——在本地可重放补丁（`scripts/sop-local-extension/`）里把规则收窄，**不改那 4 处历史正文**、**不改上游固定文件**。
+- **做完后的口径**：独立成词的 TODO／TBD／NEEDS CLARIFICATION 与**双大括号占位**（两个左大括号包住内容）**仍一律命中**；收窄只针对 `.todo` 这种写法；随时可撤下（核对命令 `python scripts/sop-local-extension/apply.py --verify .sop/runtime/sop.py`）。**这条规则的原文只写在代码里**（`.sop/runtime/sop.py` 第 40 行的占位符正则，与 `scripts/sop-local-extension/manifest.json` 的第 5 条锚点操作 `narrow_placeholder`），正文只引用位置、不抄一遍——**抄一遍，这份正文自己就会命中那条规则**（这一节的更正见 `.sop/docs/risk.md` 的第四十二次第四节）。
+
+### 三、`R-FIX-264`：复核者的命令清单由宿主从授权档投影
+
+- **要什么**：派工指令里的复核者命令清单**由编排者手写**，与负责人的常设授权档不一致（指令 5 条、授权档 7 条），复核者因此按指令的认知去申请本已获批的命令。
+- **做完后的口径**：复核者的命令清单**只有一份**，由宿主从授权档**投影**进任务契约的 `allowed_commands`，并在派工指令里注明「清单见契约，作数；指令正文里自己写的清单不作数」。**指令正文里手写的清单一律不作数。**
+- **落点**：`packages/maef-orchestrator/src/guardian-command-grant.ts`（唯一来源）、`packages/maef-orchestrator/src/service.ts`（调用点）、`packages/maef-orchestrator/tests/guardian-command-grant.test.ts`（覆盖用例 3 条）；约定写进接口协议正本 I-18。
+
+### 四、伞卡那 17 条验收条目：仍等负责人给一句签字范围（`R-FIX-265`）
+
+伞卡 `B1-S1` 的 17 条验收条目（`AC-015`…`AC-031`）**不在签字材料包里**，材料不齐（GUI／`AC-025`、独立复核者重跑、L3／L4 均未完成）。助手**不代定范围、不代签**；伞卡状态仍 `in_progress`／`partial`，`delivery_disposition` 与 `defer_reason` 不变。该条已登记为 `R-FIX-265`（分流＝等负责人裁定）。
+
+## 2026-12-02 追加：第四段续之二——`R-FIX-264` 修法的一处更正（推翻上一节第三节的「做完后的口径」与「落点」两句）
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+**更正的对象**：上一节第三节「`R-FIX-264`：复核者的命令清单由宿主从授权档投影」里的**「做完后的口径」**一句与**「落点」**一句。**该风险本身不推翻**：`R-FIX-264` 的分类仍是 `rule_closed`，发现与事实一字未改，改的只是**修法的形状**。
+
+**改前 → 改后**：
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| 清单从哪来 | 宿主从授权档投影进契约的 `allowed_commands`，**并在派工指令里注明**「清单见契约，作数；指令正文里自己写的清单不作数」 | 宿主从授权档投影进契约的 `allowed_commands` 与 `verification_commands`；**指令正文原样送达，宿主一个字都不加** |
+| 谁说明哪份清单作数 | 派工指令的正文 | **契约索引的分段指引**（`section` 一栏）：以契约的 `allowed_commands` 为准；指令正文与派工信封里自己写的清单**不作数，也不收窄授权档** |
+| 为什么改 | —— | 回归发现：把投影说明追加进指令正文会改变**指令长度**，破坏既有不变量（`tests/thin-host/thin-host.test.ts` 要求 4000／4543／5200 字符的指令**原样送达**）。宿主改写角色的指令＝宿主替角色写任务 |
+| 落点 | `guardian-command-grant.ts`（`guardianCommandGrantOf`／`instructionWithGuardianGrant`／`GRANT_PROJECTION_MARK`）、`service.ts` 的任务输入／目标／两处派工信封 | `guardian-command-grant.ts`（`guardianCommandGrantOf`／`guardianCommandGuidance`）、`service.ts` 的任务输入与契约索引；两处派工信封与契约的 `objective` 一律**原样** |
+| 覆盖用例 | 3 条 | **4 条**（新增一条守住「指令原样送达」） |
+
+**这一条不新增验收条目编号**：改的是既有卡片 `B1-S1-DJ` 的一处实现形状（落点已登记在该卡的实现与测试两栏），不是新的业务能力；该卡引用的验收条目（`AC-181`…`AC-184`）**没有新增、没有删改**。依据与读数见 `.sop/docs/risk.md` 的第四十二次追加与 `.sop/docs/validation.md` 的读数四十七。

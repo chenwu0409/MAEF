@@ -1,4 +1,8 @@
 import { dispatchScopeOf, readReferenceProblems } from "./dispatch-scope.js";
+import {
+  guardianCommandGrantOf,
+  guardianCommandGuidance,
+} from "./guardian-command-grant.js";
 import { selectCurrentFactViews } from "./facts.js";
 import { classifyModelFailure, type ModelFailure } from "./model-failure.js";
 /**
@@ -2008,7 +2012,18 @@ export class WorkLoopService {
     const facts = readFactViews(run.projectDir);
     const card = this.taskCardOf(run);
     const writePaths = files.filter((entry) => isRelativePath(entry));
-    const allowedCommands = uniqueArgvs(commands.map((command) => argvOf(command)));
+    // The commands of the reviewer come from the grant of the owner and
+    // not from the text of the Orchestrator: a list that is written by
+    // hand drifts away from the grant (R-FIX-264).
+    const grantedCommands =
+      target === "guardian"
+        ? guardianCommandGrantOf(run.policy.roleCommands?.guardian, run.policy.commands)
+        : [];
+    const allowedCommands = uniqueArgvs(
+      (grantedCommands.length > 0 ? grantedCommands : commands).map((command) =>
+        argvOf(command),
+      ),
+    );
     const expectedOutputs = uniquePaths([
       ...writePaths,
       ...card.implementation.filter((entry) => isRelativePath(entry)),
@@ -2023,6 +2038,10 @@ export class WorkLoopService {
       projectRef: run.projectRef,
       taskRef: run.taskRef,
       role: target,
+      // The objective is the instruction of the Orchestrator as it was
+      // written. The host does not append anything to it: a host that
+      // rewrites the instruction of a role writes the task of that role,
+      // and it breaks the length that the owner approved.
       objective: instruction,
       dispatchId,
       createdAt: run.startedAt,
@@ -2071,7 +2090,10 @@ export class WorkLoopService {
         path: contractPath,
         content: contractBody,
         summary: "本轮的任务契约：宿主生成，并按 schemas/task-contract.schema.json 校验过",
-        section: "读 objective、allowed_write_paths、verification_commands 三段",
+        section:
+          target === "guardian" && grantedCommands.length > 0
+            ? guardianCommandGuidance(grantedCommands)
+            : "读 objective、allowed_write_paths、verification_commands 三段",
       },
     ]);
   }
@@ -3810,6 +3832,9 @@ export class WorkLoopService {
         task_ref: run.taskRef,
         dispatch_id: dispatchId,
         target_role: target,
+        // The instruction travels as the Orchestrator wrote it. The host
+        // does not rewrite it: the correction of the command list belongs
+        // to the contract of the assignment, not to the text of a role.
         instruction: intent.instruction as string,
         files: intent.files ?? [],
         ...(intent.read_files ? { read_files: intent.read_files } : {}),
@@ -4091,6 +4116,8 @@ export class WorkLoopService {
             task_ref: run.taskRef,
             dispatch_id: dispatchId,
             target_role: target,
+            // The instruction travels as the Orchestrator wrote it; see the
+            // other dispatch of an assignment.
             instruction: document.instruction ?? "",
             files: document.files ?? [],
             ...(document.read_files ? { read_files: document.read_files } : {}),

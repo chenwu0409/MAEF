@@ -118,6 +118,7 @@ describe("the local extension of the pinned SOP runtime is replayable", () => {
       "release_scope_digest",
       "check_call",
       "sync_call",
+      "narrow_placeholder",
     ]);
     for (const operation of manifest.operations) {
       expect(operation.anchor_line.length).toBeGreaterThan(0);

@@ -4,14 +4,17 @@
 The pinned runtime (`.sop/runtime/sop.py`) is an external, pinned artifact.
 This project added one local, append-only extension to it: the three generic
 functions that let the fixed gate also check the project's own canonical
-books, plus the three call sites that hang them on the gate.
+books, plus the three call sites that hang them on the gate, plus one
+narrowing of the placeholder rule that the fixed gate applies (the
+narrowing is one line, it is reversible, and the upstream file itself is
+untouched).
 
 `init` copies the pinned package over the runtime, so the extension used to
 vanish silently: the declaration file stayed in the repository, the books
 stopped being checked, and nothing said so.
 
 The extension is therefore written down here as data -- one verbatim block and
-four anchored operations -- and the two functions below can put it on a fresh
+five anchored operations -- and the two functions below can put it on a fresh
 copy of the pinned runtime, or take it off again, both deterministically.
 
 The rules of the replay:

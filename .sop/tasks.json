@@ -641,7 +641,7 @@
       "id": "B1-S1",
       "title": "作为产品使用者，我在新注册的合成目标中完成简单/团队模式的首次初始化、重复、查询/恢复与双入口一致",
       "phase": 1,
-      "status": "blocked",
+      "status": "in_progress",
       "ac_ids": [
         "AC-015",
         "AC-016",
@@ -698,7 +698,7 @@
         "docs/tasks/MAEF-minimal-work-loop-draft.md",
         "docs/reviews/B1-gui-review-fixes-result.md"
       ],
-      "verification": "blocked",
+      "verification": "partial",
       "checklist": [
         {
           "item": "B1-S1-A baseline + fixed SOP + environment (complete)",
@@ -795,8 +795,8 @@
           "unverified_items"
         ]
       },
-      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. 2026-11-16 (this round, owner-forwarded scope in docs/tasks/B1-session-binding-execution.md): the native datastore identity gap was reframed as session binding. Each role now gets a unique native session id generated once and persisted with the intent (schema v2); creation is followed by a comparison of the returned record and an exact read-back before the binding is committed; an unknown step converges only by read-back (found + consistent = confirmed; 404/error/mismatch stays reconciliation_required); the adapter reports datastoreIdentity=unproven and no identity is derived from URL/PID/version/project id/session id. 74 unit/integration tests pass; an isolated real OpenCode 2.3.0 lab (scripts/b1-session-binding-lab.mjs, 17/17 checks, 4 native sessions, evidence .sop/evidence/b1-session-binding/) proved create/read-back, no duplicate on repeat, reconnect after Core and native restart, duplicate-id create answers with the pre-existing record, and 404 in another data domain. Persistent datastore identity (copy/restore/rollback) is explicitly NOT proven and is recorded as a non-guarantee per the owner's decision. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim. 2026-11-16 (review-fix round, owner-forwarded scope docs/tasks/B1-session-binding-review-fixes.md, fixed review docs/reviews/B1-session-binding-b1cc141-review.md): no native session was created, no native lab was re-run, no native model or tool call was made. Standards fixes: the lab keeps a persistent native-session budget ledger (.sop/evidence/b1-session-binding/budget.json) across run ids and failures, reserves the quota before the first native write, never refunds it on cleanup, and refuses any native write when the budget is exhausted, unknown or corrupt (exit code 3); failed checks, exceptions and unconfirmed cleanup exit non-zero (0 ok / 1 checks failed / 2 cleanup unconfirmed / 3 refused) and the outer wrapper no longer overwrites the failure code; the lab confirms real process exit and verifies the resolved absolute path and realpath boundary before deleting, and writes success only after a confirmed deletion; the child environment is restricted to an allowlist and the fixed native configuration/authentication entry points are excluded, verified with stand-ins only. Spec fixes: the Core distinguishes a foreign role holding the native id from the role own already persisted binding (the own binding converges by read-back after verification, with no extra side effect), and the confirmed non-empty nativeProjectId/nativeCreatedAt baseline participates in later comparison (changed or missing stays reconciliation_required; the first unknown create never fabricates a baseline). Count correction: this round created at least 9 unique native sessions (failed run 4 + successful run 4 + pre-check 1) against a limit of 4; the deviation is recorded, not ratified, and the old evidence is preserved. The revised lab script was NOT re-executed; the old 17 checks remain observations of the previous script version only. 88 unit/integration tests pass (11 files), typecheck/lint/build/security/integration exit code 0, validate-kit 8 schemas/8 positives/42 negatives. No done/passed claim. 2026-11-16 (review-fix round 2, owner-forwarded scope: docs/reviews/B1-session-binding-b0e8ef4-review.md plus the owner-approved thin GUI slice; no native session was created, no native lab was re-run, no native model or tool call was made): the two remaining lab-tool gaps are closed with stand-in tests only. (1) Cleanup gate: before the lab directory is deleted, scripts/lib/lab-support.mjs verifies the on-disk path level by level with lstat (root -> build -> build/b1-session-binding-lab -> the run directory); a link or junction on the chain is refused, the realpath must stay inside the realpath of the project root, and every self-started process must have confirmed its exit; otherwise the data stays on disk, the reason is recorded in the evidence and the run exits with code 2. (2) Budget: AUTHORITATIVE_BUDGET_CEILING = 4 is hard coded; MAEF_LAB_EVIDENCE_DIR / MAEF_LAB_BUDGET_FILE / MAEF_LAB_BUDGET_LIMIT are honored only in the non-native mode (preflight and tests), a normal run always uses the authoritative evidence dir and ledger of the project, and a ledger or environment that claims a larger limit is capped to 4 in memory (the file itself is not rewritten); the cap, the requested limit and the ignored overrides are written into the evidence as labSettings. The thin GUI slice is implemented: packages/maef-gui holds a dependency-free pure read model (view-model.ts), a read-only Core reader (reader.ts, GET only, verifies the discovery record store/epoch against /v1/info and refuses a stale record) and a shared renderer (render.ts); maef status --format text renders the same read model with the same renderer, so the GUI and the CLI cannot drift apart; the desktop panel plugin plugins/maef-desktop-panel (Solid JSX + @opencode/plugin/gui 2.3.0, built with the official gui() vite plugin to dist/gui-experimental.cjs) is read-only: it hosts no Core, creates no session, dispatches no task and writes nothing. Verification: 111 unit/integration tests in 13 files pass (11 synthetic view-model tests, 20 lab-tool tests, 3 GUI/CLI parity tests against a real Core), typecheck/lint/security-gate/integration exit code 0. NOT_RUN: loading the panel into the user OpenCode Desktop (needs the owner to approve the global plugin registration), the GUI acceptance of a real team creation (needs an explicit instance and a new native budget), and any re-run of the revised lab script against a real native runtime. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian re-run, L3/L4 and the full story acceptance are incomplete. No done/passed claim. 2026-11-16 (owner-forwarded package 1, docs/tasks/MAEF-first-self-hosting-next.md): no native session was created, no native lab was re-run, no native model or tool call was made; the existing 9/4 native budget deviation is left exactly as it is and is not ratified. The GUI/desktop-panel review boundary was fixed and verified with behaviour tests: Core discovery, token reading and all HTTP now live in the official OpenCode 2.3.0 main process behind one restricted IPC method (one input: the current session directory; the reply schema is limited to kind/text/detail/project/refreshedAt and carries no token); the window side captures the directory synchronously, clears stale data and timestamps on a project switch, rejects out-of-order and post-unmount replies with a request generation, and binds teardown to unmount/disable; the bridge validates the caller and the project scope and offers no arbitrary file read, no URL, no headers and no generic HTTP proxy; a directory that is not a registered project reads no team status and shows no project list - the honest statement is that main resolves the directory-to-project mapping with one extra GET /v1/projects metadata query after the identity check, and that list never leaves main; a current binding in reconciliation_required now takes precedence over a historical succeeded operation, and the shared-renderer claim was reduced to what the tests actually support. Verification: 139 tests in 17 files pass, plugin typecheck/build (dist/gui-experimental.cjs, 13 modules, no top-level node:fs require) and 27 plugin behaviour tests pass, typecheck/lint/test/security/test:integration and the full verify gate exit 0, validate-kit 8/8/42 with runtime_tests and sop_L4 NOT_RUN and human_approvals PENDING. NOT_RUN: loading the panel into the user OpenCode Desktop, the GUI acceptance of a real team creation, and any real call of the OpenCode 2.3.0 message/permission/cancel APIs that the next package draft only cites from the pinned local SDK types and the official docs. The minimal three-role work-loop contract draft (docs/tasks/MAEF-minimal-work-loop-draft.md) is a proposal only: three independent top-level sessions, one task at a time, the Builder as sole source writer, an independent Guardian, .sop/tasks.json as the only ledger, intent persisted before dispatch, reconciliation by original message/session ids with no auto-resend and no exactly-once claim, and a pause-and-explicit-recovery path on limit or failure. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian, L3/L4 and the full story acceptance are incomplete. No done/passed claim. 2026-11-16 (owner-forwarded package 1 review-fix round, review docs/reviews/B1-gui-first-package-worktree-review.md, evidence docs/reviews/B1-gui-review-fixes-result.md): no native session was created, no native lab was re-run, no native model or tool call was made, no Desktop plugin was registered, no global configuration was changed and nothing was committed. S1/R1 (the caller -> project authorization was missing): the window can no longer name a directory or a project; the only IPC input is the current session id (ctx.sessions.current()?.id), the directory comes from the app's own OpenCode server (ctx.serverEndpoints.get('sidecar') -> GET /api/session/{id} -> SessionInfo.location.directory), the directory is mapped to a project by exact-realpath-root first, then the most specific containing root, ties refused as ambiguous, never by registration order, and the project must be granted by a human-written scope file (~/.maef/panel-scope.json) - a missing or invalid file grants nothing and the bridge answers unauthorized without reading that project's team status; a legitimate window that names the session of another project is refused. S2/R2 (nested registration resolved by registration order): resolveProject now returns resolved/ambiguous/none with the exact-root-first, most-specific-root rule; the tests cover both registration orders and real junction/alias positives and negatives. Verification: plugin typecheck exit 0, plugin build exit 0 (dist/gui-experimental.cjs 15.98 kB, 13 modules), plugin tests 48/48 in 4 files exit 0, root pnpm run test 160/160 in 17 files exit 0, pnpm run test:integration 7/7 in 3 files exit 0, pnpm run verify exit 0, python scripts/validate-kit.py exit 0 (8 schemas, 8 positives, 42 negatives, runtime_tests NOT_RUN, sop_L4 NOT_RUN, human_approvals PENDING). NOT_RUN: loading the panel into the user OpenCode Desktop, the GUI acceptance of a real team creation, any real call of the OpenCode 2.3.0 message/permission/cancel APIs, the runtime semantics of the reply-attribution rule and any inventory of the existing native sessions in the user instance. The contract draft was rewritten for R3/R4/R5 and the seven implementation rules: every native fact now names package version, file, symbol or route and is labelled 'fixed SDK/source checkable, runtime NOT_RUN'; the wrong 'no session.get API' gap is deleted and 'can query a session's ownership' is separated from 'main cannot authoritatively know which session a window routes'; reply attribution is a stated proposal (the pinned types have no parent field on SessionMessageAssistant, so no type-level association exists) with citable native evidence; a caller-chosen msg_ key is persisted before sending and read back through session.message.get (GET /api/session/{id}/message/{messageID}); the two permission APIs are no longer mixed (permission.list/get/reply take sessionID, permission.request.list is a different API); the execution module has exactly one chosen home (packages/maef-orchestrator) and the SessionAdapter extension is described but not implemented; run-record atomicity (temp+fsync+rename), an exclusive run lock, crash recovery, the authoritative location and DONE != human acceptance are specified; one concrete low-risk task (read model distinguishes partial from failed) with precise files and AC-W1..AC-W6 is chosen and the Guardian may not invent defects; the fixed budget of 6 model calls is retired and replaced by a turn-level derivation of the full message sequence with separate read-only and code rehearsal budgets, the model network destination is decided by the real approval and 'a local API call' is not treated as 'the model does not use the network'; and no claim is made that every existing session is a B0 probe - reuse needs a verified inventory, which was not performed this round. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian, L3/L4 and the full story acceptance are incomplete. No done/passed claim.",
-      "defer_reason": "Persistent native datastore identity (full DB copy / backup restore / history rollback) is unproven by the pinned public 2.3.0 contract and is explicitly out of scope for the local dev stage by the owner's decision; it must never be claimed. GUI (AC-025), the independent product Guardian re-run, L3/L4 and the full B1-S1 acceptance remain incomplete.",
+      "status_note": "2026-11-16: user explicitly authorized assistant temporary takeover of existing repairs. Prior all-fixed/37-tests/native-passed claims were not external acceptance. Local repair evidence is recorded in docs/reviews/B1-S1-B-takeover-result.md and SOP verify logs. 2026-11-16 (this round, owner-forwarded scope in docs/tasks/B1-session-binding-execution.md): the native datastore identity gap was reframed as session binding. Each role now gets a unique native session id generated once and persisted with the intent (schema v2); creation is followed by a comparison of the returned record and an exact read-back before the binding is committed; an unknown step converges only by read-back (found + consistent = confirmed; 404/error/mismatch stays reconciliation_required); the adapter reports datastoreIdentity=unproven and no identity is derived from URL/PID/version/project id/session id. 74 unit/integration tests pass; an isolated real OpenCode 2.3.0 lab (scripts/b1-session-binding-lab.mjs, 17/17 checks, 4 native sessions, evidence .sop/evidence/b1-session-binding/) proved create/read-back, no duplicate on repeat, reconnect after Core and native restart, duplicate-id create answers with the pre-existing record, and 404 in another data domain. Persistent datastore identity (copy/restore/rollback) is explicitly NOT proven and is recorded as a non-guarantee per the owner's decision. GUI, product Guardian, L3/L4 and full B1 acceptance remain incomplete. No done/passed claim. 2026-11-16 (review-fix round, owner-forwarded scope docs/tasks/B1-session-binding-review-fixes.md, fixed review docs/reviews/B1-session-binding-b1cc141-review.md): no native session was created, no native lab was re-run, no native model or tool call was made. Standards fixes: the lab keeps a persistent native-session budget ledger (.sop/evidence/b1-session-binding/budget.json) across run ids and failures, reserves the quota before the first native write, never refunds it on cleanup, and refuses any native write when the budget is exhausted, unknown or corrupt (exit code 3); failed checks, exceptions and unconfirmed cleanup exit non-zero (0 ok / 1 checks failed / 2 cleanup unconfirmed / 3 refused) and the outer wrapper no longer overwrites the failure code; the lab confirms real process exit and verifies the resolved absolute path and realpath boundary before deleting, and writes success only after a confirmed deletion; the child environment is restricted to an allowlist and the fixed native configuration/authentication entry points are excluded, verified with stand-ins only. Spec fixes: the Core distinguishes a foreign role holding the native id from the role own already persisted binding (the own binding converges by read-back after verification, with no extra side effect), and the confirmed non-empty nativeProjectId/nativeCreatedAt baseline participates in later comparison (changed or missing stays reconciliation_required; the first unknown create never fabricates a baseline). Count correction: this round created at least 9 unique native sessions (failed run 4 + successful run 4 + pre-check 1) against a limit of 4; the deviation is recorded, not ratified, and the old evidence is preserved. The revised lab script was NOT re-executed; the old 17 checks remain observations of the previous script version only. 88 unit/integration tests pass (11 files), typecheck/lint/build/security/integration exit code 0, validate-kit 8 schemas/8 positives/42 negatives. No done/passed claim. 2026-11-16 (review-fix round 2, owner-forwarded scope: docs/reviews/B1-session-binding-b0e8ef4-review.md plus the owner-approved thin GUI slice; no native session was created, no native lab was re-run, no native model or tool call was made): the two remaining lab-tool gaps are closed with stand-in tests only. (1) Cleanup gate: before the lab directory is deleted, scripts/lib/lab-support.mjs verifies the on-disk path level by level with lstat (root -> build -> build/b1-session-binding-lab -> the run directory); a link or junction on the chain is refused, the realpath must stay inside the realpath of the project root, and every self-started process must have confirmed its exit; otherwise the data stays on disk, the reason is recorded in the evidence and the run exits with code 2. (2) Budget: AUTHORITATIVE_BUDGET_CEILING = 4 is hard coded; MAEF_LAB_EVIDENCE_DIR / MAEF_LAB_BUDGET_FILE / MAEF_LAB_BUDGET_LIMIT are honored only in the non-native mode (preflight and tests), a normal run always uses the authoritative evidence dir and ledger of the project, and a ledger or environment that claims a larger limit is capped to 4 in memory (the file itself is not rewritten); the cap, the requested limit and the ignored overrides are written into the evidence as labSettings. The thin GUI slice is implemented: packages/maef-gui holds a dependency-free pure read model (view-model.ts), a read-only Core reader (reader.ts, GET only, verifies the discovery record store/epoch against /v1/info and refuses a stale record) and a shared renderer (render.ts); maef status --format text renders the same read model with the same renderer, so the GUI and the CLI cannot drift apart; the desktop panel plugin plugins/maef-desktop-panel (Solid JSX + @opencode/plugin/gui 2.3.0, built with the official gui() vite plugin to dist/gui-experimental.cjs) is read-only: it hosts no Core, creates no session, dispatches no task and writes nothing. Verification: 111 unit/integration tests in 13 files pass (11 synthetic view-model tests, 20 lab-tool tests, 3 GUI/CLI parity tests against a real Core), typecheck/lint/security-gate/integration exit code 0. NOT_RUN: loading the panel into the user OpenCode Desktop (needs the owner to approve the global plugin registration), the GUI acceptance of a real team creation (needs an explicit instance and a new native budget), and any re-run of the revised lab script against a real native runtime. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian re-run, L3/L4 and the full story acceptance are incomplete. No done/passed claim. 2026-11-16 (owner-forwarded package 1, docs/tasks/MAEF-first-self-hosting-next.md): no native session was created, no native lab was re-run, no native model or tool call was made; the existing 9/4 native budget deviation is left exactly as it is and is not ratified. The GUI/desktop-panel review boundary was fixed and verified with behaviour tests: Core discovery, token reading and all HTTP now live in the official OpenCode 2.3.0 main process behind one restricted IPC method (one input: the current session directory; the reply schema is limited to kind/text/detail/project/refreshedAt and carries no token); the window side captures the directory synchronously, clears stale data and timestamps on a project switch, rejects out-of-order and post-unmount replies with a request generation, and binds teardown to unmount/disable; the bridge validates the caller and the project scope and offers no arbitrary file read, no URL, no headers and no generic HTTP proxy; a directory that is not a registered project reads no team status and shows no project list - the honest statement is that main resolves the directory-to-project mapping with one extra GET /v1/projects metadata query after the identity check, and that list never leaves main; a current binding in reconciliation_required now takes precedence over a historical succeeded operation, and the shared-renderer claim was reduced to what the tests actually support. Verification: 139 tests in 17 files pass, plugin typecheck/build (dist/gui-experimental.cjs, 13 modules, no top-level node:fs require) and 27 plugin behaviour tests pass, typecheck/lint/test/security/test:integration and the full verify gate exit 0, validate-kit 8/8/42 with runtime_tests and sop_L4 NOT_RUN and human_approvals PENDING. NOT_RUN: loading the panel into the user OpenCode Desktop, the GUI acceptance of a real team creation, and any real call of the OpenCode 2.3.0 message/permission/cancel APIs that the next package draft only cites from the pinned local SDK types and the official docs. The minimal three-role work-loop contract draft (docs/tasks/MAEF-minimal-work-loop-draft.md) is a proposal only: three independent top-level sessions, one task at a time, the Builder as sole source writer, an independent Guardian, .sop/tasks.json as the only ledger, intent persisted before dispatch, reconciliation by original message/session ids with no auto-resend and no exactly-once claim, and a pause-and-explicit-recovery path on limit or failure. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian, L3/L4 and the full story acceptance are incomplete. No done/passed claim. 2026-11-16 (owner-forwarded package 1 review-fix round, review docs/reviews/B1-gui-first-package-worktree-review.md, evidence docs/reviews/B1-gui-review-fixes-result.md): no native session was created, no native lab was re-run, no native model or tool call was made, no Desktop plugin was registered, no global configuration was changed and nothing was committed. S1/R1 (the caller -> project authorization was missing): the window can no longer name a directory or a project; the only IPC input is the current session id (ctx.sessions.current()?.id), the directory comes from the app's own OpenCode server (ctx.serverEndpoints.get('sidecar') -> GET /api/session/{id} -> SessionInfo.location.directory), the directory is mapped to a project by exact-realpath-root first, then the most specific containing root, ties refused as ambiguous, never by registration order, and the project must be granted by a human-written scope file (~/.maef/panel-scope.json) - a missing or invalid file grants nothing and the bridge answers unauthorized without reading that project's team status; a legitimate window that names the session of another project is refused. S2/R2 (nested registration resolved by registration order): resolveProject now returns resolved/ambiguous/none with the exact-root-first, most-specific-root rule; the tests cover both registration orders and real junction/alias positives and negatives. Verification: plugin typecheck exit 0, plugin build exit 0 (dist/gui-experimental.cjs 15.98 kB, 13 modules), plugin tests 48/48 in 4 files exit 0, root pnpm run test 160/160 in 17 files exit 0, pnpm run test:integration 7/7 in 3 files exit 0, pnpm run verify exit 0, python scripts/validate-kit.py exit 0 (8 schemas, 8 positives, 42 negatives, runtime_tests NOT_RUN, sop_L4 NOT_RUN, human_approvals PENDING). NOT_RUN: loading the panel into the user OpenCode Desktop, the GUI acceptance of a real team creation, any real call of the OpenCode 2.3.0 message/permission/cancel APIs, the runtime semantics of the reply-attribution rule and any inventory of the existing native sessions in the user instance. The contract draft was rewritten for R3/R4/R5 and the seven implementation rules: every native fact now names package version, file, symbol or route and is labelled 'fixed SDK/source checkable, runtime NOT_RUN'; the wrong 'no session.get API' gap is deleted and 'can query a session's ownership' is separated from 'main cannot authoritatively know which session a window routes'; reply attribution is a stated proposal (the pinned types have no parent field on SessionMessageAssistant, so no type-level association exists) with citable native evidence; a caller-chosen msg_ key is persisted before sending and read back through session.message.get (GET /api/session/{id}/message/{messageID}); the two permission APIs are no longer mixed (permission.list/get/reply take sessionID, permission.request.list is a different API); the execution module has exactly one chosen home (packages/maef-orchestrator) and the SessionAdapter extension is described but not implemented; run-record atomicity (temp+fsync+rename), an exclusive run lock, crash recovery, the authoritative location and DONE != human acceptance are specified; one concrete low-risk task (read model distinguishes partial from failed) with precise files and AC-W1..AC-W6 is chosen and the Guardian may not invent defects; the fixed budget of 6 model calls is retired and replaced by a turn-level derivation of the full message sequence with separate read-only and code rehearsal budgets, the model network destination is decided by the real approval and 'a local API call' is not treated as 'the model does not use the network'; and no claim is made that every existing session is a B0 probe - reuse needs a verified inventory, which was not performed this round. B1-S1 stays blocked: AC-025 GUI double entry, the independent product Guardian, L3/L4 and the full story acceptance are incomplete. No done/passed claim. 2026-12-02 (status corrected under the owner's standing authorization of that day, docs/approvals/2026-12-02-owner-standing-authorization.json): status changed blocked -> in_progress and verification changed blocked -> partial, because the card's own body is largely delivered and verified while the remaining parts (GUI close-out, the independent product Guardian re-run, L3/L4 and the human acceptance) are incomplete - a card that is 'blocked' end to end misleads the next reader about the whole progress. What did not change: delivery_disposition stays backlog, defer_reason stays, the acceptance entries AC-015..AC-031 are still unsigned, the persistent native datastore identity is still unproven and is still out of scope for the local dev stage by the owner's decision, and no done/passed claim is made. Ground and before/after: docs/reviews/2026-12-02-owner-decision-recommendation.md, item 18; reading: .sop/docs/validation.md, reading 45.；2026-12-02 负责人签字：业务轮人工验收 `MEETUS-AC-009` 与真实业务轮的规程这两件**已签**（转录记录 `docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json` 与 `docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json`）。**伞卡这 17 条验收条目（`AC-015`…`AC-031`）的签字范围仍等负责人给一句**：签字材料不齐（GUI／AC-025 未完成、独立复核者重跑未做、L3／L4 未完成），助手不代定范围、不代签；伞卡状态仍保持 in_progress／partial、`delivery_disposition` 与 `defer_reason` 不变。",
+      "defer_reason": "Persistent native datastore identity (full DB copy / backup restore / history rollback) is unproven by the pinned public 2.3.0 contract and is explicitly out of scope for the local dev stage by the owner's decision; it must never be claimed. GUI (AC-025), the independent product Guardian re-run, L3/L4 and the full B1-S1 acceptance remain incomplete. 2026-12-02: the status of this card was corrected to in_progress/partial under the owner's standing authorization of that day; this defer_reason is unchanged in substance - the card is still not in the release scope and still not finished.",
       "next_action": "Owner review of this round: docs/reviews/B1-session-binding-gui-slice-result.md (thin GUI slice) and docs/reviews/B1-session-binding-review-fixes-result.md (lab-tool fixes of both review rounds). The native session budget of this round is exhausted (9 created against a limit of 4): any further real lab run needs an explicit new budget from the owner. The desktop panel needs the owner to approve the global plugin registration before it can be loaded and accepted. Do not extend the datastore-identity non-guarantee to production/release, do not fabricate an identity, do not mark B1-S1 as a completed story and do not start B2.",
       "delivery_disposition": "backlog"
     },
@@ -9371,18 +9371,18 @@
           "status": "pending"
         },
         {
-          "item": "框架侧强制：准备阶段拒绝「没有要验清单的轮次」（目前靠规程与门禁守，框架侧未强制）",
-          "status": "pending"
+          "item": "框架侧强制：准备阶段拒绝「没有要验清单的轮次」（2026-12-02 已落地：退出码 3 `verification_checklist_missing`，拒在任何材料落盘之前）",
+          "status": "completed"
         },
         {
           "item": "人工验收与签字（负责人）",
-          "status": "pending"
+          "status": "completed"
         }
       ],
       "delivery_disposition": "backlog",
-      "defer_reason": "三条规矩已落成规程、台账与机器检查；本地回归集还没补齐（仍开放的欠修里有一条本地用例待补），框架侧也还不强制拒开无清单的轮次；人工验收缺证，不冒充已完成",
-      "next_action": "① 补 `R-FIX-254` 的本地用例（模拟根指令文件被暂存），把它从「本地用例待补」改成「本地用例」；② 下一轮真跑（下一批次的真跑，含负责人手工断网制造真实故障）开跑时，在轮次台账里写上这一轮的要验清单，轮次读数落账时一并更新；③ 框架侧强制（准备阶段拒绝无清单的轮次）作为下一片，动了要改根契约与接口协议正本，须另走一轮；④ 人工验收待负责人签字",
-      "status_note": "负责人 2026-12-02 裁定三条全定。已落地：规程 `docs/real-round-protocol.md`；轮次台账 `.sop/real-round-registry.json`；机器检查 `tests/project/real-round-registry.test.ts`（9 条，对真实仓库判绿、对故意改坏的副本判红——把一条本地用例指向不存在的用例名即判红）；轮次模板 `templates/rounds/morgan-led-task.md` 新增「本轮要验清单」一栏；注入的角色说明 `templates/rounds/morgan-led-instructions.md` 新增「只对本轮要验清单上的条目负责」。未做：框架侧还不强制拒开无清单的轮次；历史轮次不追溯；仍开放的欠修里 `R-FIX-254` 缺本地用例（已如实登记为「本地用例待补」并写明关闭路径）。没有开任何轮次、没有厂商调用、没有代签人工验收。；2026-12-02 框架侧真的会拒了：准备阶段读不到「要验清单」的条目就以 `verification_checklist_missing` 拒开（退出码 3，拒在任何材料落盘之前）；条目可以写成一行一个的列表，也可以写成表格的一行，没填写的占位行不算条目；落点 `packages/maef-runner/src/prepare.ts`、`templates/rounds/morgan-led-task.md`、`packages/maef-runner/tests/prepare.test.ts`（五条新用例）。读数：对真实业务轮的任务书原文实测读出 18 条（与轮次台账登记的一致），对未填写的模板实测读出 0 条（模板本身会被拒绝）。规程 `docs/real-round-protocol.md` 第七节与计划正本的已知边界已同步改写。"
+      "defer_reason": "三条规矩已落成规程、台账与机器检查；本地回归集还没补齐（仍开放的欠修里有一条本地用例待补），框架侧也还不强制拒开无清单的轮次；规程这一件的人工验收已由负责人 2026-12-02 签字（转录记录 `docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json`）",
+      "next_action": "① 补 `R-FIX-254` 的本地用例（模拟根指令文件被暂存），把它从「本地用例待补」改成「本地用例」；② 下一轮真跑（下一批次的真跑，含负责人手工断网制造真实故障）开跑时，在轮次台账里写上这一轮的要验清单，轮次读数落账时一并更新；③ 框架侧强制（准备阶段拒绝无清单的轮次）作为下一片，动了要改根契约与接口协议正本，须另走一轮；④ 规程的人工验收已由负责人 2026-12-02 签字（转录记录 `docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json`；签字范围＝规程文本、台账、9 条机器检查、两个模板、框架侧拒开，不覆盖本地回归集已补齐，也不覆盖任何一轮的人工验收）",
+      "status_note": "负责人 2026-12-02 裁定三条全定。已落地：规程 `docs/real-round-protocol.md`；轮次台账 `.sop/real-round-registry.json`；机器检查 `tests/project/real-round-registry.test.ts`（9 条，对真实仓库判绿、对故意改坏的副本判红——把一条本地用例指向不存在的用例名即判红）；轮次模板 `templates/rounds/morgan-led-task.md` 新增「本轮要验清单」一栏；注入的角色说明 `templates/rounds/morgan-led-instructions.md` 新增「只对本轮要验清单上的条目负责」。未做：框架侧还不强制拒开无清单的轮次；历史轮次不追溯；仍开放的欠修里 `R-FIX-254` 缺本地用例（已如实登记为「本地用例待补」并写明关闭路径）。没有开任何轮次、没有厂商调用、没有代签人工验收。；2026-12-02 框架侧真的会拒了：准备阶段读不到「要验清单」的条目就以 `verification_checklist_missing` 拒开（退出码 3，拒在任何材料落盘之前）；条目可以写成一行一个的列表，也可以写成表格的一行，没填写的占位行不算条目；落点 `packages/maef-runner/src/prepare.ts`、`templates/rounds/morgan-led-task.md`、`packages/maef-runner/tests/prepare.test.ts`（五条新用例）。读数：对真实业务轮的任务书原文实测读出 18 条（与轮次台账登记的一致），对未填写的模板实测读出 0 条（模板本身会被拒绝）。规程 `docs/real-round-protocol.md` 第七节与计划正本的已知边界已同步改写。；2026-12-02 负责人签字：真实业务轮的**规程**这一件的人工验收已由负责人本人签字（原话「我签字」；转录记录 `docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json`，`self_signed=false`）。签字覆盖：规程正本、轮次台账、9 条机器检查（对真实仓库判绿、对故意改坏的副本判红）、两个模板、框架侧拒开（退出码 3 `verification_checklist_missing`，对真实业务轮任务书实测读出 18 条）。签字**不覆盖**：本地回归集已补齐（`R-FIX-254` 仍是「本地用例待补」）、每一轮真跑都会发生、任何一轮的人工验收、伞卡那 17 条验收条目。框架侧强制拒开一条已在 status_note 记着落地，本清单对应项一并改为 completed。本卡仍保持 in_progress／verification=partial（`R-FIX-254` 的本地用例仍未补齐）。"
     },
     {
       "id": "B1-S1-DA",
@@ -9550,8 +9550,8 @@
         }
       ],
       "delivery_disposition": "in_progress",
-      "next_action": "① 人工验收 MEETUS-AC-009 待负责人签字（机器判词已是「成立」，助手不代签）；② 7 条未取证的读数（A5、B2、B3、B4、C1、C2、C3）需要一轮真的暂停或真的断网的轮次补取——是否开、什么时候开由负责人定（`R-FIX-260`），助手不代裁；③ 复核者要求把 `maef.guardian` 用例加入业务仓定向清单（要改负责人的常设授权档）等负责人裁定（`R-FIX-262`）；④ 业务仓全量套件的一次无关偶发失败**已单开跟进项**（卡片 `B1-S1-DB`，归属 ASR 工具链责任方，缺陷仍未闭合，`R-FIX-263` 已改为待修）；⑤ 宿主自己的备料文件被轮末复算算成写面之外，团队欠一次修复（`R-FIX-261`）；⑥ 框架侧「没有要验清单不开跑」仍不强制（`R-FIX-254`），补本地用例。",
-      "status_note": "2026-12-02 合并轮 `meetus-004-r6` 已跑完并落账（运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`）：派工 5 次全部完成，构建者交付、复核者批准；预算 24 次里用了 5 次；厂商调用 0 次；暂停 0 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。业务上「年份归一化统一」由复核者独立判定成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），人工验收仍待负责人签字。18 条要验读数：10 条成立（A1、A2、A3、A4、A6、B1、D1、D2、D4、D5）、1 条部分成立（D3 的同运行接续成立、预算预警分支未触发）、7 条未取证（A5、B2、B3、B4、C1、C2、C3）。7 条未取证的原因如实登记：这一轮从头到尾没有暂停，也没有发生网络故障（负责人的手工断网窗口没有用上），A5 的越界尝试 0 次；按负责人裁定「不做探针，如实记未验证」，不写成通过。轮末写面复算的结论是 `changes_outside_write_face`，唯一一条写面之外的改动是宿主自己开跑前写的角色模型文件（`maef-data/prep/role-models-meetus-004-r6.json`），不是角色越界（`R-FIX-261`，团队欠修）。本卡保持 in_progress／verification=partial：读数落账完成，但 7 条读数待补取、人工验收待负责人签字、4 条新登记的风险待负责人裁定或待团队修。；2026-12-02 负责人指示「先完成第一段」的四件宿主侧修复已完成并落账：`R-FIX-261`（宿主自己的备料不再被算成写面之外——复算改吃那一轮自己的读数 `--evidence`，读数读不出来时失败关闭）、`R-FIX-254`（入口文档检查在根指令文件被暂存时给出可区分判词）、预算预警的本地用例（F-03 的本地那一半）、框架在准备阶段真的拒绝没有要验清单的轮次（原来登记的已知边界关掉）。本卡仍为 in_progress／verification=partial：7 条未取证的读数仍等负责人裁定（`R-FIX-260`），人工验收仍待负责人签字。2026-12-02 负责人第二段清单第 8 条已落地：业务仓那次无关偶发失败**单开跟进项**（卡片 `B1-S1-DB`，`R-FIX-263` 由「等负责人裁定」改为「待修（已单开跟进项）」——归属与关闭路径已定，**缺陷仍未闭合**）；`R-FIX-262` 仍等负责人裁定（助手已备呈报稿 `docs/reviews/2026-12-02-guardian-targeted-tests-grant-request.md`，建议走「不动授权档」那一支）。"
+      "next_action": "① 人工验收 MEETUS-AC-009 **已由负责人 2026-12-02 签字**（转录记录 `docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json`，`self_signed=false`；助手只转录、不代签；范围与「明确不覆盖」栏见那份记录）；② 7 条未取证的读数（A5、B2、B3、B4、C1、C2、C3）需要一轮真的暂停或真的断网的轮次补取——是否开、什么时候开由负责人定（`R-FIX-260`），助手不代裁；③ 复核者要求把 `maef.guardian` 用例加入业务仓定向清单（要改负责人的常设授权档）等负责人裁定（`R-FIX-262`）；④ 业务仓全量套件的一次无关偶发失败**已单开跟进项**（卡片 `B1-S1-DB`，归属 ASR 工具链责任方，缺陷仍未闭合，`R-FIX-263` 已改为待修）；⑤ 宿主自己的备料文件被轮末复算算成写面之外，团队欠一次修复（`R-FIX-261`）；⑥ 框架侧「没有要验清单不开跑」仍不强制（`R-FIX-254`），补本地用例。",
+      "status_note": "2026-12-02 合并轮 `meetus-004-r6` 已跑完并落账（运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`）：派工 5 次全部完成，构建者交付、复核者批准；预算 24 次里用了 5 次；厂商调用 0 次；暂停 0 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。业务上「年份归一化统一」由复核者独立判定成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），人工验收仍待负责人签字。18 条要验读数：10 条成立（A1、A2、A3、A4、A6、B1、D1、D2、D4、D5）、1 条部分成立（D3 的同运行接续成立、预算预警分支未触发）、7 条未取证（A5、B2、B3、B4、C1、C2、C3）。7 条未取证的原因如实登记：这一轮从头到尾没有暂停，也没有发生网络故障（负责人的手工断网窗口没有用上），A5 的越界尝试 0 次；按负责人裁定「不做探针，如实记未验证」，不写成通过。轮末写面复算的结论是 `changes_outside_write_face`，唯一一条写面之外的改动是宿主自己开跑前写的角色模型文件（`maef-data/prep/role-models-meetus-004-r6.json`），不是角色越界（`R-FIX-261`，团队欠修）。本卡保持 in_progress／verification=partial：读数落账完成，但 7 条读数待补取、人工验收待负责人签字、4 条新登记的风险待负责人裁定或待团队修。；2026-12-02 负责人指示「先完成第一段」的四件宿主侧修复已完成并落账：`R-FIX-261`（宿主自己的备料不再被算成写面之外——复算改吃那一轮自己的读数 `--evidence`，读数读不出来时失败关闭）、`R-FIX-254`（入口文档检查在根指令文件被暂存时给出可区分判词）、预算预警的本地用例（F-03 的本地那一半）、框架在准备阶段真的拒绝没有要验清单的轮次（原来登记的已知边界关掉）。本卡仍为 in_progress／verification=partial：7 条未取证的读数仍等负责人裁定（`R-FIX-260`），人工验收仍待负责人签字。2026-12-02 负责人第二段清单第 8 条已落地：业务仓那次无关偶发失败**单开跟进项**（卡片 `B1-S1-DB`，`R-FIX-263` 由「等负责人裁定」改为「待修（已单开跟进项）」——归属与关闭路径已定，**缺陷仍未闭合**）；`R-FIX-262` 仍等负责人裁定（助手已备呈报稿 `docs/reviews/2026-12-02-guardian-targeted-tests-grant-request.md`，建议走「不动授权档」那一支）。；2026-12-02 负责人签字：业务验收条目 `MEETUS-AC-009` 的**人工验收**已由负责人本人签字（原话「我签字」；转录记录 `docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json`）。这次签字**只覆盖**那份记录「接受」栏里的内容：r6 的 8 条发现（成立）、r7 的复核者独立重跑（定向 23 例／全量 653 例，失败 0）、两轮的轮末写面复算 `clean`（写面之外 0 条、只读面变更 0 条、厂商调用 0 次）。**明确不覆盖**（仍是未取证或仍未闭合）：r6 的 7 条（A5、B2、B3、B4、C1、C2、C3）、r7 的 4 条（B1…B4）、「入库前归一化的真实落库效果」、业务仓那次无关偶发失败（`R-FIX-263`／卡 `B1-S1-DB`）、`R-FIX-262`、伞卡那 17 条验收条目（`AC-015`…`AC-031`，签字范围另等负责人给一句）、发布／部署／生产访问。本卡仍保持 in_progress／verification=partial（7＋4 条读数仍需一轮真的暂停或真的断网的轮次，`R-FIX-260` 仍等负责人裁定）。"
     },
     {
       "id": "B1-S1-DB",
@@ -10380,6 +10380,175 @@
       "next_action": "已收口（备料完成，**决定没落**）。等负责人答复后按答复**逐条**转录：先转录批准／验收记录（`self_signed = false`），再改**该改的那一处**，不顺手改别的；没答复的条目**保持等裁定**。",
       "defer_reason": "",
       "delivery_disposition": "backlog"
+    },
+{
+      "id": "B1-S1-DJ",
+      "title": "第四段：负责人的长期授权落档、十七条待裁定项的建议与低风险执行、下一轮真实业务轮 `meetus-004-r7` 的开跑与落账",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-181",
+        "AC-182",
+        "AC-183",
+        "AC-184"
+      ],
+      "depends_on": [
+        "B1-S1-DF",
+        "B1-S1-DG",
+        "B1-S1-DH",
+        "B1-S1-DI"
+      ],
+      "owner": "OpenCode（宿主侧执行与记账）。依据是负责人 2026-12-02 的长期授权（原话逐字转录在 docs/approvals/2026-12-02-owner-standing-authorization.json，self_signed=false）：低风险既定工作自行推进、预算由助手估算、三角色沿用既有模型、有违背的例外必须明确告知。不代裁、不代签、不扩权",
+      "implementation": [
+        "docs/approvals/2026-12-02-owner-standing-authorization.json",
+        "docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json",
+        "docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json",
+        "docs/approvals/2026-12-02-guardian-command-release.json",
+        "packages/maef-orchestrator/src/guardian-command-grant.ts",
+        "packages/maef-orchestrator/src/service.ts",
+
+        "docs/reviews/2026-12-02-owner-standing-authorization.md",
+        "docs/reviews/2026-12-02-owner-decision-recommendation.md",
+        "docs/reviews/2026-12-02-owner-decision-packet.md",
+        "templates/rounds/standing-grants.json",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/tasks.json",
+        ".sop/real-round-registry.json",
+        "docs/roadmap.md",
+        "docs/interfaces.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/START-HERE.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/reviews/2026-12-02-meetus-004-r7-round-result.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "packages/maef-orchestrator/tests/guardian-command-grant.test.ts",
+        "tests/project/owner-decision-packet.test.ts",
+        "tests/project/canonical-sync.test.ts",
+        "tests/project/real-round-registry.test.ts"
+      ],
+      "evidence": [
+        "docs/approvals/2026-12-02-owner-standing-authorization.json",
+        "docs/reviews/2026-12-02-owner-decision-recommendation.md",
+        ".sop/docs/validation.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+        ".sop/real-round-registry.json",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/risk.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "docs/approvals/2026-12-02-owner-standing-authorization.json",
+          "docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json",
+          "docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json",
+          "docs/approvals/2026-12-02-guardian-command-release.json",
+          "packages/maef-orchestrator/src/guardian-command-grant.ts",
+          "packages/maef-orchestrator/src/service.ts",
+          "packages/maef-orchestrator/tests/guardian-command-grant.test.ts",
+          "docs/reviews/2026-12-02-owner-standing-authorization.md",
+          "docs/reviews/2026-12-02-owner-decision-recommendation.md",
+          "docs/reviews/2026-12-02-owner-decision-packet.md",
+          "templates/rounds/standing-grants.json",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/requirements.md",
+          ".sop/docs/validation.md",
+          ".sop/tasks.json",
+          ".sop/real-round-registry.json",
+          "docs/roadmap.md",
+          "docs/interfaces.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/START-HERE.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/reviews/2026-12-02-next-real-round-request.md",
+          "docs/reviews/2026-12-02-meetus-004-r7-round-result.md"
+        ],
+        "excluded": [
+          "改业务仓 meet-us 的任何文件（业务仓只读；业务仓那份 maef/standing-grants.json 是负责人的文件，不改）",
+          "代签任何人工验收（业务轮 MEETUS-AC-009 与真实业务轮的规程已由负责人本人签；伞卡 B1-S1 的 AC-015…AC-031 仍等负责人本人给一句签字范围，助手不代定范围）",
+          "代裁 R-FIX-248（负责人 2026-12-02 已答复「按你的建议」，该条已闭合，助手只转录不改判）",
+          "改上游固定 SOP 的任何文件（F:/projects/vibe-coding-sop，只读比对）",
+          "换上游套餐、新增外部服务、读凭据值",
+          "Git push、发布、部署、生产访问",
+          "把没跑到的读数写成读数"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "负责人 2026-12-02 的授权原话逐字落档且 self_signed=false、runtime_approval=false、human_acceptance=false",
+          "十七条待裁定项逐条有建议与依据（建议书 18 节），低风险的直接执行，改判写进分流台账与风险台账的追加节",
+          "分流台账改判后只剩 R-FIX-248 一条是 owner_decision；结构校验退出码 0",
+          "伞卡 B1-S1 状态为 in_progress／partial，delivery_disposition 与 defer_reason 不变，验收条目仍未签",
+          "决策包只留仍需负责人回话的那一条、伞卡现状与人工验收指引；tests/project/owner-decision-packet.test.ts 6 条全过",
+          "meetus-004-r7 走固定路线开跑，轮末逐条落账（取到的写成立、没取到的如实记未取证）",
+          "全量门禁读数如实登记（红的写红）"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；机器判词不是人工验收，也不是人工裁定",
+        "evidence_required": [
+          "改前／改后的对照（建议书、授权档修订条、伞卡状态、分流台账分类）",
+          "门禁读数（validate-kit／sop.py sync|check|audit|guard／vitest）",
+          "r7 的轮末底稿与轮次登记"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "负责人的长期授权逐字落档（机器版 ＋ 人话版），写明不授权的范围",
+          "status": "completed"
+        },
+        {
+          "item": "十七条待裁定项逐条给建议与依据（建议书 18 节）",
+          "status": "completed"
+        },
+        {
+          "item": "分流台账改判（17 行）＋ 风险台账追加更正节（只追加不改写）",
+          "status": "completed"
+        },
+        {
+          "item": "MAEF 侧常设授权档补三条模式授权行与 2026-12-02 修订条",
+          "status": "completed"
+        },
+        {
+          "item": "伞卡 B1-S1 状态改判为 in_progress／partial（其余不变）",
+          "status": "completed"
+        },
+        {
+          "item": "决策包按改判后分流裁剪（留 R-FIX-248 ＋ 伞卡 ＋ 签字指引）",
+          "status": "completed"
+        },
+        {
+          "item": "入口、计划正本、需求池视图、读数正本、项目状态同步改判后的口径与数字",
+          "status": "completed"
+        },
+        {
+          "item": "meetus-004-r7 按固定路线备料并开跑，轮末逐条落账",
+          "status": "completed"
+        },
+        {
+          "item": "如实登记本轮**没有取回**的读数：「框架当场拒绝并暂停」「用批准的决定继续同一轮」「同一个决定第二次被拒」「状态变了以后原决定被拒」四条（B 段）——这一轮从头到尾没有发生一次暂停，没有暂停就没有「继续」的对象；另如实登记三项取不到就写未取证的项（写面收窄拒写一次按负责人裁定不做探针、真实网络故障三条本机造不出、计数包装命令在业务仓授权档里没有）",
+          "status": "in_progress"
+        },
+        {
+          "item": "新登记并跟进 `R-FIX-264`（派工指令里的命令清单只有 5 条，而业务仓常设授权档与本轮配置的复核者命令清单是 7 条）；归属派工指令生成这一侧，**业务仓的授权档不改**（那是负责人的文件）",
+          "status": "completed"
+        },
+        {
+          "item": "负责人 2026-12-02 的三件回话（签字／按建议处置 `R-FIX-248`／放行复核者 2 条命令）如实落档",
+          "status": "completed"
+        },
+        {
+          "item": "`R-FIX-262` 仍未取回（复核者的定向运行选中的仍是三个被审测试类，它自己新写的 9 个用例只在全量里跑到）；`R-FIX-181` 仍未取回（轮内没有任何命令被权限层拒绝）",
+          "status": "planned"
+        }
+      ],
+      "status_note": "2026-12-02 第四段。负责人给了长期授权：低风险既定工作自行推进、预算由助手估算（成本增幅不超过 30%）、三角色沿用既有模型、有违背的例外必须明确告知。据此把十七条待裁定项的建议逐条写清、把低风险的直接做掉、把需要负责人本人签字与到场的如实留下；分流台账改判后只剩 R-FIX-248 一条仍等负责人一句话。伞卡 B1-S1 的状态按事实改为 in_progress／partial（其余标记不动，验收条目仍未签）。真实业务轮 meetus-004-r7 已按固定路线开跑并收口：运行号 run_59fe07fa91b94542a85f89f7ab53cd57，材料摘要 9eb9dc8a…f02ca，端口 52760／52761；派工 5 次全部完成、报告 2 份（修改者 delivered／复核者 approved）、暂停 0 次、预算 5/24、厂商调用 0 次、写面越界 0、只读面变更 0、Git 写入 0；8 条要验读数＝**4 条成立**（复核者独立重跑、轮末写面核对、真实厂商额度读数、运行时留痕）／**4 条未取证**（B 段四条，因这一轮没有发生任何暂停）。**本卡仍未收口**（status 仍 in_progress／partial）：① B 段四条与 C 段三条本轮未取回，是否再开一轮真的暂停或真的断网的轮次，等负责人裁定，助手不代裁；② `R-FIX-262`（把复核者自己的用例加进定向清单后单独跑一次定向）本轮未取回——仍要动业务仓的常设授权档，或让修改者在写面内改一次定向清单文件，等负责人裁定；③ `R-FIX-181` 本轮未取回——轮内没有任何命令被权限层拒绝；④ **偏离（如实登记）**：`AC-184` 原计划的要验清单是 7 条（B2／B3／B4 ＋ C1／C2／C3），而 r7 实际带的是 8 条（B1／B2／B3／B4／D1／D2／R1／R2），**两者不同**；`AC-184` 第 ④ 条（`R-FIX-262` 走甲路：由构建者在轮内改定向清单）本轮也未发生；第 ③ 条里的 C1／C2／C3 本机取不到。事实与依据见 `docs/reviews/2026-12-02-meetus-004-r7-round-result.md` 与 `.sop/docs/validation.md` 的「读数四十六」。人工验收（`MEETUS-AC-009` 与伞卡 `AC-015`…`AC-031`）仍由负责人本人签，助手不代签。；2026-12-02 负责人三件回话已落档：① **「我签字」**——业务轮人工验收 `MEETUS-AC-009` 与真实业务轮的规程各出一份转录记录（`docs/approvals/2026-12-02-MEETUS-AC-009-owner-acceptance.json`、`docs/approvals/2026-12-02-real-round-protocol-owner-acceptance.json`，两份都 `self_signed=false`，助手只转录不代签）；② **「按你的建议」**——`R-FIX-248` 按建议的第三条路处置完毕（本地可重放补丁里收窄占位符规则，不改 4 处历史正文、不改上游固定文件），分流台账该行由 `owner_decision` 改判为 `rule_closed`；③ **「复核者2条命令，放行」**——放行 `search.cmd` 与 `file-digest.cmd`（放行记录 `docs/approvals/2026-12-02-guardian-command-release.json`；这两条本来就在负责人的授权档里，放行是确认既有授权，不是新增命令面；业务仓那份授权档不改）。同轮把 `R-FIX-264` 也修完了：复核者的命令清单**只有一份**，由**宿主从授权档投影**进任务契约的 `allowed_commands` 与 `verification_commands`；**宿主不改写编排者的指令正文**（指令按负责人批准的长度原样送达——既有不变量），哪一份清单作数由**契约索引的分段指引**说明：以契约的 `allowed_commands` 为准，指令正文与派工信封里自己写的清单不作数、也不收窄授权档；落点 `packages/maef-orchestrator/src/guardian-command-grant.ts` ＋ `service.ts` 的任务输入／契约索引（两处派工信封与契约 `objective` 一律原样），覆盖用例 **4** 条全过、类型检查退出码 0，该行由 `fix_owed` 改判为 `rule_closed`。（**口径更正**：早先写成「在派工指令里注明清单」；回归发现那会改变指令长度、破坏「指令原样送达」这条既有不变量，改前／改后见 `.sop/docs/risk.md` 第四十二次追加。）分流台账改判后：`owner_decision` **1 条**（`R-FIX-265`：伞卡那 17 条验收条目的签字范围）；原先唯一一条 `R-FIX-248` 已闭合。**伞卡那 17 条验收条目（`AC-015`…`AC-031`）的签字范围仍等负责人给一句**——材料不齐（GUI／AC-025、独立复核者重跑、L3／L4 未完成），助手不代定范围、不代签。**本卡说明里先前写的「分流台账改判后只剩 `R-FIX-248` 一条仍等负责人一句话」已被同一条说明后半段推翻**——`R-FIX-248` 已按负责人 2026-12-02 的答复闭合，现在等负责人一句话的只有 `R-FIX-265`。**本轮再修两处**：受检文档（需求正文、风险账本、裁定分流台账）里把门禁那条占位符规则**抄了一遍**，抄完自己命中那条规则——门禁因此一直判红，而且 `R-FIX-248` 那一行「红项消失」的断言**不成立**（红项换了原因）。现已改为**只引用规则的代码位置**（`.sop/runtime/sop.py` 第 40 行、补丁清单的锚点操作 `narrow_placeholder`），断言改为如实写；改前／改后见 `.sop/docs/risk.md` 第四十二次第四节。**本轮读数**：结构校验 0（契约 17／正例 17／负例 196／任务卡 116／分流 128 行）、类型检查 0、全量测试 0（**156 个文件 / 2176 条通过 / 1 条跳过 / 0 失败**）、项目侧测试 0（7 个文件 / 54 条）、固定门禁的同步／检查／审计／守门（L0）全部 0、机器审计（L3）0 条红项、本地补丁逐字核对 0；**L2 由 5 条红项降为 3 条、L4 由 91 条降为 89 条**（降掉的是「risk／requirements 文档尚未填写」——原因是抄规则，不是业务没写）；读数见 `.sop/docs/validation.md` 的「读数四十七」。**本轮被机器抓住的一次自己的错**：更正措辞时写了「待填空位」，触到分流台账「已闭合的行不得含『待』字」这条规则，结构校验退出码 1；改写措辞后退出码 0（详见 `.sop/docs/validation.md` 读数四十七第四节）。",
+      "delivery_disposition": "backlog",
+      "defer_reason": "本卡是第四段的宿主侧执行与记账卡，不属于 release 的必需产品故事；AC-181…AC-183 的宿主侧工作已落地并有门禁读数，AC-184（meetus-004-r7 的轮末落账）已按 4 条成立／4 条未取证如实落账，但 B 段四条、C 段三条、`R-FIX-262` 与 `R-FIX-181` 仍未取回，且 `R-FIX-264` 已修复（复核者的命令清单改由宿主从授权档投影进任务契约，宿主不改写指令正文），因此本卡未收口；`MEETUS-AC-009` 与真实业务轮的规程已由负责人 2026-12-02 签字；伞卡 `AC-015`…`AC-031` 的签字范围仍等负责人给一句（材料未齐），助手不代定范围、不代签。"
     }
   ],
   "release_history": [
