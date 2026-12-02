@@ -9274,6 +9274,175 @@
       "defer_reason": "三条规矩已落成规程、台账与机器检查；本地回归集还没补齐（仍开放的欠修里有一条本地用例待补），框架侧也还不强制拒开无清单的轮次；人工验收缺证，不冒充已完成",
       "next_action": "① 补 `R-FIX-254` 的本地用例（模拟根指令文件被暂存），把它从「本地用例待补」改成「本地用例」；② 下一轮真跑（下一批次的真跑，含负责人手工断网制造真实故障）开跑时，在轮次台账里写上这一轮的要验清单，轮次读数落账时一并更新；③ 框架侧强制（准备阶段拒绝无清单的轮次）作为下一片，动了要改根契约与接口协议正本，须另走一轮；④ 人工验收待负责人签字",
       "status_note": "负责人 2026-12-02 裁定三条全定。已落地：规程 `docs/real-round-protocol.md`；轮次台账 `.sop/real-round-registry.json`；机器检查 `tests/project/real-round-registry.test.ts`（9 条，对真实仓库判绿、对故意改坏的副本判红——把一条本地用例指向不存在的用例名即判红）；轮次模板 `templates/rounds/morgan-led-task.md` 新增「本轮要验清单」一栏；注入的角色说明 `templates/rounds/morgan-led-instructions.md` 新增「只对本轮要验清单上的条目负责」。未做：框架侧还不强制拒开无清单的轮次；历史轮次不追溯；仍开放的欠修里 `R-FIX-254` 缺本地用例（已如实登记为「本地用例待补」并写明关闭路径）。没有开任何轮次、没有厂商调用、没有代签人工验收。"
+    },
+    {
+      "id": "B1-S1-DA",
+      "title": "合并真实业务轮（业务项目 meet-us，轮次 meetus-004-r6）：一次取回 18 条待证读数，业务上收口「年份归一化统一」这一项",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-046",
+        "AC-047",
+        "AC-068",
+        "AC-069",
+        "AC-070",
+        "AC-071",
+        "AC-090",
+        "AC-091",
+        "AC-092",
+        "AC-093",
+        "AC-094",
+        "AC-095",
+        "AC-096",
+        "AC-097",
+        "AC-098",
+        "AC-099",
+        "AC-103",
+        "AC-105",
+        "AC-110",
+        "AC-137",
+        "AC-138",
+        "AC-139",
+        "AC-140",
+        "AC-141"
+      ],
+      "depends_on": [
+        "B1-S1-CY"
+      ],
+      "owner": "负责人（开跑批准、轮内「继续」决定、手工断网、风险例外）；OpenCode（备料、开跑、轮末独立复算与记账）",
+      "implementation": [
+        "docs/reviews/2026-12-02-real-round-merge-evaluation.md",
+        "docs/real-round-protocol.md",
+        ".sop/real-round-registry.json"
+      ],
+      "tests": [
+        "tests/project/real-round-registry.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/PROJECT_STATUS.md",
+        ".sop/real-round-registry.json"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "F:/maef-runtime/projects/meetus/runs/meetus-004-r6/**",
+          "F:/maef-beta12/**",
+          "F:/projects/meetusmvp/meet-us/maef-data/prep/owner-request-meetus-004-r6.md",
+          "F:/projects/meetusmvp/meet-us/maef-data/prep/role-models-meetus-004-r6.json",
+          ".sop/real-round-registry.json",
+          ".sop/tasks.json",
+          ".sop/docs/validation.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          "docs/roadmap.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/START-HERE.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/reviews/2026-12-02-real-round-merge-evaluation.md"
+        ],
+        "excluded": [
+          "改业务仓的授权档 maef/standing-grants.json（负责人的文件）",
+          "改 MAEF 的程序、契约、角色规范与根契约",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "18 条要验读数逐条有读数或明确写「未取证」",
+          "业务验收条目 MEETUS-AC-009 有复核者独立的三态结论",
+          "轮末写面复算退出码 0 或明确指出越界",
+          "真跑发现的问题逐条落到本地用例／本地判据／只有真跑能验证（写明理由）／本地用例待补（写明关闭路径）"
+        ],
+        "failure_behavior": "一条读数不成立就如实记不成立；不因为一条失败把整轮作废，也不把未验证写成通过",
+        "evidence_required": [
+          "每一段命令的退出码与轮次号",
+          "轮次事件与暂停行原文",
+          "三个角色的报告原文（不复述成「已通过」）",
+          "写面复算读数与被记为只读的路径清单"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "A1 构建者用固定命令（检索／取摘要／取指纹）完成工作，而不是用会被拒的 shell 检索",
+          "status": "completed"
+        },
+        {
+          "item": "A2 复核者用同样的固定命令独立复核交付，结果与构建者产物分开计数",
+          "status": "completed"
+        },
+        {
+          "item": "A3 编排者的结构化方案（目标理解／任务拆分／验证路径／预期产物）与构建者实际产物逐项对照",
+          "status": "completed"
+        },
+        {
+          "item": "A4 复核者对白名单外命令写了申请，宿主只记录不运行（事件出现 role.command_requested，该命令没有执行记录）",
+          "status": "completed"
+        },
+        {
+          "item": "A5 写面收窄在运行时拒写一次（本轮 0 次越界尝试就如实记未验证，不得写成通过）",
+          "status": "not_run"
+        },
+        {
+          "item": "A6 轮末写面核对把被记为只读的路径列了出来",
+          "status": "completed"
+        },
+        {
+          "item": "B1 只用薄 Build 入口取这一轮的收窄状态",
+          "status": "completed"
+        },
+        {
+          "item": "B2 用负责人批准的决定走一次继续同一轮（轮次号不变，进度往前走）",
+          "status": "not_run"
+        },
+        {
+          "item": "B3 同一个决定第二次被拒，轮次没有动",
+          "status": "not_run"
+        },
+        {
+          "item": "B4 状态变了以后原决定被拒；别的轮次的决定被拒；轮次都没有动",
+          "status": "not_run"
+        },
+        {
+          "item": "C1 真实网络故障被归到网络故障这一类，事件里不含厂商原始报错原文",
+          "status": "not_run"
+        },
+        {
+          "item": "C2 可信终态暂停：轮次进入暂停态，暂停行写明原因与证据，不自动重发、不换模型",
+          "status": "not_run"
+        },
+        {
+          "item": "C3 网络恢复后能从暂停行读出原状态（原消息键仍在，未知副作用保留）",
+          "status": "not_run"
+        },
+        {
+          "item": "D1 复核者的正式独立报告来自它自己的外置工作区，与原交付分开",
+          "status": "completed"
+        },
+        {
+          "item": "D2 交付版本的摘要绑定成立（交付摘要与复核者副本摘要一致）",
+          "status": "completed"
+        },
+        {
+          "item": "D3 F-03 预算预警与同运行接续在轮内的行为（轮内事件与账本对得上）",
+          "status": "partial"
+        },
+        {
+          "item": "D4 F-32 交付篇幅与契约自检在轮内的行为（自检结果与实际正文一致）",
+          "status": "completed"
+        },
+        {
+          "item": "D5 业务验收条目的三态结论（通过／不通过／未验证）；人工验收仍由负责人给出",
+          "status": "completed"
+        }
+      ],
+      "delivery_disposition": "in_progress",
+      "next_action": "① 人工验收 MEETUS-AC-009 待负责人签字（机器判词已是「成立」，助手不代签）；② 7 条未取证的读数（A5、B2、B3、B4、C1、C2、C3）需要一轮真的暂停或真的断网的轮次补取——是否开、什么时候开由负责人定（`R-FIX-260`），助手不代裁；③ 复核者要求把 `maef.guardian` 用例加入业务仓定向清单（要改负责人的常设授权档）等负责人裁定（`R-FIX-262`）；④ 业务仓全量套件的一次无关偶发失败归 ASR 工具链责任方，等负责人裁定（`R-FIX-263`）；⑤ 宿主自己的备料文件被轮末复算算成写面之外，团队欠一次修复（`R-FIX-261`）；⑥ 框架侧「没有要验清单不开跑」仍不强制（`R-FIX-254`），补本地用例。",
+      "status_note": "2026-12-02 合并轮 `meetus-004-r6` 已跑完并落账（运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`）：派工 5 次全部完成，构建者交付、复核者批准；预算 24 次里用了 5 次；厂商调用 0 次；暂停 0 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。业务上「年份归一化统一」由复核者独立判定成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），人工验收仍待负责人签字。18 条要验读数：10 条成立（A1、A2、A3、A4、A6、B1、D1、D2、D4、D5）、1 条部分成立（D3 的同运行接续成立、预算预警分支未触发）、7 条未取证（A5、B2、B3、B4、C1、C2、C3）。7 条未取证的原因如实登记：这一轮从头到尾没有暂停，也没有发生网络故障（负责人的手工断网窗口没有用上），A5 的越界尝试 0 次；按负责人裁定「不做探针，如实记未验证」，不写成通过。轮末写面复算的结论是 `changes_outside_write_face`，唯一一条写面之外的改动是宿主自己开跑前写的角色模型文件（`maef-data/prep/role-models-meetus-004-r6.json`），不是角色越界（`R-FIX-261`，团队欠修）。本卡保持 in_progress／verification=partial：读数落账完成，但 7 条读数待补取、人工验收待负责人签字、4 条新登记的风险待负责人裁定或待团队修。"
     }
   ]
-}
+}

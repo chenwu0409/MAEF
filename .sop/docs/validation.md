@@ -3039,3 +3039,70 @@ beta.2 的 30 项**全部仍然通过**（受影响回归已做）；整包读�
 **留在本地、不占轮次的三类**：① 框架侧「没有清单不开跑」的强制 ＋ `R-FIX-254` 的本地用例（宿主侧直接做）；② 桌面面板的 20 条目视确认（负责人本人）与补正轮（框架仓自跑，是否单开由负责人定）；③ 原生侧注册／越权拒收与模式授权（模式授权要负责人一个决定，批了可顺带在合并轮里实测）。
 
 **这一节没有做什么（如实登记）**：**没有开跑、没有厂商调用、没有改根契约、没有新增任务卡**；上面 18 条读数**全部未取证**。合并轮的开跑条件、18 条要验清单的正式登记（`.sop/real-round-registry.json`）、新任务卡与账本／路线图／入口文档的同步，**等负责人批准本评估后再落**；人工验收仍由负责人本人给出，助手不代签。
+
+## 2026-12-02 合并轮登记：meetus-004-r6（18 条要验读数，**全部未取证**）
+
+（本节只登记**开跑前**的事实：这一节没有跑模型、没有派工、没有厂商调用。机器判词不是人工验收；负责人未签字，助手未代签。）
+
+**轮次登记**：轮次台账 `.sop/real-round-registry.json` 新增一条 `meetus-004-r6`（业务轮，2026-12-02），带 **18 条**要验清单，分四段——A 角色在轮里真用能力 6 条、B 控制与审批面 4 条、C 模型故障面 3 条（负责人在轮内手工断网）、D 收口与独立复核 5 条。清单原文在业务项目任务书 `F:/projects/meetusmvp/meet-us/maef-data/prep/owner-request-meetus-004-r6.md`。
+
+**业务内容**：把已写好并提交、但**从未被独立验收**的「年份归一化统一」这一项真正收口（业务任务卡 `MEETUS-004`，验收条目 `MEETUS-AC-009`）；厂商调用 **0** 次。
+
+**开跑条件（已登记）**：① 每一轮带清单，没有清单不开跑——本轮清单已登记；② 三个角色的模型套餐沿用负责人 2026-11-28 对本项目的既定选择（`minimax-cn-coding-plan-go` / `MiniMax-M2.7-highspeed`，凭据只以环境变量名 `MINIMAX_API_KEY_GO` 出现，不入命令、不入日志、不入仓库）；③ 额度 24 次逻辑派工、墙钟 3 小时；④ 接受的风险 `R-FIX-01`、`R-FIX-08`；依赖例外写「无」（`R-FIX-153` 已 `rule_closed`）。
+
+**这一节没有做什么（如实登记）**：**还没有开跑**——18 条读数**全部未取证**；没有厂商调用；没有改根契约；没有改业务项目的授权档（那是负责人的文件）；没有代签人工验收。
+
+**已知边界（如实登记）**：框架侧**仍不强制**拒开「没有要验清单的轮次」，这一轮是靠规程、模板与门禁一起守住的；已开放的那条欠修（轮次运行期间根指令文件被暂存导致入口文档检查报错）在轮次台账里登记为「本地用例待补」并写明了关闭路径，本轮**没有补**。
+
+## 2026-12-02 合并轮轮末落账：meetus-004-r6（18 条要验读数逐条；10 成立／1 部分成立／7 未取证）
+
+（本节只追加，不改写上面任何一行的正文与编号。这一节是**一轮真实业务轮跑完之后的读数**：模型跑了、派工发生了、厂商调用 0 次；机器判词不是人工验收，负责人未签字，助手未代签。轮末结果底稿在 `docs/reviews/2026-12-02-meetus-004-r6-round-result.md`。）
+
+**这一轮是什么**：业务项目 meet-us，轮次 `meetus-004-r6`，运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`；业务内容＝把「年份归一化统一」这一项真正收口（业务任务卡 `MEETUS-004`，验收条目 `MEETUS-AC-009`）。派工 5 次全部完成，两份正式报告（构建者 `rpt_1b07adc5…`，复核者 `rpt_fc3207c7…`）；预算 24 次里用了 **5** 次；**厂商调用 0** 次；**暂停 0** 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。收口理由（账本原文）：`the Builder delivered and the Guardian approved`。
+
+**业务结论**：复核者独立判定 **成立**（8 条发现：6 条要求成立 ＋ 2 条非阻塞观察）。**人工验收仍待负责人签字**，助手不代签。
+
+**18 条要验读数逐条（每条都有本轮的实际读数，或明确的「未取证」与原因）**：
+
+| 编号 | 要验什么 | 这一轮的实际读数 | 结论 | 落地 |
+|---|---|---|---|---|
+| A1 | 构建者用固定命令而不是会被拒的 shell 检索 | 7 条命令全是固定命令与只读 git 子命令（`verify-target`／`verify-all`／`surefire-summary`／`file-digest`／`search` ＋ `git status --short`／`git diff --stat`）；检索用 `search.cmd` | 成立 | 本地用例 `packages/maef-adapter-opencode/tests/role-permissions.test.ts`「refuses a command that the human did not approve」 |
+| A2 | 复核者独立复核、结果分开计数 | 复核者同样只用那 5 条固定命令；它的全量实跑 644 例 vs 构建者 636 例，差额 8 例是它自己新增的用例，只落在 `Java/meetus-api/src/test/java/maef/guardian/` | 成立 | 本地用例 `packages/maef-adapter-opencode/tests/guardian-workspace.test.ts`「refuses a write surface of the builder that overlaps the root of the reviewer」 |
+| A3 | 编排者的结构化方案与实际产物逐项对照 | 方案 8 项预期产物里 7 项逐项对上；第 8 项（测试报告目录）产物在但未登记为产物；另有 1 项在编排者交给构建者的文件清单里 | 成立 | 本地判据 `docs/reviews/2026-12-02-meetus-004-r6-round-result.md` 的「编排者方案与实际产物逐项对照」一节 |
+| A4 | 复核者对白名单外命令写申请，宿主只记录不运行 | 轮内 **1 次** `role.command_requested`（申请把 `maef.guardian` 用例加入定向清单后重跑定向）；宿主只记录，**该申请没有变成执行**；轮末定向清单未改 | 成立 | 本地用例 `packages/maef-orchestrator/tests/command-request-channel.test.ts`「records the request in the ledger and grants nothing」 |
+| A5 | 写面收窄在运行时拒写一次 | 本轮 **0 次**越界尝试 | **未取证**（按负责人裁定：0 次就如实记未验证，不写成通过） | 只有真跑才能验证：验收条目 `AC-118` 自身就写明「真实留痕需要一次经批准的真实运行时拒写」；关闭路径＝下一轮安排一次经批准的越界尝试 |
+| A6 | 轮末写面核对把只读路径列出来 | 轮末列出三条只读规则（`maef-data/**`、`maef/**`、`.sop/**`），变更清单为空 | 成立 | 本地用例 `packages/maef-runner/tests/read-only-narrowing.test.ts`「says that a change under a read-only path is a breach of the round」 |
+| B1 | 只用薄 Build 入口取这一轮的收窄状态 | 状态 `completed`、派工 5、报告 2、预算 24／已用 5／占用 0、下一步「展示报告」、观察指纹 `4297055a…27b2` | 成立 | 本地用例 `packages/maef-cli/tests/build-control-cli.test.ts`「reports the narrowed state of the bound round」 |
+| B2 | 用负责人批准的决定走一次「继续同一轮」 | 本轮**没有发生暂停**，没有「继续」决定可走 | **未取证** | 只有真跑才能验证（本地用例 `packages/maef-cli/tests/build-control.test.ts`「continues the bound round with the decision of the owner and reports the state afterwards」守的是机制，不能替轮内实况签字）；关闭路径＝一轮真的暂停的轮次 |
+| B3 | 同一个决定第二次被拒 | 本轮没有可复用的决定 | **未取证** | 只有真跑才能验证（本地用例同文件「spends a decision once, across processes, and refuses the second use」）；关闭路径同上 |
+| B4 | 状态变了／别的轮次的决定被拒 | 本轮没有决定可被拒 | **未取证** | 只有真跑才能验证（本地用例同文件「refuses a decision that belongs to another round, another package, an earlier state or an expired moment」）；关闭路径同上 |
+| C1 | 真实网络故障被归类、事件里不含厂商原始报错原文 | 本轮**没有发生真实网络故障**（负责人手工断网的窗口没有用上） | **未取证** | 只有真跑才能验证（本地用例 `packages/maef-orchestrator/tests/model-failure.test.ts`「keeps the raw text of a port error out of the record of the run」）；关闭路径＝一轮真的断网的轮次 |
+| C2 | 可信终态暂停 | 本轮没有暂停行 | **未取证** | 只有真跑才能验证（本地用例同文件「settles the dispatch as failed and pauses the run」）；关闭路径同上 |
+| C3 | 恢复后能从暂停行读出原状态 | 本轮没有暂停行 | **未取证** | 只有真跑才能验证（本地用例 `packages/maef-orchestrator/tests/recovery.test.ts`「continues a paused run with a fresh dispatch and a new key」）；关闭路径同上 |
+| D1 | 复核者的正式独立报告来自它自己的外置工作区 | 复核者正式报告来自它自己的会话与写面（`Java/meetus-api/src/test/java/maef/guardian/`）；轮末复算 `reviewer_copy_counted_as_delivery = false` | 成立 | 本地用例 `packages/maef-adapter-opencode/tests/guardian-workspace.test.ts`「derives a workspace outside of the project by default」 |
+| D2 | 交付版本的摘要绑定成立 | 三个被审实现与三个测试类、docs 的 sha256 在两份报告里**逐字一致**（底稿第五节有全表） | 成立 | 本地判据 `docs/reviews/2026-12-02-meetus-004-r6-round-result.md`（含 `8f865a3a4b8dc5de88f1f7b8a4f8576bdbdaf8aa2d9ed0b85f38d605f00430fd` 等指纹全表） |
+| D3 | F-03 预算预警与同运行接续 | 同运行接续**成立**（派工 3、派工 5 同在一个运行号内，预算 5／24）；**预算预警事件没有触发**（预警只在剩余 ≤ 2 时发，本轮剩 19） | **部分成立** | 本地用例待补：关闭路径＝补一条本地用例断言「剩余 ≤ 2 时发预算预警事件」；轮内实况还要一轮用尽预算的轮次 |
+| D4 | F-32 交付篇幅与契约自检 | 两份报告正文长度 **1100**／**1062** 字符，都在契约上限 4000 之内；宿主两份都收下（`report.accepted` 2 次） | 成立 | 本地用例 `packages/maef-orchestrator/tests/contract.test.ts`「accepts a report that follows the contract」；上限在 `schemas/work-loop-report.schema.json` |
+| D5 | 业务验收条目的三态结论；人工验收仍由负责人给出 | 机器三态＝**成立**（6 成立 ＋ 2 非阻塞观察），限制项照实写明；**人工验收未签** | 成立（机器判词） | 本地判据 `docs/reviews/2026-12-02-meetus-004-r6-round-result.md`（写明「人工验收仍待负责人签字」） |
+
+**轮末独立复算（宿主侧，退出码非 0 的原因只有一条）**：基线 1060 个文件 → 复算后 1064 个；新增 5（复核者的 1 个测试文件 ＋ 它的 4 个构建／报告产物）、修改 136、移除 1；覆盖 `complete`，26 个根全覆盖，`uncovered_write_faces` 为空；**写面之外 1 条**：`maef-data/prep/role-models-meetus-004-r6.json`——这是**宿主自己在开跑前写的角色模型文件**，写在基线快照之后，不是角色写的；因此结论是 `changes_outside_write_face`。只读面变更清单为空。
+
+**这一节没有做什么（如实登记）**：**没有厂商调用**（0 次）；没有连开发库、没有执行 DDL、没有跑端到端链路，因此「入库前归一化」的**真实落库效果**未实测；**没有 Git 写入**、没有推送、没有发布、没有部署；没有改业务仓的授权档（负责人的文件）；没有改 MAEF 的程序、契约与角色规范；**没有代签人工验收**（`MEETUS-AC-009` 的机器结论是「成立」，人工验收仍待负责人签字）；**没有把未取证写成通过**（7 条记未取证、1 条记部分成立）；框架侧**仍不强制**拒开没有清单的轮次（已知边界）。
+
+## 2026-12-02 合并轮落账后的固定门禁读数（meetus-004-r6 落账完成之后重跑）
+
+（本节只追加，不改写上面任何一行。以下是**这次落账改动之后**在同一台机器上真实跑出来的读数，命令与退出码原样登记。）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 项目级机器检查 | `npx vitest run tests/project` | 0 | 5 个文件、42 条用例全通过（含正本与账本同代检查、真实轮次登记表检查、入口文档地图检查、受检正本清单检查） |
+| 全量测试 | `npx vitest run` | 0 | **152 个测试文件全通过；2137 条通过、1 条跳过、0 条失败**（耗时约 133 秒） |
+| 结构校验 | `python scripts/validate-kit.py` | 0 | 任务卡 107、风险裁定分流 126 行、反例拒绝 196、依赖无环；`runtime_tests=NOT_RUN`、`sop_L4=NOT_RUN`、`human_approvals=PENDING`（如实：这三项本轮没有跑，也不代签） |
+| SOP 状态同步 | `python .sop/runtime/sop.py sync` | 0 | L0 状态同步完成（状态摘要 `cdf38a52…15f48`） |
+| SOP 阶段检查 | `python .sop/runtime/sop.py check --stage L0` | 0 | L0 检查通过 |
+| SOP 审计 | `python .sop/runtime/sop.py audit` | 0 | L0 audit 通过 |
+| SOP 守卫 | `python .sop/runtime/sop.py guard --stage L0` | 0 | L0 guard 通过：当前阶段门禁已满足，可继续下一切片或按交付顺序收口 |
+
+**这一节说明的事**：落账这一轮改动（18 条要验读数逐条落账、4 条新登记风险的裁定分流、台账卡片更新、入口文件与正本指纹刷新）**没有把任何一道固定门禁弄红**。上面 7 条读数是这次改动之后当场跑出来的，不是改动之前的旧读数。
+
+**这一节没有做什么（如实登记）**：**没有厂商调用**（0 次）；**没有再跑一轮真实业务轮**（这一节只是门禁读数，不是新一轮实况）；**没有 Git 写入**（提交与推送都要负责人另行开口）；**没有代签人工验收**（`MEETUS-AC-009` 的机器结论是「成立」，人工验收仍待负责人签字）；**没有把 7 条未取证的读数改写成通过**；框架侧**仍不强制**拒开没有要验清单的轮次（已知边界，已登记为欠修）。
