@@ -1,0 +1,78 @@
+{
+  "schema": "maef.real-round-registry/1",
+  "rule_effective_from": "2026-12-02",
+  "rule_source": "负责人 2026-12-02 裁定（三条全定）：真跑按批次开、每轮带一份要验清单、真跑发现的问题固定成本地回归集",
+  "procedure": "docs/real-round-protocol.md",
+  "rounds": [
+    {
+      "id": "run-71r2",
+      "date": "2026-12-01",
+      "kind": "framework_self",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求。",
+      "verification_checklist": [],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "R-FIX-253",
+          "kind": "local_command",
+          "command": "node scripts/security-gate.mjs",
+          "note": "门禁的密钥扫描判绿（9 条潜在凭据字面量命中清零）；依赖审计那一行已由 2026-12-02 的依赖升级消除，门禁退出码 0。"
+        },
+        {
+          "id": "R-FIX-254",
+          "kind": "local_test_pending",
+          "note": "关闭路径＝让入口文档检查在根指令文件被暂存期间给出可区分的判词（而不是 ENOENT 失败），并补一条本地用例（模拟暂存）；这一条本地可复现，因此不属「只有真跑才能验证」。"
+        },
+        {
+          "id": "R-FIX-255",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/model-failure.test.ts",
+          "test_name": "tells a rate limit that names the plan apart from an exhausted quota",
+          "note": "提到套餐名的纯速率限制必须判成限速且带出可信恢复时刻；额度耗尽必须判成额度耗尽且不编造恢复时刻。"
+        },
+        {
+          "id": "R-FIX-256",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-01-B1-S1-AU-f04-builder-delivery.md",
+          "contains": "packages/maef-orchestrator/src/team.ts",
+          "note": "交付说明引用的路径必须真实存在；原文写错的两处已更正。"
+        },
+        {
+          "id": "R-FIX-257",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/model-failure.test.ts",
+          "test_name": "keeps the raw text of a port error out of the record of the run",
+          "note": "端口读取失败的原始错误文本不得进入事件与暂停行，失败原因固定为 read_failed。"
+        }
+      ]
+    },
+    {
+      "id": "meetus-004-r3",
+      "date": "2026-11-27",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    },
+    {
+      "id": "meetus-004-r4",
+      "date": "2026-11-27",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    },
+    {
+      "id": "meetus-004-r5",
+      "date": "2026-11-28",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    }
+  ]
+}
