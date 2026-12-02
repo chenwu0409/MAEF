@@ -77,7 +77,7 @@
       ],
       "source": "负责人 2026-11-25 对 `docs/proposals/2026-11-25-standing-grant-batch-g-amendment.md` 的原话「都批准」；助手逐字登记，未代签、未代批、未扩大提案之外的面。"
     },
-{
+    {
       "amended_on": "2026-11-26",
       "decided_by": "负责人（MAEF 项目所有者）",
       "items": [
@@ -99,6 +99,18 @@
         "本条不放宽任何面：每轮次数上限不变（parse 1 次、report 1 次），各角色写面、网络面、复核者的验证根与验证命令清单全部保持原样；新增的只有这一条计数包装命令的授权。"
       ],
       "source": "负责人 2026-11-27 对四项待裁定事项第 ① 项的答复原话「好」：批准把厂商承载命令换成计数包装命令。"
+    },
+    {
+      "amended_on": "2026-12-02",
+      "decided_by": "负责人（MAEF 项目所有者）—— 2026-12-02 站立授权：低风险既定工作自行推进，偏离须说明",
+      "items": [
+        "命令面模式授权补上授权来源（R-FIX-187）：本档 `ceiling.commands` 与 `roles.builder.commands`、`roles.guardian.commands` 各新增三条模式授权 —— `git status*`、`rg*`、`echo*`。形态与 2026-11-27 负责人对第 ④ 项的裁定一致（程序本身＋行末通配，参数按各自形状单独校验：不链式、不重定向、不越项目）。**写法更正（2026-12-02）**：先前写成 `cmd /c git status *`、`cmd /c rg *`、`cmd /c echo *`，而运行时自己的规则拒绝这种写法——`cmd` 是「跑另一个程序」的解释器，带参数的授权必须点名它要跑的那个文件，`cmd /c git status *` 没有点名文件，等于授权了机器上的每一条命令；被接受的形式是直接点名只读程序（`git status*`、`rg*`、`echo*`）。现按运行时规则改正。",
+        "编排者仍然零命令、零写入，保持它的设计不变；`cmd /c git status --short` 这一条逐字形态原样保留，新增的三条是它的上位形态。",
+        "本条不放宽任何写面、网络面或次数上限：`not_granted` 全部保持原样，厂商计数包装命令的每轮次数上限不变（parse 1 次、report 1 次）。",
+        "这一轮起，角色手上的命令面里有了模式授权的**授权来源**（此前只有实现侧就绪）；「已经放开了命令面」与「角色真的用起了 shell」之间那一层，由本条补上。",
+        "适用范围：本档是 MAEF 侧的这一份。业务仓（meet-us）那份 `maef/standing-grants.json` 是负责人的文件，本轮**没有**改；业务轮要用这三条模式授权，需要负责人本人改那份文件或另行授权。"
+      ],
+      "source": "负责人 2026-12-02 原话「你给出建议方案来，不违背核心目标和架构设计以及计划任务的前提下，我一般都会批准，除非有违背的例外，要告诉我」与「本轮预算按你的估算……以后也不要问我」；逐字转录见 `docs/approvals/2026-12-02-owner-standing-authorization.json`，建议与依据见 `docs/reviews/2026-12-02-owner-decision-recommendation.md` 第 5 条。"
     }
   ],
   "purpose": "把 run-61 实测出来的提速点固化成常设默认：后续轮次默认用这一组读面与命令，不再逐轮重新申请同一组权限。",
@@ -165,7 +177,10 @@
       "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
       "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
       "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
-      "cmd /c git status --short"
+      "cmd /c git status --short",
+      "git status*",
+      "rg*",
+      "echo*"
     ],
     "network": []
   },
@@ -224,7 +239,10 @@
         "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
         "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
         "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
-        "cmd /c git status --short"
+        "cmd /c git status --short",
+        "git status*",
+        "rg*",
+        "echo*"
       ],
       "network": [],
       "vendor_bearing_commands": [
@@ -273,7 +291,10 @@
         "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
         "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
         "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
-        "cmd /c git status --short"
+        "cmd /c git status --short",
+        "git status*",
+        "rg*",
+        "echo*"
       ],
       "network": [],
       "verification_root": "Java/meetus-api/src/test/java/com/meetus/guardian",
@@ -340,6 +361,21 @@
           "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *",
           "output_paths": [],
           "note": "只读文件指纹：路径可以直接写在命令行上，也可以来自请求文件；只出 sha256／字节数／行数，绝不打印文件内容；不写任何文件"
+        },
+        {
+          "command": "git status*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 git 的只读子命令 status，参数按各自形状校验（不链式、不重定向、不越项目）。"
+        },
+        {
+          "command": "rg*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 rg，参数按各自形状校验（不链式、不重定向、不越项目）。"
+        },
+        {
+          "command": "echo*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 echo，参数按各自形状校验（不链式、不重定向、不越项目）。"
         }
       ],
       "note": "监督者不重复供应商调用：没有 parse/upload/interview/report 一类命令。离线重解析命令不调厂商，复核者可以自己跑一遍独立核对条数。复核者写面限于自己的验证根；它的命令限于上面的验证命令清单（2026-11-25 负责人裁定 D1(b) 受限 shell 白名单），每条命令写到哪里由本档声明，宿主不声称已验证命令的写足迹。"

@@ -1,0 +1,63 @@
+{
+  "record_kind": "owner_release",
+  "task_id": "B1-S1-DJ",
+  "requirement_id": "R-FIX-264",
+  "run_scope": "复核者可用的只读命令：放行 `search.cmd` 与 `file-digest.cmd`（下一轮真实业务轮起生效）",
+  "state": "released",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-02",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": false,
+  "answer_source": "负责人在当前对话中的明确书面答复（原话逐字：「复核者2条命令，放行」）。该答复是对助手在 `docs/reviews/2026-12-02-meetus-004-r7-round-result.md` 里列出的那两条命令的正面放行。本文件由助手如实转录并绑定实际范围与证据摘要，不是助手自行批准，也不是助手自签授权人：授权人仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复「复核者2条命令，放行」⇒ 复核者 `search.cmd` 与 `file-digest.cmd` 这两条**只读**命令**放行**：下一轮真实业务轮起，复核者可直接运行这两条，**不必走申请通道**；它们已在业务仓常设授权档与本轮配置的复核者清单里，这次放行是**确认既有授权**，不是新增命令面。",
+  "why_this_was_asked": "r7 轮里，编排者派给复核者的指令**手写**了一份「只可用这五条」的命令白名单，而业务仓常设授权档与本轮配置的复核者命令清单**都是 7 条**，多出来的正是这两条。复核者按指令的认知直接运行了那两条（只读），运行时权限层**没有拒绝**（那两条本就在批准清单里），复核者并**同时**提交了 2 条 `command_requests`（宿主只记录、不运行）。复核者自己如实披露了这个偏差，且其判定结论不依赖这两条命令的输出。根因在派工指令这一侧（`R-FIX-264`）：命令清单由编排者手写，没有直接取自授权档。",
+  "scope_of_release": {
+    "released": [
+      "`search.cmd`（检索，只读）",
+      "`file-digest.cmd`（取摘要／指纹，只读）"
+    ],
+    "not_changed_by_this_release": [
+      "**没有新增命令面**：放行的这两条本来就在负责人的授权档里（业务仓 `maef/standing-grants.json` 7 条、本轮配置 `guardian_verification_commands` 7 条）",
+      "**没有改业务仓的授权档**（`F:/projects/meetusmvp/meet-us/maef/standing-grants.json` 是负责人的文件，助手只读不改）",
+      "**没有扩写面**：这两条都是只读命令，不碰任何源码、数据库、Git 或凭据",
+      "**没有放宽申请通道**：清单之外的命令仍然要走 `command_requests`，宿主仍然只记录不运行"
+    ]
+  },
+  "convention_fixed_by_this_release": "复核者的命令清单**只有一份，来自负责人的常设授权档**：宿主把它投影进任务契约的 `allowed_commands` 与 `verification_commands`；**宿主不改写编排者的指令正文**（指令按负责人批准的长度原样送达——这是既有不变量），哪一份清单作数由**契约索引的分段指引**说明：**以契约的 `allowed_commands` 为准**，指令正文与派工信封里自己写的清单**不作数，也不收窄授权档**。落点 `packages/maef-orchestrator/src/guardian-command-grant.ts`（`guardianCommandGrantOf`／`guardianCommandGuidance`），覆盖用例 `packages/maef-orchestrator/tests/guardian-command-grant.test.ts`（4 条）。这样「指令里的 5 条」与「授权档里的 7 条」不会再同时出现在一条消息里。",
+  "corrections": [
+    {
+      "date": "2026-12-02",
+      "field": "convention_fixed_by_this_release",
+      "before": "宿主从授权档投影出复核者的命令清单写进任务契约的 `allowed_commands`，**并在派工指令里注明**「清单见契约，作数；指令正文里自己写的清单不作数」；落点含 `instructionWithGuardianGrant`／`GRANT_PROJECTION_MARK`，覆盖用例 3 条。",
+      "after": "宿主从授权档投影出复核者的命令清单写进任务契约的 `allowed_commands` 与 `verification_commands`；**宿主不改写编排者的指令正文**，哪一份清单作数由**契约索引的分段指引**说明；落点含 `guardianCommandGuidance`，覆盖用例 4 条。",
+      "why": "回归发现：把投影说明追加进指令正文会改变**指令长度**，破坏既有不变量（`tests/thin-host/thin-host.test.ts` 要求 4000／4543／5200 字符的指令**原样送达**）。宿主改写角色的指令＝宿主替角色写任务。",
+      "scope_unchanged": "负责人的**放行范围一个字没变**（`search.cmd`、`file-digest.cmd` 两条只读命令；没有新增命令面；业务仓那份授权档未改）。",
+      "record": "`.sop/docs/risk.md` 的第四十二次追加；`.sop/docs/risk-triage.md` 的 `R-FIX-264` 行（改前／改后）；`docs/interfaces.md` 的 I-18。"
+    }
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+      "sha256": "2035e414efa701ff5cba4b81d153fcb45b889e2bb65cebfe7ba18ea6771d7803"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/guardian-command-grant.ts",
+      "sha256": "e9895db808d7f0dfa124bce9ce8050372503b528c2cd8f2f317da7ddd04517f7"
+    },
+    {
+      "path": "packages/maef-orchestrator/tests/guardian-command-grant.test.ts",
+      "sha256": "9265d31ddafff00014ad7364094a7acdddc8853e4570636927e997b292374a15"
+    },
+    {
+      "path": "templates/rounds/standing-grants.json",
+      "sha256": "7a012fac0e72d57c41b86a19703e03819dc732590bdc6b06f6a5c91c80c5eaca"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签、未扩权",
+    "未做 Git 写入、未推送、未发布、未部署、未生产访问",
+    "未改业务仓的任何文件"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**实测值**；其中三份文件在 2026-12-02 的口径更正后内容有变，指纹于同日按当前内容重新实测并写入。**指纹变了不等于授权变了**——负责人放行的是那两条只读命令，范围一个字没改，更正只改了『命令清单从哪来、哪一份作数』的实现形状。"
+}

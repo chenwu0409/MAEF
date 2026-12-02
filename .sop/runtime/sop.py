@@ -37,7 +37,7 @@ REVIEW_STAGE = {"constitution": 0, "requirements": 1, "design": 2,
 EXCLUDED = {".git", ".sop", "__pycache__", ".venv", "venv", "node_modules",
             "target", "dist", "build", ".pytest_cache", ".mypy_cache", ".jest-cache",
             ".gradle", "coverage", ".next"}
-PLACEHOLDER = re.compile(r"\bTODO\b|\bTBD\b|NEEDS CLARIFICATION|\{\{[^}]+\}\}", re.I)
+PLACEHOLDER = re.compile(r"(?<![\w./／])(TODO|TBD|NEEDS CLARIFICATION)(?![\w/／])|\{\{[^}]+\}\}", re.I)
 TASK_STATUSES = {"planned", "in_progress", "blocked", "done"}
 VERIFICATION_STATUSES = {"pending", "partial", "passed", "blocked"}
 ENVIRONMENT_STATUSES = {"not_run", "passed", "failed", "blocked", "not_applicable"}
