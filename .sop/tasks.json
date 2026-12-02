@@ -9179,6 +9179,101 @@
       "owner": "负责人 2026-12-01 裁定：「三份正本纳入固定门禁的受检文档清单。」（答复上一轮登记的 `R-FIX-251`）助手代做实现与正文；不代裁结构取舍、不代签验收、不做 Git 写入（Git 提交由负责人另行授权）",
       "next_action": "本轮把「正本的形状」交给固定门禁判。四件仍等负责人裁定的事没有变：**修法 B**（允许「本轮不需要交付，直接进复核」，`R-FIX-240`）、**账本发布范围的受控切换**（`R-FIX-246`）、**角色规范是否升版把阶段规则写进编排者职责**（`R-FIX-247`）、**固定门禁的占位符规则误报**（`R-FIX-248`）。**本轮新登记一条欠修**：`R-FIX-252`——固定门禁运行时上的本地追加会在**重新同步固定 SOP** 时被冲掉，关闭路径是上游化或在本仓库留可重放的补丁。**本轮闭合三条**：`R-FIX-249`／`R-FIX-250`（正本不在受检清单里）与 `R-FIX-251`（等负责人裁定）——负责人已裁定并由本卡落地。**仍欠修**：`R-FIX-245`（16 张卡只挂一条通用条目 AC-013）。**需要负责人给的物理保证**：换机器接手要靠 **Git 提交**才能拿到当前这一代。**AC-145／AC-146 的真实轮次读数仍然缺**，等 `meetus-004-r6`（`B1-S1-CS`）",
       "status_note": "已交付并验证：①新增**受检文档声明** `.sop/checked-documents.json`（三份正本各自的必备章节与必备字段，从 L0 起受检）；②固定门禁运行时**追加式**扩展 `.sop/runtime/sop.py`（`checked_documents`／`project_document_digest`／`project_document_issues`，挂进 `check`、`sync`、发布复核范围三处；**运行时自带 62 条测试改动后全部通过，无回归**）；③新增机械检查 `tests/project/checked-documents.test.ts`（**8 条，全通过**）——真实仓库判绿，故意改坏的副本（改章节名／清空章节／删必备字段／留占位符／删文件）逐条判红。计划正本新增**横向规则六**（正本的形状由门禁判）；入口文件第十节的对账基线与「等负责人裁定」清单已同代更新。**本轮**没有**改框架行为、**没有**跑真实轮次、**没有**动 `release` 字段、**没有**改角色规范资产、**没有**碰 meet-us"
+    },
+    {
+      "id": "B1-S1-CY",
+      "title": "真实业务轮的规程：按批次开、每轮带要验清单、真跑发现固定成本地回归集",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-154"
+      ],
+      "depends_on": [],
+      "owner": "Codex（负责人 2026-12-02 裁定三条全定，实施默认审批）",
+      "implementation": [
+        "docs/real-round-protocol.md",
+        ".sop/real-round-registry.json",
+        "tests/project/real-round-registry.test.ts",
+        "templates/rounds/morgan-led-task.md",
+        "templates/rounds/morgan-led-instructions.md"
+      ],
+      "tests": [
+        "tests/project/real-round-registry.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/validation.md",
+        "docs/reviews/2026-12-02-real-round-cadence-evaluation.md",
+        "docs/real-round-protocol.md",
+        ".sop/real-round-registry.json"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "docs/real-round-protocol.md",
+          ".sop/real-round-registry.json",
+          "tests/project/real-round-registry.test.ts",
+          "templates/rounds/morgan-led-task.md",
+          "templates/rounds/morgan-led-instructions.md",
+          ".sop/docs/requirements.md",
+          ".sop/docs/validation.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/tasks.json",
+          "docs/roadmap.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/START-HERE.md",
+          "docs/requirements/MAEF-followup-backlog.md"
+        ],
+        "excluded": [
+          "model/credential/native team operations",
+          "opening or running any round",
+          "changing the root contract of the round",
+          "Git mutations beyond the commit the owner authorizes"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "每一轮真跑都在册；规则生效后的轮次带一份非空的要验清单",
+          "真跑的每一条发现都有归宿：本地用例／本地判据／只有真跑才能验证（写明理由）／本地用例待补（写明关闭路径）",
+          "规程、轮次模板与注入的角色说明都不许被悄悄删掉"
+        ],
+        "failure_behavior": "门禁判红就是判红，不改规则迁就实现；不代签人工验收",
+        "evidence_required": [
+          "真实测试读数",
+          "故意改坏的副本上的判红读数",
+          "未覆盖面的如实登记"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "规程文本：三条门槛、要验清单、四种归宿、门禁判什么与判不到什么",
+          "status": "completed"
+        },
+        {
+          "item": "轮次台账 `.sop/real-round-registry.json` 与机器检查（9 条，两头做实）",
+          "status": "completed"
+        },
+        {
+          "item": "轮次模板与注入的角色说明带上「要验清单」",
+          "status": "completed"
+        },
+        {
+          "item": "本地回归集补齐：仍开放的欠修逐条映射（当前 `R-FIX-254` 是「本地用例待补」）",
+          "status": "pending"
+        },
+        {
+          "item": "框架侧强制：准备阶段拒绝「没有要验清单的轮次」（目前靠规程与门禁守，框架侧未强制）",
+          "status": "pending"
+        },
+        {
+          "item": "人工验收与签字（负责人）",
+          "status": "pending"
+        }
+      ],
+      "delivery_disposition": "backlog",
+      "defer_reason": "三条规矩已落成规程、台账与机器检查；本地回归集还没补齐（仍开放的欠修里有一条本地用例待补），框架侧也还不强制拒开无清单的轮次；人工验收缺证，不冒充已完成",
+      "next_action": "① 补 `R-FIX-254` 的本地用例（模拟根指令文件被暂存），把它从「本地用例待补」改成「本地用例」；② 下一轮真跑（下一批次的真跑，含负责人手工断网制造真实故障）开跑时，在轮次台账里写上这一轮的要验清单，轮次读数落账时一并更新；③ 框架侧强制（准备阶段拒绝无清单的轮次）作为下一片，动了要改根契约与接口协议正本，须另走一轮；④ 人工验收待负责人签字",
+      "status_note": "负责人 2026-12-02 裁定三条全定。已落地：规程 `docs/real-round-protocol.md`；轮次台账 `.sop/real-round-registry.json`；机器检查 `tests/project/real-round-registry.test.ts`（9 条，对真实仓库判绿、对故意改坏的副本判红——把一条本地用例指向不存在的用例名即判红）；轮次模板 `templates/rounds/morgan-led-task.md` 新增「本轮要验清单」一栏；注入的角色说明 `templates/rounds/morgan-led-instructions.md` 新增「只对本轮要验清单上的条目负责」。未做：框架侧还不强制拒开无清单的轮次；历史轮次不追溯；仍开放的欠修里 `R-FIX-254` 缺本地用例（已如实登记为「本地用例待补」并写明关闭路径）。没有开任何轮次、没有厂商调用、没有代签人工验收。"
     }
   ]
 }
