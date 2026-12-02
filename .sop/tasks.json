@@ -9441,8 +9441,105 @@
         }
       ],
       "delivery_disposition": "in_progress",
-      "next_action": "① 人工验收 MEETUS-AC-009 待负责人签字（机器判词已是「成立」，助手不代签）；② 7 条未取证的读数（A5、B2、B3、B4、C1、C2、C3）需要一轮真的暂停或真的断网的轮次补取——是否开、什么时候开由负责人定（`R-FIX-260`），助手不代裁；③ 复核者要求把 `maef.guardian` 用例加入业务仓定向清单（要改负责人的常设授权档）等负责人裁定（`R-FIX-262`）；④ 业务仓全量套件的一次无关偶发失败归 ASR 工具链责任方，等负责人裁定（`R-FIX-263`）；⑤ 宿主自己的备料文件被轮末复算算成写面之外，团队欠一次修复（`R-FIX-261`）；⑥ 框架侧「没有要验清单不开跑」仍不强制（`R-FIX-254`），补本地用例。",
-      "status_note": "2026-12-02 合并轮 `meetus-004-r6` 已跑完并落账（运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`）：派工 5 次全部完成，构建者交付、复核者批准；预算 24 次里用了 5 次；厂商调用 0 次；暂停 0 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。业务上「年份归一化统一」由复核者独立判定成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），人工验收仍待负责人签字。18 条要验读数：10 条成立（A1、A2、A3、A4、A6、B1、D1、D2、D4、D5）、1 条部分成立（D3 的同运行接续成立、预算预警分支未触发）、7 条未取证（A5、B2、B3、B4、C1、C2、C3）。7 条未取证的原因如实登记：这一轮从头到尾没有暂停，也没有发生网络故障（负责人的手工断网窗口没有用上），A5 的越界尝试 0 次；按负责人裁定「不做探针，如实记未验证」，不写成通过。轮末写面复算的结论是 `changes_outside_write_face`，唯一一条写面之外的改动是宿主自己开跑前写的角色模型文件（`maef-data/prep/role-models-meetus-004-r6.json`），不是角色越界（`R-FIX-261`，团队欠修）。本卡保持 in_progress／verification=partial：读数落账完成，但 7 条读数待补取、人工验收待负责人签字、4 条新登记的风险待负责人裁定或待团队修。；2026-12-02 负责人指示「先完成第一段」的四件宿主侧修复已完成并落账：`R-FIX-261`（宿主自己的备料不再被算成写面之外——复算改吃那一轮自己的读数 `--evidence`，读数读不出来时失败关闭）、`R-FIX-254`（入口文档检查在根指令文件被暂存时给出可区分判词）、预算预警的本地用例（F-03 的本地那一半）、框架在准备阶段真的拒绝没有要验清单的轮次（原来登记的已知边界关掉）。本卡仍为 in_progress／verification=partial：7 条未取证的读数仍等负责人裁定（`R-FIX-260`），人工验收仍待负责人签字，两条等负责人裁定的条目（`R-FIX-262`、`R-FIX-263`）未动。"
+      "next_action": "① 人工验收 MEETUS-AC-009 待负责人签字（机器判词已是「成立」，助手不代签）；② 7 条未取证的读数（A5、B2、B3、B4、C1、C2、C3）需要一轮真的暂停或真的断网的轮次补取——是否开、什么时候开由负责人定（`R-FIX-260`），助手不代裁；③ 复核者要求把 `maef.guardian` 用例加入业务仓定向清单（要改负责人的常设授权档）等负责人裁定（`R-FIX-262`）；④ 业务仓全量套件的一次无关偶发失败**已单开跟进项**（卡片 `B1-S1-DB`，归属 ASR 工具链责任方，缺陷仍未闭合，`R-FIX-263` 已改为待修）；⑤ 宿主自己的备料文件被轮末复算算成写面之外，团队欠一次修复（`R-FIX-261`）；⑥ 框架侧「没有要验清单不开跑」仍不强制（`R-FIX-254`），补本地用例。",
+      "status_note": "2026-12-02 合并轮 `meetus-004-r6` 已跑完并落账（运行号 `run_afa2a5bd4581481886ed8a034360503c`，材料摘要 `a3cd69f7…c78b7`）：派工 5 次全部完成，构建者交付、复核者批准；预算 24 次里用了 5 次；厂商调用 0 次；暂停 0 次；失败 0；被拒 0；轮内运行时违规 0；写面越界 0；只读面变更 0；Git 写入 0。业务上「年份归一化统一」由复核者独立判定成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），人工验收仍待负责人签字。18 条要验读数：10 条成立（A1、A2、A3、A4、A6、B1、D1、D2、D4、D5）、1 条部分成立（D3 的同运行接续成立、预算预警分支未触发）、7 条未取证（A5、B2、B3、B4、C1、C2、C3）。7 条未取证的原因如实登记：这一轮从头到尾没有暂停，也没有发生网络故障（负责人的手工断网窗口没有用上），A5 的越界尝试 0 次；按负责人裁定「不做探针，如实记未验证」，不写成通过。轮末写面复算的结论是 `changes_outside_write_face`，唯一一条写面之外的改动是宿主自己开跑前写的角色模型文件（`maef-data/prep/role-models-meetus-004-r6.json`），不是角色越界（`R-FIX-261`，团队欠修）。本卡保持 in_progress／verification=partial：读数落账完成，但 7 条读数待补取、人工验收待负责人签字、4 条新登记的风险待负责人裁定或待团队修。；2026-12-02 负责人指示「先完成第一段」的四件宿主侧修复已完成并落账：`R-FIX-261`（宿主自己的备料不再被算成写面之外——复算改吃那一轮自己的读数 `--evidence`，读数读不出来时失败关闭）、`R-FIX-254`（入口文档检查在根指令文件被暂存时给出可区分判词）、预算预警的本地用例（F-03 的本地那一半）、框架在准备阶段真的拒绝没有要验清单的轮次（原来登记的已知边界关掉）。本卡仍为 in_progress／verification=partial：7 条未取证的读数仍等负责人裁定（`R-FIX-260`），人工验收仍待负责人签字。2026-12-02 负责人第二段清单第 8 条已落地：业务仓那次无关偶发失败**单开跟进项**（卡片 `B1-S1-DB`，`R-FIX-263` 由「等负责人裁定」改为「待修（已单开跟进项）」——归属与关闭路径已定，**缺陷仍未闭合**）；`R-FIX-262` 仍等负责人裁定（助手已备呈报稿 `docs/reviews/2026-12-02-guardian-targeted-tests-grant-request.md`，建议走「不动授权档」那一支）。"
+    },
+    {
+      "id": "B1-S1-DB",
+      "title": "业务仓全量套件的一次无关偶发失败单开跟进项：ASR 工具链的进程启动时序（AudioToolProcessTest.timeoutCleansParentAndChild）",
+      "phase": 1,
+      "status": "planned",
+      "verification": "pending",
+      "ac_ids": [
+        "AC-155"
+      ],
+      "depends_on": [
+        "B1-S1-DA"
+      ],
+      "owner": "业务仓 ASR 工具链责任方（排查与修复）；负责人（接受与关闭）；OpenCode（登记与跟踪，不改业务仓代码）",
+      "implementation": [
+        ".sop/tasks.json",
+        ".sop/docs/requirements.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        ".sop/docs/validation.md",
+        "docs/requirements/MAEF-followup-backlog.md",
+        "docs/roadmap.md",
+        "docs/PROJECT_STATUS.md"
+      ],
+      "tests": [
+        "scripts/validate-kit.py",
+        "tests/project/canonical-sync.test.ts"
+      ],
+      "evidence": [
+        ".sop/docs/risk.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk-triage.md",
+        "docs/PROJECT_STATUS.md",
+        "docs/reviews/2026-12-02-meetus-004-r6-round-result.md"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          ".sop/tasks.json",
+          ".sop/docs/requirements.md",
+          ".sop/docs/risk.md",
+          ".sop/docs/risk-triage.md",
+          ".sop/docs/validation.md",
+          "docs/requirements/MAEF-followup-backlog.md",
+          "docs/roadmap.md",
+          "docs/PROJECT_STATUS.md",
+          "docs/START-HERE.md"
+        ],
+        "excluded": [
+          "业务仓 meet-us 的任何文件（业务仓只读；代码改动归 ASR 工具链责任方）",
+          "改业务仓的常设授权档 maef/standing-grants.json（负责人的文件）",
+          "开任何真实轮次、调厂商、读凭据值",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "这条偶发失败在本轮结论里**不出现**（它与本轮的验收条目无关）",
+          "它在自己的卡片上挂着，不因轮次收口而变成已完结",
+          "关闭路径写得清楚：谁查、查什么、怎样算关掉"
+        ],
+        "failure_behavior": "业务仓那一侧修好之前，这张卡一直挂着；助手不改业务仓代码，也不替业务仓承诺时间",
+        "evidence_required": [
+          "业务仓那一侧给出的读数（定向与全量各一次，退出码）",
+          "责任方的排查结论"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "现象登记：测试类名 `AudioToolProcessTest.timeoutCleansParentAndChild`；合并轮复核者第一次跑全量退出码 1（644 例里 1 个失败），第二、三次退出码 0",
+          "status": "completed"
+        },
+        {
+          "item": "单开成独立跟进项（不写进本轮结论、不并进本轮验收条目）",
+          "status": "completed"
+        },
+        {
+          "item": "归属写明：业务仓 ASR 工具链责任方排查；助手不改业务仓代码",
+          "status": "completed"
+        },
+        {
+          "item": "关闭路径写明：查清进程启动时序，让该用例在定向与全量里稳定通过；读数由业务侧给出",
+          "status": "completed"
+        },
+        {
+          "item": "业务仓那一侧的排查与修复（不在助手权限内）",
+          "status": "pending"
+        },
+        {
+          "item": "负责人接受该跟进项并签字关闭",
+          "status": "pending"
+        }
+      ],
+      "status_note": "2026-12-02 负责人第二段清单第 8 条（「业务仓全量偶发失败单开跟进」）。这条偶发失败与合并轮 `meetus-004-r6` 的验收条目**无关**（它属 ASR 工具链的进程启动时序），本轮结论里没有它，也没有因为它重跑整轮；它被单开成本卡。分流上，`R-FIX-263` 由「等负责人裁定」改为「待修（已单开跟进项）」——这表示**归属与关闭路径已定**，**不表示缺陷已闭合**。",
+      "next_action": "① 等业务仓 ASR 工具链责任方排查该用例的进程启动时序并给出读数；② 读数到了以后把本卡的实测写进 `.sop/docs/validation.md`；③ 由负责人决定是否接受并签字关闭；助手不改业务仓代码、不代跑那一侧的命令。",
+      "defer_reason": "缺陷在业务仓那一侧（ASR 工具链），助手不代理业务仓改代码；本卡在 MAEF 这边只做登记与跟踪，直到业务侧给出读数或负责人签字关闭。",
+      "delivery_disposition": "backlog"
     }
   ]
 }
