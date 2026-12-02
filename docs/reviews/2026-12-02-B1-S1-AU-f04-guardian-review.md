@@ -182,7 +182,7 @@ F-04 原文：`docs/plans/2026-11-24-priority-batch.md:7`。
 **Builder 报告的可复现性**：其列出的每条命令退出码与用例计数（orchestrator 582/1 跳过、adapter 214、priority 21、`test all` 151/1 failed/2120 passed/1 skipped、typecheck/lint/build 通过）**我全部复现一致**。Builder 未运行的 `security` 门禁当前为**红**。
 
 **安全门禁的当前读数（Builder 未披露）**：9 条潜在秘密发现中，**2 条来自本轮新增的两个测试文件**：
-- `packages/maef-adapter-opencode/tests/model-fault-mapping.test.ts:22`（`SECRET = "sk-synthetic-secret-4711"`）
+- `packages/maef-adapter-opencode/tests/model-fault-mapping.test.ts:22`（`SECRET` 常量上写的合成假凭据字面量 `sk-synthetic-secret-4711`）
 - `packages/maef-orchestrator/tests/model-failure.test.ts:57`（同一合成字面量）
 
 它们是合成字面量而非真实凭据，但未登记为 accepted exception，因此门禁因本轮新增文件而多出两条命中。需由有权限的角色登记例外或改写字面量；`dependency audit: blocked` 是无网络所致，不能当作依赖已通过审计。

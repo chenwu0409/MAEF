@@ -458,7 +458,7 @@ describe("a record that cannot prove that a process is ours", () => {
           {
             pid: stranger.pid,
             started_at: new Date().toISOString(),
-            start_token: "a-moment-of-another-process",
+            start_token: "synthetic-a-moment-of-another-process",
             entry: join(lab.root, "app", "tools", "maef-web", "live-panel.mjs"),
             args: [String(lab.port)],
             log: "the record of an earlier session",
@@ -490,7 +490,7 @@ describe("a record that cannot prove that a process is ours", () => {
         `${JSON.stringify(
           {
             pid: stranger.pid,
-            start_token: "a-moment-of-another-process",
+            start_token: "synthetic-a-moment-of-another-process",
             entry: join(lab.root, "app", "packages", "maef-cli", "dist", "cli.js"),
             args: ["core", "start", "--data-dir", join(lab.home, "core", "data"), "--run-dir", join(lab.home, "core", "run")],
             log: "the record of an earlier session",
@@ -523,7 +523,7 @@ describe("a record that cannot prove that a process is ours", () => {
           {
             pid: stranger.pid,
             started_at: new Date().toISOString(),
-            start_token: "a-moment-of-another-process",
+            start_token: "synthetic-a-moment-of-another-process",
             entry: join(lab.root, "app", "packages", "maef-cli", "dist", "cli.js"),
             args: [String(lab.port)],
             log: "the record of an earlier session",

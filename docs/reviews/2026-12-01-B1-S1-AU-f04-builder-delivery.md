@@ -14,7 +14,7 @@ AC-068 原文：分类不保存秘密原文；完整稳定边界才结算已知�
 | A2 | 完整稳定边界才结算已知失败 | 成立 | `packages/maef-orchestrator/src/attribution.ts:498-604`（尾部不完整/边界移动/分页矛盾先返回 blocked/unknown）、`605-607`（仅在 `last.failure` 且边界全部满足时给出 `terminalFailure: true`）；`packages/maef-orchestrator/src/service.ts:2876-2883`（只有 `attribution.terminalFailure` 才走 `commitPause(..., dispatchId)`，其余只 pause 不结算 failed）；`packages/maef-orchestrator/src/store.ts:1090-1125`（结算 failed + 暂停行 + run=paused 同一事务）；测试 `model-failure.test.ts:179-278`（角色仍在工作、边界版本变动、尾部不稳定三种反例均不结算 failed） |
 | A3 | 未知结果保留原键 | 成立 | `packages/maef-orchestrator/src/service.ts:2792-2814`（发送失败/超时/ACK 不匹配 → `markUnknown`，不写新键）、`2820-2822`（ack 不等于 messageKey → unknown）；`packages/maef-orchestrator/src/store.ts:100`（`message_key UNIQUE`）；测试 `model-failure.test.ts:282-333`（send hang 与 wrong_ack 两条路径 `dispatch.messageKey` 等于首次发送键） |
 | A4 | 不自动重发 | 成立 | `packages/maef-orchestrator/src/service.ts:1186-1198`（`action=retry` 对未知派发直接 `RESUME_REFUSED`）；`packages/maef-adapter-opencode/src/work-loop-port.ts:154-196`（单次 POST，不重试）；测试 `model-failure.test.ts:300-311`（resume retry 抛错且 `sendCount` 仍为 1）、`351-356`（旧键只发过一次） |
-| A5 | 不自动换模型 | 成立（代码级） | `packages/maef-adapter-opencode/src/team.ts:301`（模型选择只读 `spec.roleModels?.[role] ?? spec.model`，与故障分类无耦合）；`packages/maef-adapter-opencode/src/provider-route.ts`（只校验路由，不因故障切换）；本轮无故障驱动的 provider 切换路径。**本轮没有专门的自动化反例测试**，见 finding F-04-3 |
+| A5 | 不自动换模型 | 成立（代码级） | `packages/maef-orchestrator/src/team.ts:301`（模型选择只读 `spec.roleModels?.[role] ?? spec.model`，与故障分类无耦合）；`packages/maef-adapter-opencode/src/provider-route.ts`（只校验路由，不因故障切换）；本轮无故障驱动的 provider 切换路径。**本轮没有专门的自动化反例测试**，见 finding F-04-3 |
 
 ## 二、F-04 计划逐条判定
 
@@ -26,7 +26,7 @@ F-04 原文（`docs/plans/2026-11-24-priority-batch.md:7`）：模型故障分�
 | F2 | 额度耗尽与速率限制分开记录 | **本轮修复后成立**（修复前不成立） | 修复前：上游中文「已达到 Token Plan 用量上限…」既不含英文 quota 词，被判 `unknown`；带上 429 又被判 `rate_limited`。修复：`model-failure.ts:31` 扩大量度正则（`用量上限|用量超限|额度上限|超出用量|超出额度`），且消息文本证据优先于 HTTP 状态（quota 分支在 429 分支之前，`:31` 早于 `:32`）。红→绿见第三节 |
 | F3 | 只保存分类/安全说明/键/恢复建议 | 成立 | `model-failure.ts:3,4-12,40-41`；`port.ts:51`；`service.ts:2877-2880`（事件只写 reason/description/retry_at 与 message_key） |
 | F4 | 不持久化错误原文 | 成立 | 同 A1 证据链；测试 `model-failure.test.ts:203-205`（`JSON.stringify(status.events)`/`status.pauses` 不含密钥）、`model-fault-mapping.test.ts:94-98` |
-| F5 | 无可信 reset 就标未知，不按套餐名推算 5 小时 | 成立 | `model-failure.ts:37-39`（`retryAt` 只在 `rate_limited` 且有显式 `retryAfterSeconds`（≤7 天）时给出；quota 一律 null）；`packages/maef-orchestrator/src/quota-probe.ts:238-266`（账本只存 category，`remaining: null`）；全仓扫描未发现按套餐名/plan 名推算恢复时刻的代码。测试 `model-failure.test.ts:151-167`（quota 即使带 retryAfterSeconds 也为 null；超长信号被丢弃） |
+| F5 | 无可信 reset 就标未知，不按套餐名推算 5 小时 | 成立 | `model-failure.ts:37-39`（`retryAt` 只在 `rate_limited` 且有显式 `retryAfterSeconds`（≤7 天）时给出；quota 一律 null）；`packages/maef-cli/src/quota-probe.ts:238-266`（账本只存 category，`remaining: null`）；全仓扫描未发现按套餐名/plan 名推算恢复时刻的代码。测试 `model-failure.test.ts:151-167`（quota 即使带 retryAfterSeconds 也为 null；超长信号被丢弃） |
 | F6 | 完整输出归属 | 成立 | `attribution.ts:146-201`（按 input.id 起读、逐页归属、游标一致）、`498-521`（末条输出才可归属、finish/complete 校验） |
 | F7 | 两侧空闲 | 成立 | `attribution.ts:529-543`（读尾部前观察，running→waiting，unknown→unknown）、`583-597`（读尾部后再观察一次，running→waiting，unknown→unknown） |
 | F8 | 稳定尾部观察 | 成立 | `attribution.ts:544-582`（`readTail` 的 contradiction/incomplete/moved/foreign/failed 五种结果分别落到 blocked/unknown）、`598-604`（边界版本前后不一致→unknown） |
@@ -104,5 +104,5 @@ F-04 原文（`docs/plans/2026-11-24-priority-batch.md:7`）：模型故障分�
 
 - F-04-1（medium，已修）：上游中文额度耗尽表述「已达到 Token Plan 用量上限…」未被识别为额度耗尽，纯文本判 `unknown`、带 429 判 `rate_limited`，违反 F-04「额度耗尽与速率限制分开记录」。已在 `packages/maef-orchestrator/src/model-failure.ts:25-31` 修复，并以先红后绿的两个反例测试留证。
 - F-04-2（low，开放未修）：读取会话失败时，端口错误原文仍会进入归因 detail（`packages/maef-orchestrator/src/attribution.ts:128`、`195`、`643`、`716`）。该 detail 属于读取失败原因，不属于模型故障分类，本轮未改以免扰动既有断言；按 F-04「不持久化错误原文」的严格读法，后续应收敛为固定文案。
-- F-04-3（low，开放未修）：本轮没有针对「故障不得触发 provider 切换」的自动化反例测试；结论 `packages/maef-adapter-opencode/src/team.ts:301` 与 `provider-route.ts` 目前只有代码阅读证据。
+- F-04-3（low，开放未修）：本轮没有针对「故障不得触发 provider 切换」的自动化反例测试；结论 `packages/maef-orchestrator/src/team.ts:301` 与 `provider-route.ts` 目前只有代码阅读证据。
 - F-04-4（low，开放未修）：全量 `test all` 存在一项与本次改动无关的既有失败 `tests/project/entry-docs.test.ts`（仓库根缺 `AGENTS.md`），本轮未修，也不计为通过。

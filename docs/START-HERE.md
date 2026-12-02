@@ -233,7 +233,7 @@
 
 | 文件 | 它决定入口里的哪一句话 | 本文件记录的对账值（sha256） |
 |---|---|---|
-| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `9307c7c2aa960243eb234c736a14c05833d0639a66585e80b5ac3db0671ed546` |
+| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `b5955ea7102eb98dc42e0d7a09d4cdc5b160b49af5bed610f16f4c833882d1d8` |
 | `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `aa2a40cc7f2efd219a04f331425bde5f4c3ea1d598cbc99cf06e35e43e1dde66` |
 | `docs/interfaces.md` | 「每个接口怎么调」 | `5c11634181c9b3cc220402bb6bacbb4c3f116a9648129037a0da9224f1d2e897` |
 

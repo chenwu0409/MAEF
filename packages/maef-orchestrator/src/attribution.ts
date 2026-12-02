@@ -125,7 +125,7 @@ export async function attributeOutput(
     return {
       kind: "unknown",
       reason: "input_lookup_failed",
-      detail: `the session could not be read: ${String((found.error as Error | undefined)?.message ?? found.error)}`,
+      detail: "the session could not be read",
     };
   }
   if (deadlineSpent(budget)) {
@@ -192,7 +192,7 @@ export async function attributeOutput(
       return {
         kind: "unknown",
         reason: "read_failed",
-        detail: `the messages of the session could not be read: ${String((read.error as Error | undefined)?.message ?? read.error)}`,
+        detail: "the messages of the session could not be read",
       };
     }
     if (deadlineSpent(budget)) {
@@ -640,7 +640,7 @@ async function observeExecutionState(
       version: null,
       detail: result.timedOut
         ? "the read of the state of the session ran into its deadline"
-        : `the read of the state of the session failed: ${String((result.error as Error | undefined)?.message ?? result.error)}`,
+        : "the read of the state of the session failed",
     };
   }
   const value = result.value;
@@ -713,7 +713,7 @@ async function readTail(
       }
       return {
         kind: "failed",
-        detail: `the tail of the session could not be read: ${String((read.error as Error | undefined)?.message ?? read.error)}`,
+        detail: "the tail of the session could not be read",
       };
     }
     const page_ = read.value;
@@ -786,11 +786,21 @@ async function readTail(
  * has not read the whole session. The host reports that as an incomplete
  * pagination and not as an answer: a prefix of the messages is not the
  * messages.
+ *
+ * The wording is the host's own and not the text of the port: the port
+ * says only that its pagination was incomplete, and the count of the
+ * pages it read is a number that the host may write down. Everything
+ * else that the port may have written into its error stays with the
+ * port, because the error of a port is not under the control of the
+ * host and may carry the raw text of the upstream.
  */
 function paginationProblem(error: unknown): string | null {
   const details = (error as { details?: Record<string, unknown> } | undefined)?.details;
   if (details && details["reason"] === "pagination_incomplete") {
-    return String(details["detail"] ?? "the messages of the session did not end within the limit of pages");
+    const pages = details["pages"];
+    return typeof pages === "number" && Number.isFinite(pages)
+      ? `the messages of the session did not end within ${pages} pages`
+      : "the messages of the session did not end within the limit of pages";
   }
   return null;
 }

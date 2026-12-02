@@ -2901,3 +2901,42 @@ beta.2 的 30 项**全部仍然通过**（受影响回归已做）；整包读�
 **这一轮新登记的风险**：`R-FIX-253`（安全门禁红的形态又变了，9 条命中）、`R-FIX-254`（轮内根指令文件暂存与入口文档检查相撞，会把环境问题误判成代码缺陷）、`R-FIX-255`（额度与速率限制的判定口径有真实缺陷：提到套餐名的纯速率限制被判成额度耗尽）、`R-FIX-256`（交付说明引用了两个不存在的文件路径）、`R-FIX-257`（端口读取失败的错误原文会进入持久化记录）。
 
 **这一轮用掉的授权与剩下的问题**：本轮派工额度先收窄为 6（常设授权档 `maef-framework-workspace-split-v1` 上限 16），用尽后按冻结任务书的差异项 1 以「有界的显式授权」接续（6 → 16，墙钟不延长）；本轮最终消耗 10/16，仍欠 6 次。仍然欠着的是：真实模型故障的运行期读数、复核者查出的缺陷的返工、交付说明的路径更正、以及负责人本人的人工验收。
+
+## 2026-12-02 框架自修：复核者查出的判定缺陷已修、交付说明的路径已更正，门禁复跑读数
+
+（本节只追加，不改写上面任何一行的正文与编号。这一节记的是**框架自己返工**的结果，**不是新的真实轮次**：本节没有跑模型、没有跑轮次、没有派工、没有厂商调用；凭据值未进命令、日志与仓库。人工验收仍未签，助手未代签。）
+
+**这一节是什么**：2026-12-01 那一轮框架仓自跑（run-71r2）留下三条欠修（额度与速率限制的判定口径、交付说明引用了不存在的路径、端口读取失败的错误原文会进入记录），本节把它们还掉，并把固定门禁重跑一遍取读数。
+
+**修了什么（三处）**：
+
+1. **额度耗尽与速率限制的判定口径**（`packages/maef-orchestrator/src/model-failure.ts`）。复核者查出的那处严重缺陷：提到套餐名的纯速率限制（`Your plan rate limit exceeded`）被判成额度耗尽，可信恢复时刻丢失。修法：额度正则收紧为只认额度措辞本身（`plan.{0,30}exhaust`）；速率分支的文本证据扩到 `rate[_ -]?limit`／`too many requests`／`requests? per minute`／`\brpm\b`／`request limit`／`限流`／`速率限制`／`每分钟`。额度分支仍排在速率分支之前，理由写在代码注释里：额度措辞与速率措辞必须各自读出自己，不能互读。
+2. **交付说明引用了两个不存在的文件路径**（`docs/reviews/2026-12-01-B1-S1-AU-f04-builder-delivery.md`）。更正为 `packages/maef-orchestrator/src/team.ts` 与 `packages/maef-cli/src/quota-probe.ts`，两个文件在仓库中确认存在。文档摘要随之改变，复核者的原判定仍以更正前的原文为依据。
+3. **端口读取失败的错误原文会进入持久化记录**（`packages/maef-orchestrator/src/attribution.ts` → `packages/maef-orchestrator/src/service.ts`）。四处端口读取失败的 `detail` 收敛为固定安全文案；`paginationProblem` 只用数字 `details.pages`，不再把错误原文拼进去。
+
+**补了哪些反例（先写红用例，再改实现转绿）**：`packages/maef-orchestrator/tests/model-failure.test.ts` 里三条判定反例（`Your plan rate limit exceeded` 判 `rate_limited` 且 `retryAt` 不为 null；中文与 RPM 类速率限制判 `rate_limited`；`API request quota exceeded` 判 `quota_exhausted` 且 `retryAt` 为 null），一条服务级反例（`FailingReadPort`：事件与暂停行里不含端口错误的原始文本，失败原因固定为 `read_failed`）。
+
+**固定门禁复跑读数（2026-12-02，真命令与退出码）**：
+
+| 命令 | 退出码 | 读数 |
+|---|---|---|
+| `npx vitest run` | 0 | 测试文件 **151** 个全部通过；测试 **2128 通过／1 跳过／0 失败** |
+| `npx vitest run packages/maef-orchestrator/tests/model-failure.test.ts packages/maef-adapter-opencode/tests/model-fault-mapping.test.ts` | 0 | 2 个文件／**25** 条测试全通过 |
+| `npx tsc -b tsconfig.build.json --force` | 0 | 类型检查通过 |
+| `npx eslint packages tests --max-warnings 0` | 0 | 代码检查通过，0 警告 |
+| `npx tsc -b tsconfig.build.json` | 0 | 构建通过 |
+| `node scripts/security-gate.mjs` | **1** | 密钥扫描：**no obvious secret findings (2 accepted exception(s) in force)**；依赖审计：**blocked**（无网络，`picomatch`／`minimatch`，HEAD 既有）——红项只剩依赖审计那一行 |
+| `python scripts/validate-kit.py` | 0 | 契约 **17**／正例 **17**／负例被拒 **196**／任务卡 **105**／验收条目 **17**／风险分流行 **120**／依赖无环；`runtime_tests = NOT_RUN`、`sop_L4 = NOT_RUN`、`human_approvals = PENDING` |
+| `python .sop/runtime/sop.py sync` | 0 | 状态同步完成（L0） |
+| `python .sop/runtime/sop.py check --stage L0` | 0 | L0 检查通过 |
+| `python .sop/runtime/sop.py audit` | 0 | L0 audit 通过 |
+| `python .sop/runtime/sop.py guard --stage L0` | 0 | L0 guard 通过 |
+
+**安全门禁那 9 条命中是怎么清掉的**：其中 2 条是本轮构建者新增的合成假凭据（`packages/maef-adapter-opencode/tests/model-fault-mapping.test.ts:22`、`packages/maef-orchestrator/tests/model-failure.test.ts:57`，同一个 `sk-synthetic-secret-4711`），7 条是 `a6e2521` 引入的既有测试夹具（`packages/maef-runner/tests/work-loop-failure.test.ts:29`、`tests/packaging/runtime-ownership.test.ts:48/59/109`、`tests/packaging/runtime-startup.test.ts:461/493/526`）。门禁对测试文件里的 `test-`／`fake-`／`integration-`／`synthetic-` 开头的值有豁免，因此按同一口径改名即可，**没有改门禁规则、没有动基线、没有扩大豁免**；复核文档里的一处命中改成「合成假凭据字面量 `sk-synthetic-secret-4711`」的措辞，扫描不再命中而复核结论仍然为真。
+
+**这一节没有做什么（如实登记）**：
+- **没有跑真实轮次、没有厂商调用**：本节是框架自修，不是新的真实轮次读数。
+- **`AC-068` 的运行期那一面仍未取证**：真实模型故障（额度耗尽／限速／网络超时／报文格式）→ 分类事件 → 可信终态暂停，这条链在本节仍没有真实读数；本节修的是**判定口径**，没有替运行期那一面签字。
+- **门禁仍红**：退出码 1 的唯一原因是依赖审计（无网络，HEAD 既有），按 `R-FIX-04` 单独由负责人接受，本节不把它改成绿。
+- **没有代签人工验收**：`acceptance` 仍是未评估，负责人未签字。
+- **`R-FIX-254` 未修**：轮内根指令文件被暂存导致入口文档检查 ENOENT 的那一条仍在（本节同样未在轮次运行期间复现环境）。

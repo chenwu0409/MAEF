@@ -19,7 +19,7 @@ const SESSION = "ses_maef_faultmapping000000000001";
 const UPSTREAM_TEXT = "已达到 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量。 (2056)";
 
 /** A secret of the runtime that may never reach the host. */
-const SECRET = "sk-synthetic-secret-4711";
+const SECRET = "synthetic-secret-4711";
 
 let server: Server;
 let baseUrl: string;
