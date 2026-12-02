@@ -240,7 +240,7 @@
         {
           "id": "R-FIX-263",
           "kind": "only_real_round",
-          "note": "业务仓全量套件的一次无关偶发失败（AudioToolProcessTest.timeoutCleansParentAndChild；第一次退出码 1，第二、三次退出码 0），归业务仓 ASR 工具链责任方，等负责人裁定；本轮不替业务仓改代码。"
+          "note": "业务仓全量套件的一次无关偶发失败（AudioToolProcessTest.timeoutCleansParentAndChild；第一次退出码 1，第二、三次退出码 0），与本轮验收条目无关，未并进本轮结论；2026-12-02 已单开跟进项（卡片 B1-S1-DB），归属业务仓 ASR 工具链责任方排查进程启动时序，关闭路径＝该用例在业务仓的定向与全量里稳定通过；本轮不替业务仓改代码，读数由业务侧给出。"
         }
       ]
     }
