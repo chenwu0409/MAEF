@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkManagedRound, composeManagedTask, prepareRound } from "../src/prepare.js";
+import { checkManagedRound, composeManagedTask, prepareRound, readVerificationChecklist } from "../src/prepare.js";
 import { packageDigest } from "../src/digest.js";
 import { readApproval } from "../src/approval.js";
-import { readRoundSpec, scopeFactsOf, resolveRoundPaths } from "../src/round-spec.js";
+import { readRoundSpec, scopeFactsOf, resolveRoundPaths, repositoryRoot } from "../src/round-spec.js";
 import { makeRoundFixture, fixtureModelChoice, FIXTURE_CARD_ID } from "./helpers.js";
 import { taskBindingText } from "../src/task-binding.js";
 
@@ -83,6 +83,102 @@ describe("standard managed task preparation", () => {
       writeFileSync(spec.materials.config, JSON.stringify({ task_input: "different task" }));
       expect(checkManagedRound(prepared.spec_file!)).toBe(false);
     } finally { f.cleanup(); }
+  });
+});
+
+describe("the list of what the round has to prove", () => {
+  it("refuses a round whose request names no verification checklist", () => {
+    const f = makeRoundFixture({ taskInput: "# the task of the fixture\n\none small step at a time.\n" });
+    try {
+      const prepared = prepareRound({ specFile: f.specFile, requestFile: f.taskInputFile, ownerChoice: fixtureModelChoice() });
+      expect(prepared.ok).toBe(false);
+      expect(prepared.problem).toBe("verification_checklist_missing");
+      expect(prepared.reason).toContain("要验清单");
+      // The refusal happens before any material of the round exists.
+      expect(existsSync(join(f.paths.packageRoot, "managed"))).toBe(false);
+    } finally { f.cleanup(); }
+  });
+
+  it("refuses a round whose checklist is still an unfilled placeholder", () => {
+    const f = makeRoundFixture({
+      taskInput: "# the task of the fixture\n\n## 本轮要验清单\n\n- （待填：这一轮要证明什么 → 判据是什么）\n",
+    });
+    try {
+      const prepared = prepareRound({ specFile: f.specFile, requestFile: f.taskInputFile, ownerChoice: fixtureModelChoice() });
+      expect(prepared.ok).toBe(false);
+      expect(prepared.problem).toBe("verification_checklist_missing");
+      expect(existsSync(join(f.paths.packageRoot, "managed"))).toBe(false);
+    } finally { f.cleanup(); }
+  });
+
+  it("freezes a round whose request carries a list of what it has to prove", () => {
+    const f = makeRoundFixture();
+    try {
+      const prepared = prepareRound({ specFile: f.specFile, requestFile: f.taskInputFile, ownerChoice: fixtureModelChoice() });
+      expect(prepared.ok).toBe(true);
+      const spec = readRoundSpec(prepared.spec_file!);
+      const task = readFileSync(spec.materials.task_input, "utf8");
+      expect(task).toContain("## 本轮要验清单");
+    } finally { f.cleanup(); }
+  });
+
+  it("reads the list of the request and not the prose of the injected instructions", () => {
+    // The injected instructions talk about the list as well. They are not
+    // the list of the round.
+    const items = readVerificationChecklist([
+      "# the task of the fixture",
+      "",
+      "## 本轮要验清单",
+      "",
+      "- the builder delivers the change -> the report of the delivery names the file",
+      "- the reviewer checks it independently -> the report of the reviewer names the same file",
+      "",
+      "## 别的段落",
+      "",
+      "- not an item of the list",
+    ].join("\n"));
+    expect(items).toEqual([
+      "the builder delivers the change -> the report of the delivery names the file",
+      "the reviewer checks it independently -> the report of the reviewer names the same file",
+    ]);
+  });
+
+  it("counts no item when the request names no list at all", () => {
+    expect(readVerificationChecklist("# the task of the fixture\n\none small step at a time.\n")).toEqual([]);
+    expect(readVerificationChecklist("")).toEqual([]);
+  });
+
+  it("reads the rows of a table as the items of the list", () => {
+    // The rounds of the business project write their list as a table, and
+    // the sections of the list are sub-headings of the same section.
+    const items = readVerificationChecklist([
+      "## 本轮要验清单（3 条）",
+      "",
+      "> 没有清单不开跑。",
+      "",
+      "### A 组",
+      "",
+      "| # | 要验什么 | 判据 |",
+      "|---|---|---|",
+      "| A1 | 构建者取到了结果 | 报告引用了它取到的结果 |",
+      "| A2 | 复核者独立复核 | 复核报告与交付分开计数 |",
+      "",
+      "## 别的章节",
+      "",
+      "| # | 不属于本轮 | 判据 |",
+      "|---|---|---|",
+      "| X1 | 不算 | 不算 |",
+    ].join("\n"));
+    expect(items).toEqual([
+      "A1 | 构建者取到了结果 | 报告引用了它取到的结果",
+      "A2 | 复核者独立复核 | 复核报告与交付分开计数",
+    ]);
+  });
+
+  it("counts no item from the template of the round, because the template was not filled in", () => {
+    const template = readFileSync(join(repositoryRoot(), "templates", "rounds", "morgan-led-task.md"), "utf8");
+    expect(template).toContain("要验清单");
+    expect(readVerificationChecklist(template)).toEqual([]);
   });
 });
 

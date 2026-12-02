@@ -194,8 +194,10 @@
         },
         {
           "id": "F-03",
-          "kind": "local_test_pending",
-          "note": "D3 部分成立：同运行接续成立（派工 3 与派工 5 在同一运行号内，预算 5／24），但预算预警分支这一轮没有触发（预警只在剩余 ≤ 2 时发，本轮剩 19），因此「预算预警事件在轮内发生」这一面没有读数。关闭路径＝补一条本地用例断言「剩余 ≤ 2 时发出预算预警事件」，并在一轮真的用尽预算的轮次里取回轮内实况。"
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/workflow.test.ts",
+          "test_name": "warns the owner when the remaining dispatch budget is low",
+          "note": "D3 部分成立：同运行接续成立（派工 3 与派工 5 在同一运行号内，预算 5／24），但预算预警分支这一轮没有触发（预警只在剩余 ≤ 2 时发，本轮剩 19），因此「预算预警事件在轮内发生」这一面没有轮内读数。2026-12-02 补上本地用例：额度宽松时不发预警、额度只剩 1 次派发时发出预警并写明总额、剩余与可选动作，且预警不自己批任何额度。边界：本地用例守住的是判定口径，轮内实况仍要一轮真的用尽额度的轮次。"
         },
         {
           "id": "F-32",
@@ -225,8 +227,10 @@
         },
         {
           "id": "R-FIX-261",
-          "kind": "local_test_pending",
-          "note": "宿主自己在开跑前写的角色模型文件被轮末复算算成「写面之外」，结论变成 changes_outside_write_face、退出码非 0，容易被误读成角色越界。关闭路径＝把基线快照取在宿主备料之后（或让复算排除宿主自己的备料目录），并补一条本地用例断言「宿主备料不算写面之外」。"
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/round-materials.test.ts",
+          "test_name": "does not count the preparation of the host as a breach of the round",
+          "note": "宿主自己在开跑前写的角色模型文件被轮末复算算成「写面之外」，结论变成 changes_outside_write_face、退出码非 0，容易被误读成角色越界。2026-12-02 已闭合：复算多了一个入口参数 --evidence（读那一轮自己的读数：运行器在角色开跑前后各读一次项目），差异分成「这一轮自己改的」与「开跑前就已经不一样的」，只有前者参与「写面之外」的判定；读数读不出来时失败关闭（结论 unknown），不谎称干净。"
         },
         {
           "id": "R-FIX-262",

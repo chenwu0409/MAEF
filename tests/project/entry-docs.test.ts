@@ -1,5 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { readRootInstructionFile } from "./root-instruction-file.js";
 
 /**
  * The entry of the project, guarded.
@@ -119,12 +123,38 @@ describe("the entry of the project", () => {
   });
 
   it("the top level entry points of the repository are not overwritten", () => {
-    const agents = readText("AGENTS.md");
+    // While a round runs, the runner holds the root instruction file away.
+    // The check reads the held copy in that case, and it says which of the
+    // three states it is in: a missing file is not a crash.
+    const verdict = readRootInstructionFile(".");
+    expect(verdict.state).not.toBe("absent");
+    expect(verdict.text).not.toBeNull();
+    const agents = verdict.text!;
     const readme = readText("README.md");
     for (const pointer of [ENTRY, PLAN, BOOK]) {
       expect(agents).toContain(pointer);
       expect(readme).toContain(pointer);
     }
+  });
+
+  it("tells a held root instruction file apart from a missing one", () => {
+    const root = mkdtempSync(join(tmpdir(), "maef-held-"));
+    const repo = join(root, "repo");
+    const runtime = join(root, "runtime");
+    mkdirSync(join(repo, "docs"), { recursive: true });
+    // A round is running: the instruction file is held in the materials of
+    // the round and it is not in the repository.
+    const held = join(runtime, "projects", "synthetic", "runs", "synthetic-round", "materials", "held-instruction-file");
+    mkdirSync(held, { recursive: true });
+    writeFileSync(join(held, "AGENTS.md"), `# the instruction file\n\n${ENTRY}\n`, "utf8");
+    const verdict = readRootInstructionFile(repo, [runtime]);
+    expect(verdict.state).toBe("held_for_a_round");
+    expect(verdict.text).toContain(ENTRY);
+    // A repository that holds no instruction file at all is a different
+    // state, and the check says so.
+    const empty = readRootInstructionFile(repo, []);
+    expect(empty.state).toBe("absent");
+    expect(empty.text).toBeNull();
   });
 
   it("the entry does not repeat a numeric limit of the interface", () => {

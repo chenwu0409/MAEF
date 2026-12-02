@@ -1047,6 +1047,39 @@ describe("the work loop with the synthetic stand-in", () => {
       close();
     }
   });
+
+  it("warns the owner when the remaining dispatch budget is low", async () => {
+    // The budget of the run is comfortable: the round has room and the
+    // owner is not warned about a limit that is not near.
+    const { service, input, close } = harness(directPassScript, {}, 12);
+    try {
+      const started = service.start(input);
+      const status = await service.advance(started.run.runId);
+      const warnings = status.events.filter((event) => event.kind === "budget.warning");
+      expect(warnings).toHaveLength(0);
+    } finally {
+      close();
+    }
+
+    // The budget of the round is one dispatch: the first dispatch takes it
+    // and the warning says what is left, and what the owner may choose.
+    const tight = harness(directPassScript, {}, 1);
+    try {
+      const started = tight.service.start(tight.input);
+      const status = await tight.service.advance(started.run.runId);
+      const warning = status.events.find((event) => event.kind === "budget.warning");
+      expect(warning).toBeDefined();
+      expect(warning?.detail["total"]).toBe(1);
+      expect(warning?.detail["remaining"]).toBe(0);
+      // The warning tells the owner what is left to choose from, and it
+      // does not grant anything on its own.
+      expect(warning?.detail["choices"]).toContain("append_with_explicit_grant");
+      expect(String(warning?.detail["next_action"])).toContain("explicit");
+      expect(status.events.some((event) => event.kind === "budget.granted")).toBe(false);
+    } finally {
+      tight.close();
+    }
+  });
 });
 
 /**
