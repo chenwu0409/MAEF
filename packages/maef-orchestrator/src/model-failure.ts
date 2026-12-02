@@ -22,7 +22,13 @@ export function classifyModelFailure(error: unknown, options: { now?: number; re
   }
   inspect(error, 0); const text = parts.join(" ").toLowerCase();
   let category: ModelFailureKind = "unknown";
-  if (/insufficient[_ ]quota|quota.{0,25}(exceed|exhaust)|credit.{0,15}(exhaust|insufficient)|plan.{0,30}(exhaust|limit)|额度.{0,10}(耗尽|不足)|套餐.{0,10}(耗尽|不足)/.test(text)) category = "quota_exhausted";
+  // The wording of the upstream decides the class, and the same fault in
+  // two languages is the same fault: the provider whose plan ran out of
+  // its quota answers in Chinese ("用量上限"), and the host has to read
+  // that text as the exhaustion of the quota and not as a rate limit of
+  // the provider. The two need a different recovery, and only the first
+  // one asks the account for a trusted moment of recovery.
+  if (/insufficient[_ ]quota|quota.{0,25}(exceed|exhaust)|credit.{0,15}(exhaust|insufficient)|plan.{0,30}(exhaust|limit)|额度.{0,10}(耗尽|不足)|套餐.{0,10}(耗尽|不足)|用量上限|用量超限|额度上限|超出用量|超出额度/.test(text)) category = "quota_exhausted";
   else if (status === 429 || /rate[_ -]?limit|too many requests/.test(text)) category = "rate_limited";
   else if (status === 401 || status === 403 || /unauthori[sz]ed|invalid.{0,10}api.?key|authentication/.test(text)) category = "authentication";
   else if (/context.{0,15}(length|window|exceed|overflow)|maximum.{0,12}tokens/.test(text)) category = "context_overflow";
