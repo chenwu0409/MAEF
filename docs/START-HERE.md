@@ -233,8 +233,8 @@
 
 | 文件 | 它决定入口里的哪一句话 | 本文件记录的对账值（sha256） |
 |---|---|---|
-| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `b5955ea7102eb98dc42e0d7a09d4cdc5b160b49af5bed610f16f4c833882d1d8` |
-| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `aa2a40cc7f2efd219a04f331425bde5f4c3ea1d598cbc99cf06e35e43e1dde66` |
+| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `940d272def758ff97439130d61858ebebf6dbb192b0482d90f2cfe32f8a99202` |
+| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `0f5cc503709e44e04d8d5fa623b6bc65f546cbbf68e57f383ee4ff260859085a` |
 | `docs/interfaces.md` | 「每个接口怎么调」 | `5c11634181c9b3cc220402bb6bacbb4c3f116a9648129037a0da9224f1d2e897` |
 
 **任一份变了，这三条指纹就对不上。** 这不是故障，是提醒：这份入口文件和仓库不同代了。
@@ -254,7 +254,7 @@ npx vitest run tests/project/canonical-sync.test.ts
 
 第五节那张清单的机器对照（风险裁定分流台账 `.sop/docs/risk-triage.md` 里 `owner_decision` 那一类）：
 
-`R-FIX-177`、`R-FIX-181`、`R-FIX-183`、`R-FIX-185`、`R-FIX-187`、`R-FIX-188`、`R-FIX-191`、`R-FIX-202`、`R-FIX-203`、`R-FIX-211`、`R-FIX-212`、`R-FIX-217`、`R-FIX-229`、`R-FIX-234`、`R-FIX-240`、`R-FIX-246`、`R-FIX-247`、`R-FIX-248`
+`R-FIX-177`、`R-FIX-181`、`R-FIX-183`、`R-FIX-185`、`R-FIX-187`、`R-FIX-188`、`R-FIX-191`、`R-FIX-202`、`R-FIX-203`、`R-FIX-211`、`R-FIX-212`、`R-FIX-217`、`R-FIX-229`、`R-FIX-234`、`R-FIX-240`、`R-FIX-246`、`R-FIX-247`、`R-FIX-248`、`R-FIX-258`
 
 **两向一致**：台账新增一条而这里没写 → 门禁判失败（接手的人不会知道该停下）；这里写着的一条已经不再是待裁定 → 门禁也判失败（会白等）。
 
