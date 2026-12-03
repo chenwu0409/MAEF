@@ -799,13 +799,30 @@ export function encodeEnvelope(envelope: HostEnvelope): string {
  * The multiplier is **1.3**: one envelope of this host may be 30% bigger
  * than the biggest envelope that was really measured, and no more.
  *
- * The arithmetic: `62 029 × 1.3 = 80 637.7`, rounded **up** to
- * **80 638** characters — the limit of one message.
+ * The baselines of **2026-12-03** replaced the ones of run-36, because
+ * the host changed what a message carries: the task book of the round now
+ * travels **inside** the message (the read face of a role is a set of
+ * paths inside the project, the book of the round lives outside it, and a
+ * book that is only named is a book that no role ever sees). The round
+ * `meetus-004-r9` measured the change on itself:
+ *
+ * - the biggest single envelope of that round: **69 633** characters;
+ * - the book of that round: **8 736** characters, carried by every
+ *   message;
+ * - the biggest single envelope with the book carried in it:
+ *   **78 369** characters;
+ * - the measured total of one whole round with the book carried in it
+ *   (**6** messages): **324 692** characters.
+ *
+ * The arithmetic: `78 369 × 1.3 = 101 879.7`, rounded **up** to
+ * **101 880** characters — the limit of one message.
  *
  * The bound of the round is chosen from the **total** baseline, because a
  * limit of one message is a limit of one message and the run is paid for
- * by its total: `390 776 × 1.3 = 508 008.8`, rounded **up** to
- * **508 009** characters — the limit of one round.
+ * by its total: `324 692 × 1.3 = 422 099.6`, rounded **up** to
+ * **422 100** characters. The limit of the round stays at the bigger
+ * value of run-36 (`508 009` characters), because that value still holds
+ * the measured total of the new baseline: `422 100 ≤ 508 009`.
  *
  * The limits are bounded on purpose: a single envelope may not be above
  * **130 000** characters and a whole round may not be above **600 000**
@@ -822,7 +839,7 @@ export function encodeEnvelope(envelope: HostEnvelope): string {
  * limit does not get the room it asked for; the room shows up in the round
  * after it, and only there the effect of the change can be observed.
  */
-export const MAX_ENVELOPE_LENGTH = 80_638;
+export const MAX_ENVELOPE_LENGTH = 101_880;
 
 /**
  * The largest total of the messages of one run, in characters.
@@ -846,6 +863,14 @@ export const MAX_ENVELOPE_LENGTH = 80_638;
  * because the *measured* total of run-36 was bigger than the projection,
  * and a limit that stops a round that was really measured is the defect
  * `D1` of the review of run-36.
+ *
+ * The baseline of **2026-12-03** (the task book carried inside every
+ * message) measured **324 692** characters for a whole round of six
+ * messages: `324 692 × 1.3 = 422 099.6`, rounded **up** to
+ * **422 100** characters. The limit of the round stays at **508 009**
+ * characters, because that value still holds the new baseline
+ * (`422 100 ≤ 508 009`): a limit that is raised without a measurement
+ * behind it is not a measurement.
  *
  * The limit is bounded: a whole round may not be above **600 000**
  * characters, and the old value of 160 000 was below the measured total
@@ -910,4 +935,56 @@ export function decodeEnvelope(text: string): HostEnvelope | null {
 export function envelopeRole(envelope: HostEnvelope): WorkLoopRole | null {
   if (envelope.kind === "assignment") return envelope.target_role;
   return "orchestrator";
+}
+
+/**
+ * The actions of the host.
+ *
+ * The host does three things inside a round and one thing between rounds.
+ *
+ * Inside a round the **Orchestrator** decides: it dispatches, it pauses,
+ * it summarizes. Those three are the decisions of a role, they are the
+ * answer of the Orchestrator, and they live in the contract of the
+ * intent (`schemas/work-loop-intent.schema.json`).
+ *
+ * Between rounds the **host** advances the batch: it reads the next task
+ * out of the plan of the batch and starts it. That is not a decision of a
+ * role, so it is not in the contract of the intent — a role may not
+ * answer with it, and the contract of the intent refuses an answer that
+ * claims it.
+ *
+ * The four actions are written here so that the actions of the host are
+ * one fact and not four: the three of a round and the one between rounds
+ * are read out of one list, and the fact that the fourth one is not a
+ * decision of a role is written down next to it.
+ */
+export const HOST_ACTIONS = ["dispatch", "pause", "summarize", "advance_batch"] as const;
+
+/** One action of the host. */
+export type HostAction = (typeof HOST_ACTIONS)[number];
+
+/**
+ * The action of the host that advances a batch.
+ *
+ * It is the fourth action of the host, and the first one that the host
+ * takes by itself: the three others are the decisions of the
+ * Orchestrator inside a round, and this one is the host reading the next
+ * task of the plan of a batch, checking the countable stop conditions and
+ * starting the task that follows.
+ *
+ * The next task is **derived** and not chosen: it comes out of the plan
+ * of the batch (`batch-plan.ts`), and the host may only take this action
+ * when the approval of the owner covers that plan.
+ */
+export const ADVANCE_BATCH_ACTION = "advance_batch";
+
+/**
+ * Whether a value is one of the actions of the host.
+ *
+ * The check is the whole list and nothing else: an action that is not
+ * written down is not an action of the host, and the host does not take
+ * an action it cannot name.
+ */
+export function isHostAction(value: unknown): value is HostAction {
+  return typeof value === "string" && (HOST_ACTIONS as readonly string[]).includes(value);
 }

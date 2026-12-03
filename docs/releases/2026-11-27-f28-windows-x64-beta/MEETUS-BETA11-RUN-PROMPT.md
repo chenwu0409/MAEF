@@ -1,13 +1,16 @@
-# beta.11 真跑 prompt（给 meet-us 会话里的 agent 用）
+# beta.14 真跑 prompt（给 meet-us 会话里的 agent 用）
 
-日期：2026-12-01 ｜ 性质：**交付物**（一段可直接粘贴到 meet-us 项目会话里的文字）。助手不代跑、不代签、不代批；**这一轮由 meet-us 项目的 agent 跑**，MAEF 那边只改 harness。
+日期：2026-12-03 ｜ 性质：**交付物**（一段可直接粘贴到 meet-us 项目会话里的文字）。助手不代跑、不代签、不代批；**这一轮由 meet-us 项目的 agent 跑**，MAEF 那边只改 harness。
+
+> 文件名沿用 `MEETUS-BETA11-RUN-PROMPT.md`，内容已换成 **beta.14** 的新入口链（beta.13 起的入口链，beta.14 未改它，只补了真拒绝与指纹）。
 
 ---
 
 ## 给负责人的使用说明（不用粘进 meet-us 会话）
 
-- 这段 prompt 里有**两件事**：①在 meet-us 上用 **beta.11** 真跑一轮（主任务）；②发行包自身的演示项目验收（**可选**，需要你给三个角色的模型与预算）。
-- **为什么换到 beta.11**：上一轮（`meetus-004-r5`，用 beta.10 的包）**做成了，但开头被框架自己的阶段规则拦停过一次**——编排者跳过了构建者、直接派复核者，框架按规则拒了它，白花两段续跑与 4 次派工预算。beta.11 修的就是这一条（见下面第五节）。**beta.10 的包不要再用了**（它那一版的四处行为在 r5 里已经全部验证成立）。
+- 这段 prompt 里有**两件事**：①在 meet-us 上用 **beta.14** 真跑一轮（主任务）；②发行包自身的演示项目验收（**可选**，需要你给三个角色的模型与预算）。
+- **这一版换的是入口**：请求侧**只有一条入口** `maef work-loop round-start`（这条链从 beta.13 起就是这样，beta.14 未改它）。轮次名、两个端口、运行时安装、机器数据根、三角色模型都由程序推导；**只有四样必须由你给**（这一轮要证明什么、三角色用什么模型、本轮接受哪些风险与哪个依赖例外、冻结摘要的批准）。底层的 `package` / `prepare` 从外面调用**会被拒绝**（退出码 3），并被指向新入口。
+- **beta.11 的规则仍然有效**（编排者在做决定之前就拿到阶段读数、轮次被拦停时说清下一步），beta.14 没有改它们，第五节写的核对方法照旧。
 - 第①件事里有一条**你已经定过的事**：「陈旧 surefire 报告**跑前清空**」——它写进 prompt 里了，meet-us 那边照做即可，**不需要你再拍一次**。上一轮已经验过：全量 Maven 636 条与汇总工具 636 条**一致**。
 - 第①件事里**还要向你要的**：三个角色用什么模型、这一轮接受哪些风险与哪个依赖例外、冻结摘要的批准。这三样**只能你给**；agent 拿到就停。
 - 跑完之后，**结果可以转给 MAEF 助手**（prompt 末尾列了要带回来的读数清单）。
@@ -17,7 +20,7 @@
 
 ## 从这里开始复制
 
-你要在 **meet-us** 项目上用**已经发布好的 MAEF 内测包（Windows x64，beta.11）**跑一次真实轮次。这一轮除了业务结果，还要**验证 beta.11 的新规则**与 beta.10 的四处行为在真实项目里仍然成立。
+你要在 **meet-us** 项目上用**已经发布好的 MAEF 内测包（Windows x64，beta.14）**跑一次真实轮次。这一轮除了业务结果，还要**验证 beta.11 的新规则**与 beta.10 的四处行为在真实项目里仍然成立。
 
 **你只改 meet-us 这一边的事**；MAEF 的程序、规则、授权档都不要改。授权档是负责人的文件，**你不要自己改**。
 
@@ -31,9 +34,9 @@
    ```
 
    后台口令只走环境变量 `MAEF_OPENCODE_URL` / `MAEF_OPENCODE_PASSWORD`，或放在 `%USERPROFILE%\.config\opencode\service.json`。**口令不进任何文件、不进日志、不进仓库。**
-3. **包**：`F:\projects\MAEF\build\release\maef-0.1.0-f28-beta.11-win-x64.zip`
-   - 大小 **8,172,064 字节**；SHA-256 `e65c01831166465b596e6e5eca706704ddf98f6d7df1e43bfa41d2c87acfe394`。
-   - 解压到**源码仓之外**的目录，记作 `<PKG>`（例如 `F:\maef-beta11`）。**先核对 SHA-256，对不上就停下报告。**
+3. **包**：`F:\projects\MAEF\build\release\maef-0.1.0-f28-beta.14-win-x64.zip`
+   - 大小 **8,332,873 字节**；SHA-256 `b1adeeb6b736b9795db5a5752cc9c77d704203b33d8c32e5bc3252311b973797`。
+   - 解压到**源码仓之外**的目录，记作 `<PKG>`（例如 `F:\maef-beta14`）。**先核对 SHA-256，对不上就停下报告。**
 4. 三个根目录必须分开：
 
    | 根目录 | 设成什么 | 说明 |
@@ -95,55 +98,125 @@
 
 ### 六、命令顺序（**顺序错了会失败**）
 
+从 beta.13 起，请求侧**只有一条入口**：`maef work-loop round-start`。轮次名、两个端口、运行时安装、机器数据根、三角色模型都由程序推导；**只有四样必须由负责人给**（要证明什么、三角色模型、本轮接受的风险与依赖例外、冻结摘要的批准）。
+
+**`package` 与 `prepare` 这两条底层入口从外面调用会被拒绝**（退出码 3），并被指向 `maef work-loop round-start`。**这一轮不要再写它们。**
+
+整份契约由程序自己给出：`<PKG>\bin\maef.cmd harness contract`。**下面每一步的命令形状以那份输出为准**；这里写的是它的落地写法。
+
+正确顺序是：
+
 ```
-清报告目录 → package → 写执行计划 → prepare → approval（等负责人批准后）→ plan → 取额度读数（快照进证据）→ run → report / evidence
+清报告目录 → doctor → round-start（第 1 次：写请求稿骨架，停）
+           → 写请求稿（含「要验清单」）
+           → round-start（第 2 次：备料，写执行计划骨架，停）
+           → 写执行计划
+           → round-start（第 3 次：冻结，给出摘要）
+           → 呈报冻结摘要，等负责人批准 → approval
+           → plan → 取额度读数（快照进证据）→ run → closeout / report / evidence
 ```
 
-#### 第 1 步：package
+#### 第 0 步（开跑前）：doctor —— 只读自检
 
 ```cmd
-<PKG>\bin\maef.cmd work-loop package ^
-  --profile "F:\projects\meetusmvp\meet-us\maef\standing-grants.json" ^
-  --run-id meetus-004-r6 ^
-  --project-dir "F:\projects\meetusmvp\meet-us" ^
-  --project-ref meetus ^
+<PKG>\bin\maef.cmd doctor --project "F:\projects\meetusmvp\meet-us"
+```
+
+纯读：不启动任何东西、不改任何文件。**退出码 0**＝机器上什么都不缺；**退出码 3**＝有缺项，读数直接说缺什么。
+
+#### 第 1 步：round-start（第 1 次）—— 只写请求稿骨架，然后停下
+
+```cmd
+<PKG>\bin\maef.cmd work-loop round-start ^
+  --project "F:\projects\meetusmvp\meet-us" ^
+  --card MEETUS-004 ^
   --runtime-root "F:\maef-runtime" ^
-  --install-root "<PKG>\app" ^
-  --instance-port 52750 ^
-  --core-port 52751 ^
   --provider <负责人定的 provider id> ^
   --model <负责人定的 model id> ^
-  --native-binary "C:\Users\<user>\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe" ^
-  --instruction-file "F:\projects\meetusmvp\meet-us\AGENTS.md" ^
-  --task-ref MEETUS-004 ^
   --accepted-risks <负责人本轮接受的风险，逗号分隔> ^
   --accepted-dependency-exception "<负责人本轮接受的依赖例外，没有就写 none>" ^
   --budget 16
 ```
 
-- 端口两个互不相同，**都别用 4096**（那是机器日常后台）。
-- 轮次号**只追加一次**（`meetus-004-r6`）；目录由程序算成 `F:\maef-runtime\projects\meetus\runs\meetus-004-r6\`。
-- 输出 JSON 里有 `specFile` / `configFile` / `roleModelsFile` / `baselineFile` / `factsFile` 与 **`planFile`**——**把这几个路径记下来**。
+这一次**不会**备料、不会写轮次目录、不会消耗轮次序号。它只做三件事：给这一轮起名（`meetus-<日期>-<序号>`）、占住两个端口、把**请求稿骨架**写在
 
-#### 第 2 步：写这一轮的执行计划（**必须在 prepare 之前**）
+```
+F:\maef-runtime\projects\meetus\requests\<轮次名>-request.md
+```
 
-把 `planFile`（`…\materials\plan\meetus-004-r6-execution-plan.md`）写好：这一轮做什么、三个角色各做什么、怎么算做完、什么情况下停。**不能是空的**；只写「这一轮怎么做」，**不替三个角色写业务方案**，不新增任何授权。
+然后**停下**（退出码 3，JSON 里 `problem` 是 `request_missing`）。JSON 里的 `request_file` 就是那个骨架路径，`next_step` 是下一步该跑的那条命令。
+
+关于这些参数：
+
+- `--card MEETUS-004` 指向 meet-us 账本里真实存在的那张卡；卡不在账本、已关闭、或没有验收条目，都会被当场拒绝。
+- **轮次名、两个端口、运行时安装、机器数据根不用你给**，程序推导。两个端口由程序挑空闲的。
+- `--runtime-root "F:\maef-runtime"` 就是这一轮的基准目录，**不要**再在后面加一层 `meetus`。程序会在它下面建 `projects\meetus\runs\<轮次名>\`。
+- `--provider` / `--model` 给的是**本轮**的模型路线。**两份不一致，以负责人说的为准**，别默默选一份。
+- `--accepted-risks` 与 `--accepted-dependency-exception` **不能是空的**；不给时程序写「none」。
+- `--budget` 不给默认 16。
+
+#### 第 2 步：把这一轮要证明什么写进请求稿
+
+把骨架文件（上面那个 `request_file` 路径）填好。骨架里有四栏，**每栏都要真写**：
+
+| 栏 | 写什么 |
+|---|---|
+| `## 原始需求` | 这一轮做成什么样才算成了（业务口径，一句话说清） |
+| `## 已知事实与索引` | 这一轮用得上的已核实事实与文件索引（按需读取，不粘贴整份历史） |
+| `## 本轮不做什么` | 这一轮明确不碰的东西 |
+| `## 要验清单` | **这一轮要证明什么，一条一行**，每条写明取到读数之后落到哪里 |
+
+**「要验清单」这一栏是硬前提**：标题必须带「要验清单」四个字，条目可以是无序列表、有序列表或表格行。**空着、或者只留占位行，都会被拒绝**（`verification_checklist_missing`，退出码 3），并告诉你这一栏该在哪。
+
+> 这一栏不是形式。一轮没有「要证明什么」，成功就没有人能判；收口时它是逐条给判词的那张表。**上一轮那 12 条要验清单在这一栏里逐条写进去**，每条写明取到读数之后落到哪里。
+
+#### 第 3 步：round-start（第 2 次）—— 按授权档备料，写执行计划骨架，然后停下
+
+```cmd
+<PKG>\bin\maef.cmd work-loop round-start ^
+  --project "F:\projects\meetusmvp\meet-us" ^
+  --card MEETUS-004 ^
+  --request "<上面那个请求稿路径>" ^
+  --runtime-root "F:\maef-runtime" ^
+  --provider <负责人定的 provider id> ^
+  --model <负责人定的 model id> ^
+  --accepted-risks <负责人本轮接受的风险，逗号分隔> ^
+  --accepted-dependency-exception "<负责人本轮接受的依赖例外，没有就写 none>" ^
+  --budget 16
+```
+
+这一次**仍然是同一个轮次**：轮次名、两个端口、计划文件都不变（程序靠请求稿找回合）。
+
+它做的是：按授权档把材料备出来、把**执行计划骨架**写在 `F:\maef-runtime\projects\meetus\runs\<轮次名>\materials\plan\<轮次名>-execution-plan.md`，然后**停下**（退出码 3，`problem` 是 `execution_plan_missing`）。JSON 里的 `plan_file` 就是那个路径。
+
+这一步也检查**知识源与事实清单声明是否相符**：不符就当场拒绝（`knowledge_source_mismatch`）。
+
+#### 第 4 步：写这一轮的执行计划
+
+把上一步报出来的 `plan_file` 填好：这一轮做什么、三个角色各做什么、怎么算做完、什么情况下停。
 
 > 写执行计划时可以写明：修改者**允许**更新 `docs/year-normalization-unification-2026-11-27.md`（它在写面里）。**不要**写「不许改事实清单 `docs/facts.json`」这种自设限制来绕开问题——beta.10 修的就是这件事（beta.11 保留这条），绕开就验不到。
 
-#### 第 3 步：prepare
+#### 第 5 步：round-start（第 3 次）—— 冻结
 
 ```cmd
-<PKG>\bin\maef.cmd work-loop prepare ^
-  --spec "F:\maef-runtime\projects\meetus\runs\meetus-004-r6\materials\spec\round-spec.json" ^
-  --request "F:\projects\meetusmvp\meet-us\maef-data\prep\owner-request-run-70r3.md" ^
-  --role-models "F:\projects\meetusmvp\meet-us\maef-data\prep\role-models-run-70r2.json" ^
-  --choice-source "<负责人确认三角色模型的原话出处>"
+<PKG>\bin\maef.cmd work-loop round-start ^
+  --project "F:\projects\meetusmvp\meet-us" ^
+  --card MEETUS-004 ^
+  --request "<请求稿路径>" ^
+  --runtime-root "F:\maef-runtime" ^
+  --provider <负责人定的 provider id> ^
+  --model <负责人定的 model id> ^
+  --accepted-risks <负责人本轮接受的风险，逗号分隔> ^
+  --accepted-dependency-exception "<负责人本轮接受的依赖例外，没有就写 none>" ^
+  --budget 16
 ```
 
-成功后会报出**冻结规格**的路径与**材料摘要**（`package_digest`）。
+这一次**冻结**：输出 JSON 里有 `spec_file`（冻结规格的路径）、`package_digest`（材料摘要）、`run_id`（轮次名）。**把 `spec_file` 和 `package_digest` 记下来**——下一步的批准就是针对这个摘要的。
 
-#### 第 4 步：呈报冻结摘要，等负责人批准 → 落批准记录
+`next_step` 会直接给出该跑的那条命令。
+
+#### 第 6 步：呈报冻结摘要，等负责人批准 → 落批准记录
 
 把**冻结摘要、范围事实（provider／model／三个角色的模型／预算／墙钟／写面）、执行计划要点**原样呈报负责人。**负责人没点头，不写批准记录。**
 
@@ -152,14 +225,14 @@
   --spec "<冻结规格>\round-spec.json" ^
   --owner-words "<负责人的原话文件>" ^
   --answer-source "<这段批准出自哪里>" ^
-  --out "F:\maef-runtime\approval-meetus-004-r6.json" ^
+  --out "F:\maef-runtime\approval-<轮次名>.json" ^
   --accepted-risks <与冻结规格一致的风险，逗号分隔>
 ```
 
 - 负责人的原话**逐字**写进 `--owner-words`；`--answer-source` 必须是**人**的出处，不能写机器。
 - 依赖例外**不用再写**（自动沿用冻结规格里的那一个；写了别的值会当场拒绝）。
 
-#### 第 5 步：plan（无副作用：不起进程、不开端口、不读凭据、不写文件）
+#### 第 7 步：plan（无副作用：不起进程、不开端口、不读凭据、不写文件）
 
 ```cmd
 <PKG>\bin\maef.cmd work-loop plan --spec "<冻结规格>\round-spec.json" --approval "<批准记录.json>"
@@ -167,7 +240,7 @@
 
 **退出码必须看**：0 = 可以开跑；3 = 有问题，**不要去跑**（它会说出是哪一条路径不合规矩）。
 
-#### 第 5 步之二：开跑前取一次额度读数，把副本放进这一轮的证据
+#### 第 7 步之二：开跑前取一次额度读数，把副本放进这一轮的证据
 
 ```cmd
 <PKG>\bin\maef.cmd quota probe ^
@@ -176,7 +249,7 @@
   --endpoint https://api.minimax.cn/v1/chat/completions ^
   --credential-env <凭据的环境变量名> ^
   --ledger "F:\maef-runtime\quota-ledger.jsonl" ^
-  --snapshot "F:\maef-runtime\projects\meetus\runs\meetus-004-r6\evidence\quota-reading.json"
+  --snapshot "F:\maef-runtime\projects\meetus\runs\<轮次名>\evidence\quota-reading.json"
 ```
 
 - 读数**一直只落在轮次目录之外**的那本账里，事后对不上账。`--snapshot` 把读数**复制**一份进这一轮的证据目录；**账本照旧写**（落点与写法都不变）。
@@ -185,7 +258,7 @@
 - **退出码**：`0` 可用 ／ `4` 额度触顶 ／ `3` 读不出可信读数 ／ `5` 账本读写有问题 ／ **`6` 读数取到了但副本写不进这一轮的证据**（**当失败报给负责人**，不要静默放过）。
 - 这一版**不做额度闸门**（读数只是读数，不会拦住这一轮）；这一步**不写业务仓库、不写安装目录**。
 
-#### 第 6 步：run
+#### 第 8 步：run
 
 ```cmd
 <PKG>\bin\maef.cmd work-loop run --spec "<冻结规格>\round-spec.json" --approval "<批准记录.json>"
@@ -193,13 +266,16 @@
 
 **跑失败时看两处**：输出的 `reason` 与 `code`（固定码，例如 `MAEFRUN-WKL-001`；超时是 `MAEFRUN-TMO-001`）；子进程原文在证据文件的 `work_loop.stderr`（已脱敏）——**原文不会被抄进理由与步骤**，把它连同 `reason`、`code` 一起报给负责人。
 
-#### 第 7 步：收口
+#### 第 9 步：收口
 
 ```cmd
-<PKG>\bin\maef.cmd work-loop status --run-id meetus-004-r6
+<PKG>\bin\maef.cmd work-loop closeout --spec "<冻结规格>\round-spec.json" --format json
+<PKG>\bin\maef.cmd work-loop status --run-id <轮次名>
 <PKG>\bin\maef.cmd work-loop report --spec "<冻结规格>\round-spec.json"
 <PKG>\bin\maef.cmd work-loop evidence --spec "<冻结规格>\round-spec.json"
 ```
+
+`closeout` 是收口读数：请求稿里那份**「要验清单」逐条给判词**（通过／不通过／未验证），取不到的写 `not_verified` 并说清卡在哪一步。**人工验收恒为「未验证」——程序不代签**，签字的是负责人。
 
 ### 七、这一轮要**验**的几处（**这是本轮的重点**）
 

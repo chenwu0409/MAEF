@@ -37,7 +37,12 @@ import { ApprovalRecord, readApproval } from "./approval.js";
 import { missingMaterials, packageDigest } from "./digest.js";
 import { captureFailure, CapturedFailure, RunRefused } from "./errors.js";
 import { attemptLedgerPayload, readAttemptLedger } from "./lib/attempt-ledger.js";
-import { LOOPBACK_HOST, SAFETY_CODES, TASK_INPUT_MAX_CHARS } from "./lib/contract.js";
+import {
+  INTERNAL_CALL_ENV,
+  LOOPBACK_HOST,
+  SAFETY_CODES,
+  TASK_INPUT_MAX_CHARS,
+} from "./lib/contract.js";
 import { exportDumps } from "./lib/dumps.js";
 import { auditHomeIsolation, auditRunEnv, buildRunEnv, isolatedHomeEnv } from "./lib/env.js";
 import {
@@ -52,6 +57,8 @@ import {
 } from "./lib/lifecycle.js";
 import { holdInstructionFile, restoreInstructionFile } from "./lib/instruction-file.js";
 import { leaks, redactDeep } from "./lib/redact.js";
+import { resolveRoundCredential } from "./round-credential.js";
+import { writeTerminalRow } from "./round-terminal.js";
 import { RuntimeReadOnlyGuard } from "./lib/runtime-guard.js";
 import { waitForModelReadiness } from "./lib/readiness.js";
 import {
@@ -389,9 +396,15 @@ export function workLoopCommandOf(
     }
     if (budgetGrant) args.push("--budget-grant", budgetGrant);
     if (releaseDispatchId) args.push("--release", releaseDispatchId);
-    return { args, env: { MAEF_RESUME_NOTE: context.note } };
+    return {
+      args,
+      env: { MAEF_RESUME_NOTE: context.note, [INTERNAL_CALL_ENV]: "1" },
+    };
   }
-  return { args: ["work-loop", "start", "--config", configFile], env: {} };
+  return {
+    args: ["work-loop", "start", "--config", configFile],
+    env: { [INTERNAL_CALL_ENV]: "1" },
+  };
 }
 
 /**
@@ -430,7 +443,13 @@ export async function runPhasesOfRound(context: PhaseContext): Promise<PhaseOutc
   let failure: CapturedFailure | null = null;
 
   const isolatedHome = join(paths.instanceDataDir, "home");
-  const password = randomBytes(24).toString("hex");
+  // The credential of the isolated instance lives in the directory of the
+  // round, with the permissions of the owner alone, so that the same
+  // round may be resumed after the instance was stopped (the decision of
+  // the owner of the 3rd of December 2026). It is a secret: it is added
+  // to the secrets of the round and it is redacted from the evidence.
+  const credential = resolveRoundCredential(paths.roundRoot, () => randomBytes(24).toString("hex"));
+  const password = credential.secret;
   secrets.push(password);
 
   const homeEnv = isolatedHomeEnv(isolatedHome);
@@ -712,12 +731,30 @@ export async function executeRound({
     return ok;
   };
 
+  /**
+   * The terminal row of the round.
+   *
+   * The row is written in the directory of the round, and it is written
+   * whatever happened: the lesson of the real round `meetus-004-r8` is
+   * that a round that stops without a row leaves a reader with nothing
+   * to read. The function is filled in as soon as the paths of the round
+   * are known; before that, a refusal has nowhere to write.
+   */
+  let writeTerminal: (
+    state: "completed" | "failed" | "refused" | "lost",
+    whoStopped: string,
+    resumable: boolean,
+    reason: string | null,
+    detail: string,
+  ) => void = () => {};
+
   const refuse = (
     name: string,
     reason: string,
     extra: { code?: string } = {},
   ): RunOutcome => {
     record(name, false, reason);
+    writeTerminal("refused", "the host", false, extra.code ?? null, reason);
     return {
       ok: false,
       refused: true,
@@ -746,6 +783,33 @@ export async function executeRound({
   record("read_spec", true, `the spec of the round ${spec.run_id} obeys the contract`);
 
   const paths = resolveRoundPaths(spec);
+
+  // The terminal row of the round, now that the paths of the round are
+  // known. The row says the state of the round, who stopped it and
+  // whether it may be resumed.
+  writeTerminal = (
+    terminalState: "completed" | "failed" | "refused" | "lost",
+    whoStopped: string,
+    resumable: boolean,
+    reason: string | null,
+    detail: string,
+  ): void => {
+    try {
+      writeTerminalRow(paths.roundRoot, {
+        run_id: spec.run_id,
+        state: terminalState,
+        who_stopped: whoStopped,
+        resumable,
+        reason,
+        detail: String(redactDeep(detail, secrets)),
+        ended_at: new Date(deps.now()).toISOString(),
+      });
+    } catch {
+      // The row is a reading for a human. A round that cannot write it
+      // does not fail because of it: the evidence of the round says what
+      // happened anyway.
+    }
+  };
 
   // 2. The digest of the materials.
   const digest = packageDigest(spec, specFile);
@@ -1353,6 +1417,31 @@ export async function executeRound({
   }
 
   const ok = failure === null && steps.every((step) => step.ok);
+  // The state of the run of the ledger: a round that ends while its run
+  // is still active has lost its run, and the terminal row says so
+  // instead of leaving the reader with nothing.
+  let runState: string | null = null;
+  try {
+    const run = await deps.readRunOf(paths.dbFile);
+    runState = run === null ? null : String(run["state"] ?? "");
+  } catch {
+    runState = null;
+  }
+  const lost = !ok && runState === "active";
+  writeTerminal(
+    lost ? "lost" : ok ? "completed" : "failed",
+    lost ? "the process of the round was lost" : ok ? "the work loop of the round" : "the host",
+    !ok,
+    failure?.code ?? null,
+    lost
+      ? "the run of the round was still active when the round ended; the round may be resumed with the same credential"
+      : failure === null
+        ? "the round ended with every step in order"
+        : String(failure.message),
+  );
+  // The handover note of the round is written by the entry of the round
+  // (the CLI), because the shape of the note belongs to the package of
+  // the host and not to the runner.
   return {
     ok,
     refused: false,

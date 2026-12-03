@@ -1,0 +1,24 @@
+{
+  "record_kind": "owner_reply_transcription",
+  "scope": "owner-model-route-continuation-2026-12-03",
+  "status": "recorded",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-03",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": false,
+  "owner_words_verbatim": "模型不换，继续沿用，没有特别的叮嘱，就不会变。",
+  "answer_source": "负责人在当前对话中的书面答复（逐字）。**本文件由助手如实转录该答复，不是助手自行批准，也不是助手自签授权人**：授权人仍是负责人本人，助手在此只充当记录者。",
+  "items": [
+    {
+      "id": "1",
+      "topic": "三个角色继续用哪一个模型",
+      "owner_words": "模型不换，继续沿用，没有特别的叮嘱，就不会变。",
+      "decision": "**三个角色继续沿用当前这一套模型路线，不换**：provider `minimax-cn-coding-plan-go`（MiniMax Token Plan - GO）／ model `MiniMax-M2.7-highspeed`。这条与负责人 2026-12-03 第四轮答复里的第 3 句（`docs/approvals/2026-12-03-owner-replies-round4.json`）**同向且不冲突**：第四轮定的就是这一套，本句只是把它明确为「继续沿用」，并说明「没有特别的叮嘱就不会变」。",
+      "ledger_change": "三个角色的模型路线按 `reuse: \"once\"` 传进本轮冻结（**仅本轮生效，不写机器的偏好文件**）；项目已有的沿用选择照旧由冻结自己读。负责人第四轮已批准的三角色模型（`AC-199` 那条「三角色模型属于必须人给的四样」中的第 ② 样）**由负责人本人给出，助手不代给**。",
+      "not_doing": "助手没有替负责人另选模型、没有写进机器偏好当作「以后都这样」的永久选择、没有把这一句扩写成「批准真实模型运行／批准厂商调用／批准任何预算」。**这一句不是**一次真实轮次的运行批准，**不是**预算授权。"
+    }
+  ],
+  "what_this_record_does_not_do": "这份记录**只转录**负责人的书面答复，并说明它落成什么。它**不是**任何一次真实轮次的运行批准，**不是**预算授权，**不是**厂商调用的许可，**不是**人工验收；它也**不改变**「机器判词不是人工验收」这条规矩。",
+  "transcribed_by": "宿主（OpenCode，助手侧）逐字转录"
+}

@@ -30,6 +30,24 @@ import { dirname, join } from "node:path";
 /** The name of the file of the ledger inside the directory of the run. */
 export const READ_POSITION_LEDGER_FILE = "read-positions.json";
 
+/**
+ * One range of lines that a role read inside a body.
+ *
+ * A range is the smallest thing the host may remember about a reading:
+ * the file was not read, the **lines** were read. The measurement of the
+ * fourth round says that a repeated read of a hot file is the largest
+ * avoidable part of the read back (7.7% of every read is a pure repeat),
+ * and a host that remembers only the file has to tell the role to open
+ * the whole file again. A host that remembers the lines tells the role
+ * which lines it still does not have.
+ */
+export interface LineRange {
+  /** The first line of the range, counted from one. */
+  readonly from: number;
+  /** The last line of the range, counted from one. */
+  readonly to: number;
+}
+
 /** One body that the host delivered, and the round it was delivered in. */
 export interface ReadPosition {
   /** The path of the body, as the role reads it. */
@@ -40,6 +58,13 @@ export interface ReadPosition {
   readonly chars: number;
   /** The round in which the body was delivered in that shape. */
   readonly round: number;
+  /**
+   * The lines the role read inside the body.
+   *
+   * The field is absent when the whole body was read, and it is the
+   * list of the ranges when only parts of it were read.
+   */
+  readonly lines?: readonly LineRange[];
 }
 
 /** The ledger of the read positions, for every role of the run. */
@@ -96,11 +121,33 @@ export function readPositionLedgerOf(file: string): {
       const chars = typeof record["chars"] === "number" ? record["chars"] : 0;
       const round = typeof record["round"] === "number" ? record["round"] : 0;
       if (path === "" || sha256 === "") continue;
-      positions.push({ path, sha256, chars, round });
+      const lines = readLineRanges(record["lines"]);
+      positions.push(lines === undefined ? { path, sha256, chars, round } : { path, sha256, chars, round, lines });
     }
     entries[role] = positions;
   }
   return { ledger: { version: 1, roles: entries }, readable: true };
+}
+
+/**
+ * The lines of a reading, as they are on the disk.
+ *
+ * A ledger that carries no lines says nothing about the lines: the host
+ * that lost them may not tell a role that it read a range it does not
+ * know about.
+ */
+function readLineRanges(value: unknown): readonly LineRange[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ranges: LineRange[] = [];
+  for (const item of value) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) continue;
+    const record = item as Record<string, unknown>;
+    const from = typeof record["from"] === "number" ? record["from"] : 0;
+    const to = typeof record["to"] === "number" ? record["to"] : 0;
+    if (from < 1 || to < from) continue;
+    ranges.push({ from, to });
+  }
+  return ranges;
 }
 
 /**
@@ -128,7 +175,12 @@ export interface ReadPositionDelta {
 export function mergeReadPositions(
   role: string,
   previous: readonly ReadPosition[],
-  entries: readonly { readonly path: string; readonly sha256: string; readonly chars: number }[],
+  entries: readonly {
+    readonly path: string;
+    readonly sha256: string;
+    readonly chars: number;
+    readonly lines?: readonly LineRange[];
+  }[],
   round: number,
   roles: Readonly<Record<string, readonly ReadPosition[]>> = {},
 ): ReadPositionDelta {
@@ -149,6 +201,7 @@ export function mergeReadPositions(
       sha256: entry.sha256,
       chars: entry.chars,
       round,
+      ...(entry.lines === undefined ? {} : { lines: entry.lines }),
     };
     changed.push(position);
     next.push(position);
@@ -158,6 +211,42 @@ export function mergeReadPositions(
     unchanged,
     ledger: { version: 1, roles: { ...roles, [role]: next } },
   };
+}
+
+/**
+ * The lines of a body that a role still does not have.
+ *
+ * The host hands a role the lines it has to open, and never the whole
+ * body: a body that was read in two rounds has two ranges, and the host
+ * that remembers only the file makes the role open it once more.
+ *
+ * A body that was read as a whole has no range: the whole body is
+ * missing, and the answer says so.
+ */
+export function missingLinesOf(
+  known: readonly LineRange[] | undefined,
+  wanted: readonly LineRange[],
+): readonly LineRange[] {
+  if (known === undefined) return wanted;
+  const missing: LineRange[] = [];
+  for (const range of wanted) {
+    let pieces: LineRange[] = [{ from: range.from, to: range.to }];
+    for (const read of known) {
+      const next: LineRange[] = [];
+      for (const piece of pieces) {
+        if (read.to < piece.from || read.from > piece.to) {
+          next.push(piece);
+          continue;
+        }
+        if (read.from > piece.from) next.push({ from: piece.from, to: read.from - 1 });
+        if (read.to < piece.to) next.push({ from: read.to + 1, to: piece.to });
+      }
+      pieces = next;
+      if (pieces.length === 0) break;
+    }
+    missing.push(...pieces);
+  }
+  return missing;
 }
 
 /**
@@ -194,7 +283,13 @@ export function renderReadPositionSection(
     lines.push("已读位置台账：本轮没有新的正文（索引为空或正文未变），没有需要重读的部分。");
     return lines.join("\n");
   }
-  const changed = delta.changed.map((position) => `${position.path}（${position.chars} 字）`);
+  const changed = delta.changed.map((position) => {
+    const range =
+      position.lines === undefined || position.lines.length === 0
+        ? ""
+        : ` · 行 ${position.lines.map((line) => `${line.from}-${line.to}`).join("、")}`;
+    return `${position.path}（${position.chars} 字${range}）`;
+  });
   lines.push(`已读位置台账 · 需要读（新增或已改动 ${delta.changed.length} 份）：${changed.join("、")}`);
   const unchanged = delta.unchanged.map((position) => position.path);
   lines.push(

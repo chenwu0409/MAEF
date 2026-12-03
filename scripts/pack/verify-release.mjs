@@ -797,9 +797,12 @@ async function main() {
       ...options,
     });
   const quoteArg = (value) => (/[\s"&|<>^]/.test(value) ? `"${value}"` : value);
+  // The verification is the framework itself: it prepares the materials
+  // of a round with the low-level entries, which refuse a caller from
+  // the outside. The entry that says who is speaking is set here.
   const runCli = (args, extraEnv = {}, options = {}) =>
     run("cmd.exe", ["/d", "/c", `call "${cmd("maef.cmd")}" ${args.map(quoteArg).join(" ")}`], {
-      env: { ...env, ...extraEnv },
+      env: { ...env, MAEF_FRAMEWORK_INTERNAL: "1", ...extraEnv },
       windowsVerbatimArguments: true,
       ...options,
     });
@@ -1177,7 +1180,18 @@ if (mode === "hang") {
     draftSpec = null;
   }
   const requestFile = join(targetRoot, `MAEF 验证请求 ${stamp}.md`);
-  writeFileSync(requestFile, "the verification prepares the materials of a round and starts no role\n");
+  writeFileSync(
+    requestFile,
+    [
+      "the verification prepares the materials of a round and starts no role",
+      "",
+      "## 要验清单",
+      "",
+      "- the materials of the round are written into the runtime data root of the machine, and the draft and the frozen spec are both there",
+      "- the frozen spec names the card of the round and the acceptance entries of that card",
+      "- the approval record of the owner is not created by the preparation alone",
+    ].join("\n") + "\n",
+  );
   const prepareRun = runCli(
     [
       "work-loop",
@@ -1622,7 +1636,7 @@ if (mode === "hang") {
       "--accepted-dependency-exception",
       "the verification refuses the round and writes nothing",
     ],
-    { timeout: 180_000 },
+    { timeout: 180_000, env: { ...process.env, MAEF_FRAMEWORK_INTERNAL: "1" } },
   );
   let refusedJson = null;
   try {

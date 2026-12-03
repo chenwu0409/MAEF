@@ -36,7 +36,7 @@
 | I-21 | 角色规范资产 | 文件 | `schemas/coding-team-baseline.schema.json` | `packages/maef-orchestrator/src/baseline.ts` |
 | I-22 | 轮次说明书 `round-spec` | 文件 | `schemas/round-spec.schema.json` | `packages/maef-runner/src/round-spec.ts` |
 | I-23 | 预算授权 `budget-grant` | 文件 | `schemas/budget-grant.schema.json` | `packages/maef-runner/src/` |
-| I-24 | 批次计划 / 批次批准 | 文件 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json` | `packages/maef-orchestrator/src/` |
+| I-24 | 批次计划 / 批次批准 / 批次推进 | 文件 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json`；推进动作 `advance_batch` 是宿主层的动作，代码在 `packages/maef-orchestrator/src/protocol.ts`，不在 `schemas/` 里 | `packages/maef-orchestrator/src/` |
 | I-25 | 交接 `handoff` | 文件 | `schemas/handoff.schema.json` | `packages/maef-orchestrator/src/service.ts` |
 | I-26 | 运行记录 `work-loop-run` | 存储 | `schemas/work-loop-run.schema.json` | `packages/maef-orchestrator/src/store.ts` |
 | I-27 | 事件信封 `event-envelope` | 事件 | `schemas/event-envelope.schema.json` | `packages/maef-orchestrator/src/` |
@@ -44,6 +44,17 @@
 | I-29 | 代理运行 `agent-run` / 审批 `approval` / 安全发现 `security-finding` | 文件 | `schemas/agent-run.schema.json`、`schemas/approval.schema.json`、`schemas/security-finding.schema.json` | `packages/maef-core/src/` |
 | I-30 | 常设授权档 | 文件 | `templates/rounds/standing-grants.json` | `packages/maef-runner/src/` |
 | I-31 | 固定门禁运行时的本地扩展（可重放补丁） | 文件 | `scripts/sop-local-extension/manifest.json` | `scripts/sop-local-extension/extension.py`、`scripts/sop-local-extension/apply.py` |
+| I-32 | 备料读面自检 | 进程内 | `packages/maef-cli/src/read-face-check.ts` | `packages/maef-cli/src/round-materials.ts` |
+| I-33 | 轮次交接说明 `handover.md` | 文件 | `packages/maef-orchestrator/src/handover.ts` | `packages/maef-cli/src/round-commands.ts` |
+| I-34 | 轮次终态行 `terminal-state.json` | 文件 | `packages/maef-runner/src/round-terminal.ts` | `packages/maef-runner/src/run.ts` |
+| I-35 | 轮次内受限凭据 `instance-credential.json` | 文件 | `packages/maef-runner/src/round-credential.ts` | `packages/maef-runner/src/run.ts` |
+| I-36 | 上下文水位降级阶梯与工具返回上限 | 进程内 | `packages/maef-orchestrator/src/context-water-level.ts` | `packages/maef-orchestrator/src/service.ts` |
+| I-37 | 压缩保留区／压缩五问自检／来源索引 | 进程内 | `packages/maef-orchestrator/src/compaction-keep-set.ts`、`packages/maef-orchestrator/src/compaction-self-check.ts`、`packages/maef-orchestrator/src/source-index.ts` | 同上 |
+| I-38 | 请求侧一次成型入口 `maef work-loop round-start` | 进程 | `packages/maef-cli/src/round-start.ts`、`packages/maef-cli/src/round-identity.ts` | `packages/maef-cli/src/round-start.ts`、`packages/maef-cli/src/cli.ts` |
+| I-39 | 收口读数 `maef work-loop closeout` | 进程 | `packages/maef-cli/src/closeout.ts` | 同上 |
+| I-40 | 机器自检 `maef doctor` | 进程 | `packages/maef-cli/src/doctor.ts` | 同上 |
+| I-41 | 开跑前上游额度读数（provider → 端点与凭据变量名的映射） | 进程 | `packages/maef-cli/src/quota-endpoints.ts`、`packages/maef-cli/src/quota-probe.ts` | `packages/maef-cli/src/pre-run-quota.ts` |
+| I-42 | 请求侧入口契约 `maef harness contract` | 进程 | `packages/maef-cli/src/harness-contract.ts` | `packages/maef-cli/src/cli.ts` |
 
 ---
 
@@ -136,7 +147,7 @@
 - 角色的回答被契约拒收时，宿主发**一次**补正（`repairNote`），同一角色的补正次数有上限（`MAX_REPAIRS_PER_ROLE`）；补正只让角色重答，**不重做已完成的业务成果**。
 - 预算不够时**先丢可选项、最后丢规则**，仍不够就暂停等人决定；**未知结果不自动释放**。
 
-**覆盖测试**：`packages/maef-orchestrator/tests/` 下 35 个测试文件（`workflow.test.ts`、`team.test.ts`、`repair*.test.ts`、`stage-reading.test.ts`、`knowledge-reference-repair.test.ts`、`reject-reason.test.ts`、`volume-grant.test.ts`、`batch-plan.test.ts` 等）。
+**覆盖测试**：`packages/maef-orchestrator/tests/` 下 40 个测试文件（`workflow.test.ts`、`team.test.ts`、`repair*.test.ts`、`stage-reading.test.ts`、`knowledge-reference-repair.test.ts`、`reject-reason.test.ts`、`volume-grant.test.ts`、`batch-plan.test.ts`、`batch-advance.test.ts` 等）。
 
 **真实轮次读数（r5，`meetus-004-r5`，beta.10）**：派工 **10** 次——完成 **6**、厂商速率限制失败 **1**、被拒 **3**（拒收码分别是 `knowledge_reference_invalid`、`paused:stage_violation`、`invalid_report`，**都是机器可判的固定码、无空值**）；角色报告 **2** 份（构建者 `delivered` 1、复核者 `approved` 1）；编排决定 4 条；预算用掉 **10/16**；三段退出码 **1 / 1 / 0**；整轮最终 `ok:true`、`completed`。
 
@@ -186,7 +197,7 @@
 
 | 入口 | 输入 | 输出 |
 |---|---|---|
-| `maef work-loop prepare` | `--spec <草稿>`、`--request <原始需求文件>`、`--role-models/--choice-source` 或 `--provider/--model` | 冻结的备料摘要 |
+| `maef work-loop prepare` | `--spec <草稿>`、`--request <原始需求文件>`、`--role-models/--choice-source` 或 `--provider/--model` | 冻结的备料摘要（**底层入口**：从外面调用**会被拒绝，退出码 3**；请求侧请用 `maef work-loop round-start`） |
 | `maef work-loop approval` | `--spec <冻结件>`、`--owner-words`、`--answer-source`、`--out` | 批准记录（**如实转录负责人的答复**） |
 | `maef work-loop plan` | `--spec`、`--approval` | 无副作用的核对结果 |
 | `maef work-loop run` | `--spec`、`--approval` | 一轮的执行与证据 |
@@ -198,13 +209,19 @@
 | `maef work-loop evidence` | `--spec`、`[--format]` | 角色声称的对照运行时记录 |
 | `maef work-loop requests` | `--spec`、`[--format]` | 角色对白名单外命令的申请清单 |
 | `maef work-loop command-scope` | `--spec`、`--command` | 一条命令是否在授权面内 |
-| `maef work-loop package` | `--profile <常设授权档>`、`--run-id` 等 | 可重复的运行包 |
+| `maef work-loop package` | `--profile <常设授权档>`、`--run-id` 等 | 可重复的运行包（**底层入口**：从外面调用**会被拒绝，退出码 3**；请求侧请用 `maef work-loop round-start`，见 `maef harness contract`） |
 | `maef work-loop recompute` | `--spec`、`--baseline`、`--project-dir`、`--out` | 复算结果 |
 | `maef work-loop grant-check` | `--spec`、`--profile`、`[--facts]` | 授权档的机械校验 |
-| `maef work-loop batch validate|show|next` | `--plan`、`[--state]`、`[--approval]` | 批次计划校验／进度／下一张卡 |
+| `maef work-loop batch validate|show|next|advance` | `--plan`、`[--state]`、`[--approval]`、`[--out]` | 批次计划校验／进度／下一张卡／**批次推进**：下一张卡，或停住的那一条可数停止条件 |
+| `maef work-loop round-start` | `--project`、`--card`、`[--request]`、`[--plan]`、`[--profile]`、`[--runtime-root]`、`[--project-ref]`、`[--provider --model]`、`[--budget]`、`[--accepted-risks]`、`[--accepted-dependency-exception]` | **一条命令把轮次备起来**：轮次名、两个端口、运行时安装、机器数据根、三角色模型、常设授权档由宿主推导；请求稿与执行计划以**骨架**写出，等负责人填 |
+| `maef work-loop closeout` | `--spec`、`[--run-id]`、`[--format text\|json]` | **一次读全十条收口读数**；要验清单逐条给判词；**人工验收恒为 `not_verified`** |
+| `maef doctor` | `[--project]`、`[--format text\|json]` | **开跑前的机器自检**：安装件、运行时安装、机器数据根、运行时二进制、项目目录、卡片账本、常设授权档、知识源；**凭据只报变量名**；输出末尾写着请求侧的入口 |
+| `maef harness contract` | `[--format text\|json]` | **请求侧入口契约**：唯一入口、步骤顺序、每一步的拒绝码与重复语义、只有负责人能给的四样、哪些入口**不是**入口（见 I-42） |
 | `maef build-control report|resume|decision-draft` | `--spec`、`--decision` 等 | 薄 Build 的报告／续跑／决定草稿 |
 | `maef build-gate / build-context / build-handoff` | `--project` 等 | 门禁读数／按任务的账本读数／接续包 |
 | `maef context-payload / efficiency / quota probe / model status` | 见 `packages/maef-cli/src/cli.ts` | 上下文占用与用量／效率读数／上游额度探测／模型偏好 |
+
+**底层入口从外面调用会被拒绝**：`package`／`prepare`／`start --config`／`resume-run` 这四个入口从外面调用一律**退出码 3**，标准错误上指向 `maef work-loop round-start` 与 `maef harness contract`。框架自身调用它们时带一个内部标记（`MAEF_FRAMEWORK_INTERNAL=1`，唯一来源 `packages/maef-runner/src/lib/contract.ts`），外部调用不带这个标记即被拒。**拒绝语义本身一个字未改**——这些入口原来做什么，被拒之前仍是什么。覆盖测试：`packages/maef-cli/tests/low-level-entry.test.ts`（5 例）、`tests/project/harness-entry.test.ts`。
 
 **退出码**：`0`＝完成，`1`＝没做完，`3`＝被拒绝。**这不是随意的约定**，测试与脚本都按它判。
 
@@ -249,9 +266,9 @@
 
 **关键约定**
 
-- **任务契约走文件，不走消息正文**：正文只带一句话、一个索引（路径／摘要／字符数／摘要值／分段指引）和本轮增量。契约正文**由宿主写、由宿主按仓库契约校验**，角色从不自己写自己的契约。
-- **上限**：任务输入最多 **20,000** 字符；人的一句话最多 **400** 字符（超过就是「文档」，写成文件并给索引）。
-- **信封上限**：单条消息 **80,638** 字符；一轮消息总量 **508,009** 字符；**超限是 fail-closed**——宿主不截断、不缩短、不照发，轮次停下等人决定。
+- **任务契约走文件，不走消息正文；任务书随件送达，索引保留**：契约正文**由宿主写、由宿主按仓库契约校验**，角色从不自己写自己的契约。任务书（本轮的人写的任务文）**随消息送达原文**，索引（路径／摘要／字符数／摘要值／分段指引）**同时保留**——角色的读面只认项目内的相对路径，而任务书落在运行目录（项目外），只给索引的话三个角色整轮没见过任务书（`meetus-004-r9` 的教训，2026-12-03）。
+- **上限**：任务输入最多 **30,000** 字符；人的一句话最多 **400** 字符（超过就是「文档」，写成文件并给索引）。
+- **信封上限**：单条消息 **101,880** 字符；一轮消息总量 **508,009** 字符；**超限是 fail-closed**——宿主不截断、不缩短、不照发，轮次停下等人决定。
 - **复核者的命令清单只有一份，且来自授权档**：宿主从负责人的常设授权档**投影**出复核者的命令清单，写进任务契约的 `allowed_commands` 与 `verification_commands`（I-18 的两栏）。**宿主不改写编排者的指令正文**——指令按负责人批准的长度原样送达（这条是既有不变量）；哪一份清单作数，由**契约索引的分段指引**说明：**以契约的 `allowed_commands` 为准**，指令正文与派工信封里自己写的清单**不作数，也不收窄授权档**。这是 r7 轮的教训（`R-FIX-264`）。唯一来源 `packages/maef-orchestrator/src/guardian-command-grant.ts`（`guardianCommandGrantOf`／`guardianCommandGuidance`）。
 
 **覆盖测试**：`packages/maef-orchestrator/tests/task-contract` 相关用例在 `contract.test.ts`、`workflow.test.ts`；`stage-reading.test.ts`（9 条）；`packages/maef-runner/tests/gate-e6-task-length.test.ts`；`packages/maef-orchestrator/tests/guardian-command-grant.test.ts`（4 条：契约清单来自授权档、指令原样不改写、索引指引说明哪份清单作数、构建者侧不受影响）。
@@ -269,7 +286,7 @@
 | I-21 | 角色规范资产 | 三个角色的职责、禁止项、交付要求、团队共同规则；每轮按**版本＋摘要**绑定 | `policies/coding-team.json`（**0.3.0**）＋ `policies/coding-team.approval.json`（批准锚点） | `packages/maef-orchestrator/tests/baseline*.test.ts`、`packages/maef-adapter-opencode/tests/standing-grants.test.ts` |
 | I-22 | 轮次说明书 `round-spec` | 一轮的全部冻结参数（端口、目录、角色、预算、证据目录、尝试账本…） | `schemas/round-spec.schema.json` | `packages/maef-runner/tests/round-spec.test.ts` |
 | I-23 | 预算授权 `budget-grant` | 负责人**显式**追加的预算（派工数、时长、到期） | `schemas/budget-grant.schema.json` | `packages/maef-orchestrator/tests/volume-grant.test.ts`、`packages/maef-cli/tests/resume-grant-release.test.ts` |
-| I-24 | 批次计划／批次批准 | 一批任务的范围、预算、可数停止条件与负责人的一次批准 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json` | `packages/maef-orchestrator/tests/batch-plan.test.ts`、`packages/maef-cli/tests/batch-commands.test.ts` |
+| I-24 | 批次计划／批次批准／批次推进 | 一批任务的范围、预算、可数停止条件与负责人的一次批准；**推进**（宿主动作 `advance_batch`）由计划推出下一张卡，按可数停止条件停下，并说清停在哪一条 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json`；推进动作 `advance_batch` 在 `packages/maef-orchestrator/src/protocol.ts` | `packages/maef-orchestrator/tests/batch-plan.test.ts`、`packages/maef-orchestrator/tests/batch-advance.test.ts`、`packages/maef-cli/tests/batch-commands.test.ts` |
 | I-25 | 交接 `handoff` | 交接包：交付了什么、验证了什么、没验证什么、风险、下一步 | `schemas/handoff.schema.json` | `packages/maef-orchestrator/tests/checkpoint.test.ts` |
 | I-26 | 运行记录 `work-loop-run` | 一轮的完整账（状态、预算、派工、意图、报告、暂停、事件） | `schemas/work-loop-run.schema.json` | `packages/maef-orchestrator/tests/store.test.ts` |
 | I-27 | 事件信封 `event-envelope` | 轮次里发生的事，带幂等键与因果关系 | `schemas/event-envelope.schema.json` | `packages/maef-orchestrator/tests/progress.test.ts` |
@@ -305,6 +322,76 @@
 **覆盖测试**：`tests/project/sop-local-extension.test.ts`（5 条：真实仓库判绿、**故意冲掉追加的副本**判红、
 **故意改过追加的副本**判红、撤下⇒底本逐字相等、重放⇒逐字还原）；结构校验
 `python scripts/validate-kit.py` 里另有一道「追加在位」的断言。
+
+---
+
+## I-32…I-37　本轮新增的宿主侧能力（`B1-S1-DK`，2026-12-03）
+
+**类别**：进程内与文件。这一组是批次 `EB-2026-12-03-01` 第二张卡（整合轮·本地侧）新增的能力：真实轮 `meetus-004-r8` 带出来的四条欠修各落一个口子，加上上下文与压缩族的 10 条。**这一组都还没有真实轮次读数**——读数只来自本地定向用例，真实轮读数由 `B1-S1-DL` 取（未取证不写成已取）。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-32 | 备料读面自检（`checkReadFaces`） | 每个角色的读面清单、该角色的命令白名单、常设授权档的天花板（`ceiling.files`） | 缺口清单；无缺口时为空 | **不拒收**：缺口以**首条 reason** 一次性上交，备料不靠角色试探被拒读取来发现缺口 | 纯读，不写文件；同一份输入给同一份结论 | `packages/maef-cli/tests/read-face-check.test.ts`（8 条，含对真实常设授权档的回归：实测 0 缺口） |
+| I-33 | 轮次交接说明 | 轮次的目标、已改文件与版本、验证结果、阻塞、下一步、需负责人裁定项 | 轮次目录下的 `handover.md`（六段、约 1,200 字） | 没有失败码；没有可交接的内容就照实写「本轮无可交接内容」 | 随轮覆盖写；同一轮重跑以最后一次为准 | `packages/maef-orchestrator/tests/handover.test.ts` |
+| I-34 | 轮次终态行 | 轮次的结果、停轮的人或进程、原因码 | 轮次目录下的 `terminal-state.json`：`completed`／`failed`／`refused`／`lost`、谁停的、这一轮还能不能续、原因码 | 没有失败码；轮结束而账本里的 run 仍是 `active` 记为 `lost` | 一行一终态，**不覆盖**：同一轮跑两次就有两行，最后一行是这一轮的终态 | `packages/maef-runner/tests/round-terminal.test.ts` |
+| I-35 | 轮次内受限凭据 | 实例口令、轮次目录 | 轮次目录下的 `instance-credential.json`（权限 0600） | 口令进 secrets，并从证据里脱敏；不落进日志 | 随轮一起过期；续跑读回**同一份**凭据 | `packages/maef-runner/tests/round-credential.test.ts` |
+| I-36 | 上下文水位降级阶梯与工具返回上限 | 当前水位、工具返回的载荷 | 降级计划（切片／列举去噪／交接／只收尾）与切片后的载荷 | 单次工具返回上限 **8,000 token**（`MAX_TOOL_RETURN_CHARS`／`MAX_TOOL_RETURN_TOKENS`）；超限就切片，不静默截断 | 纯函数，同一输入同一输出 | `packages/maef-orchestrator/tests/context-ladder-degradation.test.ts` |
+| I-37 | 压缩保留区／压缩五问自检／来源索引 | 本会话的改动、已读位置台账、压缩前的事实 | 保留区（**只保本会话的改动**；硬约束作零压缩区只留引用）、压缩五问自检结论、顶层 `sources` 索引（条目只留引用） | 保留区以「比整份文件便宜」为准（保住整份文件贵 1.252 倍，只保改动的代价 2.6%） | 纯函数，同一输入同一输出 | `packages/maef-orchestrator/tests/compaction-keep-set.test.ts`、`compaction-self-check.test.ts`、`source-index.test.ts`、`read-position-lines.test.ts` |
+
+**真实轮次读数**：**尚无**。这一组能力在真实轮次里跑过的读数由 `B1-S1-DL` 取；本节上面的读数只来自定向用例与门禁。
+
+---
+
+## I-38 ～ I-41　请求侧一次成型（`B1-S1-DK`，2026-12-03 追加）
+
+**类别**：进程内与文件。这一组把「开一轮」这件事的**机械部分**交给程序：以前请求侧要自己准备十来样东西，现在只给「项目目录 ＋ 卡片 ＋ 这一轮要证明什么」。**四样必须人给的没有被自动化**——这一轮要证明什么（业务判据）、三角色用什么模型、本轮接受哪些风险与哪个依赖例外、冻结摘要的批准：程序**不写**人工验收、**不接受**风险、**不批准**冻结摘要。
+
+**这一组都还没有真实轮次读数**——读数只来自定向用例与门禁；真实轮读数由 `B1-S1-DL` 取（未取证不写成已取）。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-38 | 请求侧一次成型入口 `maef work-loop round-start` | 项目目录、卡片、可选的请求稿／执行计划／常设授权档／模型路线／预算／接受的风险与依赖例外 | 冻结的备料摘要（`spec_file`／`plan_file`／`request_file`／`package_digest`）、推导出的轮次身份（轮次名、两个端口、运行时安装、机器数据根、三角色模型）、**下一步该由人做的那个动作**（`next_step`） | `project_dir_missing`、`task_ref_missing`、`model_selection_required`、`standing_grant_missing`、`knowledge_source_mismatch`、`request_missing`、`verification_checklist_missing`、`execution_plan_missing`、`package_refused`、`prepare_refused`、`native_binary_missing`；**退出码 3＝被拒**，理由写明人还差哪一样 | **两段式**：第一次只写请求骨架（落在 `<数据根>/projects/<项目>/requests/<轮次>-request.md`，**不进 `runs/`**，**不消耗轮次序号**）并停；第二次带 `--request` 后备料、写计划骨架并停；也可直接 `--plan <文件>` 一次走完。骨架**只写一次**，已存在的文件不覆盖。**同一轮的身份在三步里不变**：轮次名、两个端口与计划文件**不换**，不消耗第二个轮次序号、不留孤儿轮次目录；请求稿会被复制进 `<数据根>/projects/<项目>/requests/<轮次>-request.md`，**按内容**认回自己的那一轮；已冻结的轮次再跑一次**读回同一份 spec 与同一个摘要**（不重复冻结） | `packages/maef-cli/tests/round-start.test.ts`（12 条） |
+| I-39 | 收口读数 `maef work-loop closeout` | 冻结的 spec、可选的轮次号与输出形态 | **十条读数**（轮次状态、三角色报告、角色声称对运行调用、要验清单、命令申请、写面与拒写、预算、厂商调用、暂停与未知副作用、人工验收）＋ 要验清单**逐条**的判词（`passed`／`failed`／`not_taken`）与证据 | `invalid_spec`（退出码 3）；**没有**别的失败码：取不到的读数写 `not_verified` 并说清卡在哪一步 | 纯读：读账本、实例数据库与冻结的 spec，**一个字都不写**；同一份输入给同一份结论 | `packages/maef-cli/tests/closeout.test.ts`（5 条） |
+| I-40 | 机器自检 `maef doctor` | 可选的项目目录与输出形态 | 逐项检查（安装件、运行时安装、机器数据根、运行时二进制、项目目录、卡片账本、常设授权档、知识源与事实清单）与**凭据变量名** | 退出码 0＝不缺项；**3**＝有缺项，读数说清缺什么 | 纯读，**不启动任何东西、不改任何文件**；**凭据只报变量名，不读值、不打印** | `packages/maef-cli/tests/doctor.test.ts`（5 条） |
+| I-41 | 开跑前上游额度读数 | 冻结的 spec、机器的环境变量、可注入的传输 | 额度读数；读数副本 `evidence/quota-reading.json`；追加到额度台账的一行 | **没有失败码**：端点未知、凭据变量没有值、传输失败，都记「**未取得**」，**永不挡开跑** | 纯读＋两处写（台账一行、本轮证据副本）；**探测结果不作为开跑的闸门** | `packages/maef-cli/tests/quota-endpoints.test.ts`（4 条）、`packages/maef-cli/tests/framework-defects.test.ts` |
+
+**这一组同时修好的四条框架缺陷**（原计划只留用例，本轮**同时修复**）：**F-1** 端口撞车（同项目既有轮次冻结 spec 里的 `instance_port`／`core_port` 一律排除；保留端口 4096 不分配；两个端口互不相同）；**F-2** 知识源摘要与声明版本不符（改在**请求侧**拒开 `knowledge_source_mismatch`，不再在轮中才发现）；**F-3** 上游套餐额度到顶零读数（开跑前探测一次，读数落证据副本）；**F-4** 事实清单的来源文件在开跑前就已被改（同样改在**请求侧**拒开；**轮内那条既有规则一字未改**——来源文件在写面之内按派生轨处理、在写面之外被改仍拦停，`R-FIX-236` 的窄修法照旧）。
+
+**这一组新增的拒收（收紧，不是放宽）**：执行计划里**只有占位行**时拒绝，理由是「这一轮的计划没有自己的内容」；占位行**不算**要验清单条目；空清单照旧拒（`verification_checklist_missing`，退出码 3）。落点 `packages/maef-runner/src/plan.ts`（`planCarriesContent`）。
+
+**这一组同时补上的两处并行冲突面修复**（同一项目的两个会话**同刻**开轮时才发现的那两处；验收条目 `AC-201`、`AC-202`，挂在卡 `B1-S1-DK`）：
+
+1. **端口排除读的是真实布局**：既有轮次的两个端口，从 `<数据根>/projects/<项目>/runs/<轮次>/materials/spec/round-spec.json`（草稿件）与 `materials/managed/round-spec.json`（冻结件）读出；旧布局 `spec/round-spec.json` 保留兼容。**正在认领、还没写出 spec 的轮次**，它的两个端口从认领文件 `requests/.claims/<轮次>.claim` 读出——此前读不到，程序会把已被占用的端口再分出去，轮次在开跑前就死。
+2. **轮次名与两个端口在**一个**独占步骤里认领**：项目级文件锁（`projects/<项目>/.round-claim.lock`，死会话的锁 60 秒后接管）＋以独占标志写的认领文件（`requests/.claims/<轮次>.claim`），认领文件**同时记下该轮的两个端口**。因此两个会话同刻启动时，各得自己的轮次名、自己的两个端口、自己的请求稿，第二个会话不会写进第一个会话的轮次。
+
+落点：`packages/maef-cli/src/round-identity.ts`（`claimedPortsOfProject`、`claimRoundWithPorts`、`claimOfRound`、`usedRoundNumbers`、`deriveRoundIdentity`）；用例：`packages/maef-cli/tests/framework-defects.test.ts`（端口三条：冻结件、认领中、草稿件）、`packages/maef-cli/tests/round-start.test.ts`（两会话同刻启动一条，共 12 条）。
+
+**这两处的真实读数**（本机，临时数据根，两个真实进程并行）：第一个会话得 `maef-20261203-1` 与端口 45100／45101，第二个会话得 `maef-20261203-2` 与端口 45102／45103；两份请求稿各自独立，两份认领文件各记自己的两个端口。真实数据根上「项目 maef」的端口排除由 `[]` 变为 `[58472, 58572]`，「项目 meetus」读出 18 个端口。
+**真实轮次读数**：**尚无**。
+
+---
+
+## I-42　请求侧入口契约（收窄，`B1-S1-DK`，2026-12-03 追加）
+
+**类别**：进程。这一条是**入口的收窄**：请求侧只有一条入口，而关于「怎么开一轮」的规则**只写在代码里**（`packages/maef-cli/src/harness-contract.ts`），由程序自己给出；文档、入口文件与提示词**只引用**它，不复述它。
+
+**为什么**：harness 一天之内多了三个请求侧入口，而**旧入口原样留着**——`maef work-loop package`、`maef work-loop prepare`、`maef work-loop start --config` 各自要十来样由宿主推导的值。读旧文档的宿主会挑一个底层入口，填错一半参数，然后从一次拒绝里学会这件事。**入口不该靠提示词收敛**：提示词是人会忘、会抄错、会过期的第二份来源。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-42 | 请求侧入口契约 `maef harness contract` | 可选的输出形态（`text`／`json`） | 唯一入口（`maef work-loop round-start`）、开跑前自检（`maef doctor`）、**五步的顺序**（自检 → 备料 → 批准 → 开跑 → 收口），每一步的**谁做**（程序／负责人）、要给什么、产出什么、拒绝码与重复语义；**只有负责人能给的四样**（要证明什么／三角色模型／本轮接受的风险与依赖例外／冻结摘要的批准）；**哪些入口不是入口**（底层四条的各自理由） | **没有失败码**：契约是程序读自己的规则，读不出来就是程序跑不起来；退出码 0 | 纯读：一个字都不写；同一份契约读多少次都是同一份 | `packages/maef-cli/tests/harness-contract.test.ts`（5 条）、`tests/project/harness-entry.test.ts`（8 条） |
+
+**收窄是怎么落地的（不是靠提示词）**：
+
+1. **契约由程序给出**：`maef harness contract`（`text`／`json`）。规则写在代码里，程序是唯一来源。
+2. **底层入口从外面调用会被拒绝**：`maef work-loop package`／`prepare`／`start --config`／`resume-run` 从外面调用一律**退出码 3**，标准错误上打出「这是底层入口，请用 `maef work-loop round-start`（顺序与理由见 `maef harness contract`）」。**拒绝语义本身一个字未改**——这些入口原来做什么，被拒之前仍是什么；框架自身调用它们时带内部标记 `MAEF_FRAMEWORK_INTERNAL=1`，外部调用不带这个标记即被拒（负责人 2026-12-03：「改，强制要求改」）。
+3. **拒绝面有机器检查**：守卫在 `packages/maef-cli/src/low-level-entry.ts`（`LOW_LEVEL_ENTRIES`、`INTERNAL_CALL_ENV`、`isInternalCall`、`refuseLowLevelEntry`）；用例 `packages/maef-cli/tests/low-level-entry.test.ts`（5 例）与 `tests/project/harness-entry.test.ts`（断言的是真拒绝语义）。
+4. **入口面自己写着入口**：`maef doctor` 的输出末尾写着这条入口；`maef --help` 把请求侧的四条放在最前面，底层条目逐条标注「底层」。
+5. **入口文档与提示词只引用**：仓库入口 `AGENTS.md`、`docs/START-HERE.md`、轮次任务书模板 `templates/rounds/morgan-led-task.md` 各自**点名**这条入口与这条契约命令；**机器检查** `tests/project/harness-entry.test.ts` 守着这一点——哪一处不再点名，就判失败。
+
+**这一条同时补上一处真缺陷**（由真实闭环测试读出，见 I-38）：两段式流程里第二轮次身份不固定。落点 `packages/maef-cli/src/round-identity.ts`（`runIdOfRequestFile`、`runIdOfRequestContent`）、`packages/maef-cli/src/round-start.ts`（`existingRoundOf`）。
+
+**真实轮次读数**：**尚无**。这一条的读数来自本地闭环实测与定向用例；真实轮读数由 `B1-S1-DL` 取。
 
 ---
 

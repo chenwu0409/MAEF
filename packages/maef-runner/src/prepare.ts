@@ -126,6 +126,7 @@ export interface PreparedRound {
     | "prepare_refused"
     | "model_selection_required"
     | "unsupported_provider"
+    | "request_content_missing"
     | "verification_checklist_missing"
     | TaskBindingProblem
     | null;

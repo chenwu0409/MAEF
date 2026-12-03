@@ -138,3 +138,177 @@ export function renderWaterLevelLine(level: WaterLevel, payloadChars: number): s
     `${occupancy}；档位 ${level.band}；本轮动作：${level.action}`
   );
 }
+
+/**
+ * The largest return of one tool call, in tokens.
+ *
+ * The rule of the framework: a return that is larger than this is cut
+ * into slices before it travels. The rule was measured: after a
+ * compaction, **50.9%** of the filling of the window was the return of
+ * the tools, and a session that keeps asking for whole files pays for
+ * them twice -- once in the return and once in the read back.
+ */
+export const MAX_TOOL_RETURN_TOKENS = 8_000;
+
+/** The largest return of one tool call, in characters. */
+export const MAX_TOOL_RETURN_CHARS = MAX_TOOL_RETURN_TOKENS * HOST_CHARS_PER_TOKEN;
+
+/**
+ * What the host does in a band of the ladder.
+ *
+ * The ladder is advice until the host acts on it, and the host is the
+ * only one that can act: the role may be told to read in slices, but
+ * only the host decides what it hands over. The plan is the decision
+ * of the host for one band.
+ */
+export interface DegradationPlan {
+  /** The band the plan belongs to. */
+  readonly band: WaterLevelBand;
+  /** The host hands over slices of a body instead of the whole body. */
+  readonly read_in_slices: boolean;
+  /** The host trims the noise of a listing before it travels. */
+  readonly trim_listings: boolean;
+  /** The host writes the handover note and asks for a new session. */
+  readonly write_handover: boolean;
+  /** Only the wrap up is left: no new whole file is read. */
+  readonly wrap_up_only: boolean;
+  /** The largest return of one tool call in this band. */
+  readonly max_tool_chars: number;
+}
+
+/**
+ * The plan of the host for the band of a reading.
+ *
+ * The plan only ever takes away: under 60% the host hands over what it
+ * has, from 60% it hands over slices, from 75% it asks for a new session
+ * and from 85% it stops reading altogether.
+ */
+export function degradationPlanOf(level: WaterLevel): DegradationPlan {
+  switch (level.band) {
+    case "over_85":
+      return {
+        band: level.band,
+        read_in_slices: true,
+        trim_listings: true,
+        write_handover: true,
+        wrap_up_only: true,
+        max_tool_chars: Math.floor(MAX_TOOL_RETURN_CHARS / 2),
+      };
+    case "75_85":
+      return {
+        band: level.band,
+        read_in_slices: true,
+        trim_listings: true,
+        write_handover: true,
+        wrap_up_only: false,
+        max_tool_chars: MAX_TOOL_RETURN_CHARS,
+      };
+    case "60_75":
+      return {
+        band: level.band,
+        read_in_slices: true,
+        trim_listings: true,
+        write_handover: false,
+        wrap_up_only: false,
+        max_tool_chars: MAX_TOOL_RETURN_CHARS,
+      };
+    default:
+      return {
+        band: level.band,
+        read_in_slices: false,
+        trim_listings: false,
+        write_handover: false,
+        wrap_up_only: false,
+        max_tool_chars: MAX_TOOL_RETURN_CHARS,
+      };
+  }
+}
+
+/** One slice of a body, and what was left out of it. */
+export interface Slice {
+  /** The text that travels. */
+  readonly text: string;
+  /** The marker that names what was left out. */
+  readonly marker: string;
+  /** The number of the lines of the whole body. */
+  readonly lines: number;
+  /** The number of the characters of the whole body. */
+  readonly chars: number;
+}
+
+/**
+ * Cut a body into a slice that fits.
+ *
+ * The cut keeps the **head** and the **tail** of the body and names the
+ * lines it left out. The runtime of the model keeps the tail and drops
+ * the head, and the measurement says that the dropped head is noise in
+ * 99.1% of the cases -- but a host that drops the head silently is a
+ * host that loses the beginning of a file without saying so. The marker
+ * names the range that is missing, so that the reader can open exactly
+ * that range.
+ */
+export function sliceForDelivery(text: string, maxChars: number = MAX_TOOL_RETURN_CHARS): Slice {
+  const lines = text.split("\n");
+  const chars = text.length;
+  if (chars <= maxChars || lines.length <= 4) {
+    return { text, marker: "", lines: lines.length, chars };
+  }
+  const headCount = Math.max(2, Math.floor(lines.length / 2));
+  const tailCount = Math.max(1, lines.length - headCount);
+  const head = lines.slice(0, headCount).join("\n");
+  const tail = lines.slice(lines.length - tailCount).join("\n");
+  const missingFrom = headCount + 1;
+  const missingTo = lines.length - tailCount;
+  const marker = `[showing lines 1-${headCount} and ${lines.length - tailCount + 1}-${lines.length} of ${lines.length}]`;
+  const body = `${head}\n${marker}\n${tail}`;
+  const note = `（中间第 ${missingFrom}-${missingTo} 行没有随这一份交付，要读就读这一段，不要整读）`;
+  return { text: `${body}\n${note}`, marker, lines: lines.length, chars };
+}
+
+/**
+ * The noise of a listing: the entries that no one has to read.
+ *
+ * The measurement says that the listing of the directories is a quarter
+ * of the output of the shell and that removing its noise saves 1.0% of
+ * the window -- the bucket is large, the saving is small, and a host
+ * that pays for the whole bucket pays for the noise of it.
+ */
+export const LISTING_NOISE_PATTERNS: readonly RegExp[] = Object.freeze([
+  /(^|[\\/])(node_modules|dist|build|out|coverage|target|__pycache__|\.git|obj|bin)([\\/]|$)/i,
+  /\.(map|log|tmp|cache|lock|pyc|so|dll|exe)$/i,
+]);
+
+/** The result of trimming a listing. */
+export interface TrimmedListing {
+  /** The lines that stay. */
+  readonly lines: readonly string[];
+  /** The lines that were dropped. */
+  readonly dropped: readonly string[];
+  /** The characters the trimming saved. */
+  readonly saved_chars: number;
+}
+
+/**
+ * Trim the noise of a listing.
+ *
+ * The lines that stay are the lines a reader may open. The dropped
+ * lines are counted and named, so that the trimming is visible and not a
+ * silent loss.
+ */
+export function trimListing(
+  lines: readonly string[],
+  noise: readonly RegExp[] = LISTING_NOISE_PATTERNS,
+): TrimmedListing {
+  const kept: string[] = [];
+  const dropped: string[] = [];
+  let saved = 0;
+  for (const line of lines) {
+    if (noise.some((pattern) => pattern.test(line))) {
+      dropped.push(line);
+      saved += line.length + 1;
+      continue;
+    }
+    kept.push(line);
+  }
+  return { lines: kept, dropped, saved_chars: saved };
+}

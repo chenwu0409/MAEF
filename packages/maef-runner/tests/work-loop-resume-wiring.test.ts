@@ -31,8 +31,10 @@ describe("方案 A the command of the work loop of a round", () => {
       CONFIG,
     );
     expect(command.args).toEqual(["work-loop", "start", "--config", CONFIG]);
-    // A round that runs carries no words of a resume.
-    expect(command.env).toEqual({});
+    // A round that runs carries no words of a resume. It does say who the
+    // caller is: the work loop of a round is a low-level entry, and it
+    // refuses a caller that reaches for it from the outside.
+    expect(command.env).toEqual({ MAEF_FRAMEWORK_INTERNAL: "1" });
   });
 
   it("continues the run of the ledger in a round that resumes", () => {
@@ -54,7 +56,10 @@ describe("方案 A the command of the work loop of a round", () => {
     ]);
     // The words of the owner travel in the environment: they do not stand
     // in the list of the processes of the machine.
-    expect(command.env).toEqual({ MAEF_RESUME_NOTE: "负责人决定：这一轮继续做。" });
+    expect(command.env).toEqual({
+      MAEF_RESUME_NOTE: "负责人决定：这一轮继续做。",
+      MAEF_FRAMEWORK_INTERNAL: "1",
+    });
     expect(command.args.join(" ")).not.toContain("负责人决定");
   });
 

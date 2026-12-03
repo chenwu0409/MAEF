@@ -15,8 +15,19 @@ import { readApproval } from "./approval.js";
 import { missingMaterials, packageDigest } from "./digest.js";
 import { captureFailure } from "./errors.js";
 import { readAttemptLedger } from "./lib/attempt-ledger.js";
-import { SAFETY_CODES, TASK_INPUT_MAX_CHARS } from "./lib/contract.js";
+import { SAFETY_CODES, TASK_INPUT_MAX_CHARS, carriesContent } from "./lib/contract.js";
 import { resolveRoundPaths, readRoundSpec, scopeFactsOf } from "./round-spec.js";
+
+/**
+ * Whether a plan carries content of its own.
+ *
+ * A heading is not content, and a placeholder is not content. Everything
+ * else is. The rule itself lives in the contract of the host, so that the
+ * request of a round and the plan of a round are judged by one rule.
+ */
+export function planCarriesContent(text: string): boolean {
+  return carriesContent(text);
+}
 
 /** The answer of the plan. */
 export interface PlanResult {
@@ -144,14 +155,23 @@ export function planRound({
     // empty one would be approved as it is, and the round would run
     // without a plan. A plan that has no words is refused here, with the
     // path of the file that has to be written.
+    let text = "";
     let empty = false;
     try {
-      empty = readFileSync(paths.planFile, "utf8").trim() === "";
+      text = readFileSync(paths.planFile, "utf8");
+      empty = text.trim() === "";
     } catch {
       empty = false;
     }
     if (empty) {
       problems.push(`the execution plan of the round is empty: ${paths.planFile}`);
+    } else if (!planCarriesContent(text)) {
+      // A plan that carries only placeholders is a form that nobody
+      // filled in. It is refused for the same reason an empty plan is
+      // refused: the round would run without a plan of its own.
+      problems.push(
+        `the execution plan of the round carries no content of its own: ${paths.planFile}`,
+      );
     }
   }
 

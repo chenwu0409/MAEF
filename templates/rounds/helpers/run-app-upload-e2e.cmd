@@ -109,7 +109,49 @@ set "BUILDLOG=%LOGDIR%\app-upload-e2e-build.log"
 set "LOG=%LOGDIR%\app-upload-e2e.log"
 set "DBBASE=%LOGDIR%\app-upload-e2e-db-baseline.json"
 set "DBREAD=%LOGDIR%\app-upload-e2e-db-readback.json"
-set "DEF=%TEMP%\maef-e2e-defines.json"
+rem ---------------------------------------------------------------------------
+rem The toolchain environment of this command (defect fix of 2026-12-03).
+rem
+rem This command is run inside the isolated environment of a MAEF round, and
+rem that environment is built from a short allowlist: LOCALAPPDATA is NOT
+rem one of the inherited entries, and USERPROFILE/HOME point at the isolated
+rem home of the round instead of the home of the user. Three things break
+rem because of that, and all three were measured, not guessed:
+rem
+rem   1. `flutter test` dies before any test runs. The test kernel of the
+rem      Dart SDK reads the global test configuration with
+rem      `Platform.environment['LOCALAPPDATA']!` and the `!` is a null check:
+rem      without that variable the tool crashes with
+rem      "Null check operator used on a null value" at
+rem      test_core/src/executable.dart:31. The log of the run showed exactly
+rem      that line, and no line of the test itself.
+rem   2. The gradle build has no cache: gradle reads GRADLE_USER_HOME, and
+rem      the default is %USERPROFILE%\.gradle, which in a round is the empty
+rem      home of the round. The build then needs the network, which a round
+rem      does not have.
+rem   3. The credential define file was written under %TEMP%, which in a round
+rem      is a path under the home of the user (the name of that home is not
+rem      ASCII) and the shell of the command read the path badly, so the test
+rem      logged in with an empty username and the backend answered
+rem      "account or password wrong".
+rem
+rem So this command names the four places of the toolchain itself, instead of
+rem inheriting them: the temp directory, the local app data directory, the
+rem pub cache and the gradle home. All four are under %MAEF_TRIAL_DIR%, which
+rem is an ASCII path outside the repository. The pub cache and the gradle
+rem home are directory junctions to the caches of the user, so the build is
+rem offline and fast.
+rem ---------------------------------------------------------------------------
+set "MAEF_E2E_TMP=%MAEF_TRIAL_DIR%\tmp"
+if not exist "%MAEF_E2E_TMP%" mkdir "%MAEF_E2E_TMP%"
+set "TEMP=%MAEF_E2E_TMP%"
+set "TMP=%MAEF_E2E_TMP%"
+set "MAEF_E2E_LOCALAPPDATA=%MAEF_TRIAL_DIR%\localappdata"
+if not exist "%MAEF_E2E_LOCALAPPDATA%" mkdir "%MAEF_E2E_LOCALAPPDATA%"
+set "LOCALAPPDATA=%MAEF_E2E_LOCALAPPDATA%"
+set "PUB_CACHE=%MAEF_TRIAL_DIR%\pubcache"
+set "GRADLE_USER_HOME=%MAEF_TRIAL_DIR%\gradlehome"
+set "DEF=%MAEF_E2E_TMP%\maef-e2e-defines.json"
 set "ADB=%MEETUS_ANDROID_SDK%\platform-tools\adb.exe"
 set "FLUTTER=%MEETUS_FLUTTER_ROOT%\flutter\bin\flutter.bat"
 set "LOCKDIR=%MAEF_TRIAL_DIR%\locks\%ANDROID_DEVICE%.lock"

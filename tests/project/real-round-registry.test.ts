@@ -55,13 +55,23 @@ interface Finding {
   note?: string;
 }
 
+/** Where one item of the list of a planned round goes: the entry it settles. */
+interface ChecklistHome {
+  item: string;
+  id: string;
+  related?: string[];
+  note?: string;
+}
+
 interface Round {
   id: string;
   date: string;
   kind: string;
+  status?: string;
   before_rule?: boolean;
   checklist_note?: string;
   verification_checklist: string[];
+  checklist_homes?: ChecklistHome[];
   covers_open_findings?: boolean;
   findings: Finding[];
 }
@@ -132,7 +142,7 @@ function triageClasses(): Map<string, string> {
 describe("the real rounds are opened per batch and their findings stay behind", () => {
   it("the registry names the rule it serves", () => {
     const reg = registry();
-    expect(reg.schema).toBe("maef.real-round-registry/1");
+    expect(reg.schema).toBe("maef.real-round-registry/2");
     expect(reg.rule_effective_from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(existsSync(reg.procedure)).toBe(true);
     expect(reg.rounds.length).toBeGreaterThan(0);
@@ -155,6 +165,54 @@ describe("the real rounds are opened per batch and their findings stay behind", 
       for (const item of round.verification_checklist) {
         expect(item.trim().length, `the round ${round.id} has an empty item in its list`).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("a planned round says where every item of its list goes", () => {
+    const risks = readText(RISKS);
+    const requirements = readText(REQUIREMENTS);
+    for (const round of registry().rounds) {
+      if (round.status !== "planned") continue;
+      const homes = round.checklist_homes ?? [];
+      expect(
+        homes.length,
+        `the planned round ${round.id} does not say where its list goes`,
+      ).toBe(round.verification_checklist.length);
+      const claimed = new Set<string>();
+      for (const home of homes) {
+        expect(
+          claimed.has(home.item),
+          `the item ${home.item} of the round ${round.id} is claimed twice`,
+        ).toBe(false);
+        claimed.add(home.item);
+        for (const id of [home.id, ...(home.related ?? [])]) {
+          expect(
+            risks.includes(id) || requirements.includes(id),
+            `the home ${id} of the item ${home.item} of the round ${round.id} names nothing that exists`,
+          ).toBe(true);
+        }
+        expect(
+          home.note && home.note.length > 10,
+          `the home of the item ${home.item} of the round ${round.id} says nothing`,
+        ).toBe(true);
+      }
+      for (const item of round.verification_checklist) {
+        const code = item.split(/\s+/)[0];
+        expect(
+          claimed.has(code),
+          `the item ${code} of the round ${round.id} has no home`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("a planned round carries no reading yet", () => {
+    for (const round of registry().rounds) {
+      if (round.status !== "planned") continue;
+      expect(
+        round.findings.length,
+        `the planned round ${round.id} already carries a reading`,
+      ).toBe(0);
     }
   });
 

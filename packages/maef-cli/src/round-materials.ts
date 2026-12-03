@@ -24,6 +24,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import { isInsideScope, parsePathRule } from "@maef/orchestrator";
+import { checkReadFaces } from "./read-face-check.js";
 import {
   deriveReviewerWorkspace,
   detectPathConflicts,
@@ -930,6 +931,34 @@ export function packageRound(options: PackageOptions): PackageResult {
           "the round would let a call reach the vendor without a count",
       );
     }
+  }
+  // The self check of the read face of the round (the lesson of the real
+  // round `meetus-004-r8`, which hit ten read refusals because the
+  // whitelist of the commands asked for scripts and lists that the read
+  // face did not hold): every script and every list that the command
+  // whitelist of a role names has to be inside the read face of that
+  // role. A path that the ceiling of the owner covers is added to the
+  // read face of the role, and the addition is a fact of the round; a
+  // path that the ceiling does not cover refuses the materials, and the
+  // refusal names the role, the command and the path.
+  const readFace = checkReadFaces({
+    roles,
+    ceilingFiles: profile.ceiling.files,
+    projectDir: options.projectDir,
+  });
+  for (const verdict of readFace.roles) {
+    if (verdict.added.length === 0) continue;
+    const key = verdict.role as "orchestrator" | "builder" | "guardian";
+    roles[key] = { ...roles[key], read: [...roles[key].read, ...verdict.added] };
+  }
+  if (readFace.gaps.length > 0) {
+    return failed(
+      "the read face of the round is too narrow for the commands of the round: " +
+        readFace.gaps
+          .map((gap) => `${gap.role} · ${gap.path}（命令 ${gap.command}，来源 ${gap.found_in === "command" ? "命令本身" : "命令所指的脚本"}）`)
+          .join("; ") +
+        "；请在常设授权档的读面里加上这些路径（天花板上有的已经自动补进读面，天花板上没有的由负责人授权）",
+    );
   }
   // The narrowing of the round: the paths that this round declares
   // read-only are taken away from the write face of the role. The

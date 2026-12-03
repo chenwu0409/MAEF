@@ -698,75 +698,145 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 依据：负责人 2026-12-02 的指示（可自行开展第三段；第三段的自拟段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`）。
 落点：`.sop/tasks.json`（卡 `B1-S1-DF`）、`.sop/docs/validation.md`、`docs/roadmap.md`、`docs/requirements/MAEF-followup-backlog.md`、`docs/START-HERE.md`、`docs/PROJECT_STATUS.md`、`docs/plans/2026-12-02-third-segment-plan.md`。
 
+
 ## 2026-12-02 追加：第三段·三-2——给 16 张只挂通用验收条目的卡补各自的验收条目（`AC-160` … `AC-176`）
 
+
+
 （本节只追加，不改写上面任何一节的正文与编号。第三段是助手自拟段落，依据是负责人 2026-12-02 的指示「完成第二段后，你自己可以自行开展第三段了」；段落与边界写在 `docs/plans/2026-12-02-third-segment-plan.md`。）
 
+
+
 **为什么做这一件**：分流台账的 `R-FIX-245` 记着——**16 张卡只挂一条通用验收条目**（`AC-013`），**已交付并已验证的框架行为没有各自的验收条目**。后果是：**验收对不上交付**——看一张卡说「这条行为凭什么算成立」，只能看到一句「接手者能复跑检查」，看不到本卡自己的判据。补条目的做法**不追溯改判**：卡的状态与验证结论一律不动，只把「凭什么算成立」写清楚。
 
+
+
 ### 一、本节新增的验收条目（每条对一张卡；最后一条是这一批的通则）
 
+
+
 - **AC-160**（F-02 最小可核验成果交接）：① 每份角色报告都带齐**成果、版本、验收条目、测试证据、限制、未决项**六项，缺项的报告被拒收；② 复核者读的是**同一版本的成果本体**，不是摘要转述；③ 交接的固定字段集合与理由写在 `docs/plans/2026-11-19-project-continuation-mechanism.md` 第八节，并在 `docs/plans/2026-11-19-B1-S1-V-contract.md` 里定案；④ **机器可查**：报告契约的必填集合由 `packages/maef-orchestrator/src/contracts.ts` 实现，由 `packages/maef-orchestrator/tests/contract.test.ts` 与 `packages/maef-cli/tests/progress-snapshot.test.ts` 守着；⑤ 人工验收已由负责人签署（`docs/approvals/2026-11-20-F-02-owner-acceptance.json`，`self_signed = false`），助手不代签。
+
 依据：负责人 2026-11-19 三次答复与 2026-11-20 的人工验收（run-25…run-31 的正本见 `docs/reviews/2026-11-20-run-25-result.md` 等）。落点：.sop/tasks.json（`B1-S1-V`）、`schemas/work-loop-report.schema.json`、`packages/maef-orchestrator/src/contracts.ts`。
 
+
+
 - **AC-161**（F-10 决策、任务背景与开发指南的准确交付）：① **每类事实只有一个权威来源**，角色视图里装配的是这份来源而不是各处拼凑的版本；② 宿主核验事实的**可读性、状态、版本**之后才交付，核验不过就不交付；③ 角色拿到的原始要求与成果是**同版**的；④ 报告 0.2.0 的必填集合被注入 `output_contract.required_fields`（落点 `packages/maef-orchestrator/src/protocol.ts`），「artifacts 至少 1 项」由宿主按交付版本感知地检查，**不用** schema 的无条件 `minItems`（否则历史 0.1.0 报告会失效）；⑤ **机器可查**：由 `packages/maef-orchestrator/tests/workflow.test.ts` 与 `contract.test.ts` 守着；⑥ **未取证的部分**：本卡仍是 `in_progress`，**真实轮次里的正例尚未取证**，如实记未取证。
+
 依据：负责人 2026-11-20 的批次指示与 `R-FIX-82` 的口径（run-31…run-35 的正本见 `docs/reviews/2026-11-20-run-31-result.md` 等）。落点：.sop/tasks.json（`B1-S1-X`）、`packages/maef-orchestrator/src/protocol.ts`、`packages/maef-orchestrator/src/service.ts`。
 
+
+
 - **AC-162**（F-01 任务粒度、检查点与汇报频率）：① 任务契约里写明**目标、范围、完成条件、证据、汇报触发点**五项；② **三类消息分开**：派工、意图、报告各自成形，不混在一条消息里；③ 检查点与汇报频率由契约声明，不由角色临时决定；④ **机器可查**：落点 `packages/maef-orchestrator/src/protocol.ts`、`service.ts` 与 `packages/maef-cli/src/work-loop-commands.ts`，由 `workflow.test.ts`、`progress-snapshot.test.ts`、`tests/integration/work-loop-progress.test.ts` 守着；⑤ 收口轮 run-45 **四道门禁全过**（退出码 0、`state = completed`、暂停 0），人工验收已签（`docs/approvals/2026-11-22-F-01-owner-acceptance.json`）。
+
 依据：负责人 2026-11-21 的答复与收口轮 run-45（正本 `docs/reviews/2026-11-21-run-45-result.md`）。落点：.sop/tasks.json（`B1-S1-Y`）、`packages/maef-orchestrator/src/protocol.ts`。
 
+
+
 - **AC-163**（F-06 上下文压缩、换模型与会话结束前后的可靠交接）：① 交接以**检查点对象**的形式落在框架里，不靠会话记忆；② **新接手者先核对再继续**：不核对不接着做；③ 换模型与会话结束前后的交接可靠，换来的状态是同一份；④ **机器可查**：落点 `packages/maef-runner/src/run.ts`、`packages/maef-runner/src/index.ts`、`packages/maef-adapter-opencode/src/index.ts`，由 `packages/maef-runner/tests/derived-output.test.ts` 与 `packages/maef-adapter-opencode/tests/identity.test.ts` 守着；⑤ 收口轮 run-45 四道门禁全过，人工验收已签（`docs/approvals/2026-11-22-F-06-owner-acceptance.json`）。
+
 依据：负责人 2026-11-21 的答复与收口轮 run-45（正本 `docs/reviews/2026-11-21-run-45-result.md`）。落点：.sop/tasks.json（`B1-S1-Z`）、`packages/maef-runner/src/run.ts`。
 
+
+
 - **AC-164**（F-21 Agent 之间的通信只走摘要与索引）：① 角色之间只发**索引与增量**，不发全文；② **已发过的内容不重复发**（去重状态由 `deliveredRuleViews` 推导）；③ 信封长度**可度量且有上限**（`MAX_ENVELOPE_LENGTH`／`MAX_RUN_ENVELOPE_LENGTH`，`checkEnvelopeLength` 超限抛错）；④ 旧口径**不因为这次改动而退化**：`project_rule_views[].content` 原样透传、`reports[i]` 仍是报告本体、0.2.0 的空 `artifacts` 仍被逐字拒收；⑤ **机器可查**：由 `contract.test.ts`、`workflow.test.ts`、`baseline-fix.test.ts` 守着；⑥ 宿主侧独立复核的结论在 `docs/reviews/2026-11-20-run-36-result.md`，人工验收已签（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。
+
 依据：负责人 2026-11-20 的答复与实现轮 run-36（正本 `docs/reviews/2026-11-20-run-36-result.md`）。落点：.sop/tasks.json（`B1-S1-AA`）、`packages/maef-orchestrator/src/protocol.ts`、`packages/maef-orchestrator/src/task-contract.ts`。
 
+
+
 - **AC-165**（F-18 ＋ F-20：复核独立于交付自证、覆盖度由编排者指定、编排者只做编排）：① 复核**独立于交付自证**：交付者不替自己通过；② 覆盖度由**编排者指定**，两条派工指令的覆盖度段逐字相同；③ **编排者只做编排**：不产出技术结论，收口时逐句指到复核结论；④ 编排者与复核者的**手段有差集**（run-48 实测 9 条），复核者具备交付者没有的手段；⑤ **机器可查**：由 `workflow.test.ts`、`contract.test.ts` 守着；⑥ 判据 K1′–K6′ 由宿主侧独立复算并全部成立（正本 `docs/reviews/2026-11-21-run-41-result.md`、`docs/reviews/2026-11-21-run-48-result.md`），人工验收已签（`docs/approvals/2026-11-22-F-18-owner-acceptance.json`、`docs/approvals/2026-11-22-F-20-owner-acceptance.json`）。
+
 依据：负责人 2026-11-21 的答复与 run-48（正本 `docs/reviews/2026-11-21-run-48-result.md`）。落点：.sop/tasks.json（`B1-S1-AB`）、`packages/maef-orchestrator/src/service.ts`。
 
+
+
 - **AC-166**（F-21 缺陷修复轮：实测驱动的信封上限与运行期纪律）：① 信封上限**由实测驱动**（不是拍脑袋的数）；② 有**真实体量**的测试；③ 去重**只计已投递**的内容；④ 索引里含**长清单与批合同**，且索引里的路径**逐条可达**（读面可达性守卫，零 `permission.rejected: read`）；⑤ 报告正文有**长度纪律**；⑥ **机器可查**：由 `contract.test.ts`、`workflow.test.ts`、`baseline-fix.test.ts` 守着；⑦ 收口轮 run-45 四道门禁全过，人工验收已签（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。
+
 依据：负责人 2026-11-21 的答复与收口轮 run-45（正本 `docs/reviews/2026-11-21-run-45-result.md`）。落点：.sop/tasks.json（`B1-S1-AC`）、`packages/maef-orchestrator/src/protocol.ts`、`packages/maef-orchestrator/src/task-contract.ts`。
 
+
+
 - **AC-167**（F-21 验收观察轮：复验新信封上限与 D5／D6 的运行期效果）：① **观察轮只观察、不改实现**（实现面零改动是判据的一部分）；② 复验新的信封上限在真实体量下**不误伤合法信封**（run-40 实测 5 封合计 100972、单封最大 31528）；③ **D5 运行期生效**：落盘副本与源文件逐字一致；④ **D6 运行期生效**：索引里的路径逐条可达；⑤ F-10／F-02 的语义**没有退化**；⑥ 写面越界 0、Git 写入 0；⑦ **机器可查**：由 `contract.test.ts`、`workflow.test.ts` 守着；⑧ 判据 O1–O8 由宿主侧独立复核并全部成立（正本 `docs/reviews/2026-11-21-run-40-result.md`），人工验收已签（`docs/approvals/2026-11-22-F-21-owner-acceptance.json`）。
+
 依据：负责人 2026-11-21 的答复与观察轮 run-40（正本 `docs/reviews/2026-11-21-run-40-result.md`）。落点：.sop/tasks.json（`B1-S1-AD`）、`packages/maef-orchestrator/src/protocol.ts`。
 
+
+
 - **AC-168**（runner 与适配器的健壮性一轮）：① runner 级 `resume` **可用**（不再是生产中必拒）；② 有**信号处理**，被持有的指令文件在退出时**还原**；③ 适配器**保留底层 `cause`**（直接成因可定性）；④ 传输层**瞬时失败**有明确的重试口径（负责人未裁定时取**默认 fail-closed 的窄实现**）；⑤ **机器可查**：由 `packages/maef-runner/tests/work-loop-resume-wiring.test.ts` 与 `packages/maef-adapter-opencode/tests/work-loop-port.test.ts` 守着；⑥ **未取证**：本卡仍是 `planned`，**尚未开跑**，四项均未在真实轮次里取证（如实记未取证）。
+
 依据：run-37 的中断与 run-38 的失败（`R-FIX-97`／`R-FIX-98`／`R-FIX-99`／`R-FIX-92`，正本 `docs/reviews/2026-11-20-run-37-aborted.md`、`docs/reviews/2026-11-20-run-38-result.md`）。落点：.sop/tasks.json（`B1-S1-AE`）、`packages/maef-runner/src/run.ts`、`packages/maef-runner/src/resume.ts`。
 
+
+
 - **AC-169**（F-27 复核发现缺陷时本轮内返工）：① 复核者交 `defect_found` 后，**编排者在本轮内发起返工派发并重新送审**，而不是以 `pause` 收场、把轮次交给宿主重启；② 两个事件 `rework.dispatched`／`rework.exhausted` **在源码里存在**；③ 协议面**零改动**（实现面恰好 2 个文件变）；④ **机器可查**：由 `packages/maef-orchestrator/tests/workflow.test.ts` 守着（run-49 轮末独立复跑：编排器套件 399 → 404 passed／1 skipped ＝ **恰好 +5**，既有 25 条 `it` 一条未删）；⑤ **未取证的部分**：run-49 因 `incomplete_stream` 暂停、角色侧报告体超长，**不构成 F-27 的收口轮**，本条只对**实现面**成立（正本 `docs/reviews/2026-11-21-run-49-result.md`）。
+
 依据：负责人 2026-11-21 新提 F-27 与实现轮 run-49（正本 `docs/reviews/2026-11-21-run-49-result.md`）。落点：.sop/tasks.json（`B1-S1-AF`）、`packages/maef-orchestrator/src/service.ts`。
 
+
+
 - **AC-170**（F-31／F-32／F-33 备料能力优化与运行期验证轮）：① 白名单**加字符计量手段**；② 交答复前的**字符自检是硬动作**；③ `instruction` 目标 **≤3000**；④ 任务书写明 `AGENTS.md` **轮内暂存／轮末复原**机制；⑤ 信封投影按**实际派发行**计量并留余量；⑥ 交付物**固定名**可在轮内自行执行；⑦ 面板**可观测性卡**落成；⑧ **机器可查**：合同与可观测性卡在 `docs/plans/2026-11-22-run-54-contract.md` 与 `docs/plans/2026-11-22-observability-card.md`；⑨ **未取证**：本卡仍是 `planned`、**未开跑**，判据 **AC-52-1 – AC-52-8 全部未验证**（`package_digest` 未定 ⇒ 批准记录不得签发）。
+
 依据：负责人 2026-11-22 的指示与 run-54 合同（正本 `docs/reviews/2026-11-22-run-51-result.md`）。落点：.sop/tasks.json（`B1-S1-AG`）、`docs/plans/2026-11-22-run-54-contract.md`。
 
+
+
 - **AC-171**（框架侧收口卡）：① `rework.dispatched` **事件与意图提交同事务**（`R-FIX-116`）；② 编排器包的**类型门禁覆盖 `tests/`**（`R-FIX-109`）；③ 命令白名单**支持角色自定名交付物的通配位**（F-33 的 glob 部分）；④ **机器可查**：由 `packages/maef-orchestrator/tests/workflow.test.ts` 守着；⑤ **未取证**：本卡仍是 `planned`、**未开跑**（开卡不等于授权写代码）；⑥ `R-FIX-107`（额度面）**不归本卡**。
+
 依据：run-50／run-51 登记的 `R-FIX-116`／`R-FIX-109` 与 F-33 的 glob 部分（正本 `docs/reviews/2026-11-22-run-50-result.md`、`docs/reviews/2026-11-22-run-51-result.md`）。落点：.sop/tasks.json（`B1-S1-AH`）、`packages/maef-orchestrator/src/service.ts`。
 
+
+
 - **AC-172**（F-34 面向负责人的报告与审批材料的可读性）：① **要点前置**；② **编号必配白话**；③ **结论动词只用四种**；④ 交付前**四问自检**；⑤ F-27 的**人工验收请求**被改写成负责人**可以直接做决定**的形状（`docs/acceptance/2026-11-22-F-27-acceptance-request.md`）；⑥ **机器可查**：规则正文在 `docs/human-reporting-rules.md`，并由 `scripts/validate-kit.py` 参与结构校验；⑦ F-27 的人工验收已由负责人签署（`docs/approvals/2026-11-22-F-27-owner-acceptance.json`，`self_signed = false`），助手不代签；⑧ 本卡是**持续义务**，不因一次验收而收口（卡状态维持 `in_progress`）。
+
 依据：负责人 2026-11-22 的答复（「签署 F-27 人工验收通过」）与 F-34 的规则稿。落点：.sop/tasks.json（`B1-S1-AI`）、`docs/human-reporting-rules.md`。
 
+
+
 - **AC-173**（F-30 同任务双路径对比）：① **同一任务、同一句原始需求**，路径 B（Morgan 直接承接）与路径 A（现有 Build 中转）**各跑一轮**；② 比较两件事：**交付质量**与**进到执行链的文字量**；③ 原始需求的**可比性**由冻结材料保证（`docs/plans/2026-11-22-F-30-materials-freeze.json`）；④ **未取证**：路径 B 补跑轮（run-55）与路径 A（run-53）的**对比结论尚未产出**——run-52 已如实记为「宿主备料缺陷、没走到收口」，**不重跑、不改名**，现场保留（正本 `docs/reviews/2026-11-22-run-52-result.md`）；⑤ **机器可查**：对比合同与判据在 `docs/plans/2026-11-22-F-30-comparison-contract.md`（`AC-F30-1` – `AC-F30-10`）。
+
 依据：负责人 2026-11-22 的定案「甲：两条路径各补跑一轮（推荐）」与对比合同。落点：.sop/tasks.json（`B1-S1-AJ`）、`docs/plans/2026-11-22-F-30-comparison-contract.md`。
 
+
+
 - **AC-174**（维护回归：修复模拟报告格式与三处现行契约断言）：① 修掉**模拟报告格式**与**三处现行契约断言**（只修测试夹具与断言，**不改产品行为**）；② 消除**18 项已诊断失败**（诊断正本 `docs/reviews/2026-11-23-eighteen-test-failures-diagnosis.md`）；③ **机器可查**：由 `tests/integration/work-loop-cli.test.ts`、`work-loop-native.test.ts`、`work-loop-fake.test.ts` 守着，收口时的全量读数为 **1450 通过／0 失败／1 跳过**（正本 `docs/reviews/2026-11-23-test-contract-drift-fix-result.md`）；④ 跳过项**如实登记**（文件链接案例需在有权限的环境补测），**不写成通过**；⑤ **技术验证通过不代替人工验收**：本卡不含任何人工验收结论，助手未代签；⑥ 残余保留：全局 lint/security 与 SOP 阻塞另行处理。
+
 依据：负责人 2026-11-23 的明确授权（「你操作吧，我授权」）与 2026-11-25 的裁定（「照此处理」）。落点：.sop/tasks.json（`B1-S1-AQ`）、`tests/fixtures/native-service.ts`。
 
+
+
 - **AC-175**（F 视图收口批次：补签范围受限验收记录并消除账本与 F 视图的状态漂移）：① 为 F-35／F-36／F-30 落档**三份范围受限验收记录**（`self_signed = false`，**只转录、不代签**）；② 账本四卡**按裁定对齐**（`AQ` → `done`／`passed`；`K`／`M`／`N` 的 `verification` 由 `passed` 回落 `partial`、`status` 维持 `in_progress`）；③ 四张卡的**证据路径做事实修正**；④ **机器可查**：`python .sop/runtime/sop.py task done B1-S1-AQ --note …` 退出码 0（输出「任务 B1-S1-AQ 已转换为 done/passed」）、`python scripts/validate-kit.py` 退出码 0、`sop.py audit`（L0）退出码 0；⑤ 收口当轮 L3 审计问题由 **27 条降为 20 条**（本批相关 6 条已清）；⑥ **不含任何人工验收结论**，助手未代签、未自签、未签发风险例外、未扩权、未改发布范围。
+
 依据：负责人 2026-11-25 逐项点选后的落档（三份 `docs/approvals/2026-11-25-F-35-owner-acceptance.json` 等）。落点：.sop/tasks.json（`B1-S1-BI`）、`docs/approvals/2026-11-25-F-35-owner-acceptance.json`。
 
+
+
 - **AC-176**（已交付并已验证的框架行为卡**必须挂自己的验收条目**，不得只挂一条通用条目（`AC-013`））：① 凡是把**已交付并已验证**的框架行为记成卡片的，那张卡**必须**带一条**只属于它**的验收条目，写清这条行为被判定成立的**判据、证据落在哪、机器怎么查**；② 只挂通用条目（`AC-013`：接手者能复跑检查并得到明确的继续或阻塞结论）的卡**不得**留在已交付状态；③ 新增的验收条目**必须在计划正本里定位**（`docs/roadmap.md` 的阶段行），并**回填**到对应卡片的 `ac_ids`；④ **机器可查**：本批 **16 张卡**各挂一条本批新增的条目（`AC-160` … `AC-175`），且需求正本里这 16 条**每条都能在账本里找到挂它的卡**；⑤ 补条目**不追溯改判**：卡的状态与验证结论**一律不动**，只补「这条行为凭什么算成立」的条目；⑥ **本批的范围是这 16 张卡**：另有 `P1-004` 同时挂 `AC-013` 与 `AC-014`，**不属本批**（它是受阻的历史准备卡）。
+
 依据：分流台账 `R-FIX-245`（16 张卡只挂一条通用验收条目，已交付并已验证的框架行为没有各自的验收条目）。落点：.sop/docs/requirements.md、`.sop/tasks.json`、`docs/roadmap.md`、`docs/requirements/MAEF-followup-backlog.md`、`docs/plans/2026-12-02-third-segment-plan.md`。
 
+
+
 ### 二、这一节落地了什么
 
+
+
 ① 需求正本新增 **17 条**验收条目（`AC-160` … `AC-176`），每条对一张卡或一条通则，**判据与证据都取自该卡自己已有的记录**（它自己的判据编号、它自己的正本、它自己的测试文件），**没有**替任何卡新造结论；
+
 ② 账本里那 **16 张卡**的 `ac_ids` **各回填一条**自己的条目（`AC-013` 保留——它说的是「能复跑检查」，那是另一件事）；③ 计划正本把这 16 条**定位到对应阶段**（阶段二 9 条、阶段三 7 条），`AC-176` 作为**横向通则**单列；④ 需求池视图的**验收条目总数**与**覆盖统计**随之改齐。
 
+
+
 ### 三、这一节没有做什么（如实登记）
 
+
+
 - **没有追溯改判任何卡**：状态、验证结论、`delivery_disposition` 一律未动；其中 `B1-S1-AE`、`B1-S1-AG`、`B1-S1-AH` 三张仍是 `planned`、**未开跑**，它们的新条目里**如实写着「未取证」**。
+
 - **没有把「本地用例通过」写成「真实轮次已验证」**：`B1-S1-AJ`（双路径对比）、`B1-S1-AF`（F-27 本轮内返工）等的条目里，**未取证的轮次结论都写着未取证**。
+
 - **没有代签任何人工验收**；条目里引用的验收记录都是**负责人自己签的**（`self_signed = false`）。
+
 - **没有开真实轮次、没有厂商调用、没有改业务仓、没有 Git 写入、没有发布与部署**。
 
 ## 2026-12-02 追加：第三段·三-3——固定门禁运行时上的本地追加，做成可重放的补丁并在同步后核对（`AC-177`、`AC-178`）
@@ -1063,3 +1133,201 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 **卡片状态**：这一轮**没有改任何卡片的状态**（118 张卡的四种状态计数不变：`已完结 47`／`进行中 54`／`受阻 10`／`计划中 7`）。两张卡的**下一步**改了：`B1-S1-DK` 与 `B1-S1-DL` 的下一步改为「批次计划已获批准，按计划开工」与「开跑前仍差：本地批做完、负责人手工断网窗口」。状态仍写 `planned`，因为账本状态表示「已经发生到哪一步」，不表示「被批准了」。
 
 **分流台账**：这一轮**没有改判任何一条**（仍是 133 行＝已闭合 104／待修 28／等负责人裁定 1，等裁定那条仍只有 `R-FIX-266`）。批准不是闭合：探针已批、批次已批，读数还没取到。
+## 2026-12-03 追加：负责人第四轮的三件回话落账（20 张卡逐张通过、三角色模型与全局插件注册、断网由负责人手工操作、批次合成一次跑完）
+
+### 一、负责人这一轮的原话（逐字）
+
+```text
+你等我的3件事：
+1、20条都通过
+2、你需要我断网的时候，告诉我，我来操作
+3、3个角色的模型都是MiniMax Token Plan - GO / MiniMax - M2.7 - highspeed，批准全局插件注册。
+
+先把刚才的批次一和批次二，需要跑的批次，先跑完。注意，能合在一起的需求，就一个批次跑完，不要分批次，也没必要分批次。
+```
+
+逐字转录：`docs/approvals/2026-12-03-owner-replies-round4.json`（`self_signed = false`，助手只是记录者）。
+
+### 二、四句话各落成什么（改前 → 改后 → 依据）
+
+| # | 改前 | 改后 | 依据 |
+|---|---|---|---|
+| 1 | 20 张卡（`docs/reviews/2026-12-03-owner-review-20-cards.md`）等负责人逐张给结论，**状态一个字未改** | **逐张「通过」**。四张（`B1-S1-AJ`／`B1-S1-AT`／`B1-S1-BV`／`B1-S1-BZ`）本卡条目全部闭合 → 收口为已完结；其余十六张仍为进行中，**余下的读数仍按未取证登记** | 负责人原话「1、20条都通过」 |
+| 2 | 真跑轮的 C 段三条读数要一次**真的断网**，助手自选方式不可靠 | **断网窗口由负责人手工操作，助手只负责通知**（在角色等模型回话时通知，断多久、断什么范围写清） | 负责人原话「2、你需要我断网的时候，告诉我，我来操作」 |
+| 3 | 三角色各自的模型未给；全局插件注册未获批准 | **三角色统一用** `MiniMax Token Plan - GO`／`minimax-cn-coding-plan-go`／`MiniMax-M2.7-highspeed`；**全局插件注册获批**（注册的执行属阶段四那一段） | 负责人原话「3、3个角色的模型都是…，批准全局插件注册」 |
+| 4 | 批次计划把本地批与真跑批分成两半 | **不再分批次**：一次批次跑完，四张卡按 `B1-S1-CQ` → `B1-S1-DK` → `B1-S1-CY` → `B1-S1-DL` 顺序推进（批次计划本身一字未改） | 负责人原话「能合在一起的需求，就一个批次跑完，不要分批次」 |
+
+### 三、这一节明确没有做的事（如实登记）
+
+- **没有**新增验收条目：AC-001…AC-186 共 186 条不变。
+- **没有**把「通过」写成「已取证」：只有真实轮次才能取的读数仍按未取证登记。
+- **没有**代签任何人工验收：每一条结论都是负责人本人的原话，助手只是记录者。
+- **没有**代拟三角色的预算额度：`R-FIX-266` 仍留在「等负责人裁定」这一类。
+- **没有**执行全局插件注册（只落了批准口径），**没有**断网，**没有**开任何轮次，**没有**厂商调用。
+
+## 2026-12-03 追加：批次第一张卡（`B1-S1-CQ`）——「按批次推进」接线
+
+- **AC-187**（批次推进：宿主协议里有「按批次推进」这个动作；批准一次之后，MAEF 自己推出下一张任务，按可数停止条件停，并说清停在哪一条）：① **宿主协议的动作清单里现在有第四个动作**——`advance_batch`（`packages/maef-orchestrator/src/protocol.ts`）。前三个动作（派发／暂停／总结）仍是**编排者在轮内的决定**，仍在根契约 `schemas/work-loop-intent.schema.json` 的三个值里，**那份契约一个字未改**；角色拿 `advance_batch` 当回答会被那份契约拒收——「按批次推进」是**宿主**的动作，不是角色的决定。② **下一张任务是派生出来的**，不是某一次会话决定的：它由批次计划与批次状态推出（`packages/maef-orchestrator/src/batch-plan.ts`），连同它自己的写面、命令与预算。③ **停止条件是可数的，停住时说清停在哪一条**：读数给出那一条条件的名字、计数与上限（例如「批次预算已用 90%，到停止线 85%」）；**停住时不写状态**——批次停在原地。④ **固定入口**：`maef work-loop batch advance --plan <file> [--state <file>] [--approval <file>] [--out <file>] [--format text|json]`；**批准不覆盖这个计划时不推进**，退出码 **3** 并说清是哪一条不满足；给了 `--out` 才把推进后的批次状态写回该文件（下一张任务标记为「进行中」），**没有 `--out` 就一个字不写**。⑤ **读数**：定向用例新增 **21 条**（编排器侧 13 条、CLI 侧 8 条）**全通过**；对真实批次 `EB-2026-12-03-01`（批准覆盖）实测退出码 **0**，推出 `B1-S1-CQ`，写出状态后再推进一次推出 `B1-S1-DK`；对样例批次（批准还是「等待」）实测退出码 **3**，说「批准记录的状态是 pending」。⑥ **如实登记**：本轮**没有开任何一轮**，这条路径**没有真实轮次走过**；「自动起下一轮」＝宿主把派生出的那张任务变成已开跑的真实轮，落在**运行器**一侧，不在本卡写面内；本条**不代替**负责人对真实轮次的人工验收。
+
+## 2026-12-03 追加：批次第二张卡（`B1-S1-DK`）——本地侧一次修完的 14 条，与如实留下的 4 条
+
+（本节只追加，不改写上面任何一节的正文与编号。依据是已获负责人批准的批次计划 `docs/plans/batches/EB-2026-12-03-01.json`（摘要 `9a8941a2…`，批准记录 `docs/plans/batches/EB-2026-12-03-01.approval.json`）与负责人 2026-12-03 的第四轮答复（逐字转录 `docs/approvals/2026-12-03-owner-replies-round4.json`，`self_signed=false`）。）
+
+**验收条目**：仍是 `AC-185`（整合轮·本地侧），**本轮没有新增验收条目**——`AC-001…AC-187` 共 187 条不变。
+
+**这一节把什么算完了**（本卡承接的 18 条本地欠修）：
+
+1. **备料在排工前自检读面够用**（`R-FIX-267`）：命令白名单里出现的脚本与清单路径必须同时出现在对应角色的读面里；不满足就在**首条 reason** 里一次性上交，不靠角色试探被拒读取来发现缺口。落地：`packages/maef-cli/src/read-face-check.ts`（`checkReadFaces`），接在 `packages/maef-cli/src/round-materials.ts` 的 `packageRound`。路径判定写死了三条：带 `=` 的赋值取等号后的值再判；`%VAR%` 用 helper 自身 `set "VAR=..."` 的变量表展开；**必须含 `/` 或 `\` 才算路径**（裸文件名不算路径）；绝对路径只有落在项目内才算项目路径。
+2. **阶段拒绝不依赖编排者这一次选哪个派工顺序**（`R-FIX-268`）：宿主在轮开始时自己触发那个拒绝（`packages/maef-orchestrator/src/service.ts` 的 `probeStageRefusal`，走同一个 `checkStage`），并记 `stage.refusal_probe` 事件。
+3. **轮次失去进程时留一行可判的终态**（`R-FIX-269`）：轮次目录写 `terminal-state.json`——状态（`completed`／`failed`／`refused`／`lost`）、谁停的、这一轮还能不能续、原因码；轮结束而账本里的 run 仍是 `active`，就记 `lost`（`packages/maef-runner/src/round-terminal.ts`）。
+4. **实例停掉后同一轮可续跑**（`R-FIX-270`）：实例口令写轮次目录 `instance-credential.json`（权限 0600、随轮一起过期），续跑读回同一份凭据（`packages/maef-runner/src/round-credential.ts`）；口令进 secrets 并从证据脱敏。
+5. **上下文与压缩族 10 条**（`R-FIX-159`…`168`）：统一落在宿主侧 `@maef/orchestrator`——压缩保留区**只保本会话的改动**（实测代价 2.6%；保住整份文件反而贵 1.252 倍）、硬约束作零压缩区只留引用、已读位置台账记**行区间**、顶层 `sources` 索引＋条目只留引用、宿主按**水位阶梯降级**（切片／列举去噪／交接／只收尾）、**压缩五问自检**、工具返回上限 8,000 token。
+6. **批次批准之后 MAEF 自己推出下一张任务**（`R-FIX-184` 的接线那一段）：宿主协议多出宿主自己的动作 `advance_batch`（`packages/maef-orchestrator/src/protocol.ts`；编排者在轮内的三个决定与根契约 `schemas/work-loop-intent.schema.json` **一字未改**），推进由计划派生（`packages/maef-orchestrator/src/batch-plan.ts`），固定入口 `maef work-loop batch advance`。
+7. **真实轮 `meetus-004-r8` 的四条发现各落成一条本地回归用例**：`R-FIX-267`（`packages/maef-cli/tests/read-face-check.test.ts`）、`R-FIX-268`（`packages/maef-orchestrator/tests/stage-refusal-probe.test.ts`）、`R-FIX-269`（`packages/maef-runner/tests/round-terminal.test.ts`）、`R-FIX-270`（`packages/maef-runner/tests/round-credential.test.ts`）。
+
+**这一节明确没有做的事（如实登记）**：
+
+- **4 条欠修如实留在分流台账**：`R-FIX-186`（拒绝层从枚举黑名单收成白名单）与 `R-FIX-197`（桌面看板 `MAEF_HOME` 口径）**不在本批批准写面内**（`packages/maef-adapter-opencode/**`、`packages/maef-gui/**`）——本轮未改、也不擅自扩写面，**需负责人裁定是否另立一次**；`R-FIX-184` 余「自动起真实轮」与真实读数（属运行器侧，真实读数由 `B1-S1-DL` 取）；`R-FIX-201` 余「下一次切包后的运行时读数」（阶段四）。
+- **没有开任何一轮**：本卡这条路**没有真实轮次走过**，读数全部来自定向用例与本地实测。
+- **没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有代签任何人工验收、没有提交与推送。**
+
+## 2026-12-03 追加：整合轮·清单侧（卡 `B1-S1-CY`）——要验清单在开跑前就要定下每一条的归宿
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+**这一节是什么**：`AC-154` 那一条验收条目（真实业务轮按批次开、每轮带要验清单、真跑发现固定成本地回归集）在本轮补齐了两处缺口，落在批次计划 `EB-2026-12-03-01` 的第三张卡 `B1-S1-CY`（负责人 2026-12-03 已批准）。
+
+**补的两处缺口**：
+
+1. **上一轮为什么丢了 9 条读数**：`meetus-004-r8` 带了 12 条要验清单，结果 9 条没取到读数。原因不是清单没写，而是清单只写了「要证明什么」，没写「取到读数之后落到哪里」——轮末复盘时只能重新一条条想归宿，负责人要读的「这一轮还欠什么」拼不出来。**现在每一条清单在开跑前就要带一个归宿**：这一条取到读数之后落到哪条验收条目或哪条欠修编号。
+2. **本地回归集那一条还没补**：`R-FIX-254` 原先登记为「本地用例待补」；现在它的本地用例已经存在（`tests/project/entry-docs.test.ts` 的「tells a held root instruction file apart from a missing one」），台账里由「本地用例待补」改成「本地用例」。
+
+**新规则（落在 `docs/real-round-protocol.md` 第八节）**：
+
+- 一轮真跑在开跑前先登记成**计划轮**（台账里 `status` 是 `planned`），清单与每条清单的归宿一起写死；
+- 归宿编号必须真实存在于风险台账或验收条目正文里，写不存在的编号不算归宿；
+- **计划轮不许带读数**（`planned` 的轮次 `findings` 必须是空的）——读数是轮跑完才写的；
+- 清单条数与归宿条数必须相等，一条清单只能有一个归宿，两条清单不许共用一个归宿；
+- 轮次跑完，逐条写读数：取到写读数与归宿，没取到写「未取证」并说明卡在哪一步。
+
+**机器判**（`tests/project/real-round-registry.test.ts` 由 9 条扩到 **11 条**，台账 schema 由 `maef.real-round-registry/1` 升为 `/2`）：新增「计划轮说了每条清单的去处」与「计划轮还没有读数」两条。
+
+**这一轮实际登记的东西**：计划轮 `meetus-004-r9`（`status: planned`），12 条要验清单，每条一个归宿（B2→`AC-129`、B3→`AC-094`、B4→`AC-093`、C1→`AC-068`、C2→`AC-076`、C3→`AC-069`、A5→`AC-118`、G1→`R-FIX-262`、D1→`AC-141`、N1→`R-FIX-181`、N2→`AC-125`、N3→`R-FIX-269`），**findings 为空**；冻结稿 `docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md`。
+
+**这一节明确没有做的事**：**没有开任何轮次**（`meetus-004-r9` 现在只是计划轮）、没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、**没有代签人工验收**、没有提交与推送。12 条读数一条都还没取回；取到读数的是下一张卡 `B1-S1-DL` 的事。
+
+## 2026-12-03 追加：请求侧启动成本下降（路线甲，不新增卡）——把「转达需求」变成一条命令
+
+### 一、这一节读的是什么
+
+这一节是**请求侧**的账：以前要开一轮，请求侧要自己准备十来样东西；这一轮把其中**机械的部分交给程序**，只把**必须人给的那四样**留在人手里。
+
+**落点**：计划正本 `docs/plans/2026-12-03-request-side-startup-cost-reduction.md`；验收条目挂在现有卡 `B1-S1-DK`（代码面）与 `B1-S1-CY`（模板面），**不新增任务卡**（账本仍是 118 张）。
+
+**只有四样必须人给**（这一轮的自动化**没有**碰它们）：① 这一轮要证明什么（业务判据）；② 三角色用什么模型；③ 本轮接受哪些风险、哪个依赖例外；④ 冻结摘要的批准。**自动化它们就是伪造授权**，所以它们仍然是人的动作。
+
+### 二、本节新增的验收条目（在 AC-187 之后，每条一条）
+
+- **AC-188**（请求侧准备清单落到正本，三类分开写）：① 清单每一行都指到正本文件或代码，**可核**；② 三类分开写——「规范真正要求人给」「规范要求了、但本质是机械的（harness 欠的账）」「与规范无关的框架自身缺陷」；③ 清单里剩下的机械项**每一项都有落点**（哪个文件、哪个入口）。落点：`docs/plans/2026-12-03-request-side-startup-cost-reduction.md` 第一节与第二节。
+
+- **AC-189**（一条命令把轮次备起来：`maef work-loop round-start`）：① 请求侧给「项目目录 ＋ 卡片 ＋ 这一轮要证明什么（写成请求稿）」，程序自己推导轮次名、两个端口、运行时安装、机器数据根、三角色模型、常设授权档；② 请求稿没有「要验清单」条目照旧以 `verification_checklist_missing` 拒（退出码 3）；③ 执行计划只有占位行照旧拒（`execution_plan_missing`，退出码 3）；④ 程序**不写**人工验收、**不接受**风险与依赖例外、**不批准**冻结摘要——它给的「下一步」只指向 `maef work-loop approval`。落点：`packages/maef-cli/src/round-start.ts`、`packages/maef-cli/src/cli.ts`。
+
+- **AC-190**（机械项由宿主推导，不再由人敲）：① 轮次名按「项目 ＋ 日期 ＋ 当日序号」推导，同一天的两轮不同名；② 端口由机器现查（绑一下、放掉），两个端口**必不相同**；③ 运行时安装根、机器数据根、卡片绑定、常设授权档位置、三角色模型沿用，全部从机器或项目里读出。落点：`packages/maef-cli/src/round-identity.ts`。
+
+- **AC-191**（端口不撞车，框架缺陷 F-1）：① 保留端口 4096 一律不分配；② 两个端口互不相同；③ 同项目既有轮次冻结 spec 里的 `instance_port`／`core_port` 一律排除——还活着的那一轮的端口不会被新一轮抢走。落点：`packages/maef-cli/src/free-port.ts`、`packages/maef-cli/src/round-identity.ts`；用例 `packages/maef-cli/tests/framework-defects.test.ts`。
+
+- **AC-192**（开跑前把上游额度读出来，框架缺陷 F-3）：① provider → 端点与凭据**变量名**的映射表，每一条都带证据出处；② 开跑前自动探测一次，读数写进额度台账与本轮证据副本 `quota-reading.json`；③ 凭据变量没有值时记「**未取得**」，**永不挡开跑**；④ 探测结果**不作为开跑的闸门**。落点：`packages/maef-cli/src/quota-endpoints.ts`、`packages/maef-cli/src/pre-run-quota.ts`。
+
+- **AC-193**（一次读全收口读数：`maef work-loop closeout`）：① 十条读数一次读完（轮次状态、三角色报告、角色声称对运行调用、要验清单、命令申请、写面与拒写、预算、厂商调用、暂停与未知副作用、人工验收）；② 要验清单**逐条**给判词（通过／不通过／未取证）与证据；③ 取不到的读数写 `not_verified` 并说清卡在哪一步，**缺项不写成通过**；④ **人工验收恒为 `not_verified`**——程序不代签。落点：`packages/maef-cli/src/closeout.ts`。
+
+- **AC-194**（开跑前先自检机器：`maef doctor`）：① 读安装件、运行时安装、机器数据根、运行时二进制、项目目录、卡片账本、常设授权档、知识源与事实清单；② 凭据**只报变量名**，不读值、不打印、不落盘；③ **不启动任何东西、不改任何文件**；④ 退出码 0（不缺项）／3（有缺项，且读数说清缺什么）。落点：`packages/maef-cli/src/doctor.ts`。
+
+- **AC-195**（知识源的问题在开跑前就问，框架缺陷 F-2／F-4）：① 事实清单 `docs/facts.json` 声明的来源文件摘要与实际不符时，请求侧以 `knowledge_source_mismatch` 拒开（退出码 3），而不是在轮中把整轮掐死；② 项目**没有**事实清单时**不拒**（没声明的事实不猜）；③ **轮内那条既有规则一字未改**——来源文件在写面之内按派生轨处理、在写面之外被改仍拦停（`R-FIX-236` 的窄修法），本轮只是把「这件事被问的时刻」提前到开跑前。落点：`packages/maef-cli/src/knowledge-preflight.ts`、`packages/maef-cli/src/round-start.ts`。
+
+- **AC-196**（只有占位行的执行计划不算计划——这是**收紧**，不是放宽）：① 执行计划里全是占位行时拒绝，理由写明「这一轮的计划没有自己的内容」；② 占位行**不算**要验清单条目；③ 空清单照旧拒（退出码 3）；④ 既有拒绝**一条都没有被放宽**。落点：`packages/maef-runner/src/plan.ts`、`packages/maef-cli/src/round-start.ts`；用例 `packages/maef-cli/tests/round-start.test.ts`、`packages/maef-cli/tests/framework-defects.test.ts`。
+
+- **AC-197**（轮次模板写明骨架从哪来——模板面）：① 轮次任务书模板写明：请求骨架与执行计划骨架可以由 `maef work-loop round-start` 生成；② 占位行**不算**要验清单条目、**不算**执行计划正文；③ 空清单照旧拒（退出码 3）。落点：`templates/rounds/morgan-led-task.md`；用例 `packages/maef-cli/tests/round-start.test.ts`。
+
+- **AC-198**（一轮的身份在两段式流程里**不变**，真闭环实测读出的真缺陷）：① 请求稿的文件名里带着轮次名时，复用那一轮；② 请求稿按**内容**认回自己的那一轮（程序把每一轮的请求稿复制进数据根的 `requests/`，**对上多个就不猜**）；③ 已在那里的轮次**沿用自己的 spec、两个端口与计划文件**；④ 已冻结的轮次再跑一次**读回同一份 spec 与同一个摘要**（不重复冻结）；⑤ 不消耗第二个轮次序号、**不留孤儿轮次目录**。落点：`packages/maef-cli/src/round-identity.ts`（`runIdOfRequestFile`、`runIdOfRequestContent`）、`packages/maef-cli/src/round-start.ts`（`existingRoundOf`）；用例 `packages/maef-cli/tests/round-start.test.ts`。
+
+- **AC-199**（请求侧入口收窄为一条，契约由**程序**给）：① 契约只写在代码里（`packages/maef-cli/src/harness-contract.ts`），由 `maef harness contract`（`text`/`json`）给出：唯一入口、五步顺序、每一步的拒绝码与重复语义、**只有负责人能给的四样**、**哪些入口不是入口**；② 文档与提示词**只引用**这条命令，不复述契约；③ 契约里的四样**一样都没被代给**。落点：`packages/maef-cli/src/harness-contract.ts`、`packages/maef-cli/src/cli.ts`；用例 `packages/maef-cli/tests/harness-contract.test.ts`、`tests/project/harness-entry.test.ts`。
+
+- **AC-200**（底层入口被用到时被指回入口，不靠提示词）：① `maef work-loop package`、`maef work-loop prepare`、`maef work-loop start --config`、`maef work-loop resume-run` 被用到时，标准错误上打一行指向请求侧入口，**行为一个字未改**（旧轮次与框架自己的用法照旧）；② `maef doctor` 的输出末尾写着这条入口，`maef --help` 把请求侧的四条放在最前面、底层条目逐条标注；③ **机器检查**：仓库入口 `AGENTS.md`、入口文档 `docs/START-HERE.md`、轮次任务书模板三处都必须点名这条入口与这条契约命令，哪一处不点名就判失败。落点：`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/doctor.ts`、`AGENTS.md`、`docs/START-HERE.md`、`templates/rounds/morgan-led-task.md`；用例 `tests/project/harness-entry.test.ts`。
+
+- **AC-201**（端口排除读的是**真实布局**，并行冲突面查出的真缺陷）：① 同项目既有轮次的两个端口，从该轮 `materials/spec/round-spec.json`（草稿件）与 `materials/managed/round-spec.json`（冻结件）读出；旧布局 `spec/round-spec.json` **保留兼容**；② **正在认领、还没写出 spec 的轮次**，它的两个端口从认领文件 `requests/.claims/<轮次>.claim` 读出——此前读不到，程序会把已被占用的端口再分出去，轮次在开跑前就死。落点：`packages/maef-cli/src/round-identity.ts`（`claimedPortsOfProject`）；用例 `packages/maef-cli/tests/framework-defects.test.ts`。
+
+- **AC-202**（轮次名与两个端口在**一个独占步骤**里认领，两个会话同刻启动不互撞）：① 轮次名与两个端口**一起**认领，中间没有第二个会话插进来的缝；② 认领用**独占写**的认领文件（`requests/.claims/<轮次>.claim`），认领文件里**同时记下该轮的两个端口**；③ 认领在**项目级锁**内进行（`projects/<项目>/.round-claim.lock`；死会话留下的锁 60 秒后接管）；④ 同一项目的两个会话**同刻**启动时，各得自己的轮次名、自己的两个端口、自己的请求稿，第二个会话**不写进**第一个会话的轮次。落点：`packages/maef-cli/src/round-identity.ts`（`claimRoundWithPorts`、`claimOfRound`、`usedRoundNumbers`、`deriveRoundIdentity`）；用例 `packages/maef-cli/tests/round-start.test.ts`、`packages/maef-cli/tests/framework-defects.test.ts`。
+
+### 三、这一节明确没有做的事（如实登记）
+
+- **没有新增任务卡**：账本仍是 118 张；新验收条目挂在现有卡 `B1-S1-DK`（代码面）与 `B1-S1-CY`（模板面）上——`AC-201`、`AC-202` 挂在 `B1-S1-DK`。
+- **没有开任何一轮**：本轮没有真实轮次走过，读数全部来自定向用例与本地实测。
+- **没有厂商调用**：额度探测的读数来自合成环境变量与注入的传输，不是真的打了一次厂商。
+- **没有代签人工验收**：收口读数里人工验收恒为 `not_verified`。
+- **没有自动接受风险与依赖例外**、**没有自动批准冻结摘要**——这两样只由负责人的原话进入。
+- **没有 Git 写入**、没有改业务仓的常设授权档、**没有读凭据值**（只报变量名）。
+
+**本节新增验收条目 **15 条**（`AC-188`…`AC-202`；其中 `AC-198`…`AC-200` 是 2026-12-03 真闭环实测与入口收窄补的，`AC-201`…`AC-202` 是 2026-12-03 并行冲突面查出的两处真缺陷补的）；`AC-001`…`AC-202` 共 **202** 条。**
+
+
+## 2026-12-03 追加（本轮第三批授权）：底层入口真拒绝、发布提示词换成新入口链并切出 beta.14、业务仓改名 prompt 备好待转交
+
+### 一、本节新增的验收条目（在 AC-202 之后，每条一条）
+
+- **AC-203**（底层入口从外面调用**会被真拒绝**，不再只是打一行提示）：① `maef work-loop package`、`maef work-loop prepare`、`maef work-loop start --config`、`maef work-loop resume-run` 从外面调用一律**退出码 3**，标准错误上指向 `maef work-loop round-start` 与 `maef harness contract`；② **拒绝语义本身一个字未改**（这些入口原来做什么，被拒之前仍是什么；旧轮次与框架自己的用法照旧）；③ 框架自身与外部宿主的区分靠环境标记 `MAEF_FRAMEWORK_INTERNAL=1`（框架 spawn 子进程时带上；外部调用不带这个标记即被拒），标记的唯一来源是 `packages/maef-runner/src/lib/contract.ts`；④ **机器检查**：`packages/maef-cli/tests/low-level-entry.test.ts`（5 例）与 `tests/project/harness-entry.test.ts` 断言的是真拒绝语义。落点：`packages/maef-cli/src/low-level-entry.ts`、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/harness-contract.ts`、`packages/maef-runner/src/lib/contract.ts`、`packages/maef-runner/src/run.ts`、`scripts/three-role-run-02`…`13` 下的 15 份 `run-*-runner.mjs`、`scripts/pack/verify-release.mjs`。
+
+- **AC-204**（发布用的两份提示词换成新入口链，随新包一起出）：① `docs/releases/2026-11-27-f28-windows-x64-beta/NEW-PROJECT-PROMPT.md` 与 `MEETUS-BETA11-RUN-PROMPT.md` 的命令链换成 doctor → round-start（三段）→ approval → plan → 取额度读数 → run → closeout，**不再有 package 与 prepare**；② 两份提示词写明「要验清单」是硬前提，并写明三个拒绝码（`verification_checklist_missing`／`execution_plan_missing`／`knowledge_source_mismatch`）；③ 包指纹与版本号回填为 beta.14（8,332,873 字节，SHA-256 `b1adeeb6b736b9795db5a5752cc9c77d704203b33d8c32e5bc3252311b973797`）；④ 新包切出并通过搬迁验证 **50/50**。落点：两份提示词、`scripts/pack/verify-release.mjs`、`build/release/maef-0.1.0-f28-beta.14-win-x64.zip`。
+
+- **AC-205**（业务仓的复核者验证目录改名：**只备 prompt，不代改业务仓**）：① 业务仓里复核者的验证目录现名是 `Java/meetus-api/src/test/java/maef/guardian`，旧名 `com/meetus/guardian` 已经不用了（现行常设授权档 `maef/standing-grants.json` 已写新名）；② 口径统一由**业务仓自己的 Agent** 做：helper `maef-tools/maef-request.mjs` 去掉旧候选路径、删除磁盘上遗留的空旧目录；③ **MAEF 侧不代改业务仓任何文件**，只出一段可转交的 prompt（`docs/reviews/2026-12-03-business-repo-reviewer-directory-rename-prompt.md`）；④ **历史件不改写**：`maef-data/prep/standing-grants-v1.json` 里的旧名是 2026-11-27 的历史快照，原样保留。
+
+### 二、这一节明确没有做的事（如实登记）
+
+- **没有代改业务仓**：只备了一段可转交的 prompt；业务仓的文件一个字没动。
+- **没有新增任务卡**：账本仍是 118 张；三条新验收条目挂在现有卡 `B1-S1-DK` 上。
+- **没有开任何一轮**：本轮没有真实轮次走过；读数来自定向用例、本地实测与这一次搬迁验证。
+- **没有厂商调用、没有断网、没有 Git 写入、没有代签人工验收**，**那四样必须人给的东西一样都没有被代给**。
+
+**本节新增验收条目 **3 条**（`AC-203`…`AC-205`）；`AC-001`…`AC-205` 共 **205** 条。**
+
+
+## 2026-12-03 追加（同一批的验证载体）：给业务仓的验证 prompt
+
+负责人 2026-12-03 要求「让 meet-us 项目做一轮测试，验证本轮改动」，交付物是一段可直接粘进业务仓会话的 prompt：
+
+- 文件：`docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md`
+- 它要业务仓当场验的正是本批改的两条：**底层入口从外面被拒（退出码 3）** 与 **新入口链三段式（请求稿骨架 → 执行计划骨架 → 冻结）**；另附 beta.14 包的指纹与搬迁验证 50/50 的核对。
+- prompt 里写明的硬前提：请求稿必须带「## 要验清单」且不能只有占位（否则 `verification_checklist_missing`）；执行计划不能只有占位行（否则 `execution_plan_missing`）；底层入口从外面调一律退出码 3；三角色模型沿用 `minimax-cn-coding-plan-go` / `MiniMax-M2.7-highspeed`。
+- **仍必须由负责人给的**：绑定哪张卡、这一轮接受哪些风险与哪个依赖例外、冻结摘要的批准——**没有代给**。
+- **本节没有新增验收条目**：`AC-203`…`AC-205` 三条已覆盖这个验证载体，`AC-001`…`AC-205` 仍是 **205** 条；账本仍 **118** 张卡。
+
+
+## 2026-12-04 追加（切包这一半）：新实现确实进了 beta.14 包
+
+- 读数：包内 `maef-cli/dist/cli.js` 命中 `refuseLowLevelEntry` 5 处、`maef-runner/dist/lib/contract.js` 命中 `MAEF_FRAMEWORK_INTERNAL`、`maef-cli/dist/harness-contract.js` 命中「从外面调用会被拒绝」5 处；包内调底层入口实得**退出码 3**，新入口链三段式跑通到冻结。台账 `R-FIX-201` 据此更新。
+- **一处机制更正（切包这一半）**：旧说法「打包脚本整包拷贝 `packages/*/src`」→ 新说法「包里装的是编译产物 `dist`，`packages/*/src` 整树纳入指的是**构建输入清单**」。**结论不变**。
+- **本节没有新增验收条目**：`AC-001`…`AC-205` 仍是 **205** 条；账本仍 **118** 张卡。
+
+
+## 2026-12-04 追加（负责人五件回话）：验收给了三处、预算定了、两条裁定按建议、业务仓那一轮定在明天
+
+负责人对《2026-12-04 等负责人回话的一页纸》五问的逐条答复（逐字）：「1、你建议哪张卡，不接受例外风险　2、明天再来测试　3、按你的建议值　4、按你的建议　5、验收」。转录：`docs/approvals/2026-12-04-owner-acceptance-and-decisions.json`（`self_signed=false`，验收人是负责人本人，助手只当记录者）。
+
+### 一、负责人给了验收的三处
+
+- **清单卡 `B1-S1-CY` 的新增内容**（12 条要验清单在开跑前冻结，每条带归宿）。**这 12 条读数一条都还没取证**——验收的是「清单冻结得对」。
+- **本轮那三条新能力**（`AC-203` 底层入口真拒绝／`AC-204` 发布提示词换新入口链并出 beta.14／`AC-205` 业务仓改名只备 prompt）。**业务仓那一轮的真跑读数仍未取证**。
+- **切包这一半**（新实现确实进了 beta.14 包，含一处机制更正）。**阶段四演示轮的真跑仍未跑**。
+
+**验收＝负责人认可技术结论与证据，不等于读数已取到**；上面写「仍未取证」的，仍是未取证。
+
+### 二、四件决定
+
+1. **业务仓那一轮绑定 `MEETUS-004`**（`MEETUS-005` 要 App 端到端、要调厂商，与该轮「不调厂商」的边界冲突，故不选）；**不接受任何风险例外、不接受任何依赖例外**。
+2. **业务仓那一轮定在 2026-12-05 跑**。
+3. **阶段四演示轮的预算**：三角色合计 **12 次**派发、墙钟 **90 分钟**、单次请求超时 **10 分钟**（派发预算是逻辑派发次数，不等于 token 或套餐扣量）。
+4. **两条「要不要另立一批」都按建议**：继续作为公开登记的已知差异，**不扩写面**（`packages/maef-gui/**` 与 `packages/maef-adapter-opencode/**` 都不进本批写面）。
+
+### 三、这一节明确没有做的事（如实登记）
+
+- **没有新增验收条目**：`AC-001`…`AC-205` 仍是 **205** 条；账本仍 **118** 张卡；风险裁定分流仍是 **133** 行（已闭合 118／待修 14／等负责人裁定 1——`R-FIX-266` 仍在等「批准开跑演示轮与轮末签字」这一句）。
+- **没有代跑业务仓那一轮**、没有代签验收、没有代拟预算、没有扩写面、没有厂商调用、没有断网、没有 Git 写入。

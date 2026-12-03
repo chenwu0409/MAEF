@@ -8,9 +8,11 @@
 
 - 下文「**从这里开始复制**」之后是 prompt 全文，粘到**新业务项目**的新会话里即可。
 - 那个新会话所在的项目，需要自己准备四样东西（本 prompt 里有模板）：项目宪法、任务账本、事实清单、常设授权档；再加上任务卡、项目说明文件、三角色模型、预算与停止条件。
-- 包在 `F:\projects\MAEF\build\release\maef-0.1.0-f28-beta.11-win-x64.zip`，SHA-256 `e65c01831166465b596e6e5eca706704ddf98f6d7df1e43bfa41d2c87acfe394`，8,172,064 字节。解压后 `app\` 目录就是程序本体。
-- 前十版包（beta.1–beta.10）原样保留在同一个目录里，供对照复核。**最新的是 beta.11**（2026-12-01）：这一版让编排者在做决定之前就知道框架的阶段规则与可用的项目事实 id，并让轮次被拦停时说清「接下来该做什么」。
-- 本 prompt 里的命令形状已对着包内程序核对过（`bin\maef.cmd work-loop package/prepare` 的用法文案与程序一致）。**顺序是 package → 写执行计划 → prepare → approval → plan → run**，不是包内旧文档里写的 prepare → package。
+- 包在 `F:\projects\MAEF\build\release\maef-0.1.0-f28-beta.14-win-x64.zip`，SHA-256 `b1adeeb6b736b9795db5a5752cc9c77d704203b33d8c32e5bc3252311b973797`，8,332,873 字节。解压后 `app\` 目录就是程序本体。
+- 前面的包（beta.1–beta.13）原样保留在同一个目录里，供对照复核。**最新的是 beta.14**（2026-12-03）：这一版把请求侧的入口收成**一条**——`maef work-loop round-start`。轮次名、两个端口、运行时安装、机器数据根、三角色模型都由程序推导；只有四样必须由负责人给（要证明什么、三角色模型、本轮接受的风险与依赖例外、冻结摘要的批准）。
+- **底层入口从这一版起会真的拒绝**：`work-loop package` / `prepare` / `start --config` / `resume-run` 从外面调用一律退出码 3，并指向 `maef work-loop round-start`。所以本 prompt 里的命令链**不再有 package 与 prepare**。
+- 本 prompt 里的命令形状已对着包内程序核对过。**顺序是 doctor → round-start → 写请求稿与执行计划 → round-start（冻结）→ approval → plan → 取额度读数 → run → closeout**。
+- 整份契约由程序自己给出：`bin\maef.cmd harness contract`。这一版的规则以那份输出为准，本 prompt 只是它的落地写法。
 - 本 prompt 不承诺：跨平台、无人值守、自动批次、自动部署、跨平台模型凭据。它也不代替负责人批准任何一次运行。
 
 ---
@@ -40,7 +42,8 @@
    | 安装目录 | `<PKG>\app` | **只读**，可整体换掉。程序、契约、角色资产、模板都在这里 |
    | 业务项目目录 | `<新项目>` | 被改的代码、测试、资料、任务账本都在这里 |
    | 运行数据根 | `MAEF_HOME=F:\maef-data\<项目标识>`（**必须在项目目录之外**） | 这一轮的全部产物：材料、运行记录、实例数据、证据、快照、日志 |
-5. **先诊断**：`bin\maef-doctor.cmd`。它只读。缺什么它会直接说。
+5. **先诊断**：`bin\maef-doctor.cmd`（或 `bin\maef.cmd doctor --project "<项目根>"`）。它只读。缺什么它会直接说。
+6. **读一遍契约**：`bin\maef.cmd harness contract`。这一版起，**请求侧只有一条入口**，程序自己给出的这份契约就是规则；下面的命令链是它的落地写法。**不要再去找 `package` / `prepare` 这些底层入口**——从外面调用它们会被拒绝（退出码 3），并被指向正确的那一条。
 
 ---
 
@@ -158,12 +161,12 @@
 
 #### 4）项目说明文件（给角色看的项目规矩）
 
-自己项目的 `AGENTS.md`（或你项目里的同类说明文件）。它会作为 `--instruction-file` 传进去；运行期间程序会把它暂存到 `<运行数据根>\projects\<项目标识>\runs\<轮次号>\materials\held-instruction-file\AGENTS.md`，跑完再放回去。
+自己项目的 `AGENTS.md`（或你项目里的同类说明文件）。**不用你传**——程序自己从项目根目录找它；运行期间程序会把它暂存到 `<运行数据根>\projects\<项目标识>\runs\<轮次名>\materials\held-instruction-file\AGENTS.md`，跑完再放回去。
 
 **三点要注意**：
 
 - **不要把它指向项目的宪法文件**（例如 `.sop\docs\constitution.md`）。宪法同时是框架的「项目规则材料」，框架在轮次期间会把它搬走，规则就送不到角色手里，整轮在派工前被拒。
-- **项目里没有这个文件时**，这个参数**干脆不写**就行——不是故障（这一版起 `package` 不再要求一个不存在的文件）。
+- **项目里没有这个文件时**，**什么都不用做**——不是故障（程序不会要求一个不存在的文件）。
 - **项目目录的各级上级目录里也有 `AGENTS.md`**，它们同样进检查范围。没人批准过的，`plan` 阶段就会拒绝（退出码 `3`，问题码 `IS-12`，并说得出是第几级），**不烧一次尝试**。要放行，就在授权档里加 `instruction_sources`（文件、绝对路径、内容摘要），由负责人批准；**项目目录之内**的那份不能批准（框架要把它搬走）。
 
 ---
@@ -182,84 +185,130 @@
 
 ---
 
-### 五、命令顺序（**顺序错了会失败**，包里的旧文档写反了）
+### 五、命令顺序（请求侧**只有一条入口**，顺序错了会失败）
 
-正确顺序是：
+从这一版起，请求侧只有一条入口：
 
 ```
-package  →  写执行计划  →  prepare  →  approval（等负责人批准后）  →  plan  →  取额度读数（快照进证据）  →  run  →  report / evidence
+doctor（只读自检）
+  → round-start（第 1 次：写请求稿骨架，然后停）
+  → 你把请求稿写好（含「要验清单」）
+  → round-start（第 2 次：按授权档备料，写执行计划骨架，然后停）
+  → 你把执行计划写好
+  → round-start（第 3 次：冻结，给出摘要）
+  → approval（等负责人批准后）
+  → plan（无副作用检查）
+  → 取额度读数（快照进证据）
+  → run
+  → closeout / report / evidence
 ```
 
-#### 第 1 步：package —— 按授权档把这一轮的材料生成出来
+**`package` 与 `prepare` 这两条底层入口从外面调用会被拒绝**（退出码 3），并被指向 `maef work-loop round-start`。不要再写它们，也不要绕。
+
+整份契约由程序自己给出：`bin\maef.cmd harness contract`。**下面每一步的命令形状以那份输出为准**；这里写的是它的落地写法。
+
+#### 第 0 步：doctor —— 开跑前的只读自检
 
 ```cmd
-bin\maef.cmd work-loop package ^
-  --profile "<项目根>\maef\standing-grants.json" ^
-  --run-id <轮次号，例如 app-001> ^
-  --project-dir "<项目根>" ^
-  --project-ref <项目标识，例如 myapp> ^
+bin\maef.cmd doctor --project "<项目根>"
+```
+
+纯读：不启动任何东西、不改任何文件，跑多少次都是同一份结论。**退出码 0**＝机器上什么都不缺；**退出码 3**＝有缺项，读数会直接说缺什么。缺了就停下来报告，**不要自己造**。
+
+#### 第 1 步：round-start（第 1 次）—— 只写请求稿骨架，然后停下来
+
+```cmd
+bin\maef.cmd work-loop round-start ^
+  --project "<项目根>" ^
+  --card "<任务卡号，例如 APP-001>" ^
   --runtime-root "<MAEF_HOME>" ^
-  --install-root "<PKG>\app" ^
-  --instance-port <n，例如 4097> ^
-  --core-port <n，例如 4098> ^
   --provider <minimax-cn-coding-plan 或 minimax-cn-coding-plan-go> ^
   --model <模型 id> ^
-  --native-binary "<opencode 可执行文件，例如 %APPDATA%\npm\node_modules\@opencode\cli\bin\opencode.exe>" ^
-  --instruction-file "<项目根>\AGENTS.md" ^
-  --task-ref "<任务卡号>" ^
   --budget <派发次数上限>
 ```
 
-> **这一轮的目录是程序算出来的**：`<运行数据根>\projects\<项目标识>\runs\<轮次号>\`。你给的是**基准目录**，轮次号只追加**一次**；基准目录如果自己已经写着轮次号，程序**在任何写入之前**就拒绝（退出码 3，轮次目录不会被创建）。
-> 这一轮的材料、运行记录、证据、实例数据**全部**落在运行数据根里；**安装目录一个字都不写**，业务项目目录里也只留项目自己的东西。
+这一次**不会**备料、不会写轮次目录、不会消耗轮次序号。它只做三件事：给这一轮起名（`<项目标识>-<日期>-<序号>`）、占住两个端口、把**请求稿骨架**写在
+
+```
+<运行数据根>\projects\<项目标识>\requests\<轮次名>-request.md
+```
+
+然后**停下**（退出码 3，JSON 里 `problem` 是 `request_missing`）。JSON 里的 `request_file` 就是那个骨架路径，`next_step` 是下一步该跑的那条命令。
 
 关于这些参数，几件必须知道的事：
 
-- `--task-ref` **不能省**。不写就直接拒绝（不写就会去跑默认卡，跑成别的目标）。
-- 两个端口必须**互不相同**，也必须和 OpenCode 日常后台（4096）不同。
-- `--runtime-root` 是这一轮的**基准目录**。不给时程序用 `MAEF_HOME`，再没有就用这台机器的本地数据目录（`%LOCALAPPDATA%\MAEF`）。旧版本里那个开发机历史实验目录（`C:/Users/Public/maef-trial`）**已经不在编译代码里了**。
-- **运行数据根建议在这台机器上固定成一个**（例如 `F:\maef-runtime`），并且**每轮命令都显式写出来**。程序只查两条：它**不在业务项目目录里面**、**不在安装目录里面**（犯了当场拒绝）。还有一条是给你的：**它不是临时缓存**——清掉它等于删掉这一轮的证据与账本。
-- **也可以用环境变量 `MAEF_HOME` 把它固定下来**：设了之后 `--runtime-root` 可以不写，程序默认就用它；而且宿主公共运行数据（`core\data`、`core\run`、`core\reviewer`）本来也是从 `MAEF_HOME` 推的，于是**轮次数据和宿主公共数据落在同一个根下**。**`MAEF_HOME` 与 `--runtime-root` 都不给**时程序落到 `%LOCALAPPDATA%\MAEF`，那是**另一个地方**，材料会散在两处——所以要么每轮显式写 `--runtime-root`，要么设 `MAEF_HOME`。
-- `--install-root` 是**只读**的安装目录：程序从它读契约、角色资产和模板。默认就是程序自己所在的那个目录（`<PKG>\app`），显式写出来更稳。
-- `--project-ref` 是这个项目在运行数据根里的名字（目录名）。不给时按项目目录名推一个。
+- `--card` **不能省**，它要指向本项目账本里真实存在的一张卡。
+- **轮次名、两个端口、运行时安装、机器数据根**都由程序推导，**不用你给**。两个端口由程序挑空闲的，天然与机器上别的轮次不撞。
+- `--runtime-root` 是这一轮的**基准目录**。不给时程序用 `MAEF_HOME`，再没有就用 `%LOCALAPPDATA%\MAEF`。**运行数据根建议在这台机器上固定成一个**（例如 `F:\maef-runtime`），并且**每轮命令都显式写出来**。程序只查两条：它**不在业务项目目录里面**、**不在安装目录里面**（犯了当场拒绝）。还有一条是给你的：**它不是临时缓存**——清掉它等于删掉这一轮的证据与账本。
+- **也可以用环境变量 `MAEF_HOME` 把它固定下来**：设了之后 `--runtime-root` 可以不写。
+- `--provider` / `--model` 给的是**本轮**的模型路线。若项目里已有负责人允许复用的选择，也可以不给，程序会读那个复用选择（JSON 里 `identity.model_reused` 会告诉你它是不是复用的）。**两者都没有**就拒绝（`model_selection_required`）。
 - `--budget` 不给默认 16。本轮按负责人给的数字写。
 - `--accepted-risks`（负责人本轮接受的风险，逗号分隔）与 `--accepted-dependency-exception`（负责人本轮接受的依赖例外）：**这一项不能是空的**。不给时程序写「none」（本轮不接受任何依赖例外）；给了就照写，**批准记录里必须是同一个**。
-- 可选：`--read-only-write <角色>:<路径规则>`（这一轮把某条路径收成只读）、`--exclude-command "<命令整串>"`（这一轮临时拿掉某条命令）、`--vendor-call-target <角色>:<次数>`（触达外部厂商的调用次数上限，写 0 就是彻底不许）。
-- 这一步会输出 JSON，里面有 `specFile` / `configFile` / `roleModelsFile` / `baselineFile` / `factsFile` 五个路径，记下来；还有一个 **`planFile`**——那是执行计划该写在哪（见下一步）。
-- 这一轮的目录里已有的文件不会被覆盖：同一轮次**只能 package 一次**，重做要换一个新轮次号。
+- `--profile` **一般不用给**：程序会自动在 `<项目根>\maef\standing-grants.json` 找常设授权档；找不到才拒绝（`standing_grant_missing`），那时再显式给。
+- 可选：`--project-ref`（这个项目在运行数据根里的名字，不给时按项目目录名推一个）。
 
-#### 第 1 步之二：写这一轮的执行计划（**必须在 prepare 之前**）
+#### 第 2 步：把这一轮要证明什么写进请求稿
 
-把上一步报出来的 `planFile`（`<运行数据根>\projects\<项目标识>\runs\<轮次号>\materials\plan\<轮次号>-execution-plan.md`）写好：这一轮做什么、谁能做什么、怎么算做完、什么情况下停。
+把骨架文件（上面那个 `request_file` 路径）填好。骨架里有四栏，**每栏都要真写**：
 
-- 它是被**摘要**算进去的五份材料之一。**冻结之后再补写，摘要就变了，负责人那份批准就对不上材料**，程序会拒绝开跑（报错说「批准记录是为别的材料写的」）。
-- 文件**不能是空的**：空的执行计划会被计划阶段拒绝，并说清是哪个文件。
-- 这一步只写「这一轮怎么做」，**不替三个角色写业务方案**，也不新增任何授权。
+| 栏 | 写什么 |
+|---|---|
+| `## 原始需求` | 这一轮做成什么样才算成了（业务口径，一句话说清） |
+| `## 已知事实与索引` | 这一轮用得上的已核实事实与文件索引（按需读取，不粘贴整份历史） |
+| `## 本轮不做什么` | 这一轮明确不碰的东西 |
+| `## 要验清单` | **这一轮要证明什么，一条一行**，每条写明取到读数之后落到哪里 |
 
-#### 第 2 步：prepare —— 冻结受管任务
+**「要验清单」这一栏是硬前提**：标题必须带「要验清单」四个字，条目可以是无序列表、有序列表或表格行。**空着、或者只留占位行，都会被拒绝**（`verification_checklist_missing`，退出码 3），并告诉你这一栏该在哪。
+
+> 这一栏不是形式。一轮没有「要证明什么」，成功就没有人能判；收口时它是逐条给判词的那张表。
+
+#### 第 3 步：round-start（第 2 次）—— 按授权档备料，写执行计划骨架，然后停下来
 
 ```cmd
-bin\maef.cmd work-loop prepare ^
-  --spec "<运行数据根>\projects\<项目标识>\runs\<轮次号>\materials\spec\round-spec.json" ^
-  --request "<原始需求文件，本轮就是第四节那份改动说明>" ^
-  --role-models "<三角色模型文件>" ^
-  --choice-source "<负责人给出三角色模型的原话出处>"
+bin\maef.cmd work-loop round-start ^
+  --project "<项目根>" ^
+  --card "<任务卡号>" ^
+  --request "<上面那个请求稿路径>" ^
+  --runtime-root "<MAEF_HOME>" ^
+  --provider <provider id> ^
+  --model <模型 id> ^
+  --budget <派发次数上限>
 ```
 
-- `--spec` 指的是**上一步 package 产出的那份**规格，不是手写的。
-- `--role-models` 文件格式（三个角色齐全，每个角色只能这两个键）：
-  ```json
-  {
-    "orchestrator": { "provider_id": "minimax-cn-coding-plan-go", "model_id": "<模型 id>" },
-    "builder":      { "provider_id": "minimax-cn-coding-plan-go", "model_id": "<模型 id>" },
-    "guardian":     { "provider_id": "minimax-cn-coding-plan-go", "model_id": "<模型 id>" }
-  }
-  ```
-- `--role-models` 和 `--provider/--model` 不能同时给；`--choice-source` 必填（记下负责人原话出处）。想记住这次选择，下次可加 `--remember-model true`（只在负责人明确说「以后都这么用」时才加）。
-- prepare 会做**卡片绑定检查**：卡必须在项目 `.sop\tasks.json` 里、必须是未关闭状态、必须载有验收条目、且 `round_acceptance_ac_ids` 必须是 `ac_ids` 的子集。任何一条不满足，就地拒绝（`task_card_missing` / `task_card_closed` / `task_card_without_acceptance` / `task_acceptance_subset_invalid`），**不要改程序去绕**。
-- 成功后会输出**冻结规格**的路径：`<运行数据根>\projects\<项目标识>\runs\<轮次号>\materials\managed\round-spec.json`。后面 plan / run / report 都用它。
+这一次**仍然是同一个轮次**：轮次名、两个端口、计划文件都不变（程序靠请求稿找回合）。
 
-#### 第 3 步：等负责人批准，再做 approval
+它做的是：按授权档把材料备出来、把**执行计划骨架**写在 `<运行数据根>\projects\<项目标识>\runs\<轮次名>\materials\plan\<轮次名>-execution-plan.md`，然后**停下**（退出码 3，`problem` 是 `execution_plan_missing`）。JSON 里的 `plan_file` 就是那个路径。
+
+这一步也检查一件事：**知识源与事实清单声明的不符**就当场拒绝（`knowledge_source_mismatch`）。事实清单是项目对「哪份文件是哪条事实」的声明；声明与磁盘对不上，这一轮就不开跑。
+
+#### 第 4 步：把这一轮怎么做写进执行计划
+
+把上一步报出来的 `plan_file` 填好：这一轮做什么、怎么验、交出什么。
+
+- 它是被**摘要**算进去的材料之一。**冻结之后再补写，摘要就变了，负责人那份批准就对不上材料**，程序会拒绝开跑。
+- 文件**不能是空的**：只有占位行的执行计划会被拒绝（`execution_plan_missing`），并说清是哪个文件。
+- 这一步只写「这一轮怎么做」，**不替三个角色写业务方案**，也不新增任何授权。
+
+#### 第 5 步：round-start（第 3 次）—— 冻结
+
+```cmd
+bin\maef.cmd work-loop round-start ^
+  --project "<项目根>" ^
+  --card "<任务卡号>" ^
+  --request "<请求稿路径>" ^
+  --runtime-root "<MAEF_HOME>" ^
+  --provider <provider id> ^
+  --model <模型 id> ^
+  --budget <派发次数上限>
+```
+
+这一次**冻结**：输出 JSON 里有 `spec_file`（冻结规格的路径）、`package_digest`（材料摘要）、`run_id`（轮次名）。**把 `spec_file` 和 `package_digest` 记下来**——下一步的批准就是针对这个摘要的。
+
+`next_step` 会直接给出该跑的那条命令。
+
+> 这一轮的目录是程序算出来的：`<运行数据根>\projects\<项目标识>\runs\<轮次名>\`。这一轮的材料、运行记录、证据、实例数据**全部**落在运行数据根里；**安装目录一个字都不写**，业务项目目录里也只留项目自己的东西。
+
+#### 第 6 步：等负责人批准，再做 approval
 
 ```cmd
 bin\maef.cmd work-loop approval ^
@@ -270,9 +319,10 @@ bin\maef.cmd work-loop approval ^
 ```
 
 - **助手不代签、不代批、不代裁。** 负责人没给批准，这一步就不做；给的是「这一轮先看方案」而不是「可以开跑」，就不算批准。
-- 负责人明确接受的风险，写进 `--accepted-risks`（逗号分隔）或 `--accepted-dependency-exception`。
+- 负责人的原话**逐字**写进 `--owner-words`；`--answer-source` 必须是**人**的出处，不能写机器。
+- 冻结摘要与批准记录对不上时当场拒绝（退出码 3）。
 
-#### 第 4 步：plan —— 无副作用地检查这一轮
+#### 第 7 步：plan —— 无副作用地检查这一轮
 
 ```cmd
 bin\maef.cmd work-loop plan --spec "<冻结规格>\round-spec.json" --approval "<批准记录.json>"
@@ -280,11 +330,9 @@ bin\maef.cmd work-loop plan --spec "<冻结规格>\round-spec.json" --approval "
 
 不起进程、不开端口、不读凭据、不写文件。它回答的是「这一轮能不能开跑、缺什么材料」。
 
-**`plan` 的退出码必须看**（0 = 可以开跑，3 = 有问题，不要去跑）。这一版起，`plan` 也判**复核者的写面**：授权档里复核者的验证命令如果把输出写成**项目内的绝对路径**，`plan` 就当场拒绝（退出码 3），并把**那条路径**说出来。开跑时框架本来也会拒绝同一件事，但那时隔离实例与核心**已经起来了**——`plan` 先说，是为了不白花一次尝试。
+**`plan` 的退出码必须看**（0 = 可以开跑，3 = 有问题，不要去跑）。`plan` 也判**复核者的写面**与**指令源**：授权档里复核者的验证命令如果把输出写成项目内的绝对路径，或者项目目录或它的某一级上级目录里有没人批准过的 `AGENTS.md`，`plan` 就当场拒绝（退出码 3），并说得出是哪一条路径、是第几级。开跑时框架本来也会拒绝同一件事，但那时隔离实例与核心**已经起来了**——`plan` 先说，是为了不白花一次尝试。
 
-这一版起，`plan` **也判指令源**：项目目录或它的某一级上级目录里有 `AGENTS.md` 而没有人批准过，就在 `plan` 阶段拒绝（退出码 3，问题码 `IS-12`，并说得出是第几级）。这跟开跑时的拒绝是**同一条规矩**，只是提前说：不起进程、不读凭据、不烧一次尝试。
-
-#### 第 4 步之二：开跑前先取一次额度读数，把副本放进这一轮的证据（这一版新增）
+#### 第 7 步之二：开跑前先取一次额度读数，把副本放进这一轮的证据
 
 ```cmd
 bin\maef.cmd quota probe ^
@@ -293,37 +341,37 @@ bin\maef.cmd quota probe ^
   --endpoint <https 的 chat-completions 厂商地址> ^
   --credential-env <凭据的环境变量名> ^
   --ledger "<运行数据根>\quota-ledger.jsonl" ^
-  --snapshot "<运行数据根>\projects\<项目标识>\runs\<轮次号>\evidence\quota-reading.json"
+  --snapshot "<运行数据根>\projects\<项目标识>\runs\<轮次名>\evidence\quota-reading.json"
 ```
 
 - **为什么要这一步**：额度读数一直只落在轮次目录**之外**的那本账里，事后对不上账。`--snapshot` 把读数**复制**一份进这一轮的证据目录；**账本照旧写**（落点与写法都不变）。
 - **端点**必须是 **https** 的 chat-completions 形态；**凭据只走环境变量名**，不读凭据文件、不打印凭据值，快照里也不含凭据。
 - **退出码**：`0` 可用 ／ `4` 额度触顶 ／ `3` 读不出可信读数 ／ `5` 账本读写问题 ／ **`6` 读数取到了但副本写不进这一轮的证据**（当失败报出来，不要静默放过）。
-- 这一版**不做额度闸门**（读数只是读数，不会拦住这一轮），探针也是**显式调用**的，程序不会自动跑。
 - 这一步**不写业务仓库、不写安装目录**。
 
-#### 第 5 步：run —— 真的跑
+#### 第 8 步：run —— 真的跑
 
 ```cmd
 bin\maef.cmd work-loop run --spec "<冻结规格>\round-spec.json" --approval "<批准记录.json>"
 ```
 
-- 运行**不会**替你批准任何东西；批准记录是第 3 步落的那份。
+- 运行**不会**替你批准任何东西；批准记录是第 6 步落的那份。
 - 模型凭据从**当前进程的环境变量**读（`MINIMAX_API_KEY_GO` 或 `MINIMAX_API_KEY_STARTER`），值不会被打印或写盘。
 - 运行期间：编排者先出方案 → 修改者按方案改代码并自测 → 复核者**独立重跑**验证 → 编排者收口。
 - 中途要暂停接续：`maef work-loop resume --spec <冻结规格> --approval <批准记录> --note "<负责人原话>" [--budget-grant <追加预算文件>] [--release <派发号>]`。**未知效果不会自动结算**，要负责人发话。
 - **跑失败时看两处**：`run` 的输出里 `reason` 与 `code` 说明是哪一类问题（固定码，例如 `MAEFRUN-WKL-001`；超时是 `MAEFRUN-TMO-001`）；**子进程的原文在证据文件里的 `work_loop.stderr`**（已脱敏）。子进程的原文**不会被抄进**理由与步骤——它可能带着凭据。把那段原文（脱敏后的）连同 `reason`、`code` 一起报给负责人。
 
-#### 第 6 步：读结论
+#### 第 9 步：读结论
 
 ```cmd
-bin\maef.cmd work-loop report  --spec "<冻结规格>\round-spec.json" --format json
+bin\maef.cmd work-loop closeout --spec "<冻结规格>\round-spec.json" --format json
+bin\maef.cmd work-loop report   --spec "<冻结规格>\round-spec.json" --format json
 bin\maef.cmd work-loop evidence --spec "<冻结规格>\round-spec.json" --format json
-bin\maef.cmd work-loop status  --run-id <轮次号>
-bin\maef.cmd work-loop budget-status --run-id <轮次号>
+bin\maef.cmd work-loop status   --run-id <轮次名>
+bin\maef.cmd work-loop budget-status --run-id <轮次名>
 ```
 
----
+`closeout` 是收口读数：请求稿里那份**「要验清单」逐条给判词**（通过／不通过／未验证），取不到的写 `not_verified` 并说清卡在哪一步。**人工验收恒为「未验证」——程序不代签**，签字的是负责人。
 
 ### 六、这一轮的边界（越界就是失败，不是「多做了一点」）
 
@@ -346,11 +394,11 @@ bin\maef.cmd work-loop budget-status --run-id <轮次号>
 ### 八、结束时的核对清单（照着念一遍）
 
 1. 本轮是否停干净：自己起的进程都退出了吗（`bin\maef-status.cmd` 看本包 Core 与看板的状态）？没有留下还在跑的实例？
-2. 证据落在 `<运行数据根>\projects\<项目标识>\runs\<轮次号>\evidence\`，运行记录落在同目录的 `run\`，材料落在 `materials\`。
+2. 证据落在 `<运行数据根>\projects\<项目标识>\runs\<轮次名>\evidence\`，运行记录落在同目录的 `run\`，材料落在 `materials\`。
 3. **业务项目里没有混进 MAEF 的东西**：项目仓库里不该出现 MAEF 的程序、账本、产物、日志。要有三件套（那是项目自己的文件）。
 4. **安装目录里没有混进这一轮的东西**：安装目录应当一个字节都没变（可以对比文件数与摘要）。
 5. 结论按验收条目逐条写：通过 / 不通过 / 未验证，各自有据。
-6. **额度读数的副本在证据里**：`<运行数据根>\projects\<项目标识>\runs\<轮次号>\evidence\quota-reading.json` 存在、里面没有凭据。
+6. **额度读数的副本在证据里**：`<运行数据根>\projects\<项目标识>\runs\<轮次名>\evidence\quota-reading.json` 存在、里面没有凭据。
 7. **被拒的派工有原因**：看 `run\` 下的派工表，被拒的那一行**有 `reject_reason`**（机器可判的固定码，不是子进程原文）；空的就当缺陷报出来。
 8. **构建产物目录里的删除不算违约**：证据 JSON 的 `write_face.removed` 若为空或只含**产物目录**下的文件，这是正常的（构建在清自己的旧产物）；`write_face.derived` 列出这一轮记在案的产物；**源码被删仍然算违约**。
 9. 下一轮要什么（追加预算、改范围、换模型、改授权档），由负责人决定。

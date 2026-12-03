@@ -274,8 +274,16 @@ export function renderTaskContract(contract: Record<string, unknown>, taskInput:
   return text;
 }
 
-/** The largest text that the task input of a message may hold. */
-export const MAX_TASK_INPUT_LENGTH = 20_000;
+/**
+ * The largest text that the task input of a message may hold.
+ *
+ * The task input carries the task book of the round in it, so this limit
+ * is the book plus the index and the readings of the host. The book
+ * itself is bounded by the contract of the host
+ * (`TASK_INPUT_MAX_CHARS` of the runner); this number is the room that
+ * the rest of the task input needs around it.
+ */
+export const MAX_TASK_INPUT_LENGTH = 30_000;
 
 /**
  * The longest text of a human that the host carries over as it is.
@@ -320,12 +328,36 @@ export interface TaskInputIndexEntry {
   readonly section: string;
 }
 
+/**
+ * One body that the message carries itself.
+ *
+ * A body that the role may not open is carried in the message: the index
+ * alone would name a file that the role cannot read, and a task that a
+ * role cannot read is a task that nobody has.
+ */
+export interface TaskInputInlineBody {
+  /** What the body is, in one line. */
+  readonly label: string;
+  /** The content of the body, as the host read it. */
+  readonly content: string;
+}
+
 /** What the host needs to write the task input of one message. */
 export interface TaskInputRenderOptions {
   /** The one sentence that says what this round is about. */
   readonly sentence: string;
   /** The bodies that the message names and does not carry. */
   readonly entries: readonly TaskInputIndexEntry[];
+  /**
+   * The bodies that the message carries itself.
+   *
+   * A body is carried when the role may not open it: the read face of a
+   * role is a set of paths **inside the project**, and the task book of a
+   * round lives in the run directory of the round, which is outside the
+   * project. The host therefore hands the book over in the message
+   * instead of naming a file the runtime would refuse to open.
+   */
+  readonly inline?: readonly TaskInputInlineBody[];
   /** The number of this round for the role that the message is written to. */
   readonly round: number;
   /** What this round adds to the rounds before it. */
@@ -369,6 +401,15 @@ export interface TaskInputRenderOptions {
  * The bodies of the index are real files: the host writes them before it
  * writes the message, and the digest of the index is the digest of the
  * bytes on the disk.
+ *
+ * One body does not travel by name: the task book of a round lives in the
+ * run directory of the round, and the run directory is outside the project
+ * of the round, while the read face of a role is a set of paths inside the
+ * project. The runtime refuses to open a file outside the session
+ * directory, so a book that is only named in the index is a book that no
+ * role ever sees. The host therefore carries the book of the round **in**
+ * the message, and the index still names the file and its digest, so that
+ * the reader may check the two against each other.
  */
 export function renderTaskInput(options: TaskInputRenderOptions): string {
   const lines: string[] = [];
@@ -389,6 +430,15 @@ export function renderTaskInput(options: TaskInputRenderOptions): string {
       ].join(""),
     );
   });
+  lines.push("");
+  if (options.inline !== undefined && options.inline.length > 0) {
+    lines.push("--- 正文随件送达（下面这些文件的路径不在你的读面里，原文随本条消息送达）---");
+    for (const body of options.inline) {
+      lines.push("");
+      lines.push(`### ${body.label}`);
+      lines.push(body.content);
+    }
+  }
   lines.push("");
   lines.push(`--- 本轮增量（第 ${options.round} 轮）---`);
   lines.push(options.increment);

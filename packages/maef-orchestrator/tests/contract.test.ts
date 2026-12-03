@@ -1036,13 +1036,20 @@ describe("the manifest of the facts of a project", () => {
 });
 
 /**
- * The task input of a message: an index and not the text (F-21).
+ * The task input of a message: an index, and the book itself (F-21).
  *
  * The fixture of this block is its own: a project of its own, a run of its
  * own, a team of its own and a task book of its own. The task book of the
  * fixture is a **document** — it is longer than one sentence — so the host
- * writes it as a file and names it in the index of the task input instead
- * of carrying it inside the message.
+ * writes it as a file and names it in the index of the task input.
+ *
+ * The book also travels **inside** the message, and this is the change of
+ * 2026-12-03: the read face of a role is a set of paths inside the
+ * project, the book of the round lives in the run directory of the round,
+ * and the runtime refuses to open a file outside the session directory. A
+ * book that is only named in the index is therefore a book that no role
+ * ever sees: the round of 2026-12-03 (`meetus-004-r9`) ran from start to
+ * end with three roles that had never seen the task of the owner.
  *
  * None of these tests shares a fixture or a test case with the tests of
  * F-10 or of F-02: the project, the run and the team are written here.
@@ -1065,9 +1072,10 @@ const F21_POLICY = {
 /**
  * The marker of the text of the task book of the fixture.
  *
- * The text of the task book may not travel inside a message: the marker is
- * the proof of that, and it is the only thing of the text that a test
- * looks for.
+ * The text of the task book travels inside the message, because the file
+ * that holds it lives outside the session directory of the roles: the
+ * marker is the proof of that, and it is the only thing of the text that a
+ * test looks for.
  */
 const F21_BOOK_MARKER = "F21-TASK-BOOK-MARKER";
 
@@ -1166,11 +1174,12 @@ function f21Fixture(options: {
   };
 }
 
-describe("the task input of a message is an index and not the text (F-21)", () => {
-  it("does not carry the text of the task book in the assignment of the Builder", async () => {
-    // The task book of the run is a document: it is a file of the run and
-    // the envelope names it. The text of the book may not travel inside
-    // the message.
+describe("the task input of a message is an index, and the book itself (F-21)", () => {
+  it("carries the text of the task book in the assignment of the Builder", async () => {
+    // The task book of the run is a document: it is a file of the run, and
+    // the file lives outside the project of the round, where the runtime
+    // refuses to open it. The host therefore carries the text of the book
+    // in the message, so that the role reads the task of the owner.
     const { service, input, port, close } = f21Fixture();
     try {
       const started = service.start(input);
@@ -1179,16 +1188,19 @@ describe("the task input of a message is an index and not the text (F-21)", () =
         .map((send) => decodeEnvelope(send.text))
         .find((envelope) => envelope?.kind === "assignment" && envelope.target_role === "builder");
       expect(assignment).toBeDefined();
-      expect(assignment?.task_input).not.toContain(F21_BOOK_MARKER);
+      expect(assignment?.task_input).toContain(F21_BOOK_MARKER);
+      // The index still names the file and its digest: the two may be
+      // checked against each other.
+      const entries = f21IndexEntries(assignment?.task_input ?? "");
+      expect(entries.some((entry) => entry.path.endsWith("task-input.md"))).toBe(true);
     } finally {
       close();
     }
   });
 
-  it("does not carry the text of the task book in the contract envelope of the Orchestrator", async () => {
+  it("carries the text of the task book in the contract envelope of the Orchestrator", async () => {
     // The contract envelope is the message that hands the task of the
-    // human to the Orchestrator. A human that wrote a book gets the index
-    // of the book, not the book.
+    // human to the Orchestrator. A human that wrote a book gets the book.
     const { service, input, port, close } = f21Fixture();
     try {
       const started = service.start(input);
@@ -1197,7 +1209,7 @@ describe("the task input of a message is an index and not the text (F-21)", () =
         .map((send) => decodeEnvelope(send.text))
         .find((envelope) => envelope?.kind === "contract");
       expect(contract).toBeDefined();
-      expect(contract?.task_input).not.toContain(F21_BOOK_MARKER);
+      expect(contract?.task_input).toContain(F21_BOOK_MARKER);
     } finally {
       close();
     }
