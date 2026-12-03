@@ -12,6 +12,18 @@ Three rules that hold everywhere in this repository: interface rules are written
 
 **Interface rules are not restated here.** The numbers live in `docs/interfaces.md` and in the code; the dated authorization line below records what was authorized on its own date and is a historical record, not a place to look up a current limit.
 
+## The entry that starts a round (2026-12-03)
+
+**The request side has exactly one entry: `maef work-loop round-start`.** The whole contract — the order of the steps, the refusals of each step, the four things only the owner can give, and the entries that are **not** the entry — is served by the program itself:
+
+```
+maef harness contract
+```
+
+The documents and the prompts **name** that command; they do not restate the contract. An agent that starts the harness reads the contract from the machine it is about to use, and not from a paragraph that a later change would leave behind.
+
+The low-level entries (`maef work-loop package`, `maef work-loop prepare`, `maef work-loop start --config`, `maef work-loop resume-run`) stay for the rounds of the older releases and for the framework itself; a host that reaches for one is pointed back to the entry by the program itself. `maef doctor` reports the same entry, so a host that checks the machine before a round learns the entry from the check.
+
 ## Current authorization and Build entry (2026-11-24)
 
 The owner explicitly authorized Codex to implement the thin-host correction in `docs/plans/2026-11-24-thin-host-fix.md`: instruction target4000/hard5200, separate read references from write requests, and remove the ordinary Build assistant from recovery research and per-round scripting. The earlier F-04/F-03/F-32/F-19/F-10 batch authorization remains scoped to its plan. Historical preparation-only restrictions do not prohibit these explicit changes. Neither authorization approves real model runs, unknown-effect acceptance, credential reads, Git mutations, publishing, deployment or production access.

@@ -30,6 +30,7 @@
 import { createHash } from "node:crypto";
 import { canonicalJson } from "./baseline.js";
 import { checkScopeSubset } from "./policy.js";
+import { ADVANCE_BATCH_ACTION, type HostAction } from "./protocol.js";
 
 /** The name of the contract of the plan of a batch. */
 export const BATCH_PLAN_SCHEMA_NAME = "batch-plan";
@@ -345,4 +346,151 @@ export function evaluateStopConditions(
 /** Whether the readings hold a condition that stops the batch. */
 export function batchIsStopped(readings: readonly StopConditionReading[]): boolean {
   return readings.some((reading) => reading.effect === "stop");
+}
+
+/**
+ * The reading of one advance of a batch.
+ *
+ * The advance is the action of the host that moves the batch to the task
+ * that comes next. The reading says three things and nothing else:
+ *
+ * 1. **whether the batch may advance**, and why it may not when it may
+ *    not;
+ * 2. **which task comes next**, with the scope and the budget it runs
+ *    under — the task is derived out of the plan, and the host does not
+ *    choose it;
+ * 3. **where the batch is stopped**, when it is stopped: the one stop
+ *    condition that stops it, named, and the count it was read from.
+ */
+export interface BatchAdvance {
+  /** The action the host takes. */
+  readonly action: HostAction;
+  /** Whether the batch may advance. */
+  readonly ok: boolean;
+  /** Why the batch may not advance, when it may not. */
+  readonly reason: string | null;
+  /** The task that comes next, when the batch may advance. */
+  readonly next_task: BatchTask | null;
+  /** The scope the next task runs under. */
+  readonly scope: BatchScope | null;
+  /** The budget the next task runs under. */
+  readonly budget: { readonly dispatches: number; readonly wall_clock_ms: number } | null;
+  /** Whether the next task needs the acceptance of a human. */
+  readonly needs_human_acceptance: boolean | null;
+  /** Whether the batch is stopped. */
+  readonly stopped: boolean;
+  /** The stop condition the batch is stopped on, when it is stopped. */
+  readonly stop_condition: StopConditionReading | null;
+  /** Every stop condition that is met, stopped or warned. */
+  readonly stop_conditions: readonly StopConditionReading[];
+}
+
+/**
+ * Advance a batch: the next task of the plan, or the place the batch
+ * stops.
+ *
+ * The advance is **derived**, not decided:
+ *
+ * 1. The countable stop conditions are read first. A batch that is
+ *    stopped does not advance, and the reading names the one condition
+ *    that stops it — the first one in the order the conditions are
+ *    evaluated, so that the reading says the same thing every time.
+ * 2. The next task is the first task of the plan whose dependencies are
+ *    all done and which is not done itself.
+ * 3. A batch whose tasks are all done has no next task: the reading says
+ *    so instead of naming a task that is not there.
+ *
+ * The function is pure: it reads a plan, a state and a moment, and it
+ * writes nothing. Whether the approval of the owner covers the plan is
+ * not read here — the approval is a file of the owner, and the entry
+ * that reads it (`batch-commands.ts`) refuses the advance before it
+ * calls this function.
+ */
+export function advanceBatch(
+  plan: BatchPlan,
+  state: BatchState,
+  now: Date = new Date(),
+): BatchAdvance {
+  const readings = evaluateStopConditions(plan, state, now);
+  const stop = readings.find((reading) => reading.effect === "stop") ?? null;
+  if (stop !== null) {
+    return {
+      action: ADVANCE_BATCH_ACTION,
+      ok: false,
+      reason: `批次停在停止条件上：${stop.detail}`,
+      next_task: null,
+      scope: null,
+      budget: null,
+      needs_human_acceptance: null,
+      stopped: true,
+      stop_condition: stop,
+      stop_conditions: readings,
+    };
+  }
+  const next = nextTaskOf(plan, state);
+  if (next === null) {
+    return {
+      action: ADVANCE_BATCH_ACTION,
+      ok: false,
+      reason: "批次里没有下一张任务了",
+      next_task: null,
+      scope: null,
+      budget: null,
+      needs_human_acceptance: null,
+      stopped: false,
+      stop_condition: null,
+      stop_conditions: readings,
+    };
+  }
+  return {
+    action: ADVANCE_BATCH_ACTION,
+    ok: true,
+    reason: null,
+    next_task: next,
+    scope: { files: [...next.scope.files], commands: [...next.scope.commands], network: [...next.scope.network] },
+    budget: { dispatches: next.budget.dispatches, wall_clock_ms: next.budget.wall_clock_ms },
+    needs_human_acceptance: next.needs_human_acceptance,
+    stopped: false,
+    stop_condition: null,
+    stop_conditions: readings,
+  };
+}
+
+/**
+ * The state of the batch after one advance.
+ *
+ * The advance moves the batch onto the task that comes next and marks it
+ * as running. Everything else is left as it was: the counters of the
+ * tasks that ran, the rework counts, the unknown effects and the
+ * acceptances of a human are facts of the work that came before, and
+ * the advance does not touch them.
+ *
+ * A batch that may not advance keeps its state: there is nothing to move
+ * it to.
+ *
+ * The function is pure: it reads a plan, a state and a moment, and it
+ * returns the state that comes after. It writes nothing.
+ */
+export function advanceBatchState(
+  plan: BatchPlan,
+  state: BatchState,
+  now: Date = new Date(),
+): BatchState {
+  const advance = advanceBatch(plan, state, now);
+  const next = advance.next_task;
+  if (!advance.ok || next === null) return state;
+  const current = state.tasks[next.task_ref];
+  const taskState: BatchTaskState = {
+    status: "running",
+    rework_count: current?.rework_count ?? 0,
+    dispatches_used: current?.dispatches_used ?? 0,
+    unknown_effects: [...(current?.unknown_effects ?? [])],
+    out_of_scope_actions: current?.out_of_scope_actions ?? 0,
+    human_accepted: current?.human_accepted ?? false,
+  };
+  return {
+    batch_id: state.batch_id,
+    updated_at: now.toISOString(),
+    tasks: { ...state.tasks, [next.task_ref]: taskState },
+  };
 }

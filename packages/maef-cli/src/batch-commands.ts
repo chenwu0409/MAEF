@@ -14,18 +14,29 @@
  *   of the decision of the owner coming back into MAEF**: the owner
  *   approves the batch once, and the next tasks of the batch are derived
  *   from that approval, without a new approval per task.
+ * - `maef work-loop batch advance` is the advance of the batch itself:
+ *   the action of the host that the protocol knows as `advance_batch`.
+ *   It reads the next task out of the plan, checks the countable stop
+ *   conditions and says where the batch stands — task after task, under
+ *   one approval, until a stop condition that can be counted stops it.
+ *   It says **which** condition stopped the batch. When it is told where
+ *   to write (`--out`), it writes the state of the batch after the
+ *   advance, so that the next advance reads a batch that moved.
  *
- * The entries read files and they write nothing. They do not start a
- * round, they do not grant anything, and they do not decide anything: a
- * batch that has no approval of the owner is a plan, and the reading
- * says so.
+ * The entries read files, and the advance writes the state of the batch
+ * and nothing else. They do not start a round, they do not grant
+ * anything, and they do not decide anything: a batch that has no
+ * approval of the owner is a plan, and the reading says so.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import {
+  ADVANCE_BATCH_ACTION,
   BATCH_APPROVAL_SCHEMA_NAME,
   BATCH_PLAN_SCHEMA_NAME,
   SchemaRegistry,
+  advanceBatch,
+  advanceBatchState,
   batchIsStopped,
   digestOfBatchPlan,
   evaluateStopConditions,
@@ -400,6 +411,215 @@ export function renderBatch(reading: BatchPlanReading): string {
     lines.push(`· ${condition.effect === "stop" ? "停止" : "预警"}：${condition.detail}`);
   }
   lines.push(`批次状态：${reading.stopped ? "已停" : "在推进"}`);
+  lines.push(
+    `批准记录：${reading.approval.state ?? "没有"}${
+      reading.approval.covers_the_plan === null ? "" : reading.approval.covers_the_plan ? "（覆盖这个计划）" : `（不覆盖：${reading.approval.reason ?? "原因未知"}）`
+    }`,
+  );
+  lines.push(reading.note);
+  return `${lines.join("\n")}\n`;
+}
+
+/**
+ * The reading of the advance of a batch.
+ *
+ * The advance is the action of the host that moves the batch on. The
+ * reading says whether the batch may advance, which task comes next with
+ * the scope and the budget it runs under, and — when the batch is
+ * stopped — which stop condition stops it.
+ */
+export interface BatchAdvanceReading {
+  /** Whether the batch may advance. */
+  readonly ok: boolean;
+  /** The action of the host that this reading is about. */
+  readonly action: string;
+  /** Why the batch may not advance, when it may not. */
+  readonly reason: string | null;
+  /** The batch the reading is about. */
+  readonly batch_id: string | null;
+  /** The digest of the plan. */
+  readonly digest: string | null;
+  /** The task that comes next. */
+  readonly next_task: string | null;
+  /** The title of the task that comes next. */
+  readonly title: string | null;
+  /** The objective of the task that comes next. */
+  readonly objective: string | null;
+  /** The scope the next task runs under. */
+  readonly scope: {
+    readonly files: readonly string[];
+    readonly commands: readonly string[];
+    readonly network: readonly string[];
+  } | null;
+  /** The budget the next task runs under. */
+  readonly budget: { readonly dispatches: number; readonly wall_clock_ms: number } | null;
+  /** Whether the next task needs the acceptance of a human. */
+  readonly needs_human_acceptance: boolean | null;
+  /** Whether the batch is stopped. */
+  readonly stopped: boolean;
+  /** The stop condition the batch is stopped on. */
+  readonly stop_condition: StopConditionReading | null;
+  /** Every stop condition that is met, stopped or warned. */
+  readonly stop_conditions: readonly StopConditionReading[];
+  /** The state of the approval of the owner. */
+  readonly approval: {
+    readonly state: string | null;
+    readonly covers_the_plan: boolean | null;
+    readonly reason: string | null;
+  };
+  /** The file the state of the batch after the advance was written to. */
+  readonly state_written: string | null;
+  /** What this reading did not do. */
+  readonly note: string;
+}
+
+/**
+ * Advance a batch: the next task of the plan, or the place the batch
+ * stops.
+ *
+ * The advance happens **under one approval**: the approval of the owner
+ * has to cover the plan of the batch, and the same check that
+ * `batch next` makes refuses the advance when it does not cover it. The
+ * next task is then derived out of the plan and the state of the batch,
+ * and the countable stop conditions are read before the task is named:
+ * a batch that is stopped does not advance, and the reading says which
+ * condition stopped it.
+ *
+ * The entry reads files and writes one thing when it is told where to
+ * write it: the state of the batch after the advance. It does not start
+ * a round.
+ */
+export function readBatchAdvance(
+  planFile: string,
+  options: {
+    readonly stateFile?: string;
+    readonly approvalFile?: string;
+    readonly outFile?: string;
+    readonly schemaDir?: string;
+  } = {},
+): BatchAdvanceReading {
+  const plan = readBatchPlan(planFile, options.schemaDir);
+  if (!plan.ok || plan.plan === null) {
+    return {
+      ok: false,
+      action: ADVANCE_BATCH_ACTION,
+      reason: "批次计划读不出来或读不通",
+      batch_id: null,
+      digest: plan.digest,
+      next_task: null,
+      title: null,
+      objective: null,
+      scope: null,
+      budget: null,
+      needs_human_acceptance: null,
+      stopped: false,
+      stop_condition: null,
+      stop_conditions: [],
+      approval: { state: null, covers_the_plan: null, reason: null },
+      state_written: null,
+      note: NOTE,
+    };
+  }
+  const batch = plan.plan;
+  const approvalReading = options.approvalFile
+    ? readBatchApproval(options.approvalFile, options.schemaDir)
+    : { approval: null, reason: "没有批次批准记录", violations: [] as readonly string[] };
+  const cover = approvalCoversPlan(approvalReading.approval, plan.digest, batch.batch_id);
+  if (!cover.covers) {
+    return {
+      ok: false,
+      action: ADVANCE_BATCH_ACTION,
+      reason: `批次批准不覆盖这个计划：${cover.reason}`,
+      batch_id: batch.batch_id,
+      digest: plan.digest,
+      next_task: null,
+      title: null,
+      objective: null,
+      scope: null,
+      budget: null,
+      needs_human_acceptance: null,
+      stopped: false,
+      stop_condition: null,
+      stop_conditions: [],
+      approval: {
+        state: approvalReading.approval?.state ?? null,
+        covers_the_plan: approvalReading.approval === null ? null : false,
+        reason: cover.reason,
+      },
+      state_written: null,
+      note: NOTE,
+    };
+  }
+  const state = options.stateFile ? readBatchState(options.stateFile) : null;
+  const current = state ?? emptyState(batch.batch_id);
+  const now = new Date();
+  const advance = advanceBatch(batch, current, now);
+  const next = advance.next_task;
+  // The state of the batch is written only when the batch advances: a
+  // batch that is stopped keeps the state it had, and the reading says
+  // that nothing was written.
+  let stateWritten: string | null = null;
+  if (advance.ok && options.outFile !== undefined) {
+    const after = advanceBatchState(batch, current, now);
+    writeFileSync(options.outFile, `${JSON.stringify(after, null, 2)}\n`, "utf8");
+    stateWritten = options.outFile;
+  }
+  return {
+    ok: advance.ok,
+    action: advance.action,
+    reason: advance.reason,
+    batch_id: batch.batch_id,
+    digest: plan.digest,
+    next_task: next?.task_ref ?? null,
+    title: next?.title ?? null,
+    objective: next?.objective ?? null,
+    scope: advance.scope,
+    budget: advance.budget,
+    needs_human_acceptance: advance.needs_human_acceptance,
+    stopped: advance.stopped,
+    stop_condition: advance.stop_condition,
+    stop_conditions: advance.stop_conditions,
+    approval: {
+      state: approvalReading.approval?.state ?? null,
+      covers_the_plan: true,
+      reason: cover.reason,
+    },
+    state_written: stateWritten,
+    note:
+      stateWritten === null
+        ? NOTE
+        : `写出了批次的下一状态：${stateWritten}。没有开新一轮，没有启动任何角色，没有改授权档，也没有代替负责人裁定。`,
+  };
+}
+
+/** The reading of the advance as text, for the owner. */
+export function renderBatchAdvance(reading: BatchAdvanceReading): string {
+  const lines: string[] = [];
+  if (!reading.ok) {
+    lines.push(`批次不能推进：${reading.reason ?? "原因未知"}`);
+    if (reading.stop_condition !== null) {
+      lines.push(
+        `停在哪一条：${reading.stop_condition.condition}（${reading.stop_condition.effect === "stop" ? "停止" : "预警"}）——${reading.stop_condition.detail}`,
+      );
+    }
+    lines.push(reading.note);
+    return `${lines.join("\n")}\n`;
+  }
+  lines.push(`批次 ${reading.batch_id ?? "未知"}（计划摘要 ${reading.digest ?? "未知"}）`);
+  lines.push(`动作：${reading.action}`);
+  lines.push(`下一张任务：${reading.next_task ?? "未知"} ${reading.title ?? ""}`);
+  lines.push(`目标：${reading.objective ?? ""}`);
+  lines.push(`写面：${(reading.scope?.files ?? []).join("、") || "无"}`);
+  lines.push(`命令：${(reading.scope?.commands ?? []).join("、") || "无"}`);
+  lines.push(`预算：${reading.budget?.dispatches ?? 0} 次派发 / ${reading.budget?.wall_clock_ms ?? 0} 毫秒`);
+  lines.push(`人工验收：${reading.needs_human_acceptance ? "需要" : "不需要"}`);
+  lines.push("停止条件：");
+  if (reading.stop_conditions.length === 0) lines.push("· 没有触发");
+  for (const condition of reading.stop_conditions) {
+    lines.push(`· ${condition.effect === "stop" ? "停止" : "预警"}：${condition.detail}`);
+  }
+  lines.push(`批次状态：${reading.stopped ? "已停" : "在推进"}`);
+  lines.push(`状态写出：${reading.state_written ?? "没有写"}`);
   lines.push(
     `批准记录：${reading.approval.state ?? "没有"}${
       reading.approval.covers_the_plan === null ? "" : reading.approval.covers_the_plan ? "（覆盖这个计划）" : `（不覆盖：${reading.approval.reason ?? "原因未知"}）`

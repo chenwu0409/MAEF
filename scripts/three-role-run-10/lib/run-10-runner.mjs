@@ -1068,7 +1068,10 @@ export async function executeRun({ paths, env = {}, approvalFile, deps = {} }) {
     workLoopChild = await startPhase("run_work_loop", {
       command: process.execPath,
       args: [paths.cliFile, "work-loop", "start", "--config", paths.configFile],
-      env: coreEnv,
+      env: {
+        ...coreEnv,
+        MAEF_FRAMEWORK_INTERNAL: "1",
+      },
       cwd: paths.repoRoot,
       spawnImpl,
       now,

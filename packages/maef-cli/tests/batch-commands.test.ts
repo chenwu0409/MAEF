@@ -1,14 +1,16 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   approvalCoversPlan,
   readBatch,
+  readBatchAdvance,
   readBatchApproval,
   readBatchPlan,
   readNextTask,
   renderBatch,
+  renderBatchAdvance,
   renderNextTask,
 } from "../src/batch-commands";
 import { digestOfBatchPlan } from "@maef/orchestrator";
@@ -208,5 +210,150 @@ describe("the next task under the approval", () => {
     const text = renderNextTask(next);
     expect(text).toContain("下一张任务取不到");
     expect(text).toContain("没有开新一轮");
+  });
+});
+
+describe("the advance of the batch", () => {
+  function approvedApproval(directory: string): string {
+    const approvalFile = join(directory, "approval.json");
+    writeFileSync(
+      approvalFile,
+      JSON.stringify(
+        approvalWith("approved", {
+          actor_type: "human",
+          actor_id: "owner",
+          decided_at: "2026-11-27T10:00:00Z",
+          reason: "批准这个批次",
+          verification_record: "docs/PROJECT_STATUS.md",
+        }),
+      ),
+      "utf8",
+    );
+    return approvalFile;
+  }
+
+  it("does not advance while the approval of the owner does not cover the plan", () => {
+    const advance = readBatchAdvance(PLAN_FILE, { approvalFile: APPROVAL_FILE, schemaDir: SCHEMAS });
+    expect(advance.ok).toBe(false);
+    expect(advance.reason).toContain("批准");
+    expect(advance.action).toBe("advance_batch");
+  });
+
+  it("advances to the next task of the plan under one approval", () => {
+    withTempDir((directory) => {
+      const approvalFile = approvedApproval(directory);
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile, schemaDir: SCHEMAS });
+      expect(advance.ok).toBe(true);
+      expect(advance.next_task).toBe("B1-S1-CM");
+      expect(advance.needs_human_acceptance).toBe(true);
+      expect(advance.budget?.dispatches).toBe(8);
+      expect(advance.stopped).toBe(false);
+    });
+  });
+
+  it("stops on the countable condition and says which one stopped it", () => {
+    withTempDir((directory) => {
+      const approvalFile = approvedApproval(directory);
+      const stateFile = join(directory, "state.json");
+      writeFileSync(
+        stateFile,
+        JSON.stringify({
+          batch_id: "EB-2026-11-27-01",
+          updated_at: "2026-11-27T00:00:00Z",
+          tasks: {
+            "B1-S1-CM": {
+              status: "running",
+              rework_count: 0,
+              dispatches_used: 20,
+              unknown_effects: [],
+              out_of_scope_actions: 0,
+              human_accepted: false,
+            },
+          },
+        }),
+        "utf8",
+      );
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile, stateFile, schemaDir: SCHEMAS });
+      expect(advance.ok).toBe(false);
+      expect(advance.stopped).toBe(true);
+      expect(advance.stop_condition?.condition).toBe("budget_stop");
+      expect(advance.next_task).toBeNull();
+    });
+  });
+
+  it("renders the advance in the words of the owner", () => {
+    withTempDir((directory) => {
+      const approvalFile = approvedApproval(directory);
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile, schemaDir: SCHEMAS });
+      const text = renderBatchAdvance(advance);
+      expect(text).toContain("下一张任务：B1-S1-CM");
+      expect(text).toContain("动作：advance_batch");
+      expect(text).toContain("没有开新一轮");
+    });
+  });
+
+  it("says where the batch stopped when it may not advance", () => {
+    const advance = readBatchAdvance(PLAN_FILE, { approvalFile: APPROVAL_FILE, schemaDir: SCHEMAS });
+    const text = renderBatchAdvance(advance);
+    expect(text).toContain("批次不能推进");
+    expect(text).toContain("没有开新一轮");
+  });
+
+  it("writes the state of the batch after the advance when it is told where", () => {
+    withTempDir((directory) => {
+      const approvalFile = approvedApproval(directory);
+      const outFile = join(directory, "state.json");
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile, outFile, schemaDir: SCHEMAS });
+      expect(advance.ok).toBe(true);
+      expect(advance.state_written).toBe(outFile);
+      const written = JSON.parse(readFileSync(outFile, "utf8")) as {
+        batch_id: string;
+        tasks: Record<string, { status: string }>;
+      };
+      expect(written.batch_id).toBe("EB-2026-11-27-01");
+      expect(written.tasks["B1-S1-CM"]?.status).toBe("running");
+      expect(advance.note).toContain("写出了批次的下一状态");
+    });
+  });
+
+  it("writes nothing when the approval of the owner does not cover the plan", () => {
+    withTempDir((directory) => {
+      const outFile = join(directory, "state.json");
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile: APPROVAL_FILE, outFile, schemaDir: SCHEMAS });
+      expect(advance.ok).toBe(false);
+      expect(advance.state_written).toBeNull();
+      expect(existsSync(outFile)).toBe(false);
+    });
+  });
+
+  it("writes nothing when the batch is stopped", () => {
+    withTempDir((directory) => {
+      const approvalFile = approvedApproval(directory);
+      const stateFile = join(directory, "state.json");
+      writeFileSync(
+        stateFile,
+        JSON.stringify({
+          batch_id: "EB-2026-11-27-01",
+          updated_at: "2026-11-27T00:00:00Z",
+          tasks: {
+            "B1-S1-CM": {
+              status: "running",
+              rework_count: 0,
+              dispatches_used: 20,
+              unknown_effects: [],
+              out_of_scope_actions: 0,
+              human_accepted: false,
+            },
+          },
+        }),
+        "utf8",
+      );
+      const outFile = join(directory, "after.json");
+      const advance = readBatchAdvance(PLAN_FILE, { approvalFile, stateFile, outFile, schemaDir: SCHEMAS });
+      expect(advance.ok).toBe(false);
+      expect(advance.stopped).toBe(true);
+      expect(advance.state_written).toBeNull();
+      expect(existsSync(outFile)).toBe(false);
+    });
   });
 });

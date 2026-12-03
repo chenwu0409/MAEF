@@ -74,6 +74,35 @@ export const TASK_INPUT_MAX_CHARS = 20000;
 /** The maximum age of an approval record, in milliseconds. */
 export const APPROVAL_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * A line that carries no content of its own.
+ *
+ * The skeletons that the program writes for the owner carry these words.
+ * A placeholder is not content: a text that holds nothing but placeholders
+ * is a form that nobody filled in.
+ */
+const PLACEHOLDER_LINE = /^(待填|待补|待定|TODO|待写|\(fill in\))/i;
+
+/**
+ * Whether a text carries content of its own, or only placeholders.
+ *
+ * A heading is not content, and a placeholder is not content. Everything
+ * else is. The rule is the same everywhere: the request of a round and the
+ * execution plan of a round are both forms that somebody has to fill in,
+ * and a form that nobody filled in may not be used as if it were content.
+ */
+export function carriesContent(text: string): boolean {
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === "" || line.startsWith("#")) continue;
+    const item = line.replace(/^([-*+]|\d+[.)])\s+/, "").trim();
+    if (item === "") continue;
+    if (PLACEHOLDER_LINE.test(item)) continue;
+    return true;
+  }
+  return false;
+}
+
 /** The host of the isolated instance and of the Core. Both are loopback only. */
 export const LOOPBACK_HOST = "127.0.0.1";
 
@@ -129,6 +158,22 @@ export const INHERITED_ENV_ALLOWLIST = [
 /** Credential shaped environment keys are never inherited. */
 export const CREDENTIAL_KEY_PATTERN =
   /(^|_)(API_?KEY|APIKEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIALS?|AUTH|SESSION_ID|COOKIE)$/i;
+
+/**
+ * The environment entry that says "the caller is the framework".
+ *
+ * The request side has exactly one entry (`maef work-loop
+ * round-start`). The four entries underneath it refuse a caller that
+ * reaches for them from the outside. The framework itself still uses
+ * them — the runner starts the work loop of a round with `work-loop
+ * start --config`, the verification of a release prepares the
+ * materials of a round with `work-loop package` and `work-loop
+ * prepare` — and it says so with this entry on the child it starts.
+ *
+ * The entry says who is speaking, not what is allowed: it is not a
+ * secret and it is not a permission.
+ */
+export const INTERNAL_CALL_ENV = "MAEF_FRAMEWORK_INTERNAL";
 
 /**
  * The scope that the ledger of the one attempt carries.

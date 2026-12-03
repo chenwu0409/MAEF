@@ -7,6 +7,18 @@ import { makeRoundFixture } from "../../maef-runner/tests/helpers.js";
 
 const cli = resolve("packages/maef-cli/dist/cli.js");
 
+/**
+ * The environment of a caller of the framework.
+ *
+ * `work-loop prepare` is a low-level entry: it refuses a caller that
+ * reaches for it from the outside. This test is the framework itself
+ * (it prepares the materials of a round to read the report of it), so
+ * it says who it is.
+ */
+function internalEnv(): NodeJS.ProcessEnv {
+  return { ...process.env, MAEF_FRAMEWORK_INTERNAL: "1" };
+}
+
 describe("compiled report command (no provider or Core)", () => {
   it("prints the existing ledger in JSON and text without an approval or new run", () => {
     const f = makeRoundFixture();
@@ -47,7 +59,7 @@ describe("compiled report command (no provider or Core)", () => {
   it("prepares frozen task material through the compiled CLI without starting a team or issuing approval", () => {
     const f = makeRoundFixture();
     try {
-      const text = execFileSync(process.execPath, [cli, "work-loop", "prepare", "--spec", f.specFile, "--request", f.taskInputFile, "--provider", "minimax-cn-coding-plan-go", "--model", "fixture-model", "--choice-source", "synthetic-owner-reply"], { encoding: "utf8", timeout: 20_000 });
+      const text = execFileSync(process.execPath, [cli, "work-loop", "prepare", "--spec", f.specFile, "--request", f.taskInputFile, "--provider", "minimax-cn-coding-plan-go", "--model", "fixture-model", "--choice-source", "synthetic-owner-reply"], { encoding: "utf8", timeout: 20_000, env: internalEnv() });
       const prepared = JSON.parse(text);
       expect(prepared.ok).toBe(true);
       expect(prepared.approval_created).toBe(false);
@@ -60,7 +72,7 @@ describe("compiled report command (no provider or Core)", () => {
 
   it("asks without a selection, and shares only explicitly remembered choices across CLI processes", () => {
     const f = makeRoundFixture({ twoRoots: true });
-    const invoke = (args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", timeout: 20_000 });
+    const invoke = (args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", timeout: 20_000, env: internalEnv() });
     try {
       const prepareArgs = ["work-loop", "prepare", "--spec", f.specFile, "--request", f.taskInputFile];
       const first = invoke(prepareArgs);
@@ -85,7 +97,7 @@ describe("compiled report command (no provider or Core)", () => {
       };
       const file = resolve(f.root, "role-models.json"); writeFileSync(file, JSON.stringify(roles));
       const result = spawnSync(process.execPath, [cli, "work-loop", "prepare", "--spec", f.specFile,
-        "--request", f.taskInputFile, "--role-models", file, "--choice-source", "synthetic-cli-owner-reply", "--remember-model"], { encoding: "utf8", timeout: 20_000 });
+        "--request", f.taskInputFile, "--role-models", file, "--choice-source", "synthetic-cli-owner-reply", "--remember-model"], { encoding: "utf8", timeout: 20_000, env: internalEnv() });
       expect(result.status).toBe(0); expect(JSON.parse(result.stdout).model_selection.roles).toEqual(roles);
       const next = spawnSync(process.execPath, [cli, "model", "status", "--project-root", f.projectDir, "--framework-root", f.frameworkDir], { encoding: "utf8", timeout: 20_000 });
       expect(next.status).toBe(0); expect(JSON.parse(next.stdout).roles).toEqual(roles);

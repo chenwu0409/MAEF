@@ -34,7 +34,7 @@ import { readRoundEvidence, renderRoundEvidence } from "./round-evidence.js";
 import { readRoundRequests, renderRoundRequests } from "./round-requests.js";
 import { readCommandScope, renderCommandScope } from "./command-scope.js";
 import { probeQuota, renderQuotaReading } from "./quota-probe.js";
-import { readBatch, readNextTask, renderBatch, renderNextTask } from "./batch-commands.js";
+import { readBatch, readBatchAdvance, readNextTask, renderBatch, renderBatchAdvance, renderNextTask } from "./batch-commands.js";
 import { createRealBuildControl, decisionDraft, trustedApprovalsDir } from "./build-control-adapters.js";
 import { efficiencyStats, renderEfficiencyStats } from "./efficiency-stats.js";
 import { modelUsageStats, renderModelUsage } from "./model-usage.js";
@@ -48,10 +48,40 @@ import {
   summarizePayload,
   writeContextPayload,
 } from "./context-payload.js";
+import { readDoctor, renderDoctor } from "./doctor.js";
+import { readRoundCloseout, renderRoundCloseout } from "./closeout.js";
+import { startRound } from "./round-start.js";
+import { harnessContract, renderHarnessContract } from "./harness-contract.js";
+import { refuseLowLevelEntry } from "./low-level-entry.js";
+import { quotaRouteOf, quotaRouteOfCredentialEnv } from "./quota-endpoints.js";
+import { probeQuotaBeforeRound, renderPreRunQuota } from "./pre-run-quota.js";
 
 const USAGE = `maef - MAEF local control CLI
 
 Usage:
+  maef harness contract [--format text|json]
+      (the contract of the request-side entry: the one entry to start a
+       round, the order of the steps, the refusals of each step and the four
+       things only the owner can give; the rules live in the program, and the
+       documents and the prompts only name this command)
+  maef doctor [--project <dir>] [--format text|json]
+      (what the machine lacks before a round starts; the names of the
+       credential variables are reported and their values are never read)
+  maef work-loop round-start --project <dir> --card <card>
+      [--request <file>] [--plan <file>] [--profile <standing-grant.json>]
+      [--runtime-root <path>] [--project-ref <id>] [--provider <id> --model <id>]
+      [--budget <n>] [--accepted-risks <id,id>] [--accepted-dependency-exception <id>]
+      (one command prepares a round: the name of the round, the two ports,
+       the installation of the runtime, the data root of the machine and the
+       model route of the three roles are derived; the request and the
+       execution plan are written as skeletons and the round stops until they
+       carry the words of the owner; the approval of the frozen digest is
+       never written by the program)
+  maef work-loop closeout --spec <file> [--run-id <id>] [--format text|json]
+      (the closeout of a round: every reading of the round read once, item by
+       item; a reading that the round did not produce is written as
+       not_verified with the reason; the acceptance of the owner is never
+       written by the program)
   maef core start [--data-dir <path>] [--run-dir <path>] [--allowed-root <path>] [--port <n>]
   maef core stop [--run-dir <path>]
   maef info
@@ -61,7 +91,11 @@ Usage:
   maef reconcile --project <projectId>
   maef resume --project <projectId> --operation <operationId>
   maef work-loop start --config <file> [--run-dir <path>] [--schema-dir <path>]
+      (a low-level entry: a caller from the outside is refused with the code 3;
+       the request side starts a round with maef work-loop round-start;
+       the contract is maef harness contract)
   maef work-loop resume-run --config <file> [--run-id <id>] [--note "<the words of the owner>"]
+      (a low-level entry: a caller from the outside is refused with the code 3; see maef harness contract)
   maef work-loop check-output --role orchestrator|builder|guardian --file <draft.json>
   maef work-loop budget-status --run-id <id> [--run-dir <path>]
   maef work-loop status --run-id <id> [--run-dir <path>] [--format json|text]
@@ -69,10 +103,22 @@ Usage:
   maef work-loop prepare --spec <draft-file> --request <raw-request-file>
       [--role-models <file> --choice-source <owner-reply-reference> [--remember-model]]
       (or explicitly use --provider <id> --model <id> for all three roles)
+      (a low-level entry: a caller from the outside is refused with the code 3; see maef harness contract)
   maef work-loop package --profile <standing-grant.json> --run-id <id>
       --project-dir <path> --instance-port <n> --core-port <n>
       --provider <id> --model <id> --native-binary <path> --instruction-file <path>
       [--budget <n>] [--runtime-root <path>] [--install-root <path>] [--exclude-command <command>]... [--task-ref <id>] [--project-ref <id>]
+      (a low-level entry: a caller from the outside is refused with the code 3; see maef harness contract)
+  maef work-loop round-start --project <dir> --card <card>
+      [--request <file>] [--plan <file>] [--profile <standing-grant.json>]
+      [--runtime-root <path>] [--project-ref <id>] [--provider <id> --model <id>]
+      [--budget <n>] [--accepted-risks <id,id>] [--accepted-dependency-exception <id>]
+      (one command prepares a round: the name of the round, the two ports,
+       the installation of the runtime, the data root of the machine and the
+       model route of the three roles are derived; the request and the
+       execution plan are written as skeletons and the round stops until they
+       carry the words of the owner; the approval of the frozen digest is
+       never written by the program)
   maef work-loop approval --spec <frozen-spec-file> --owner-words <file>
       --answer-source <text> --out <file> [--owner-decision <text>]
   maef work-loop recompute --spec <file> --baseline <file> --project-dir <path> --out <file>
@@ -94,15 +140,22 @@ Usage:
       [--role orchestrator|builder|guardian] [--format text|json]
       (whether one command is inside the command surface of the round, and
        which line of the grant covers it)
-  maef work-loop batch validate|show|next --plan <file> [--state <file>]
-      [--approval <file>] [--format text|json]
+  maef work-loop batch validate|show|next|advance --plan <file> [--state <file>]
+      [--approval <file>] [--out <file>] [--format text|json]
       (the plan of a batch: whether it hangs together, where the batch
-       stands, and which task comes next under the approval of the owner)
+       stands, which task comes next under the approval of the owner, and
+       the advance of the batch itself — the next task, or the countable
+       stop condition that stops the batch)
   maef work-loop report-digest --spec <file> [--run-id <id>] [--out-dir <dir>]
       [--summary-cap <n>] [--format text|json]
       (the digest of the role reports: the conclusion of every report and a
        pointer to the full text; the full text stays in the ledger, or in the
        files of the directory when one is named)
+  maef work-loop closeout --spec <file> [--run-id <id>] [--format text|json]
+      (the closeout of a round: every reading of the round read once, item by
+       item; a reading that the round did not produce is written as
+       not_verified with the reason; the acceptance of the owner is never
+       written by the program)
   maef build-control report --spec <prepared-spec> [--previous-fingerprint <hex>]
   maef build-control resume --spec <prepared-spec> --decision <id>
       [--approval <file>]
@@ -135,6 +188,12 @@ The CLI talks to the running MAEF Core over the loopback control API.
 The work-loop command is the entry point of a run of three roles: it
 makes the team, starts the run and drives it. It never needs the owner
 to create a session or to carry a message between two roles.
+
+The request side has **one** entry: \`maef work-loop round-start\`. The
+entries marked as low-level are the steps underneath it: they stay for the
+rounds of the older releases and for the framework itself, and a host that
+reaches for one is pointed back to the entry. The whole contract is served
+by \`maef harness contract\`.
 
 The three commands of a round read the spec of the round and the approval
 record of the owner. plan checks them without any side effect, run runs
@@ -174,8 +233,19 @@ function parseArgs(argv: string[]): ParsedArgs {
   return { command, flags };
 }
 
-function required(flags: Record<string, string>, name: string): string {
-  const value = flags[name];
+/**
+ * The refusal of the low-level entries.
+ *
+ * The low-level entries stay where they are — the framework itself and
+ * the rounds of the older releases use them — but a host that reaches
+ * for one from the outside is **refused**, not pointed at: the exit
+ * code is the code of a refusal (3) and the answer names the entry of
+ * the request side and the command that serves the whole contract.
+ *
+ * The rule lives in `low-level-entry.ts`; this is only the call of it.
+ */
+
+function required(flags: Record<string, string>, name: string): string {  const value = flags[name];
   if (!value) {
     throw new MaefError("INVALID_INPUT", `--${name} is required`);
   }
@@ -190,24 +260,65 @@ async function main(): Promise<number> {
   }
   const context: CommandContext = { runDir: flags["run-dir"] };
   switch (command) {
+    case "harness": {
+      const sub = flags.__sub;
+      if (sub !== "contract") {
+        process.stderr.write("maef harness contract [--format text|json]\n");
+        return 2;
+      }
+      const format = optionValueOf(process.argv.slice(2), "format") ?? "text";
+      const contract = harnessContract();
+      process.stdout.write(
+        format === "json"
+          ? `${JSON.stringify(contract, null, 2)}\n`
+          : renderHarnessContract(contract),
+      );
+      // 0: the contract was served. It is a reading of the program itself,
+      // so it never fails: a contract that cannot be read is a program
+      // that cannot run.
+      return 0;
+    }
+    case "doctor": {
+      const projectDir = optionValueOf(process.argv.slice(2), "project");
+      const format = optionValueOf(process.argv.slice(2), "format") ?? "text";
+      const reading = readDoctor({
+        ...(projectDir === null ? {} : { projectDir }),
+      });
+      process.stdout.write(
+        format === "json" ? `${JSON.stringify(reading, null, 2)}\n` : renderDoctor(reading),
+      );
+      // 0: nothing is missing. 3: something is missing, and the reading
+      // says what.
+      return reading.ok ? 0 : 3;
+    }
     case "quota": {
       const sub = flags.__sub;
       if (sub !== "probe") {
-        process.stderr.write("maef quota probe --provider <id> --model <id> --endpoint <https-url> --credential-env <NAME> [--ledger <file>] [--json]\n");
+        process.stderr.write("maef quota probe --provider <id> --model <id> [--endpoint <https-url>] [--credential-env <NAME>] [--ledger <file>] [--json]\n");
         return 2;
       }
       const provider = optionValueOf(process.argv.slice(2), "provider");
       const model = optionValueOf(process.argv.slice(2), "model");
-      const endpoint = optionValueOf(process.argv.slice(2), "endpoint") ?? process.env["MAEF_QUOTA_ENDPOINT"] ?? null;
-      const credentialEnv = optionValueOf(process.argv.slice(2), "credential-env") ?? "MINIMAX_API_KEY_STARTER";
+      const credentialEnvGiven = optionValueOf(process.argv.slice(2), "credential-env");
+      const endpointGiven = optionValueOf(process.argv.slice(2), "endpoint");
+      // The address of the provider and the name of the variable that
+      // holds the credential are mechanical: the routes that this
+      // repository has verified carry both. A provider that is not on the
+      // list is unknown, and the probe says so instead of guessing.
+      const route = provider === null
+        ? (credentialEnvGiven === null ? null : quotaRouteOfCredentialEnv(credentialEnvGiven))
+        : quotaRouteOf(provider);
+      const endpoint =
+        endpointGiven ?? process.env["MAEF_QUOTA_ENDPOINT"] ?? route?.endpoint ?? null;
+      const credentialEnv = credentialEnvGiven ?? route?.credentialEnv ?? null;
       const ledger = optionValueOf(process.argv.slice(2), "ledger") ?? process.env["MAEF_QUOTA_LEDGER"] ?? null;
       // The copy of the reading that the round carries. The ledger stays
       // where it is: the snapshot is a copy, and a round that carries no
       // reading of its own cannot be reconciled with the ledger.
       const snapshot = optionValueOf(process.argv.slice(2), "snapshot");
       const format = optionValueOf(process.argv.slice(2), "format") ?? "text";
-      if (!provider || !model || !endpoint || !ledger || !["text", "json"].includes(format)) {
-        process.stderr.write("maef quota probe --provider <id> --model <id> --endpoint <https-url> --credential-env <NAME> [--ledger <file>] [--snapshot <file>] [--format text|json]\n");
+      if (!provider || !model || !endpoint || !credentialEnv || !ledger || !["text", "json"].includes(format)) {
+        process.stderr.write("maef quota probe --provider <id> --model <id> [--endpoint <https-url>] [--credential-env <NAME>] [--ledger <file>] [--snapshot <file>] [--format text|json]\n");
         return 2;
       }
       const reading = await probeQuota({
@@ -533,6 +644,10 @@ async function main(): Promise<number> {
     case "work-loop": {
       const sub = flags.__sub;
       if (sub === "prepare") {
+        // The low-level entry refuses a host that reaches for it: the
+        // exit code is the code of a refusal, and the answer names the
+        // entry of the request side.
+        if (refuseLowLevelEntry("maef work-loop prepare")) return 3;
         const specFile = optionValueOf(process.argv.slice(2), "spec");
         const requestFile = optionValueOf(process.argv.slice(2), "request");
         if (!specFile || !requestFile) {
@@ -559,6 +674,7 @@ async function main(): Promise<number> {
         return result.ok ? 0 : 3;
       }
       if (sub === "package") {
+        if (refuseLowLevelEntry("maef work-loop package")) return 3;
         const argv = process.argv.slice(2);
         const profile = optionValueOf(argv, "profile");
         const runId = optionValueOf(argv, "run-id");
@@ -648,6 +764,61 @@ async function main(): Promise<number> {
         });
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
         return result.ok ? 0 : 3;
+      }
+      if (sub === "round-start") {
+        const argv = process.argv.slice(2);
+        const projectDir = optionValueOf(argv, "project");
+        const card = optionValueOf(argv, "card");
+        if (!projectDir || !card) {
+          process.stderr.write("maef work-loop round-start --project <dir> --card <card> [--request <file>] [--plan <file>] [--profile <standing-grant.json>] [--runtime-root <path>] [--project-ref <id>] [--provider <id> --model <id>] [--budget <n>] [--accepted-risks <id,id>] [--accepted-dependency-exception <id>]\n");
+          return 2;
+        }
+        const result = await startRound({
+          projectDir,
+          card,
+          ...(optionValueOf(argv, "request") ? { requestFile: optionValueOf(argv, "request")! } : {}),
+          ...(optionValueOf(argv, "plan") ? { planFile: optionValueOf(argv, "plan")! } : {}),
+          ...(optionValueOf(argv, "profile") ? { profileFile: optionValueOf(argv, "profile")! } : {}),
+          ...(optionValueOf(argv, "runtime-root") ? { runtimeRoot: optionValueOf(argv, "runtime-root")! } : {}),
+          ...(optionValueOf(argv, "project-ref") ? { projectRef: optionValueOf(argv, "project-ref")! } : {}),
+          ...(optionValueOf(argv, "provider") ? { providerId: optionValueOf(argv, "provider")! } : {}),
+          ...(optionValueOf(argv, "model") ? { modelId: optionValueOf(argv, "model")! } : {}),
+          ...(optionValueOf(argv, "budget") ? { budget: Number(optionValueOf(argv, "budget")) } : {}),
+          ...(optionValueOf(argv, "accepted-risks")
+            ? { acceptedRisks: optionValueOf(argv, "accepted-risks")!.split(",").filter(Boolean) }
+            : {}),
+          ...(optionValueOf(argv, "accepted-dependency-exception")
+            ? { acceptedDependencyException: optionValueOf(argv, "accepted-dependency-exception")! }
+            : {}),
+        });
+        process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+        // 0: the round is prepared and waits for the approval of the owner.
+        // 3: the round is refused, and the refusal says what the owner has
+        // to give.
+        return result.ok ? 0 : 3;
+      }
+      if (sub === "closeout") {
+        const argv = process.argv.slice(2);
+        const specFile = optionValueOf(argv, "spec");
+        const format = optionValueOf(argv, "format") ?? "text";
+        const runId = optionValueOf(argv, "run-id");
+        if (!specFile || !["text", "json"].includes(format)) {
+          process.stderr.write("maef work-loop closeout --spec <file> [--run-id <id>] [--format text|json]\n");
+          return 2;
+        }
+        const closeout = readRoundCloseout({
+          specFile,
+          ...(runId === null ? {} : { runId }),
+        });
+        process.stdout.write(
+          format === "json"
+            ? `${JSON.stringify(closeout, null, 2)}\n`
+            : renderRoundCloseout(closeout),
+        );
+        // 0: the closeout was read. 3: the round could not be read at all.
+        // The acceptance of the owner is never part of the verdict: it is
+        // always written as not_verified.
+        return closeout.ok ? 0 : 3;
       }
       if (sub === "approval") {
         const argv = process.argv.slice(2);
@@ -773,9 +944,10 @@ async function main(): Promise<number> {
         const planFile = optionValueOf(process.argv.slice(2), "plan");
         const stateFile = optionValueOf(process.argv.slice(2), "state");
         const approvalFile = optionValueOf(process.argv.slice(2), "approval");
+        const outFile = optionValueOf(process.argv.slice(2), "out");
         const format = optionValueOf(process.argv.slice(2), "format") ?? "text";
-        if (!planFile || !["validate", "show", "next"].includes(action ?? "") || !["text", "json"].includes(format)) {
-          process.stderr.write("maef work-loop batch validate|show|next --plan <file> [--state <file>] [--approval <file>] [--format text|json]\n");
+        if (!planFile || !["validate", "show", "next", "advance"].includes(action ?? "") || !["text", "json"].includes(format)) {
+          process.stderr.write("maef work-loop batch validate|show|next|advance --plan <file> [--state <file>] [--approval <file>] [--out <file>] [--format text|json]\n");
           return 2;
         }
         const options = {
@@ -792,6 +964,11 @@ async function main(): Promise<number> {
           const reading = readBatch(planFile, options);
           process.stdout.write(format === "json" ? `${JSON.stringify(reading, null, 2)}\n` : renderBatch(reading));
           return reading.ok ? 0 : 3;
+        }
+        if (action === "advance") {
+          const advance = readBatchAdvance(planFile, { ...options, ...(outFile ? { outFile } : {}) });
+          process.stdout.write(format === "json" ? `${JSON.stringify(advance, null, 2)}\n` : renderBatchAdvance(advance));
+          return advance.ok ? 0 : 3;
         }
         const next = readNextTask(planFile, options);
         process.stdout.write(format === "json" ? `${JSON.stringify(next, null, 2)}\n` : renderNextTask(next));
@@ -857,6 +1034,7 @@ async function main(): Promise<number> {
         return report.ok ? 0 : 3;
       }
       if (sub === "start") {
+        if (refuseLowLevelEntry("maef work-loop start --config")) return 3;
         const result = await startWorkLoopCommand({
           configPath: required(flags, "config"),
           ...(flags["run-dir"] ? { runDir: flags["run-dir"] } : {}),
@@ -866,6 +1044,7 @@ async function main(): Promise<number> {
         return result.state === "completed" ? 0 : 1;
       }
       if (sub === "resume-run") {
+        if (refuseLowLevelEntry("maef work-loop resume-run")) return 3;
         // The words of the owner come from the command line or from the
         // environment. The host that starts this command hands them over
         // in the environment, so that they do not stand in the list of
@@ -922,6 +1101,11 @@ async function main(): Promise<number> {
           return result.exitCode;
         }
         if (sub === "run") {
+          // The reading of the upstream quota is taken once before the
+          // round starts. It is a reading and not a gate: the round goes
+          // on whatever it says, and the reading is written into the
+          // ledger of the quota, not into the answer of the command.
+          await probeQuotaBeforeRun(specFile);
           // The credential of the round is read by the runner out of the
           // environment of this process; it is never written down and
           // never printed.
@@ -970,4 +1154,22 @@ main()
 function readBudgetGrantFile(file: string): unknown {
   try { return JSON.parse(readFileSync(file, "utf8")); }
   catch { throw new MaefError("INVALID_INPUT", "budget grant file is not readable JSON"); }
+}
+
+/**
+ * The reading of the upstream quota, taken once before a round starts.
+ *
+ * The reading is a reading: it does not gate the round, and the round
+ * goes on whatever it says. It is taken because a round that starts into a
+ * plan that has no room left used to spend its whole budget on the first
+ * dispatch and come back with nothing at all.
+ *
+ * The reading is written into the ledger of the quota **and** into the
+ * evidence of the round, so that a round that ran into an exhausted plan
+ * still carries a reading of what the plan said. A reading that could
+ * not be taken is a missing reading, and it never stops the round.
+ */
+async function probeQuotaBeforeRun(specFile: string): Promise<void> {
+  const result = await probeQuotaBeforeRound({ specFile, env: process.env });
+  process.stderr.write(`${renderPreRunQuota(result)}\n`);
 }

@@ -23,6 +23,7 @@ export * from "./run.js";
 export * from "./report.js";
 export * from "./prepare.js";
 export * from "./model-choice.js";
+export * from "./task-binding.js";
 export * from "./lib/attempt-ledger.js";
 export * from "./lib/contract.js";
 export * from "./lib/dumps.js";

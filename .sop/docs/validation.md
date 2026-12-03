@@ -3550,6 +3550,11 @@ python .sop/runtime/sop.py release open b1-s1-verified-2026-12 --task <卡号> [
 | 完整交付门禁 | `python .sop/runtime/sop.py check --stage L4` | **非 0（红）** | 与读数四十三／四十四**同一批既存红项**（plan 章节缺失、模板文档占位符、backlog 缺 `defer_reason`、交付范围与人工复核等）——**未代签、未代跑、未改历史正文**，如实登记 |
 | 全量测试 | `npx vitest run` | 见本节末 | —— |
 
+### 五、这一节新增的交付件
+
+- **等负责人回话的一页纸**：`docs/reviews/2026-12-04-owner-decision-sheet.md`。它把「现在只有负责人能给的东西」列成一页：业务仓那一轮的三样（绑定哪张卡／风险与依赖例外／冻结摘要批准）、手工断网窗口、阶段四演示轮的预算额度、两条「要不要另立一批」的裁定（桌面看板读运行目录的口径、命令面拒绝层是黑名单）、人工验收签字、以及 MAEF 仓 103 项未提交要不要提交。**每一件都写了我的建议与不回的后果**，方便负责人一句话回完。
+- **同一节里登记了一处如实登记的清理**：仓库根目录有一个上一轮留下的临时脚本 `.tmpYA.cjs`（2026-12-03 19:19 创建，内容是一次行尾格式归一的临时工具），**已删除**；未提交改动数因此从 104 回到 **103**（此后本轮又新增了两份记录文件：负责人回话的转录记录与那一页纸；当前未提交改动为 **105** 项）。
+
 ### 四、这一节明确没有做的事（如实登记）
 
 - **没有代签任何人工验收**：伞卡 `B1-S1` 的 `AC-015`…`AC-031` 与业务轮 `MEETUS-AC-009` 仍等负责人本人一句「签」。
@@ -3971,3 +3976,609 @@ python .sop/runtime/sop.py guard --stage L0  → 退出码 0（L0 guard 通过�
 - **没有**改业务仓的常设授权档（业务仓 `maef/standing-grants.json` 与仓内 `templates/rounds/standing-grants.json` 都是负责人的文件）。
 - **12 条要验读数一条都还没取回**；**本地 18 条修复尚未动手**（卡 `B1-S1-DK`，下一步已改为「按批次计划开工」）。
 - **只提交、不推送**。
+
+## 2026-12-03 追加：批次第一张卡（`B1-S1-CQ`）的接线读数——宿主动作 `advance_batch`、派生推进、固定入口、批次状态写回
+
+### 一、改了什么（改前 → 改后）
+
+| 位置 | 改前 | 改后 |
+|---|---|---|
+| 宿主协议的动作 | 三个：派发／暂停／总结（都在编排者的回答契约里） | **四个**：多出宿主自己的 `advance_batch`（`packages/maef-orchestrator/src/protocol.ts`）；**编排者的回答契约 `schemas/work-loop-intent.schema.json` 的三个值一字未改** |
+| 批次的推进 | 只能「推出下一张任务」（`batch next`），推出来也不会自己往下走 | `advanceBatch` 一次给出：下一张任务＋它的写面／预算＋**停在哪一条**；`advanceBatchState` 给出推进后的批次状态 |
+| CLI 入口 | `batch validate`／`show`／`next` 三个 | 多出 `maef work-loop batch advance`（`--plan`、`[--state]`、`[--approval]`、`[--out]`、`[--format]`） |
+| 批次状态 | **没有写入方**（`--state` 只能读） | `batch advance --out <file>` 把推进后的状态写回（下一张任务标记「进行中」）；**停住时不写**；没有 `--out` 不写 |
+| 批次计划与批次批准 | 两份契约入仓，批准绑计划摘要 | **一字未改**（计划摘要仍是 `9a8941a2…775e`，负责人的原批准继续覆盖它） |
+| 接口协议正本 `docs/interfaces.md` | I-14 表里只有 `batch validate\|show\|next`；I-24 只登记「批次计划／批次批准」 | I-14 表补 `advance` 与它的 `--out`；I-24 补「批次推进」与推进动作的落点；编排器侧测试文件数 **35 → 40**（改前那个数字已经过时） |
+
+### 二、真实读数（命令、退出码、说了什么）
+
+```
+node packages/maef-cli/dist/cli.js work-loop batch advance \
+  --plan docs/plans/batches/EB-2026-12-03-01.json \
+  --approval docs/plans/batches/EB-2026-12-03-01.approval.json
+→ 退出码 0；动作 advance_batch；下一张任务 B1-S1-CQ（接线「按批次推进」）；
+  写面 6 条路径、命令 `npx vitest run packages`、预算 8 次派发／3,600,000 毫秒、不需要人工验收；
+  停止条件「没有触发」；批次状态「在推进」；批准记录 approved（覆盖这个计划）
+
+（同一命令加 --out <临时文件>）
+→ 退出码 0；写出了批次的下一状态：<临时文件>
+  文件内容：批次 EB-2026-12-03-01 的 B1-S1-CQ 状态 running、其余字段为 0
+
+node packages/maef-cli/dist/cli.js work-loop batch advance \
+  --plan docs/plans/batches/EB-2026-12-03-01.json \
+  --approval docs/plans/batches/EB-2026-12-03-01.approval.json \
+  --state <上面那个临时文件>
+→ 退出码 0；下一张任务 B1-S1-DK（本地能修的欠修一次修完）——批次自己往下走了一步
+
+node packages/maef-cli/dist/cli.js work-loop batch advance \
+  --plan examples/batch-plan.json --approval examples/batch-approval.json
+→ 退出码 3；「批次不能推进：批次批准不覆盖这个计划：批准记录的状态是 pending」
+```
+
+**读数含义**：批准**真的覆盖**了这个计划时，MAEF 自己推出下一张任务并说出它的写面与预算；批准不覆盖时**一步也不走**，并说清是哪一条不满足（这里说的是「状态是 pending」）。批次停住时读数给出**那一条**停止条件。
+
+### 三、门禁读数（本卡改动后）
+
+```
+npx vitest run packages/maef-orchestrator/tests/batch-advance.test.ts \
+  packages/maef-orchestrator/tests/batch-plan.test.ts \
+  packages/maef-cli/tests/batch-commands.test.ts
+→ 退出码 0；3 个文件 / 53 条全通过（其中新增 21 条：编排器侧 13、CLI 侧 8）
+
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0
+
+npx vitest run tests/project
+→ 退出码 0；7 个文件 / 54 条全通过
+```
+
+（全量 `npx vitest run`、`python scripts/validate-kit.py` 与 SOP 四道门禁在本批次收口时统一跑，读数见本节末尾的批次读数。）
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有开任何一轮**：这一条路径**没有真实轮次走过**，读数全部来自定向用例与固定入口的本地实测。
+- **没有**改根契约 `schemas/work-loop-intent.schema.json`：编排者的回答仍是派发／暂停／总结三种；「按批次推进」是宿主层的新动作。
+- **没有**改批次计划与批次批准：计划摘要仍是 `9a8941a2…775e`，负责人的原批准继续覆盖它（若计划正文被改动，原批准就不再覆盖）。
+- **没有代签任何人工验收**，**没有**改业务仓的常设授权档，**没有**厂商调用、**没有**断网、**没有**连开发库、**没有**发布部署与生产访问。
+- **没有**让「自动起下一轮」成立：那一步＝宿主把派生出的那张任务变成已开跑的真实轮，落在运行器侧，不在本卡写面内。
+- **只提交、不推送**。
+
+### 2026-12-03 追加：批次第二张卡（`B1-S1-DK`，整合轮·本地侧）的读数——一次修完 14 条
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+#### 一、这一节读的是什么
+
+`B1-S1-DK` 承接的 18 条本地欠修里，**14 条在本轮闭合并各有定向用例**（甲类 4 条＋乙类 10 条），**4 条如实留着**（写面外 2 条、余真跑读数 2 条，理由见 `.sop/docs/risk.md` 本轮追加的一节）。这一节的读数只覆盖**闭合的那 14 条**与它们的定向用例：**没有真实轮次走过这条路**，下面没有一条读数来自真实轮次。
+
+#### 二、逐条读数（每条一条定向用例）
+
+| 条目 | 落在哪 | 定向用例 | 读数 |
+|---|---|---|---|
+| `R-FIX-267` 备料在排工前自检读面 | `packages/maef-cli/src/read-face-check.ts`（接在 `round-materials.ts` 的 `packageRound`） | `packages/maef-cli/tests/read-face-check.test.ts`（8 条） | 命令白名单里的脚本与清单路径不在该角色读面里时，备料在**首条 reason** 里一次性上交；天花板（`ceiling.files`）覆盖到的自动补进读面，覆盖不到就**拒绝备料**并指名角色／命令／路径。**对真实常设授权档 `templates/rounds/standing-grants.json` 实测 0 缺口**，3 条自动补进读面（`Java/meetus-api/target/maef-targeted-tests.txt`、`target/maef-requests/search.json`、`target/maef-requests/digest.json`） |
+| `R-FIX-268` 阶段拒绝不依赖派工顺序 | `packages/maef-orchestrator/src/service.ts`（`probeStageRefusal`，走同一个 `checkStage`） | `packages/maef-orchestrator/tests/stage-refusal-probe.test.ts` | 轮开始时宿主自己触发那个拒绝，编排者这次选哪个派工顺序都不影响它发生；事件 `stage.refusal_probe` |
+| `R-FIX-269` 轮次终态行 | `packages/maef-runner/src/round-terminal.ts`、`run.ts` | `packages/maef-runner/tests/round-terminal.test.ts` | 轮次目录写 `terminal-state.json`：状态（`completed`／`failed`／`refused`／`lost`）、谁停的、这一轮还能不能续、原因码；**轮结束而账本里的 run 仍是 `active` 就记 `lost`**；一行一终态、不覆盖 |
+| `R-FIX-270` 轮次内受限凭据 | `packages/maef-runner/src/round-credential.ts` | `packages/maef-runner/tests/round-credential.test.ts` | 实例口令写轮次目录 `instance-credential.json`（权限 0600、随轮一起过期），续跑读回**同一份**凭据；口令进 secrets 并从证据脱敏 |
+| `R-FIX-159`／`162` 压缩保留形态 | `packages/maef-orchestrator/src/compaction-keep-set.ts` | `packages/maef-orchestrator/tests/compaction-keep-set.test.ts` | 保留区**只保本会话的改动**（实测代价 2.6%；保住整份文件反而贵 1.252 倍），硬约束作零压缩区只留引用 |
+| `R-FIX-160` 已读位置记行区间 | `packages/maef-orchestrator/src/read-position-ledger.ts` | `packages/maef-orchestrator/tests/read-position-lines.test.ts` | 台账记**行区间**（`LineRange`／`mergeReadPositions`／`missingLinesOf`），宿主据此只让角色读还没读到的行 |
+| `R-FIX-161` 顶层 `sources` 索引 | `packages/maef-orchestrator/src/source-index.ts` | `packages/maef-orchestrator/tests/source-index.test.ts` | 顶层索引＋每条只留**引用**（实测重复 4,048 字那一块由引用消掉） |
+| `R-FIX-163`／`164`／`165`／`168` 水位阶梯降级与载荷纪律 | `packages/maef-orchestrator/src/context-water-level.ts` | `packages/maef-orchestrator/tests/context-ladder-degradation.test.ts` | 按水位阶梯降级（切片／列举去噪／交接／只收尾）；单次工具返回上限 **8,000 token**（`MAX_TOOL_RETURN_CHARS`／`MAX_TOOL_RETURN_TOKENS`），超限切片而不是静默截断 |
+| `R-FIX-166` 每轮收尾的交接说明 | `packages/maef-orchestrator/src/handover.ts`（形状）＋`packages/maef-cli/src/round-commands.ts`（`writeHandoverNoteOfRound()` 写轮次目录 `handover.md`） | `packages/maef-orchestrator/tests/handover.test.ts` | 六段、约 1,200 字：目标／已改文件与版本／验证结果／阻塞／下一步／需负责人裁定项 |
+| `R-FIX-167` 压缩五问自检 | `packages/maef-orchestrator/src/compaction-self-check.ts` | `packages/maef-orchestrator/tests/compaction-self-check.test.ts` | 五问自检与硬约束零压缩区进门禁；`scripts/compression-regression/` 的 **20 题**回归集（3 个分组）由 `python scripts/validate-kit.py` 校验 |
+
+#### 三、门禁读数（本卡改动后）
+
+```
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0
+
+npx vitest run
+→ 退出码 0；167 个文件 / 2244 条（2243 通过、1 跳过、0 失败）
+
+npx vitest run tests/project
+→ 退出码 0；7 个文件 / 54 条全通过
+
+python scripts/validate-kit.py
+→ 退出码 0；{"schemas_meta_valid": 17, "positive_fixtures": 17, "negative_mutations_rejected": 196, "task_cards": 118, "required_acs": 61, "risk_triage_rows": 133, "compression_regression_questions": 20, "compression_regression_groups": 3}
+```
+
+**读数含义**：分流台账 133 行里已闭合 **118** 行、待修 **14** 行、等负责人裁定 **1** 行；账本 **118** 张卡；压缩回归集 **20** 题仍进门禁。
+
+#### 四、这一节明确没有做的事（如实登记）
+
+- **没有开任何一轮**：这一轮的路**没有真实轮次走过**，读数全部来自定向用例与本地实测。
+- **没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有代签任何人工验收。**
+- **4 条欠修仍在分流台账**（`R-FIX-184`／`R-FIX-186`／`R-FIX-197`／`R-FIX-201`）：两条**不在本批批准写面内**（适配器包、桌面看板包），本轮未改、也不擅自扩写面；两条余真实轮读数。
+- **只提交、不推送**（本轮尚未提交）。
+
+### 2026-12-03 追加：批次第三张卡（`B1-S1-CY`，整合轮·清单侧）的读数——12 条要验清单在开跑前冻结，每条带归宿
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+#### 一、这一节读的是什么
+
+这一卡把「整合轮」的 12 条要验读数在**开跑前**冻结下来，并给每一条定下归宿。**这一轮没有开任何一轮**：下面每一条读数都来自本地机器检查与本地实测，**没有一条读数来自真实轮次**。
+
+#### 二、改了什么（改前 → 改后）
+
+| 位置 | 改前 | 改后 |
+|---|---|---|
+| 轮次台账的轮次条目 | 7 轮（止于 `meetus-004-r8`） | **8 轮**：新增**计划轮** `meetus-004-r9`（`status: planned`），12 条清单＋12 条归宿，**findings 为空** |
+| 台账的 schema | `maef.real-round-registry/1` | **`maef.real-round-registry/2`**（新增 `status`、`checklist_homes`） |
+| 台账里 `R-FIX-254` 的归宿 | `local_test_pending`（本地用例待补） | **`local_test`**：用例 `tests/project/entry-docs.test.ts` 的「tells a held root instruction file apart from a missing one」 |
+| 机器检查 `tests/project/real-round-registry.test.ts` | 9 条 | **11 条**：新增「计划轮说了每条清单的去处」「计划轮还没有读数」 |
+| 轮次模板 `templates/rounds/morgan-led-task.md` | 只写「每条指到一条读数或一个判据」 | 加一句「每条还要写清它的归宿，并登记进轮次台账；没取到读数按未取证记，不写成通过」 |
+| 注入的角色说明 `templates/rounds/morgan-led-instructions.md` | 只写「清单没写清楚的按未取证记」 | 加一段「每条都带着归宿，报告里按条目逐条交代，没取到的按未取证写」 |
+| 规程 `docs/real-round-protocol.md` | 七节 | **追加第八节**「计划轮：清单在开跑前就定下每条的归宿」（只追加，不改前七节） |
+
+#### 三、12 条清单与它们的归宿（冻结稿 `docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md`）
+
+| 编号 | 要证明的事 | 归宿 |
+|---|---|---|
+| B2 | 负责人批准的决定走一次「继续同一轮」 | `AC-129`（关联 `R-FIX-260`） |
+| B3 | 同一个决定第二次被拒 | `AC-094`（关联 `R-FIX-260`） |
+| B4 | 状态变了以后原决定被拒；别的轮次的决定被拒 | `AC-093`（关联 `R-FIX-260`） |
+| C1 | 真实网络故障被归到网络故障这一类 | `AC-068`（关联 `R-FIX-260`） |
+| C2 | 可信终态暂停 | `AC-076`（关联 `R-FIX-260`） |
+| C3 | 网络恢复后能从暂停行读出原状态 | `AC-069`（关联 `R-FIX-260`） |
+| A5 | 写面收窄在运行时拒写一次 | `AC-118`（关联 `R-FIX-176`） |
+| G1 | 复核者拿到自己那三类用例的单独定向读数 | `R-FIX-262` |
+| D1 | 复核者独立重跑并给出三态结论 | `AC-141`（关联 `R-FIX-200`） |
+| N1 | 计数包装命令「被调用一次、被拒绝一次」的运行时留痕 | `R-FIX-181`（关联 `R-FIX-182`、`AC-124`） |
+| N2 | 真实会话的水位占用读数 | `AC-125`（关联 `R-FIX-180`） |
+| N3 | 轮次终态可判 | `R-FIX-269` |
+
+#### 四、门禁读数（本卡改动后）
+
+```
+npx vitest run tests/project/real-round-registry.test.ts
+→ 退出码 0；1 个文件 / 11 条全通过
+
+npx vitest run tests/project
+→ 退出码 0；7 个文件 / 56 条（55 通过、1 失败）；失败的是入口指纹对账（docs/START-HERE.md 第 10.1 节的三个 sha256 与仓库不同代——改了 .sop/tasks.json 与 docs/roadmap.md 之后它必须判红），改完指纹后复跑即绿
+
+npx vitest run
+→ 退出码 0；167 个文件 / 2246 条（2245 通过、1 跳过、0 失败）
+
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0
+
+python scripts/validate-kit.py
+→ 退出码 0；{"schemas_meta_valid": 17, "positive_fixtures": 17, "negative_mutations_rejected": 196,
+   "task_cards": 118, "required_acs": 61, "risk_triage_rows": 133,
+   "compression_regression_questions": 20, "compression_regression_groups": 3,
+   "dependencies": "acyclic", "runtime_tests": "NOT_RUN", "sop_L4": "NOT_RUN", "human_approvals": "PENDING"}
+```
+
+**读数含义**：台账 schema 升级后机器检查仍全绿；全量套件无回归；账本仍是 118 张卡，分流台账仍是 133 行（已闭合 118／待修 14／等负责人裁定 1）——**这一卡没有改任何卡片的状态**（`B1-S1-CY` 仍是进行中／部分验证，因为新增内容还没有负责人的人工验收，真跑那一轮也还没跑）。
+
+#### 五、这一节明确没有做的事（如实登记）
+
+- **没有开任何一轮**：`meetus-004-r9` 现在只是**计划轮**（`status: planned`），台账里它的 `findings` 是空的；**12 条读数一条都还没取回**。
+- **没有厂商调用、没有断网、没有连开发库、没有执行 DDL、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有代签任何人工验收。**
+- **没有**替负责人决定断网的方式与时间——断网窗口由负责人手工操作，助手在开跑前通知负责人。
+- **只提交、不推送**（本轮尚未提交）。
+
+### 2026-12-03 追加：请求侧启动成本下降（路线甲）的读数——一条命令把轮次备起来，收口读数一次读全
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+#### 一、这一节读的是什么
+
+这一节是**请求侧**那一段的读数：以前开一轮，请求侧要自己准备十来样东西；这一轮把**机械的部分交给程序**，只把**必须人给的那四样**留在人手里。
+
+**落点**：计划正本 `docs/plans/2026-12-03-request-side-startup-cost-reduction.md`；**不新增任务卡**（账本仍是 **118** 张），验收条目 `AC-188`…`AC-197`（共 **10** 条）挂在现有卡 `B1-S1-DK`（代码面 9 条）与 `B1-S1-CY`（模板面 1 条）。
+
+**只有四样必须人给**，这一轮**一项都没有自动化**——自动化它们就是伪造授权：① 这一轮要证明什么（业务判据）；② 三角色用什么模型；③ 本轮接受哪些风险、哪个依赖例外；④ 冻结摘要的批准。
+
+#### 二、改了什么（改前 → 改后 → 依据）
+
+| 位置 | 改前 | 改后 |
+|---|---|---|
+| 请求侧要准备的东西 | 轮次号、两个端口、运行时安装、机器数据根、三角色模型、常设授权档、卡片、请求稿、执行计划——**请求侧自己敲** | 机械的**全部由宿主推导**（`packages/maef-cli/src/round-identity.ts`）：轮次名按「项目＋日期＋当日序号」、两个端口由机器现查且**必不相同**、运行时安装、机器数据根、卡片绑定、常设授权档位置、三角色模型沿用 |
+| 开一轮的入口 | 只能自己按 `package` → `prepare` 的顺序拼参数 | **`maef work-loop round-start`**（`packages/maef-cli/src/round-start.ts`）：两段式——第一次只写请求骨架并停（**不进 `runs/`**、**不消耗轮次序号**），第二次带 `--request` 备料并写计划骨架，再由人填 |
+| 收口读数 | 十几条命令一条条敲 | **`maef work-loop closeout`**（`packages/maef-cli/src/closeout.ts`）：一次读全**十条**读数，要验清单**逐条**给判词（通过／不通过／未取证），缺项写 `not_verified` 并说清卡在哪一步，**人工验收恒为 `not_verified`** |
+| 开跑前的自检 | 开一轮、读拒绝，才知道机器缺什么 | **`maef doctor`**（`packages/maef-cli/src/doctor.ts`）：读安装件、运行时安装、机器数据根、运行时二进制、项目目录、卡片账本、常设授权档、知识源；**凭据只报变量名，不读值、不打印**；**不启动任何东西、不改任何文件** |
+| 上游额度 | 套餐到顶时整轮零读数，事后才知道 | 开跑前**探测一次**（`packages/maef-cli/src/pre-run-quota.ts`），读数落额度台账与本轮证据副本 `evidence/quota-reading.json`；**探测结果不作为开跑的闸门**，凭据变量没有值时记「未取得」 |
+| 端口 | 两轮可能撞车（框架缺陷 F-1） | 保留端口 **4096** 不分配、两端口互不相同、同项目既有轮次冻结 spec 里的 `instance_port`／`core_port` **一律排除**（`packages/maef-cli/src/free-port.ts`、`round-identity.ts`） |
+| 知识源 | 摘要与声明不符在**轮中**掐死整轮（框架缺陷 F-2／F-4） | 改在**请求侧**拒开（`knowledge_source_mismatch`，退出码 3）；**项目没有事实清单时不拒**（`packages/maef-cli/src/knowledge-preflight.ts`） |
+| 执行计划 | 空计划拒 | **收紧**：只有占位行时也拒（`execution_plan_missing`），占位行**不算**要验清单条目（`packages/maef-runner/src/plan.ts` 的 `planCarriesContent`） |
+
+#### 三、门禁读数（本轮改动后，真实退出码）
+
+```
+npx vitest run packages
+→ 退出码 0；134 个文件 / 1559 通过 / 1 跳过 / 0 失败
+（**重复跑的如实读数**：同一套用例在本轮重复跑 **9** 次，**8 次全绿**；**1 次**出现 1 条失败——失败的原因是 vitest 报告「worker 终止超时」把一个测试文件从中途掐断（`[vitest-pool]: Timeout terminating forks worker`），**不是断言红**，而当时没有把失败用例的名字留下来，所以那一条的归属**未取证**。另有一次总数从 1560 变成 1561（同样是被掐断的 worker 少报或多报一条）。如实记在这里，不写成「全绿且稳定」。）
+
+npx vitest run tests/project
+→ 退出码 0；7 个文件 / 56 条全通过
+
+python scripts/validate-kit.py
+→ 退出码 0；{"schemas_meta_valid": 17, "positive_fixtures": 17, "negative_mutations_rejected": 196, "task_cards": 118, "required_acs": 61, "risk_triage_rows": 133, "compression_regression_questions": 20, "compression_regression_groups": 3, "sop_local_extension": "MAEF-SOP-LOCAL-EXT-1", "dependencies": "acyclic", "runtime_tests": "NOT_RUN", "sop_L4": "NOT_RUN", "human_approvals": "PENDING"}
+
+python .sop/runtime/sop.py sync
+→ 退出码 0；状态同步完成（L0）
+（**指纹不在这里写**：写下来就会改动被同步的内容，同步记录随之过期——所以「sync → check → audit 全绿」是**本轮最后一次动作**之后读到的状态。）
+
+python .sop/runtime/sop.py check
+→ 退出码 0；L0 检查通过
+
+python .sop/runtime/sop.py audit
+→ 退出码 0；L0 audit 通过
+
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0
+
+npx eslint packages/maef-cli/src packages/maef-runner/src --max-warnings 0
+→ 退出码 0
+```
+
+**定向用例**（本轮新增，各跑各的）：`packages/maef-cli/tests/round-start.test.ts`（**9 条**）、`closeout.test.ts`（**5 条**）、`doctor.test.ts`（**5 条**）、`quota-endpoints.test.ts`（**4 条**）、`framework-defects.test.ts`（**9 条**，框架缺陷 F-1…F-4 的定向反例）——**全部通过**。
+
+**读数含义**：账本仍是 **118** 张卡（不新增卡）；分流台账仍是 **133** 行（已闭合 **118**／待修 **14**／等负责人裁定 **1**）；需求正文的验收条目由 **187** 条增到 **197** 条。
+
+#### 四、这一节明确没有做的事（如实登记）
+
+- **没有开任何一轮**：这一段的路**没有真实轮次走过**，读数全部来自定向用例与本地实测；真实轮读数仍归 `B1-S1-DL`。
+- **没有厂商调用**：额度探测的读数来自**合成环境变量**与**注入的传输**，不是真的打了一次厂商。
+- **没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有 Git 写入。**
+- **没有读凭据值**：`maef doctor` 与额度探测**只报变量名**（`MINIMAX_API_KEY_GO`／`MINIMAX_API_KEY_STARTER`），值从不离开进程。
+- **没有代签人工验收**：收口读数里的人工验收恒为 `not_verified`。
+- **没有自动接受风险与依赖例外**、**没有自动批准冻结摘要**——这两样只由负责人的原话进入。
+- **没有放宽任何既有拒绝**：新增的两条（只有占位行的执行计划、知识源摘要不符）都是**收紧**。
+- **只提交、不推送**（本轮尚未提交）。
+
+### 2026-12-03 追加：真闭环实测与请求侧入口收窄的读数——一条命令把轮次备起来，契约由程序给出
+
+#### 一、这一节记录的是哪一轮改动
+
+这一段做的是**「请求侧启动成本下降」（路线甲）的后半段**：
+
+1. **从真实命令行跑通一次闭环**（备料 → 冻结 → 收口读数），证明这条路**连起来**成立——7.5 那一节的读数全部来自定向用例，每一步各自成立，但**没有证明这条链连起来成立**。
+2. **入口收窄**：请求侧只有一条入口；契约由程序给出；底层入口被用到时指回入口；入口文档与任务书模板**只引用**契约，机器检查守着这一点。
+
+验收条目：`AC-198`（一轮的身份在两段式流程里不变）、`AC-199`（入口收窄为一条、契约由程序给）、`AC-200`（底层入口被用到时指回入口，不靠提示词），三条都挂在卡 `B1-S1-DK`（**不新增卡**）。
+
+#### 二、闭环的真实读数（真实命令行，真实退出码）
+
+数据根用临时目录 `C:\Users\陈武\AppData\Local\Temp\opencode\maef-loop2`，**不碰机器真实数据根**（`F:\maef-runtime`）；项目是本仓，卡是 `B1-S1-DK`，常设授权档用本仓那一份（`templates/rounds/standing-grants-maef.json`），模型路线 `--provider minimax-cn-coding-plan-go --model MiniMax-M2.7-highspeed`。
+
+命令形态（下面每一步都是这一条命令，只是参数逐段加齐）：
+
+```
+node packages/maef-cli/dist/cli.js work-loop round-start --project "F:\projects\MAEF" --card "B1-S1-DK" \
+  --profile "F:\projects\MAEF\templates\rounds\standing-grants-maef.json" \
+  --provider minimax-cn-coding-plan-go --model MiniMax-M2.7-highspeed \
+  --runtime-root "<临时数据根>" [--request <请求稿>]
+```
+
+| 步 | 退出码 | 读数 |
+|---|---|---|
+| 1（不给请求稿） | **3** | `request_missing`：写出请求骨架 `<数据根>/projects/maef/requests/maef-20261203-1-request.md`；**没有建 `runs/`**，**没有消耗轮次序号** |
+| 2（填好请求稿，带 `--request`） | **3** | `execution_plan_missing`：备料成功，写出计划骨架 `runs/maef-20261203-1/materials/plan/maef-20261203-1-execution-plan.md`；轮次名仍是 `maef-20261203-1` |
+| 3（填好执行计划，再跑同一条命令） | **0** | `ok:true`；冻结件 `runs/maef-20261203-1/materials/managed/round-spec.json`；备料摘要 `deba1595…`；`next_step` 指向 `maef work-loop approval --spec … --owner-words <file> --answer-source <text> --out <file>` |
+| 4（再跑一次同一条命令） | **0** | `ok:true`；**同一份 spec、同一个摘要**；`runs/` 下**只有一个**轮次目录 |
+| 5（`maef work-loop closeout --spec <冻结件> --format json`） | **0** | **十条读数**一次读全；「要验清单」**三条逐条**给判词（`not_taken`——这一轮没有真跑）；取不到的读数写 `not_verified` 并说清卡在哪一步（`missing_ledger`）；**人工验收恒为 `not_verified`** |
+
+**收口读数的十条**（原样）：轮次状态、三角色报告、角色声称对运行调用、要验清单、命令申请、写面与拒写、预算、厂商调用、暂停与未知副作用、人工验收。其中 `verification_checklist`／`write_face`／`vendor_calls` 三条为 `read`，其余因这一轮没有真实台账而 `not_verified`。
+
+#### 三、闭环第一次就撞出一个真缺陷（已修）
+
+**现象**：第 3 步拿到的轮次名变成了 `maef-20261203-2`，计划路径也跟着换——**上一轮填好的计划根本不是这一次要读的那份**，两段式流程走不下去；每跑一次还多留一个孤儿轮次目录、多消耗一个轮次序号（第一次跑的机器上留下 `maef-20261203-1`、`-2`、`-3` 三个目录）。
+
+**根因**：`deriveRunId` 每次都去数 `<数据根>/projects/<项目>/runs/` 下的目录，第二次调用已经建了 `runs/maef-20261203-1/`，第三次就推导出 `-2`。**轮次身份不是从「这一轮」推出来的，是从「数据根里已有几个目录」推出来的。**
+
+**修法**（三处，都在新代码里，不动既有规则）：
+
+1. `runIdOfRequestFile`：**请求稿的文件名**里带着轮次名时（`<项目>-<日期>-<序号>-request.md`），就复用那一个轮次。
+2. `runIdOfRequestContent`：**请求稿的内容**认回自己的那一轮——程序把每一轮的请求稿复制进 `<数据根>/projects/<项目>/requests/<轮次>-request.md`，回来的请求稿按内容对上号；**对上多个就不猜**。
+3. `existingRoundOf`：已经在那里的轮次**沿用它自己的 spec、两个端口与计划文件**；已经冻结的轮次**读回同一份 spec 与同一个摘要**，不重复冻结。
+
+**顺带修掉一处**：冻结那一步原来不接收命令行给的模型路线（`prepareRound` 只读项目偏好里的选择），临时数据根下没有偏好 → 冻结直接被拒。现在命令行给的路线按「**仅本轮**」（`reuse: "once"`）传进冻结，**不写机器的偏好**；项目已有的沿用选择照旧由冻结自己读。
+
+落点：`packages/maef-cli/src/round-identity.ts`（`runIdOfRequestFile`、`runIdOfRequestContent`）、`packages/maef-cli/src/round-start.ts`（`existingRoundOf`、模型路线传入冻结）。用例：`packages/maef-cli/tests/round-start.test.ts`（**11 条**，新增两条身份稳定／幂等）。
+
+#### 四、入口收窄的真实读数
+
+| 读数 | 命令 | 结果 |
+|---|---|---|
+| 契约由程序给出 | `maef harness contract --format text` | 退出码 **0**，输出「请求侧入口契约（版本 2026-12-03）」：唯一入口、五步顺序（自检 → 备料 → 批准 → 开跑 → 收口）、每一步的谁做／要给什么／产出什么／拒绝码与重复语义、**只有负责人能给的四样**、**哪些入口不是入口** |
+| 契约的机器形态 | `maef harness contract --format json` | 退出码 **0**，同样的内容，结构化 |
+| 底层入口被用到时被指回入口 | `maef work-loop package`（缺参数） | 标准错误第一行：「提示：这是底层入口。请求侧请用 `maef work-loop round-start`（顺序与理由见 `maef harness contract`）。」；**退出码与参数校验行为一个字未改** |
+| 机器自检的输出末尾写着入口 | `maef doctor --project F:\projects\MAEF --format text` | 输出末尾一行：「开轮的入口：maef work-loop round-start（顺序与理由见 maef harness contract）。」 |
+| 帮助里请求侧置顶 | `maef --help` | 请求侧的四条（契约、自检、备料、收口）在最前面；底层条目（`start --config`／`resume-run`／`prepare`／`package`）逐条标注「**a low-level entry: see maef harness contract**」 |
+
+**机器检查** `tests/project/harness-entry.test.ts`（**8 条**，新）守着三处必须点名的地方：`AGENTS.md`（仓库入口）、`docs/START-HERE.md`（入口文档）、`templates/rounds/morgan-led-task.md`（轮次任务书模板）——三处**都**要同时写「`maef work-loop round-start`」与「`maef harness contract`」，哪一处不点名就判失败；另三条守着契约本身（唯一入口、四样、版本号）、底层入口的指针（`pointToTheRequestSideEntry` 在四个分支上都被调用）、帮助与自检里的入口字样。
+
+**文档更新**：`docs/interfaces.md` 补 **I-42**（请求侧入口契约）与 I-38 行的身份保证；`docs/plans/2026-12-03-request-side-startup-cost-reduction.md` 补第八节（闭环实测与入口收窄，8.1–8.4）；`docs/roadmap.md` 阶段三追加一条（**阶段张数不变**）；`docs/START-HERE.md` 补 1.1 节并重算 10.1 的三份指纹。
+
+#### 五、这一节之后的固定门禁读数（真命令、真退出码）
+
+| 门禁 | 退出码 | 读数 |
+|---|---|---|
+| `npx vitest run packages` | **0** | **135** 文件通过／**1567** 通过＋**1** 跳过／**0** 失败 |
+| `npx vitest run tests/project` | **0** | **8** 文件通过／**64** 通过／**0** 失败 |
+| `python scripts/validate-kit.py` | **0** | **118** 张卡／**61** 条必达验收条目／**133** 行分流／**196** 个反向变异被拒 |
+| `python .sop/runtime/sop.py sync` | **0** | L0 状态同步完成 |
+| `python .sop/runtime/sop.py check` | **0** | L0 检查通过 |
+| `python .sop/runtime/sop.py audit` | **0** | L0 audit 通过 |
+| `npx tsc -b tsconfig.build.json --force` | **0** | 无输出 |
+| `npx eslint packages/maef-cli/src packages/maef-runner/src --max-warnings 0` | **0** | 无输出 |
+
+**一处如实登记（与上一段同一件事，不是新发现）**：`packages` 那一套跑完时 vitest 仍打了「Timeout terminating forks worker for test files `packages/maef-cli/tests/role-model-display.test.ts`」——**退出码是 0，没有断言红**，与上一段登记过的 harness 级抖动是同一件事。
+
+#### 六、这一节明确没有做的事（如实登记）
+
+- **没有开任何真实轮次**：闭环走的是**本地侧**的三条命令（备料／冻结／收口），没有开跑、没有派工、没有厂商调用。
+- **没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有 Git 写入。**
+- **没有读凭据值**：闭环与自检都只报变量名，值从不离开进程。
+- **没有代签人工验收**：收口读数里人工验收恒为 `not_verified`。
+- **没有自动接受风险与依赖例外**、**没有自动批准冻结摘要**——这两样只由负责人的原话进入。
+- **四样必须人给的（业务判据、三角色模型、本轮接受的风险与依赖例外、冻结摘要的批准）一项都没有被自动化**：契约命令只说「这四样只能人给」，程序一件也不代给。
+- **没有放宽任何既有拒绝**：`request_missing`／`verification_checklist_missing`／`execution_plan_missing`／`knowledge_source_mismatch` 照旧拒（退出码 3）。
+- **本段 13 条新能力尚无真实轮次读数**（真实轮读数归 `B1-S1-DL`）。
+- **只提交、不推送**（本轮尚未提交）。
+#### 七、并行冲突面查出的两处真缺陷（2026-12-03 追加）
+
+**为什么查这一段**：负责人问「同项目另一会话并行跑另一个任务会不会冲突」。把共享面逐条查完之后，**并行冲突面里查出两处真缺陷**——两处都是「程序自以为避开了，其实没有」。
+
+##### 7.1 缺陷一：端口排除读错了路径（`AC-201`）
+
+| 项 | 内容 |
+|---|---|
+| **现象** | 同项目既有轮次的两个端口**没有被排除**——排除名单实际是空的，程序会把已被占用的端口再分出去，轮次在开跑前就死，错误里一个字都不提端口。 |
+| **根因** | 排除时读的是 `<轮次>/spec/round-spec.json`，而机器真实写的是 `<轮次>/materials/spec/round-spec.json`（草稿件）与 `<轮次>/materials/managed/round-spec.json`（冻结件）。**路径读错 ⇒ 排除名单空。** |
+| **修法** | 改为读真实布局的三处（草稿件、冻结件、旧布局**保留兼容**），并把**正在认领、还没写出 spec 的轮次**的端口从认领文件 `requests/.claims/<轮次>.claim` 读出。落点 `packages/maef-cli/src/round-identity.ts`（`claimedPortsOfProject`）。 |
+| **实测读数** | 真实数据根 `F:\maef-runtime`：项目 `maef` 的排除数由 `[]` 变为 `[58472, 58572]`；项目 `meetus` 读出 **18** 个端口。 |
+| **用例** | `packages/maef-cli/tests/framework-defects.test.ts`：三条（草稿件、冻结件、认领中），加上原有的一条，共 **11** 条通过。 |
+
+##### 7.2 缺陷二：轮次名认领不是独占的（`AC-202`）
+
+| 项 | 内容 |
+|---|---|
+| **现象** | 同一项目的两个会话**同刻**启动，拿到**同一个轮次名**；第二个会话写进第一个会话的轮次目录，两个会话的请求稿与端口互相覆盖。 |
+| **根因** | 轮次名是「数一下数据根里已有几个目录」推出来的（只看 `runs/`），两个会话在同一时刻数到同一个数；而端口与名字**分两步**拿，中间有缝。 |
+| **修法** | 轮次名与两个端口在**一个独占步骤**里认领：项目级文件锁（`projects/<项目>/.round-claim.lock`；死会话留下的锁 60 秒后接管）＋ 以**独占标志**写的认领文件（`requests/.claims/<轮次>.claim`，认领文件里**同时记下该轮的两个端口**）。落点 `packages/maef-cli/src/round-identity.ts`（`claimRoundWithPorts`、`claimOfRound`、`usedRoundNumbers`、`deriveRoundIdentity`）。 |
+| **实测读数** | 临时数据根 `C:\Users\陈武\AppData\Local\Temp\opencode\maef-par2`，**两个真实 `cmd.exe` 进程并行**跑 `maef work-loop round-start`：一个会话得 `maef-20261203-1` 与端口 **45100／45101**，另一个得 `maef-20261203-2` 与端口 **45102／45103**；两份请求稿各自独立（各 767 字节），两份认领文件各记自己的两个端口。 |
+| **用例** | `packages/maef-cli/tests/round-start.test.ts`：「两个会话同刻启动」一条；加上原有十一条，共 **12** 条通过。 |
+
+**实现中踩到并修掉的一处**：项目锁最初用同步等待（`Atomics.wait`）实现——那会把事件循环一起冻住，与持锁的会话互相等，**并发用例直接死锁 30 秒失败**。已改为真正的异步等待（`await new Promise(r => setTimeout(r, 25))`）。
+
+#### 八、这一节之后的固定门禁读数（真命令、真退出码）
+
+| 门禁 | 退出码 | 读数 |
+|---|---|---|
+| `npx vitest run packages` | **0** | **135** 文件通过／**1570** 通过＋**1** 跳过／**0** 失败 |
+| `npx vitest run tests/project` | **0** | **8** 文件通过／**64** 通过／**0** 失败 |
+| `python scripts/validate-kit.py` | **0** | **118** 张卡／**61** 条必达验收条目／**133** 行分流／**196** 个反向变异被拒 |
+| `python .sop/runtime/sop.py sync` | **0** | L0 状态同步完成 |
+| `python .sop/runtime/sop.py check` | **0** | L0 检查通过 |
+| `python .sop/runtime/sop.py audit` | **0** | L0 audit 通过 |
+| `npx tsc -b tsconfig.build.json --force` | **0** | 无输出 |
+| `npx eslint packages/maef-cli/src packages/maef-runner/src --max-warnings 0` | **0** | 无输出 |
+
+**一处如实登记（与上一段同一件事，不是新发现）**：`packages` 那一套跑完时 vitest 仍打了「Timeout terminating forks worker for test files …」——**退出码是 0，没有断言红**，与前面登记过的 harness 级抖动是同一件事。
+
+#### 九、这一节明确没有做的事（如实登记）
+
+- **没有开任何真实轮次**：这一段只做到轮次的**备料**（请求骨架），没有开跑、没有派工、没有厂商调用。
+- **没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有改业务仓的常设授权档、没有 Git 写入。**
+- **没有读凭据值**：只报变量名，值从不离开进程。
+- **没有代签人工验收**。
+- **没有放宽任何既有拒绝**：`request_missing`／`verification_checklist_missing`／`execution_plan_missing`／`knowledge_source_mismatch` 照旧拒（退出码 3）。
+- **没有动别人的未提交改动**：本仓同时有另一会话在改同一批文件，本轮**只写自己那几处**，其余原样保留。
+- **本段 15 条新能力仍无真实轮次读数**（真实轮读数归 `B1-S1-DL`）。
+- **只提交、不推送**（本轮尚未提交）。
+
+## 2026-12-03 追加（第五十三次）：本轮第三批授权的三件——底层入口真拒绝、两份发布提示词换新入口链并切出 beta.14、业务仓改名只备 prompt
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+### 一、这一节读的是什么
+
+负责人 2026-12-03 给了三件授权：①「改，强制要求改」＝**底层入口真拒绝**；②「授权」＝**改发布用的两份提示词为新入口链并出一版带新入口的包**；③**业务仓的改动由业务仓自己的 Agent 做**，MAEF 侧只写一段可转交的 prompt。三件各挂一条验收条目（`AC-203`／`AC-204`／`AC-205`），都挂在现有卡 `B1-S1-DK` 上（**账本仍是 118 张**）。
+
+**这一节没有一条读数来自真实轮次**：读数来自定向用例、真实命令行的拒绝读数、发布包的搬迁验证与固定门禁。
+
+### 二、真拒绝的真实读数（当场跑的命令行）
+
+```
+node packages/maef-cli/dist/cli.js work-loop package --profile <常设授权档>
+→ 标准错误：「拒绝：`maef work-loop package` 是底层入口，请求侧请用 `maef work-loop round-start`（顺序与理由见 `maef harness contract`）」
+→ 退出码 3
+
+node packages/maef-cli/dist/cli.js work-loop prepare --spec x.json
+→ 标准错误：同上（点名 `maef work-loop prepare`）
+→ 退出码 3
+```
+
+| 条目 | 落点 | 定向用例 | 读数 |
+|---|---|---|---|
+| `AC-203` 底层入口从外面调用真拒绝 | `packages/maef-cli/src/low-level-entry.ts`（`LOW_LEVEL_ENTRIES`、`INTERNAL_CALL_ENV` re-export、`isInternalCall`、`refuseLowLevelEntry`）、`packages/maef-cli/src/cli.ts`（四处入口各一句 `if (refuseLowLevelEntry("…")) return 3;`）、`packages/maef-cli/src/harness-contract.ts`（契约正文写明四条「会被拒绝」） | `packages/maef-cli/tests/low-level-entry.test.ts`（5 例）＋ `packages/maef-cli/tests/harness-contract.test.ts`（5 例） | 定向 vitest **10 条全过**；五条用例分别是：`package`／`prepare`／`start --config`／`resume-run` 四条各自以拒绝码被拒，第五条「框架自己不拒」为真 |
+
+**区分手段**：框架自身与外部宿主的区分靠环境标记 `MAEF_FRAMEWORK_INTERNAL=1`；**唯一来源**是 `packages/maef-runner/src/lib/contract.ts`，框架 spawn 子进程时带上（`packages/maef-runner/src/run.ts` 两分支、`scripts/three-role-run-02`…`13` 下 15 份 `run-*-runner.mjs`、`scripts/pack/verify-release.mjs` 的 `runCli`），外部调用不带这个标记即被拒。**拒绝语义本身一个字未改**——这四个入口原来做什么，被拒之前仍是什么。
+
+**发布验证时踩到的三处根因（如实登记）**：①验证脚本自己写的请求稿缺「要验清单」，于是 prepare 被它自己刚加的规则拒；②验证脚本第 25 项直接调 `cli.js` 时没带内部标记，于是被自己的守卫拒；③并发会话新增的 `packages/maef-cli/src/read-face-check.ts` 注释里含本机绝对路径，包内命中。三处都已修（请求稿补「## 要验清单」三条；第 25 项加 `env: { ...process.env, MAEF_FRAMEWORK_INTERNAL: "1" }`；注释示例改为 `<the root of the project>`／`<the trial directory>` 通用写法），重建后 dist 命中 0。
+
+### 三、发布包与两份提示词（`AC-204`）
+
+| 项 | 读数 |
+|---|---|
+| 新包 | `build/release/maef-0.1.0-f28-beta.14-win-x64.zip` |
+| 大小 | **8,332,873 字节**（`Get-Item` 实测） |
+| SHA-256 | **`b1adeeb6b736b9795db5a5752cc9c77d704203b33d8c32e5bc3252311b973797`**（`Get-FileHash -Algorithm SHA256` 实测，与发布验证报告里写的一致） |
+| 搬迁验证报告 | `build/release/verification-2026-12-03T14-24-38-581Z.json`：`passed=50`、`failed=0`、`result=pass`、`verified_at=2026-12-03T14:27:37.038Z`（50 条检查项 V01…V50） |
+| 两份提示词的命令链 | doctor → round-start（三段：骨架 → 备料与计划骨架 → 冻结并输出 `spec_file`／`package_digest`）→ approval → plan → 取额度读数 → run → closeout；**不再有 package 与 prepare** |
+| 两份提示词写明的拒绝码 | `verification_checklist_missing`／`execution_plan_missing`／`knowledge_source_mismatch`（「要验清单」是硬前提） |
+
+### 四、业务仓改名只备 prompt（`AC-205`）
+
+- 可转交的 prompt：`docs/reviews/2026-12-03-business-repo-reviewer-directory-rename-prompt.md`（只列三处：helper `maef-tools/maef-request.mjs` 去掉旧候选路径并改顶部注释、删掉磁盘上遗留的空旧目录 `Java/meetus-api/src/test/java/com/meetus/guardian/`、`maef/standing-grants.json` 里 `note_on_helper_request_files` 的注释文字）。
+- **业务仓的文件一个字没动**（本轮在业务仓只做过只读检索）；`maef-data/prep/standing-grants-v1.json` 里的旧名是 2026-11-27 的历史快照，**不改写**。
+
+### 五、门禁读数（本轮改动后）
+
+```
+npx vitest run packages
+→ 退出码 0；136 个文件 / 1575 条（1575 通过、1 跳过、0 失败）
+
+npx vitest run tests/project
+→ 退出码 0；8 个文件 / 64 条全通过
+
+python scripts/validate-kit.py
+→ 退出码 0；{"schemas_meta_valid": 17, "positive_fixtures": 17, "negative_mutations_rejected": 196, "task_cards": 118, "required_acs": 61, "risk_triage_rows": 133, "compression_regression_questions": 20, "compression_regression_groups": 3, "dependencies": "acyclic"}
+
+python .sop/runtime/sop.py sync
+→ 退出码 0；状态同步完成 L0
+
+python .sop/runtime/sop.py check
+→ 退出码 0；L0 检查通过
+
+python .sop/runtime/sop.py audit
+→ 退出码 0；L0 audit 通过
+
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0；无输出
+
+npx eslint packages/maef-cli/src packages/maef-runner/src --max-warnings 0
+→ 退出码 0；无输出
+```
+
+**读数含义**：账本仍是 **118** 张卡（已完结 51／进行中 51／受阻 10／计划中 6），验收条目 **205** 条（有效 199），风险裁定分流 **133** 行（已闭合 118／待修 14／等负责人裁定 1）——本轮**没有新增任务卡**，三条新条目挂在现有卡上。
+
+**一处如实登记（与前面登记过的 harness 级抖动是同一件事）**：`tests/project` 那一套跑完时 vitest 仍打了「Timeout terminating forks worker for test files …」——**退出码是 0，没有断言红**。
+
+### 六、这一节明确没有做的事（如实登记）
+
+- **没有开任何真实轮次**：这一段没有一轮真实业务轮走过；读数来自定向用例、命令行实测与这一次搬迁验证。
+- **没有厂商调用、没有断网、没有连开发库、没有发布部署、没有生产访问、没有读凭据值（只报变量名）、没有 Git 写入、没有代签人工验收。**
+- **没有代改业务仓**：只备了一段可转交的 prompt，业务仓的文件一个字没动。
+- **没有放宽任何既有拒绝**：`request_missing`／`verification_checklist_missing`／`execution_plan_missing`／`knowledge_source_mismatch` 照旧拒（退出码 3）；本轮**只加**了底层入口的拒绝面，没有动任何既有拒绝的语义。
+- **没有动别人的未提交改动**：本仓同时有另一会话在改同一批文件，本轮**只写自己那几处**，其余原样保留。
+- **与并发会话的一处语义冲突已按已冻结口径统一**：请求稿必须带「要验清单」这条**保留**；并发会话带来的「占位行不算内容」与「执行计划只有占位行时拒」这两条**也保留**（它们是收紧，不是放宽）。**交付时须向负责人明说：并发会话的那部分改动没有被回退，两条都留着。**
+- **本轮三条新能力仍无真实轮次读数**（真实轮读数归 `B1-S1-DL`）。
+- **只提交、不推送**（本轮尚未提交）。
+
+## 2026-12-03 追加（第五十四次）：beta.14 发布包在真机上的自查读数——底层入口真拒绝与新入口链三段式
+
+### 一、这一节读的是什么
+
+上一节（第五十三次）登记的是**发布包搬迁验证**（50 项，机器在别处解压后逐项跑）与**定向用例**。这一节登记的是**另一件事**：把 beta.14 这个 zip 解压到本机一个临时目录，在**真实的业务项目目录**（`F:/projects/meetusmvp/meet-us`）上、在**一个临时数据根**里，把本轮改动的入口行为逐条当场跑一遍。
+
+这一节**不是**一轮真实业务轮：没有派工、没有角色会话、没有跑业务测试、没有动业务仓任何文件。
+
+### 二、真机自查的读数（当场跑的命令行，原样）
+
+| 检查 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 自检 | `maef doctor --project F:/projects/meetusmvp/meet-us` | **0** | 全项「齐」（安装件、运行时安装、数据根、项目目录、卡片账本、常设授权档、知识源）；凭据只报变量名，不报值 |
+| 底层入口真拒绝（备料） | `maef work-loop package --profile ...` | **3** | 原文：`maef work-loop package` 是底层入口，请求侧请用 `maef work-loop round-start`（顺序与理由见 `maef harness contract`） |
+| 底层入口真拒绝（备料第二段） | `maef work-loop prepare --spec x.json` | **3** | 同一条拒绝原文，指向同一入口 |
+| 契约由程序给 | `maef harness contract` | **0** | 正文写明：入口只有一条 `maef work-loop round-start`；底层四条（package／prepare／start --config／resume-run）从外面调用会被拒绝，退出码 3 |
+| 新入口链·第 1 段 | `maef work-loop round-start --card MEETUS-004 ...` | **3** | `problem=request_missing`；JSON 里 `request_file` 给出请求稿骨架路径 |
+| 新入口链·第 2 段（只写请求稿，清单仍是占位） | 同上，带 `--request` | **3** | `problem=execution_plan_missing`；JSON 里 `plan_file` 给出执行计划骨架路径 |
+| 新入口链·第 3 段（清单与计划都写成真内容） | 同上，带 `--request` 与 `--plan` | **0** | `ok=true`；`spec_file=materials/managed/round-spec.json`；`package_digest=92a90928117418b2360f6cc2e8b8bc48d347183cc8157b5e7c72dbacdc64c7b3` |
+| 只留「待填」的清单 | 同上（另一张卡、另一个临时数据根） | **3** | `problem=verification_checklist_missing`（清单占位不算内容） |
+
+**这一节证明的东西**：本轮改的两条（底层入口从外面被拒、新入口链三段式）在**解压后的发布包**上、在**真实项目目录**上当场成立，不只是单元测试成立。
+
+**这一节没有证明的东西**：没有证明一轮真实业务轮能跑完（那要等负责人批准开跑）；没有证明三角色会按新入口链执行（那是业务仓那侧的验证）；没有证明业务功能没被影响（这一节根本没跑业务测试）。
+
+### 三、这一节明确没有做的事（如实登记）
+
+- **没有开真实轮次**：用的是临时数据根（临时目录），没有碰 `F:/maef-runtime` 下的任何轮次；没有派工、没有角色会话、没有厂商调用。
+- **没有动业务仓**：对 `F:/projects/meetusmvp/meet-us` 只做了读取；请求稿与执行计划都写在临时数据根里。
+- **没有拿这一节当人工验收**：机器读数不是负责人签字；`AC-203`／`AC-204`／`AC-205` 仍等负责人回话。
+- **没有改本轮既有的拒绝语义**：三个既有拒绝码（`request_missing`／`verification_checklist_missing`／`execution_plan_missing`）在这一节里各被拒一次，退出码都是 3。
+
+### 四、这一节新增的交付件与一处如实登记的修复
+
+- **新增交付件**：给业务仓的验证 prompt `docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md`（负责人 2026-12-03 要求「让 meet-us 跑一轮验证本轮改动」）。它要业务仓当场验的两条正是本批改的两条：底层入口真拒绝（退出码 3）与新入口链三段式；另附 beta.14 包指纹与搬迁验证 50/50 的核对。**prompt 已备好，等负责人转交；这一节没有代跑那一轮。**
+- **一处如实登记的修复**：本文件此前的**工作树版本**里有一处中文被写坏（三个字节丢失，显示为三个替换符，位于「批准不覆盖时一步也不走」那段）。已按上下文补回为「（这里说的是「状态是 pending」）」。**另一处（第 2139 行）那个损坏字符是故意留下的引文**——那一段本身在讲一次编码往返的损坏，保持不动。
+- **这一节没有改任何接口、任何拒绝语义、任何账目数字**：`AC-001`…`AC-205` 仍是 205 条，账本仍是 118 张卡。
+
+## 2026-12-04 追加（第五十五次）：新实现确实进了 beta.14 包——读数与一处机制更正
+
+### 一、这一节读的是什么
+
+上一节（第五十四次）记的是「beta.14 这个 zip 解压后在真机上跑起来是什么样子」。这一节记的是**另一件事**：**本轮新写进仓的实现，到底有没有进到包里**。
+
+台账上原有一行欠修（`R-FIX-201`）写着：本轮运行时是已发布的旧框架，新写进仓的实现**没有进入运行时**。这一节取的是那一行的读数。
+
+### 二、包内读数（当场读 `build/release/maef-0.1.0-f28-beta.14-win-x64.zip` 解压后的 `app/packages/`）
+
+| 读什么 | 在哪读 | 读数 |
+|---|---|---|
+| 底层入口守卫进没进包 | `app/packages/maef-cli/dist/low-level-entry.js` | 命中 `round-start` **2** 处 |
+| 四处入口的拒绝调用进没进包 | `app/packages/maef-cli/dist/cli.js` | 命中 `refuseLowLevelEntry` **5** 处 |
+| 内部标记的唯一定义进没进包 | `app/packages/maef-runner/dist/lib/contract.js` | 命中 `MAEF_FRAMEWORK_INTERNAL` **1** 处 |
+| 「占位行不算内容」这条规则进没进包 | `app/packages/maef-runner/dist/lib/contract.js` | 命中 `carriesContent` **1** 处 |
+| 「要验清单」这个拒绝码进没进包 | `app/packages/maef-cli/dist/round-start.js` | 命中 `verification_checklist_missing` **1** 处 |
+| 契约里「底层入口会被拒绝」这句话进没进包 | `app/packages/maef-cli/dist/harness-contract.js` | 命中「从外面调用会被拒绝」**5** 处 |
+| 包里带不带源码 | `app/packages/*` 六个包 | `shipsSrc=false`（六个包里只有 `dist` 与 `package.json`） |
+
+**读数含义**：本轮的新实现**确实在包里**，而且不是「文件在包里」，是**在真机上生效**——第五十四节那组读数（包内调底层入口退出码 3、新入口链三段式跑通到冻结）就是从**这个包**里跑出来的。
+
+### 三、一处机制更正（点名旧说法与新说法）
+
+- **旧说法**（台账 `R-FIX-201` 一栏，负责人 2026-12-03 记的）：「已把打包脚本改成**整包拷贝** `packages/*/src`」。
+- **新说法**：包里装的是**编译产物 `dist`**——六个包都没有随包带 `src`。「`packages/*/src` 整树纳入」指的是**构建输入清单**（`scripts/pack/pack-release.mjs` 的 `BUILD_INPUT_TREES`，它决定构建身份里记了哪些文件），**不是把源码拷进包里**。
+- **结论不变**：新能力会随下一次切包进入运行时——这一点由上面的读数证实，**不用改**。改的是**机制的说法**，不是结论。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有重打包、没有改打包脚本**：这一节只读已有的 beta.14 包；打包脚本一个字没动。
+- **没有开真实业务轮**：读数来自读包与真机自查；阶段四演示轮的真跑仍等负责人给三个角色各自的预算与批准。
+- **没有放宽任何拒绝语义**：三个既有拒绝码与本轮新增的底层入口拒绝都照旧。
+
+## 2026-12-04 追加（第五十六次）：负责人五件回话已落账
+
+### 一、这一节读的是什么
+
+负责人对《2026-12-04 等负责人回话的一页纸》五问的逐条答复已逐字转录（`docs/approvals/2026-12-04-owner-acceptance-and-decisions.json`，`self_signed=false`）。这一节登记**改了什么、落在哪、以及仍然没做的事**。
+
+### 二、五件回话与落点
+
+| 你的话 | 落点 |
+|---|---|
+| 1、你建议哪张卡，不接受例外风险 | 卡片 `MEETUS-004`；`--accepted-risks none`、`--accepted-dependency-exception none`；写进 `docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md` 末节（负责人可直接粘给业务仓） |
+| 2、明天再来测试 | 业务仓那一轮定在 **2026-12-05**；本会话不代跑，只等读数 |
+| 3、按你的建议值 | 派发预算 12 次／墙钟 90 分钟／单次请求超时 10 分钟，写进 `docs/releases/2026-11-27-f28-windows-x64-beta/RUN-REQUEST.md` 第五节 |
+| 4、按你的建议 | `R-FIX-197`（桌面看板口径）与 `R-FIX-186`（命令面拒绝层是黑名单）两栏记下负责人原话：**继续公开登记，不扩写面** |
+| 5、验收 | 转录记录里三处 `accepted_items`；账本 `B1-S1-DK`／`B1-S1-CY`／`B1-S1-DL` 三张卡的 `status_note`／`next_action` 各追加一段 |
+
+### 三、验收的边界（如实登记）
+
+- **「验收」＝负责人认可技术结论与证据**，不等于读数已取到。业务仓那一轮（2026-12-05）与阶段四演示轮的真跑读数**仍未取证**。
+- **`R-FIX-266` 仍在「等负责人裁定」这一类**：负责人已给预算，**仍在等**「批准开跑这一轮演示」与「轮末的人工验收签字」两件事；助手不代签。
+- **账目数字没变**：验收条目 **205** 条、任务卡 **118** 张、风险裁定分流 **133** 行（已闭合 118／待修 14／等负责人裁定 1）。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- 没有代跑业务仓那一轮、没有代签验收、没有代拟预算、没有扩写面、没有厂商调用、没有断网、没有连开发库、没有 Git 写入。
+- 没有新增验收条目、没有新增任务卡、没有新增风险行。
+
+### 五、这一节改动后的门禁读数（当场跑的真命令与退出码）
+
+```
+npx vitest run tests/project
+→ 退出码 0；8 个文件 / 64 条全通过
+
+python scripts/validate-kit.py
+→ 退出码 0；task_cards=118，risk_triage_rows=133，required_acs=61，negative_mutations_rejected=196
+
+python .sop/runtime/sop.py sync
+→ 退出码 0；状态同步完成（L0）
+
+python .sop/runtime/sop.py check
+→ 退出码 0；L0 检查通过
+
+python .sop/runtime/sop.py audit
+→ 退出码 0；L0 audit 通过
+
+npx vitest run tests/project/canonical-sync.test.ts
+→ 退出码 0；入口文件与仓库同代（三条指纹已重算对齐）
+```
+
+**读数含义**：这一节的改动（台账两栏、决策包一节、发行请求预算栏、账本三张卡的记法、五份正本各一段、新转录记录）**没有让任何正本与账本脱代**：入口文件里「等负责人裁定」的清单与分流台账仍然两向一致，需求池视图里的数字与账本仍然一致。

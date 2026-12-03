@@ -54,6 +54,15 @@ export interface QuotaProbeOptions {
   /** The transport of the probe. It is a parameter so that the tests do not talk to a provider. */
   readonly fetchImpl?: typeof fetch;
   /**
+   * The environment the credential is read from.
+   *
+   * The value of the credential never enters a reading, and the name of
+   * the variable is the only thing the caller gives. The environment
+   * itself is a parameter so that a test may give a value of its own
+   * without touching the environment of the machine.
+   */
+  readonly env?: NodeJS.ProcessEnv;
+  /**
    * The file that receives a copy of the reading.
    *
    * The ledger of the quota lives outside of the round, and a round that
@@ -190,7 +199,7 @@ async function readQuota(
       ledger_problem: false,
     };
   }
-  const credential = process.env[options.credentialEnv];
+  const credential = (options.env ?? process.env)[options.credentialEnv];
   if (typeof credential !== "string" || credential.trim() === "") {
     return {
       ...base,

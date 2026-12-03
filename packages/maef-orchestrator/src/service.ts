@@ -812,6 +812,13 @@ export class WorkLoopService {
         budgetCost: 1,
       },
     });
+    // The host asks the rule of the stage itself, at the start of the
+    // run, and writes the verdict into the ledger of the run. The lesson
+    // of the real round `meetus-004-r8` is that a refusal that only
+    // happens when the Orchestrator happens to pick an illegal order is
+    // a refusal that may never happen: the host triggers it, and the
+    // round says in its ledger that it did.
+    this.probeStageRefusal(run);
     return this.status(runId);
   }
 
@@ -2294,6 +2301,22 @@ export class WorkLoopService {
     );
     const round = this.roundOf(run, role);
 
+    // The book of the round lives in the run directory of the round, and
+    // the run directory is outside the project of the round, while the
+    // read face of a role is a set of paths inside the project. A book
+    // that is only named in the index is a book that the runtime refuses
+    // to open, so the host carries the book in the message itself and
+    // keeps the index entry, so that the reader may check the two
+    // against each other.
+    const inline = this.bookIsReadable(run, role, bookPath)
+      ? []
+      : [
+          {
+            label: "任务书全文（本轮的人写的任务书；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+            content: bookContent,
+          },
+        ];
+
     // The reading of the ladder: the characters that the host has already
     // delivered to this role in this run, plus the task input of this
     // round. The reading is a lower bound of the occupancy of the session
@@ -2302,6 +2325,7 @@ export class WorkLoopService {
     const withoutReading = renderTaskInput({
       sentence: this.sentenceOf(run, role, objective),
       entries,
+      inline,
       round,
       increment: this.incrementOf(run, role, round, reports, objective),
       stageReading,
@@ -2330,12 +2354,31 @@ export class WorkLoopService {
     return renderTaskInput({
       sentence: this.sentenceOf(run, role, objective),
       entries,
+      inline,
       round,
       increment: this.incrementOf(run, role, round, reports, objective),
       waterLevel: renderWaterLevelLine(waterLevel, payloadChars),
       readPosition: renderReadPositionSection(delta, stored.readable),
       stageReading,
     });
+  }
+
+  /**
+   * Whether the role may open the task book of the round itself.
+   *
+   * The read face of a role is a set of paths **inside the project** of
+   * the round, and the book of the round lives in the run directory of the
+   * round. The book is therefore carried in the message unless a grant of
+   * the round puts it inside the project and inside the read face of the
+   * role.
+   */
+  private bookIsReadable(run: RunRecord, role: WorkLoopRole, bookPath: string): boolean {
+    const rules = run.policy.read?.[role] ?? [];
+    if (rules.length === 0) return false;
+    const inside = relative(resolve(run.projectDir), resolve(bookPath));
+    if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return false;
+    const normalised = normalisePath(inside);
+    return rules.some((rule) => isInsideScope("files", normalised, rule));
   }
 
   /**
@@ -4297,6 +4340,40 @@ export class WorkLoopService {
       };
     }
     return null;
+  }
+
+  /**
+   * The host asks the rule of the stage whether it refuses.
+   *
+   * The question is the one the real round `meetus-004-r8` could not
+   * answer: whether a decision that breaks the rule of the stage is
+   * refused may not depend on the order the Orchestrator chooses. The
+   * host therefore asks the rule itself, once, at the start of the run:
+   * a decision that sends the Guardian before the Builder delivered
+   * anything is refused, and the verdict is written into the ledger of
+   * the run as the event `stage.refusal_probe`.
+   *
+   * The probe asks the **same** check that refuses an illegal dispatch
+   * (`checkStage`), so that there is one rule and not two.
+   */
+  private probeStageRefusal(run: RunRecord): void {
+    const probe = {
+      schema_version: "0.1.0",
+      run_id: run.runId,
+      task_ref: run.taskRef,
+      decision: "dispatch",
+      target_role: "guardian",
+      reason: "the host asks the rule of the stage whether it refuses",
+    } as unknown as IntentDocument;
+    const refusal = this.checkStage(run, probe);
+    this.store.appendEvent(run.runId, "stage.refusal_probe", {
+      target_role: "guardian",
+      refused: refusal !== null,
+      reason: refusal === null ? null : refusal.reason,
+      detail: refusal === null ? "" : refusal.detail,
+      note:
+        "the host asked the rule itself; the refusal of the stage does not depend on the order the orchestrator chooses",
+    });
   }
 
   /**

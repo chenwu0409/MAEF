@@ -37,6 +37,9 @@ import {
   type RuntimeViolation,
   type StepRecord,
 } from "../../maef-runner/dist/index.js";
+import { renderHandoverNote } from "@maef/orchestrator";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { guardianConfigProblemsOf } from "./guardian-config-problems.js";
 import { instructionConfigProblemsOf } from "./instruction-config-problems.js";
 
@@ -355,8 +358,60 @@ export async function resumeRoundCommand({
   return roundAnswerWithClosure(outcome, specFile);
 }
 
+/**
+ * The handover note of the round.
+ *
+ * A round that ends without a note loses its state: the next session
+ * reads everything again, repeats the work and fills the window that the
+ * compaction had just emptied. The note has six parts (the goal, the
+ * files that were changed and their versions, the result of the
+ * verification, the blockers, the next step and the questions that wait
+ * for the owner), and the shape belongs to the package of the host
+ * (`@maef/orchestrator`); this layer only writes it into the directory
+ * of the round.
+ */
+function writeHandoverNoteOfRound(outcome: RunOutcome, specFile: string): void {
+  try {
+    const spec = readRoundSpec(specFile);
+    const paths = resolveRoundPaths(spec);
+    const writeFace = (outcome.evidence?.["write_face"] ?? {}) as Record<string, unknown>;
+    const modified = Array.isArray(writeFace["modified"]) ? (writeFace["modified"] as string[]) : [];
+    const added = Array.isArray(writeFace["added"]) ? (writeFace["added"] as string[]) : [];
+    let goal = "";
+    try {
+      goal =
+        readFileSync(paths.taskInputFile, "utf8")
+          .split(/\r?\n/)
+          .find((line) => line.trim() !== "") ?? "";
+    } catch {
+      goal = "";
+    }
+    const note = renderHandoverNote({
+      goal: goal.slice(0, 160),
+      changed: [...added, ...modified].map((path) => ({ path })),
+      verification: outcome.steps
+        .filter((step) => step.ok)
+        .map((step) => `${step.name}: ${step.detail}`.slice(0, 160)),
+      blockers: outcome.failures.map((failure) => failure.message.slice(0, 200)),
+      next_step: outcome.ok
+        ? "the orchestrator or the owner decides the next step"
+        : "this round did not run through: fix the blockers above and start the same round again (the credential stays in the directory of the round)",
+      pending_decisions: [],
+    });
+    writeFileSync(join(paths.roundRoot, "handover.md"), `${note.text}\n`, "utf8");
+  } catch {
+    // The note is a reading for a human; the evidence of the round says
+    // what happened anyway.
+  }
+}
+
 function roundAnswerWithClosure(outcome: RunOutcome, specFile: string): RoundCommandResult<RunCommandAnswer> {
   const answer = answerOfOutcome(outcome);
+  // The handover note of the round: a round that ends without a note
+  // loses its state, and the next session reads everything again. The
+  // note is written next to the terminal row of the round, in the
+  // directory of the round.
+  writeHandoverNoteOfRound(outcome, specFile);
   // A pre-start refusal must not create a closure file or hide the refusal reason.
   if (outcome.refused || outcome.file === null) return { exitCode: outcome.exitCode, answer };
   const closure = writeRoundClosure(specFile, outcome.package_digest);
