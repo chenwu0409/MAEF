@@ -3779,3 +3779,114 @@ AssertionError: The triage row R-FIX-248 is closed and still waits
 - **没有替负责人决定续跑还是重开**：这一轮不可续跑是事实，`R-FIX-270` 等负责人一句。
 - **没有改上游固定 SOP**：占位符规则的收窄仍由本地可重放补丁实现（逐字核对通过）。
 - **没有处理其余模板里的既有占位写法**：`validation.md`／`development.md`／`environments.md`／`handover.md`／`regression.md`／`tasks.md` 里的模板占位仍是既有 L4 红项。
+
+
+## 2026-12-03 追加（第四十九次）：整合轮方案落盘与本批门禁读数
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+### 一、这一节记录的是哪一轮改动
+
+负责人 2026-12-03 的原话：「接下来要做什么，可以整合在一轮里跑同类需求吗，不要一个一个来做，时间耗费太久了」。这一轮把这条要求落成一份可读方案 + 一个可校验的批次计划：
+
+- 方案底稿：`docs/reviews/2026-12-03-consolidated-real-round-batch.md`（新增）
+- 批次计划：`docs/plans/batches/EB-2026-12-03-01.json`（新增）
+- 批次批准：`docs/plans/batches/EB-2026-12-03-01.approval.json`（新增，`state = pending`、`decision = null`）
+- 任务账本：新增两张卡 `B1-S1-DK`（本地侧，挂 `AC-185`）、`B1-S1-DL`（真跑侧，挂 `AC-186`）
+- 需求正本：`.sop/docs/requirements.md` 追加一节，新增 `AC-185`／`AC-186`（验收条目总数 184 → 186）
+
+**这一轮没有做什么（如实登记）**：没有开任何轮次、没有厂商调用、没有手工断网、没有改业务仓的常设授权档（`maef/standing-grants.json` 是负责人的文件）、没有 Git 写入／推送／发布／部署／生产访问、**没有代签任何人工验收**。批次批准记录是 `pending`，助手不代批。
+
+### 二、固定门禁读数（真命令、真退出码）
+
+| 门禁 | 读数 |
+|---|---|
+| `python scripts/validate-kit.py` | 退出码 **0**；17 个契约、17 个正例、**196** 条负例被拒、**118** 张卡、61 条 required_ac、133 行风险分流台账 |
+| `npx vitest run tests/project` | 退出码 **0**；**7** 个文件、**54** 条通过 |
+| `npx vitest run`（全量） | 退出码 **0**；**156** 个文件、**2176** 条通过、**1** 条跳过（时长 127.11 秒） |
+| `npx tsc -b tsconfig.build.json --force` | 退出码 **0** |
+| `node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-03-01.json --format json` | 退出码 **0**；`ok = true`、`problems = []`、`violations = []`、`next_task = B1-S1-CQ`、计划摘要 `425dbe8fa28ab9b071986b9fa4f2561e606c21a7d77aaf60e74641d471a4ee13` |
+| `node packages/maef-cli/dist/cli.js work-loop batch show --plan … --approval … --format json` | 退出码 **0**；`approval.state = "pending"`、`covers_the_plan = false`、`reason = "批准记录的状态是 pending"` |
+| `python .sop/runtime/sop.py sync --project .` | 退出码 **0**（同步指纹 `bcf8e90d…2ee`） |
+| `python .sop/runtime/sop.py check --project .`（L0） | 退出码 **0** |
+| `python .sop/runtime/sop.py audit --project . --stage L0` / `--stage L3` | 退出码 **0**（两处都通过） |
+| `python .sop/runtime/sop.py guard --project .` | 退出码 **0** |
+
+**两条既有红项（与上一批同数，不是这一批引入的）**：`check --stage L2` 退出码非 0，共 **3** 行红项（同步记录已过期／复核范围已变：requirements、design）；`check --stage L4` 退出码非 0，共 **89** 行红项（同上一批）。这两项是本仓长期存在的既有红项，本轮**没有把它们写成通过**。
+
+### 三、这一轮被机器抓住的一次自己的错（如实登记）
+
+第一次跑 `npx vitest run tests/project` 退出码 **1**，唯一失败是 `tests/project/canonical-sync.test.ts` 的「入口文件记录的指纹与仓库当前状态一致」——因为账本与计划正本都改了，入口 `docs/START-HERE.md` 第 10.1 节的三条指纹**过期了**。**改法**：把 `.sop/tasks.json` 与 `docs/roadmap.md` 的 sha256 重算并写回入口（`docs/interfaces.md` 未改，指纹不变）；重跑后 54 条全通过。
+
+**这一条说明什么**：入口文件与仓库不同代时，机器会直接判红——**这份方案自己在落盘之后同样要过这道对账**，不是走个形式。
+
+### 四、一处数字勘误（如实登记）
+
+方案底稿、计划正本、批次计划与决策包最初把 27 条待修写成「**19 条本地一次修完 ＋ 8 条只有真跑能取**」。逐条对台账 `.sop/docs/risk-triage.md` 的分类重数之后，正确口径是：
+
+- 甲（本地一次修完，等做就行）**7** 条：`R-FIX-267`／`268`／`269`／`184`／`186`／`197`／`201`
+- 乙（本地做，但要先有负责人口径）**10** 条：上下文与压缩族 `R-FIX-159`…`168`
+- 丙（结构性缺口，另立工作）**3** 条：`R-FIX-204`／`205`／`263`
+- 丁（只有真跑能取）**7** 条：`R-FIX-176`／`180`／`181`／`182`／`200`／`260`／`262`
+
+四类合计 7＋10＋3＋7＝**27**，与台账一致。**本地这一批是 17 条（甲 7＋乙 10）**，丙类 3 条另立工作，**丁类是 7 条**（此前把丙类重复计进了本地那批、把丁类多算了一条）。改后计划摘要从 `8e34a3c7…bd6a21` 变为 `425dbe8f…4ee13`，批次批准记录的 `plan_sha256` 同步更新，方案底稿第五节、计划正本与需求正本里引用的摘要同步改齐。
+
+**这一条说明什么**：**方案自己的数字也要能被机器复核**——分类的唯一来源是分流台账，不是底稿里的手写计数。
+
+### 五、这一节明确没有做的事（如实登记）
+
+- **12 条要验读数一条都还没取回**：整合轮**尚未开跑**（批次批准记录 `pending`）。
+- **甲类 7 条本地修复尚未动手**：本轮落的是方案与计划，不是修复；第四节清单上的前置条件因此尚未满足。
+- **两个探针待负责人点头**（A5 故意越界写；N1 一次故意超限的厂商调用，属新增花费面）。
+- **`R-FIX-270`（实例停掉后同一轮不可续跑）仍等负责人裁定**；**上下文与压缩族 10 条的口径仍等负责人一句话**。
+- **人工验收未签**：机器判词不是人工验收。
+
+## 2026-12-03 追加（第五十次）：负责人三件回话落账后的门禁读数
+
+（本节只追加，不改写上面任何一节的正文与编号。）
+
+### 一、这一节记录的是哪一轮改动
+
+负责人 2026-12-03 的三句回话（逐字）：「1、强烈要求实例停掉后，同一轮可以续跑　2、批　3、批准」（其后另有一句「提交」——**提交指令**，不是对批次计划的批准）。这一轮把三句逐条落账：
+
+- 分流台账 `.sop/docs/risk-triage.md`：**改判 13 行**——`R-FIX-270` 由 `owner_decision` → `fix_owed`；`R-FIX-159`…`168` 十条的决议改为「方向已定并已授权写面」；`R-FIX-176`／`181`／`182` 的决议改为「探针已批、可在本轮执行」。计数由 **104／27／2** 变为 **104／28／1**。
+- 新增逐字转录记录：`docs/approvals/2026-12-03-owner-replies-consolidated-round.json`（`self_signed = false`，助手只是记录者）。
+- 需求正本 `.sop/docs/requirements.md` 追加一节（**不新增验收条目**）。
+- 风险正本 `.sop/docs/risk.md` 追加「第四十五次」。
+- 入口 `docs/START-HERE.md`：10.3 只留 `R-FIX-266`（十节里出现的待裁定编号与台账两向一致）；10.1 三条指纹刷新。
+- 计划正本 `docs/roadmap.md`、需求池视图 `docs/requirements/MAEF-followup-backlog.md`、决策包 `docs/reviews/2026-12-02-owner-decision-packet.md`（删掉 `R-FIX-270` 那一节）、方案底稿 `docs/reviews/2026-12-03-consolidated-real-round-batch.md`（第七节改写成「改前 → 改后 → 依据」）：计数与措辞改齐。
+- 任务账本 `.sop/tasks.json`：`B1-S1-DK`／`B1-S1-DL` 的状态说明、下一步、检查项改齐——**两张卡的状态一个字没改**（仍是 `planned`／`pending`）：**没有动手就不改状态**。
+
+### 二、固定门禁读数（真命令、真退出码）
+
+| 门禁 | 读数 |
+|---|---|
+| `python scripts/validate-kit.py` | 退出码 **0**；17 个契约、17 个正例、**196** 条负例被拒、**118** 张卡、61 条 required_ac、**133** 行风险分流台账 |
+| `npx vitest run tests/project` | 退出码 **0**；**7** 个文件、**54** 条通过 |
+| `npx vitest run`（全量） | 退出码 **0**；**156** 个文件、**2176** 条通过、**1** 条跳过（时长 125.61 秒） |
+| `npx tsc -b tsconfig.build.json --force` | 退出码 **0** |
+| `node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-03-01.json --format json` | 退出码 **0**；`ok = true`、`problems = []`、`violations = []`、`next_task = B1-S1-CQ`、计划摘要 `425dbe8fa28ab9b071986b9fa4f2561e606c21a7d77aaf60e74641d471a4ee13` |
+| `node packages/maef-cli/dist/cli.js work-loop batch show --plan … --approval docs/plans/batches/EB-2026-12-03-01.approval.json --format json` | 退出码 **0**；`approval.state = "pending"`、`covers_the_plan = false`、`reason = "批准记录的状态是 pending"` |
+| `python .sop/runtime/sop.py sync --project .` | 退出码 **0**（同步指纹 `3385c37e…80b4`（同步指纹是**落盘前**的读数；把这一行写进本文件本身会再变一次——同步范围含本文件，这是本仓既有行为，不是本轮引入。）） |
+| `python .sop/runtime/sop.py check --project .`（L0） | 退出码 **0** |
+| `python .sop/runtime/sop.py check --project . --stage L2` | 退出码非 0，**3** 行红项（同步记录已过期／复核范围已变：requirements、design）——**与上一批同数** |
+| `python .sop/runtime/sop.py check --project . --stage L4` | 退出码非 0，**89** 行红项（**提交前**的读数）——**与上一批同数**；**提交之后复跑是 88 条**（提交本身消掉了「L4 Git 工作区不干净」那一条） |
+| `python .sop/runtime/sop.py audit --project . --stage L0` ／ `--stage L3` | 退出码 **0**（两处都通过） |
+| `python .sop/runtime/sop.py guard --project .` | 退出码 **0** |
+
+**两条既有红项（如实登记，不粉饰）**：`check --stage L2` 退出码非 0 共 **3** 行、`check --stage L4` 退出码非 0 共 **89** 行，**与上一批同数**——本仓长期存在的既有红项，本轮**没有把它们写成通过**。**（提交之后复跑：L2 仍 3 条；L4 变 88 条，少的是「L4 Git 工作区不干净」——提交本身消掉了它。这一条也照实写明。）**
+
+### 三、一处自查（与上一批的差别，如实登记）
+
+改完账本与计划正本之后，入口 `docs/START-HERE.md` 第 10.1 节的三条指纹**必然过期**（账本与计划正本都变了）。上一批是**跑完测试才被机器抓住**（`canonical-sync` 判红）；这一批**在跑测试之前**就把 `.sop/tasks.json` 与 `docs/roadmap.md` 的 sha256 重算写回入口（`docs/interfaces.md` 未改，指纹不变），因此 `tests/project` 没有红。**判词不变**：入口与仓库不同代时机器会判红——自查不能替代门禁，只能少一次返工。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有代批批次计划**：批准记录仍是 `state = pending`、`decision = null`（`batch show` 的读数原话就是「批准记录的状态是 pending」）。负责人这一轮批的是**两个探针**与**压缩族口径**。
+- **没有开任何轮次**、没有厂商调用、没有手工断网、没有连开发库、没有执行 DDL、没有发布与部署、没有生产访问。
+- **没有代签任何人工验收**：`MEETUS-AC-009` 与伞卡那 17 条的签字范围一个字未改。
+- **没有改业务仓**：业务仓 `maef/standing-grants.json`（负责人的文件）**一个字未改**。
+- **12 条要验读数一条都还没取回**；**甲类 8 条本地修复尚未动手**（卡 `B1-S1-DK`）。
+- **只提交、不推送**：负责人说「提交」，这一轮只做一次本地提交，**没有 push**。
+- **一处偏离（如实登记）**：批次计划文件 `docs/plans/batches/EB-2026-12-03-01.json` 本轮**未改**（它的甲类清单里还没有 `R-FIX-270`）。改它会连带改计划摘要与批准记录绑定的 `plan_sha256`，而那份批准记录**还等负责人批**——留到批准前补入，理由写在方案底稿与风险正本里。
+

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "EB-2026-12-03-01",
+  "requirement_group": "RG-2026-12-03-CONSOLIDATED-ROUND",
+  "goal": "把还欠着的同类需求合并成一次交付：本地能修的一次修完，只有一条真实轮次才能取的读数合并到同一轮里一次取回。",
+  "cut_reason": "27 条待修里只有 7 条的读数只有真实轮次能取，其余 17 条本地就能修（甲类 7 条＋乙类 10 条）、另 3 条属结构性缺口另立工作；逐条开轮会把同一批读数反复重新问（r6、r7、r8 三轮共 20 条未取证，19 条因为那件事没有安排发生），墙钟与负责人的批准窗口被重复消耗。因此本批次把本地修复合成一批、把 12 条只在轮内可取的读数合成一轮。",
+  "requirement_refs": ["AC-078", "AC-154", "AC-185", "AC-186", "R-FIX-184", "R-FIX-260", "R-FIX-262", "R-FIX-267", "R-FIX-268", "R-FIX-269", "R-FIX-176", "R-FIX-180", "R-FIX-181", "R-FIX-182", "R-FIX-200"],
+  "scope": {
+    "files": [
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "scripts/**",
+      "tests/project/**",
+      "docs/**",
+      ".sop/**"
+    ],
+    "commands": [
+      "npx vitest run packages",
+      "npx vitest run tests/project",
+      "python scripts/validate-kit.py",
+      "node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-03-01.json"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 24,
+    "dispatches_per_task": 12,
+    "wall_clock_ms": 10800000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance": {
+    "mode": "internal_then_batch",
+    "human_tasks": ["B1-S1-CY", "B1-S1-DL"]
+  },
+  "tasks": [
+    {
+      "task_ref": "B1-S1-CQ",
+      "title": "接线「按批次推进」：批准一次，MAEF 自己推出下一张任务",
+      "objective": "批次计划与批次批准两个契约已经入仓，批准之后能推出下一张任务，但不会自己开跑（缺口 GAP-11-1）。本任务把协议动作枚举里的「按批次推进」接上：负责人一次批准之后，MAEF 按批次的任务顺序自己推进，按可数停止条件停，停下来时说清停在哪一条。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-orchestrator/src/protocol.ts",
+          "packages/maef-orchestrator/src/batch-plan.ts",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-cli/src/batch-commands.ts",
+          "packages/maef-cli/src/cli.ts",
+          "packages/maef-cli/tests/**"
+        ],
+        "commands": ["npx vitest run packages"],
+        "network": []
+      },
+      "budget": { "dispatches": 8, "wall_clock_ms": 3600000 },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B1-S1-DK",
+      "title": "甲类欠修一次修完，并把真跑发现固定成本地回归集",
+      "objective": "一次修完 7 条本地就能修的欠修：备料在排工前自检「命令白名单里出现的脚本与清单路径必须同时在该角色的读面里」（R-FIX-267，闭合上一轮 10 次读拒绝）；阶段拒绝不依赖编排者这一次选哪个派工顺序（R-FIX-268）；轮次失去进程时留一行可判的终态（R-FIX-269）；拒绝层从枚举黑名单收成白名单（R-FIX-186）；桌面看板与 MAEF_HOME 口径一致（R-FIX-197）；新能力进下一次切包的运行时（R-FIX-201）。真实轮 meetus-004-r8 带出来的四条发现各落成一条本地回归用例。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-cli/src/round-materials.ts",
+          "packages/maef-cli/src/**",
+          "packages/maef-cli/tests/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-runner/src/**",
+          "packages/maef-runner/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/**"
+        ],
+        "commands": ["npx vitest run packages", "npx vitest run tests/project", "python scripts/validate-kit.py"],
+        "network": []
+      },
+      "budget": { "dispatches": 12, "wall_clock_ms": 5400000 },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B1-S1-CY",
+      "title": "要验清单与真跑发现回流：这一轮的清单冻结在任务书里",
+      "objective": "本轮 12 条要验读数在开跑前冻结进任务书并登记进轮次台账；清单每一条指到一条读数或一个判据；真跑发现的每一个问题落成本地用例、本地判据、或写明「只有真跑能验证」的理由，不许被轮次结论吞掉。",
+      "depends_on": ["B1-S1-DK"],
+      "scope": {
+        "files": [
+          "templates/rounds/morgan-led-task.md",
+          "templates/rounds/morgan-led-instructions.md",
+          ".sop/real-round-registry.json",
+          "docs/real-round-protocol.md",
+          "docs/reviews/**",
+          "tests/project/real-round-registry.test.ts"
+        ],
+        "commands": ["npx vitest run tests/project", "python scripts/validate-kit.py"],
+        "network": []
+      },
+      "budget": { "dispatches": 4, "wall_clock_ms": 1800000 },
+      "needs_human_acceptance": true
+    },
+    {
+      "task_ref": "B1-S1-DL",
+      "title": "整合轮真跑：一次取回 12 条只在轮内才能取的读数",
+      "objective": "在业务项目 meet-us 上开一轮真实业务轮，一轮之内取回：B 段四条（负责人决定消费一次、二次被拒、状态变了以后被拒、别的轮次的决定被拒）、C 段三条（网络故障分类、可信终态暂停、恢复后读出原状态）、A5 运行时拒写留痕、G1 复核者定向读数、D1 复核者三态结论、N1 计数包装命令被调用一次被拒一次、N2 真实会话水位占用读数、N3 轮次终态可判。取不到的照旧如实记未取证，不写成通过。",
+      "depends_on": ["B1-S1-CQ", "B1-S1-CY"],
+      "scope": {
+        "files": [
+          ".sop/real-round-registry.json",
+          ".sop/docs/**",
+          "docs/reviews/**",
+          "docs/roadmap.md",
+          "docs/PROJECT_STATUS.md"
+        ],
+        "commands": ["npx vitest run tests/project", "python scripts/validate-kit.py"],
+        "network": []
+      },
+      "budget": { "dispatches": 12, "wall_clock_ms": 10800000 },
+      "needs_human_acceptance": true
+    }
+  ]
+}
