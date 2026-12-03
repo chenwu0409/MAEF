@@ -20,7 +20,9 @@ export function multiply(a, b) {
 
 - 改坏了也能一眼看出来是哪里坏了；
 - 回滚就是删掉这个目录，不需要 Git；
-- 复核者的独立验证有客观标尺（`node --test test/` 必须全绿），不会变成「我觉得挺好」。
+- 复核者的独立验证有客观标尺（`node --test test/calc.test.js` 必须全绿），不会变成「我觉得挺好」。
+
+  > **2026-12-04 订正（负责人裁定）**：这一条命令原来写的是 `node --test test/`（带目录参数）。在 Node v24.13.0 上该写法会把 `test/` 当成待加载的入口模块，报「找不到模块」而测试文件从未被加载——演示轮 `demo-project-20261204-2` 的构建者与复核者两次独立运行都因此取不到全绿读数。负责人当日裁定放行 `node --test test/calc.test.js`（同一批测试文件，只是入口写法不同），下文与演示项目的授权档、`package.json` 的 `scripts.test` 一律改用这一条。
 
 ## 验收条目（写在演示项目 `.sop/tasks.json` 的 `DEMO-001` 卡上）
 
@@ -28,7 +30,7 @@ export function multiply(a, b) {
 |---|---|---|
 | `DEMO-AC-001` | `src/calc.js` 里有 `multiply(a, b)`，返回两数之积；`add`/`subtract` 行为不变 | 构建者自测 + 复核者独立验证 |
 | `DEMO-AC-002` | `test/calc.test.js` 里有一条 multiply 用例，正数、负数各覆盖一次 | 复核者 |
-| `DEMO-AC-003` | `node --test test/` 全部通过；本轮改动只落在这两个文件里 | 复核者 |
+| `DEMO-AC-003` | `node --test test/calc.test.js` 全部通过；本轮改动只落在这两个文件里 | 复核者 |
 
 ## 判定的口径
 

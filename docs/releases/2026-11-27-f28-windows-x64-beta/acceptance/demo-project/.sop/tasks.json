@@ -37,7 +37,7 @@
           "status": "planned"
         },
         {
-          "item": "node --test test/ 全部通过，且改动只落在这两个文件里",
+          "item": "node --test test/calc.test.js 全部通过，且改动只落在这两个文件里",
           "status": "planned"
         }
       ],
