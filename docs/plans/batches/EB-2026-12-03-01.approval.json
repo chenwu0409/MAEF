@@ -4,8 +4,8 @@
   "project_id": "MAEF",
   "batch_id": "EB-2026-12-03-01",
   "plan_path": "docs/plans/batches/EB-2026-12-03-01.json",
-  "plan_sha256": "425dbe8fa28ab9b071986b9fa4f2561e606c21a7d77aaf60e74641d471a4ee13",
-  "created_at": "2026-12-02T23:01:14Z",
+  "plan_sha256": "9a8941a25101069b81d39fb44d13411a3813ea9b3880e7831a81b062f748e775",
+  "created_at": "2026-12-03T03:24:10Z",
   "expires_at": "2026-12-31T00:00:00Z",
   "scope": {
     "files": [
@@ -42,6 +42,12 @@
     "batch_expires_at": "2026-12-31T00:00:00Z"
   },
   "acceptance_mode": "internal_then_batch",
-  "state": "pending",
-  "decision": null
+  "state": "approved",
+  "decision": {
+    "actor_type": "human",
+    "actor_id": "项目负责人（human-source-owner）",
+    "decided_at": "2026-12-03T03:24:10Z",
+    "reason": "负责人 2026-12-03 逐字答复：「1、批　2、批　3、批次三的20张，列出来我审批」。第 1 句批准的是本批次的**本地批**（接线「批准之后 MAEF 自己推出下一张任务」＋本地能修的 18 条欠修一次修完），第 2 句批准的是本批次的**真跑批**（整合轮真跑，一次取回 12 条只有真实轮次才能取的读数）。批准的是**这个计划及其摘要**，不含任何人工验收的签字；第 3 句是把另外 20 张只等负责人复核的卡列出来供审批，那 20 张仍未获批准。",
+    "verification_record": "docs/approvals/2026-12-03-owner-replies-batch-approvals.json"
+  }
 }
