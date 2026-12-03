@@ -3890,3 +3890,84 @@ AssertionError: The triage row R-FIX-248 is closed and still waits
 - **只提交、不推送**：负责人说「提交」，这一轮只做一次本地提交，**没有 push**。
 - **一处偏离（如实登记）**：批次计划文件 `docs/plans/batches/EB-2026-12-03-01.json` 本轮**未改**（它的甲类清单里还没有 `R-FIX-270`）。改它会连带改计划摘要与批准记录绑定的 `plan_sha256`，而那份批准记录**还等负责人批**——留到批准前补入，理由写在方案底稿与风险正本里。
 
+
+## 读数五十二（2026-12-03 晚）：负责人批准整合轮批次（本地批＋真跑批两半），并把 20 张卡交出来待批
+
+**这一节记录什么**：负责人 2026-12-03 第三轮答复（逐字「1、批　2、批　3、批次三的20张，列出来我审批」）落账这一轮的全部**真实读数**。所有命令都是当场跑的，退出码原样。
+
+### 一、负责人答复与落点
+
+| 句 | 落点 | 记录 |
+|---|---|---|
+| 「1、批」 | 批次计划 `EB-2026-12-03-01` 的前两张卡（`B1-S1-CQ` 接线按批次推进、`B1-S1-DK` 本地 18 条欠修一次修完）获批 | 批准记录 `docs/plans/batches/EB-2026-12-03-01.approval.json` 由 `state = pending`／`decision = null` 改为 `state = approved`；转录 `docs/approvals/2026-12-03-owner-replies-batch-approvals.json`（`self_signed=false`） |
+| 「2、批」 | 后两张卡（`B1-S1-CY` 清单冻结、`B1-S1-DL` 整合轮真跑）获批 | 同上 |
+| 「3、批次三的20张，列出来我审批」 | 20 张「只差负责人复核／签字／目视」的卡 | 清单 `docs/reviews/2026-12-03-owner-review-20-cards.md`；**这一句不是批准**，那 20 张卡的状态与下一步一个字未改 |
+
+### 二、批次读数（当场命令，退出码原样）
+
+```
+node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-03-01.json --format json
+→ 退出码 0；{"ok": true, "batch_id": "EB-2026-12-03-01",
+   "digest": "9a8941a25101069b81d39fb44d13411a3813ea9b3880e7831a81b062f748e775",
+   "problems": [], "violations": [], "next_task": "B1-S1-CQ"}
+（改前的摘要：425dbe8fa28ab9b071986b9fa4f2561e606c21a7d77aaf60e74641d471a4ee13 —— 变更是**批准之前**做的，见第五节）
+
+node packages/maef-cli/dist/cli.js work-loop batch show --plan docs/plans/batches/EB-2026-12-03-01.json --approval docs/plans/batches/EB-2026-12-03-01.approval.json
+→ 退出码 0；批准记录：**approved（覆盖这个计划）**；下一张任务：B1-S1-CQ；批次状态：在推进
+（改前同一命令的读数：批准记录 pending、covers_the_plan = false）
+
+node packages/maef-cli/dist/cli.js work-loop batch next --plan docs/plans/batches/EB-2026-12-03-01.json --approval docs/plans/batches/EB-2026-12-03-01.approval.json
+→ 退出码 0；下一张任务 B1-S1-CQ（接线「按批次推进」），写面 6 条路径、命令 `npx vitest run packages`、预算 8 次派发／3,600,000 毫秒、不需要人工验收；计划摘要 9a8941a2…
+```
+
+**读数含义**：批准**真的覆盖**了这个计划（不是「批准了但绑的是别的计划」），且批次现在**能自己给出下一张任务**——这正是本地批第一张卡 `B1-S1-CQ` 要接线的那件事（协议动作枚举里目前还没有「按批次推进」这个动作，所以**它还不会自己开跑**，那一条是本地批要修的）。
+
+### 三、门禁读数
+
+```
+python scripts/validate-kit.py
+→ 退出码 0；{"schemas_meta_valid": 17, "positive_fixtures": 17, "negative_mutations_rejected": 196,
+   "task_cards": 118, "required_acs": 61, "risk_triage_rows": 133,
+   "compression_regression_questions": 20, "compression_regression_groups": 3,
+   "dependencies": "acyclic", "runtime_tests": "NOT_RUN", "sop_L4": "NOT_RUN", "human_approvals": "PENDING"}
+
+npx vitest run tests/project
+→ 退出码 0；7 个文件 / 54 条全通过
+
+npx vitest run
+→ 退出码 0；156 个文件 / 2176 通过 / 1 跳过（2177 条），177.16 秒
+
+npx tsc -b tsconfig.build.json --force
+→ 退出码 0
+
+python .sop/runtime/sop.py sync --stage L0   → 退出码 0；末次指纹 2d517ac27f57081d8a9241d898e9b2ce09109a66bf07e8f05c6cba0390100df2
+python .sop/runtime/sop.py check --stage L0  → 退出码 0（L0 检查通过）
+python .sop/runtime/sop.py audit --stage L0  → 退出码 0（L0 audit 通过）
+python .sop/runtime/sop.py audit --stage L3  → 退出码 0（L3 audit 通过）
+python .sop/runtime/sop.py guard --stage L0  → 退出码 0（L0 guard 通过）
+```
+
+### 四、正本同代对账（一次真实的红→绿）
+
+改了 `.sop/tasks.json` 与 `docs/roadmap.md` 之后，入口 `docs/START-HERE.md` 第 10.1 节的指纹就对不上了——机器判红**一次**，原文是「the entry records no digest for docs/roadmap.md: expected '19890081…' to be '1ffe560a…'」。改完指纹后复跑 `npx vitest run tests/project` → 退出码 0。**这不是故障，是这台机器在按设计工作**：入口与仓库不同代时它必须判红。
+
+### 五、计划摘要为什么变（改前／改后）
+
+| 位置 | 改前 | 改后 | 为什么改 |
+|---|---|---|---|
+| 批次计划 `cut_reason` | 「27 条待修……其余 17 条本地就能修（甲类 7 条＋乙类 10 条）」 | 「28 条待修……其余 18 条本地就能修（甲类 8 条＋乙类 10 条）」 | 与台账当前计数一致（负责人 2026-12-03 的改判把 `R-FIX-270` 从「等裁定」移进本地侧） |
+| 批次计划本地批目标 | 「一次修完 7 条」，只列 6 个编号 | 「一次修完 18 条」，补 `R-FIX-184`、`R-FIX-270` 与压缩族 10 条 | 负责人已定口径的两件事必须进计划正文，否则计划与口径不一致 |
+| 批次计划 `requirement_refs` | 15 项 | 29 项 | 同上 |
+| **计划摘要** | `425dbe8fa28ab9b071986b9fa4f2561e606c21a7d77aaf60e74641d471a4ee13` | `9a8941a25101069b81d39fb44d13411a3813ea9b3880e7831a81b062f748e775` | 计划内容变了，摘要必然变 |
+
+**为什么在批准之前改**：批准绑定的是**计划摘要**；计划一改，原批准就不覆盖它。批准还没生效时改正过时数字，代价是一次改写；等批准生效再改，就得重批一次。**现在计划已批准——此后不得再改这个文件**；要改就新开一个批次计划。
+
+### 六、这一节明确没有做的事（如实登记）
+
+- **没有代签任何人工验收**：那 20 张卡的签字、伞卡 17 条里留白的 3 条、真实业务轮的签字件，一个字未改。
+- **没有**把台账里剩下的那一条待裁定项（`R-FIX-266`，阶段四演示验收的三样输入）当作已批；分流台账仍是 133 行＝已闭合 104／待修 28／等裁定 1，**一行未改**。
+- **没有改任何卡片的状态**（118 张卡仍是 已完结 47／进行中 54／受阻 10／计划中 7）；只改了两张卡的**下一步**（`B1-S1-DK`、`B1-S1-DL`）。
+- **没有开任何轮次**、没有厂商调用、没有手工断网、没有连开发库、没有执行 DDL、没有发布与部署、没有生产访问。
+- **没有**改业务仓的常设授权档（业务仓 `maef/standing-grants.json` 与仓内 `templates/rounds/standing-grants.json` 都是负责人的文件）。
+- **12 条要验读数一条都还没取回**；**本地 18 条修复尚未动手**（卡 `B1-S1-DK`，下一步已改为「按批次计划开工」）。
+- **只提交、不推送**。
