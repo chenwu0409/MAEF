@@ -1,0 +1,139 @@
+{
+  "profile_id": "maef-beta15-demo-round",
+  "schema_version": "0.1.0",
+  "title": "MAEF beta.15 阶段四演示轮的常设授权档：三个真实角色在演示项目上走完一轮（含一次受控暂停与接续）",
+  "status": "approved",
+  "decided_on": "2026-12-04",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "purpose": "本轮只做一件事：在 beta.15 发行包上，让编排者、修改者、复核者三个真实角色在演示项目（acceptance/demo-project）上真走完一轮——编排者定方案，修改者改 src/calc.js 与 test/calc.test.js 并自测，复核者独立重跑 node --test test/calc.test.js，编排者收口给三条验收条目各一个结论。中途编排者自己暂停一次，随后按同一份冻结摘要接续。轮末的人工验收签字仍由负责人本人签，助手不代签。本轮不调任何云厂商（除三角色自身用的模型厂商路由之外）、不写 Git、不访问生产、不改 .sop/** 与授权档本身。",
+  "amendment_2026_12_04": "本档按负责人 2026-12-04 的答复建立：演示轮在 beta.15 包上跑，预算为派发 12 次／墙钟 90 分钟／单次请求超时 10 分钟。程序把墙钟上限写成本机默认值 180 分钟且没有对外入口可改，实际用时以读数为准并在收口里如实登记差异。",
+  "amendment_2026_12_04_second": "同日负责人的第二项裁定：①验证命令改用 `node --test test/calc.test.js`（原写的 `node --test test/` 在 Node v24.13.0 上把目录当成待加载的入口模块而失败，测试文件从未被加载）；②放行复核者申请的两条只读 git 命令（git status、git diff）用于自己复算改动面；③把两份验收判据原文（DEMO-ACCEPTANCE.md 第三节、acceptance/CHAIN.md 第四、五节）复制进演示项目的 docs/criteria/ 并纳入读面，使角色能逐条核对判据原文；④复核者申请摘要命令（certutil）时本档不放行——该程序不在框架的只读命令白名单内，写进授权档会被拒；文件摘要由宿主在轮末复算，结论以宿主读数为准。",
+  "instruction_sources": [
+    {
+      "kind": "file",
+      "name": "F:/projects/MAEF/AGENTS.md",
+      "sha256": "d2384914b910e18a3d33c1035b37b00c6b12542cf60d212899e5e49e31a033dd"
+    }
+  ],
+  "applies_to": {
+    "project_id": "maef-beta15-demo",
+    "project_root": "F:/projects/MAEF/docs/releases/2026-11-27-f28-windows-x64-beta/acceptance/demo-project",
+    "helper_dir": "F:/projects/MAEF/docs/releases/2026-11-27-f28-windows-x64-beta/acceptance/demo-project"
+  },
+  "grain_of_the_grant": "写面按文件逐个写死，不按目录放宽：本轮允许改动的文件只有 src/calc.js 与 test/calc.test.js，与卡片 DEMO-001 的 implementation_scope 一致；复核者只在自己的验证目录里写证据，与修改者的写面不重叠（框架硬性要求）。",
+  "note_on_read_grants": "读面必须是项目内的相对路径（程序只认相对路径）。项目之外的材料（例如 MAEF 仓根的 AGENTS.md）用本档的 instruction_sources 批准，不能写成读面。",
+  "ceiling": {
+    "files": [
+      ".sop/docs/constitution.md",
+      ".sop/tasks.json",
+      "docs/**",
+      "src/**",
+      "test/**",
+      "package.json",
+      "maef/standing-grants.json",
+      "build/verification/maef-reviewer/**"
+    ],
+    "commands": [
+      "node --test test/calc.test.js",
+      "git status",
+      "git diff"
+    ],
+    "network": []
+  },
+  "roles": {
+    "orchestrator": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/**",
+        "src/**",
+        "test/**",
+        "package.json",
+        "maef/standing-grants.json"
+      ],
+      "write": [],
+      "commands": [],
+      "network": [],
+      "note": "编排者零写入、零命令：它定方向与拆分、审核修改者的方案、收口并给三条验收条目各一个结论。它在轮内的一次受控暂停与轮末的接续由它自己发起。判据原文在 docs/criteria/ 下，随 docs/** 进它的读面。"
+    },
+    "builder": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/**",
+        "src/**",
+        "test/**",
+        "package.json",
+        "maef/standing-grants.json"
+      ],
+      "write": [
+        "src/calc.js",
+        "test/calc.test.js"
+      ],
+      "commands": [
+        "node --test test/calc.test.js"
+      ],
+      "network": [],
+      "note": "修改者的写面只有两个文件：src/calc.js 与 test/calc.test.js。它自己跑一次 node --test test/calc.test.js 并把结果写进报告。"
+    },
+    "guardian": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/**",
+        "src/**",
+        "test/**",
+        "package.json",
+        "maef/standing-grants.json",
+        "build/verification/maef-reviewer/**"
+      ],
+      "write": [
+        "build/verification/maef-reviewer/**"
+      ],
+      "commands": [
+        "node --test test/calc.test.js",
+        "git status",
+        "git diff"
+      ],
+      "network": [],
+      "verification_root": "build/verification/maef-reviewer",
+      "verification_commands": [
+        {
+          "command": "node --test test/calc.test.js",
+          "output_paths": [],
+          "note": "复核者的独立重跑靠它：同一条命令、它自己跑一遍，不引用修改者的输出。这条命令不写任何文件，输出只在标准输出里；复核者的证据写在它自己的验证目录 build/verification/maef-reviewer/** 里。"
+        },
+        {
+          "command": "git status",
+          "output_paths": [],
+          "note": "复核者自己复算改动面用：两条只读 git 命令（status 与 diff）由负责人 2026-12-04 放行。它们不写文件、不改版本控制；复算结论由复核者写在自己的验证目录里。"
+        },
+        {
+          "command": "git diff",
+          "output_paths": [],
+          "note": "复核者自己复算改动面用：只读，不写文件、不改版本控制。"
+        }
+      ],
+      "note": "复核者的写面限于自己的验证目录，与修改者的写面不重叠。它的命令限于上面逐条列明的验证命令清单，每条命令写到哪里由本档声明，宿主不声称已验证命令的写足迹。复核者申请的文件摘要命令（certutil）不在本档内：该程序不在框架的只读命令白名单里，写进授权档会被拒；摘要由宿主在轮末复算。"
+    }
+  },
+  "not_granted": [
+    "除三角色自身模型路由之外的任何云厂商调用",
+    "任何 Git 写入（add/commit/push/checkout/reset/clean/stash/rm 等）",
+    "除 git status 与 git diff 之外的任何 git 命令",
+    "文件摘要命令（certutil / Get-FileHash 等）：不在框架的只读命令白名单内",
+    "删除操作",
+    "凭据值的读取与打印",
+    "项目三件套 .sop/** 的改动",
+    "本授权档 maef/** 的改动",
+    "改动 src/calc.js 与 test/calc.test.js 之外的文件",
+    "访问生产环境或开发数据库",
+    "替负责人签署人工验收"
+  ],
+  "known_gaps": [
+    "本档只登记目录与权限投影，不提供操作系统级的执行隔离：复核者的命令以当前用户身份运行，能读到该用户可读的一切文件。",
+    "白名单命令的写足迹无法由宿主验证：宿主能判断一条命令在清单内，判断不了它写到哪里。",
+    "程序把墙钟上限写成本机默认值 180 分钟，本轮没有对外入口可改成负责人定的 90 分钟；实际用时以读数为准，差异在收口里如实登记。",
+    "复核者申请的文件摘要命令无法由授权档放行：certutil 不在框架的只读命令白名单（cat/dir/echo/git/ls/pwd/rg/type/where）内，写进授权档会被程序拒。文件摘要改由宿主在轮末复算，复核者的写面复算结论以宿主读数为准。"
+  ]
+}

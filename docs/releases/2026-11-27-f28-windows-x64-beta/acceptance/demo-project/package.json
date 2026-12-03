@@ -5,6 +5,6 @@
   "type": "module",
   "description": "A small, independent and reversible project for the acceptance of a MAEF release package.",
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/calc.test.js"
   }
 }

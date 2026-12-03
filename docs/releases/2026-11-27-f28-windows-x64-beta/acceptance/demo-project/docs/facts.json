@@ -1,0 +1,25 @@
+{
+  "schema_version": "maef.fact-manifest.v1",
+  "project": "maef-beta15-demo",
+  "note": "这个项目的事实清单：每个事实写明它的权威文件与该文件的内容摘要。摘要对不上就是事实变了，轮次在开跑前就被拒绝。",
+  "facts": [
+    {
+      "id": "demo-scope",
+      "class": "requirement",
+      "status": "current",
+      "version": "1.1.0",
+      "source": "docs/demo-scope.md",
+      "sha256": "e5b4dacfe57bccbbac8c3096b80918a2bded5ce6da78b507e60bb5edff25064f",
+      "note": "本轮的范围：改哪两个文件、怎么验、什么不碰、谁签字、判据原文在 docs/criteria/ 下。"
+    },
+    {
+      "id": "demo-verification",
+      "class": "guide",
+      "status": "current",
+      "version": "1.1.0",
+      "source": "docs/demo-verification.md",
+      "sha256": "e81a9cebd038f8b14a6c751393cc5189f1f6a47abb6f0eaecc0bf4d1590e762d",
+      "note": "验证做法：唯一验证命令 node --test test/calc.test.js、修改者与复核者各自怎么跑、接续的判据、判据原文的位置。"
+    }
+  ]
+}

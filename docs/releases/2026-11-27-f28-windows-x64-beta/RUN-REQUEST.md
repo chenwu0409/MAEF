@@ -13,11 +13,11 @@
 
 | 项 | 值 |
 |---|---|
-| 包 | `maef-0.1.0-f28-beta.11-win-x64.zip` |
-| SHA-256 | `e65c01831166465b596e6e5eca706704ddf98f6d7df1e43bfa41d2c87acfe394` |
-| 大小 | 8,172,064 字节 |
-| 程序版本 | 0.1.0（发行标记 `0.1.0-f28-beta.11`） |
-| 源码提交 | `6358b939c08f15df5e0faa82a622ef220e121594`（分支 `b1-dev`） |
+| 包 | `maef-0.1.0-f28-beta.15-win-x64.zip` |
+| SHA-256 | `cab164f80868d990f217a5f76b8209efe20ecaaeea2e210c3c7843aa82fc6214` |
+| 大小 | 8,332,283 字节 |
+| 程序版本 | 0.1.0（发行标记 `0.1.0-f28-beta.15`） |
+| 源码提交 | `cfc6eb9e7309a41d2c2adb796c57cef7efa80f12`（分支 `b1-dev`） |
 | 工作区状态 | **脏**：46 个已跟踪改动 + 423 个未跟踪文件（未提交改动计入构建身份，构建过程没有提交、也没有清理工作区，Git 写入 0 次） |
 | Node | v24.13.0（ABI 137） |
 | OpenCode | 2.3.0（外部依赖，不随包捆绑） |
@@ -25,9 +25,11 @@
 | 包内文件 | 497 个文件 / 4,092,928 字节（不含生产依赖目录；内容摘要 `e5728fca…a556215`） |
 | 生产依赖 | 91 个 / 21,728,097 字节（清单与许可证见 `manifest/resources.json`） |
 | 构建输入 | **200 个文件 / 2,599,111 字节**，逐文件摘要见 `build/release/build-manifest.json` 的 `build_inputs`（**含 111 个程序源码文件**，覆盖 cli/runner/orchestrator/adapter-opencode/core/gui 六个包；总摘要 `b5267e09…0e44b3`） |
-| 搬迁验证 | **50/50 通过**（`build/release/verification-2026-12-01T03-09-47-991Z.json`，验证时刻 2026-12-01T03:09:47Z） |
+| 搬迁验证 | **50/50 通过**（`build/release/verification-2026-12-03T16-28-23-417Z.json`，验证时刻 2026-12-03T16:28:23Z） |
 
 前十版包 `maef-0.1.0-f28-beta.1-win-x64.zip`（8,069,128 字节）、`maef-0.1.0-f28-beta.2-win-x64.zip`（8,082,009 字节）、`maef-0.1.0-f28-beta.3-win-x64.zip`（8,118,770 字节）、`maef-0.1.0-f28-beta.4-win-x64.zip`（8,126,500 字节）、`maef-0.1.0-f28-beta.5-win-x64.zip`（8,128,289 字节）、`maef-0.1.0-f28-beta.6-win-x64.zip`（8,134,093 字节）、`maef-0.1.0-f28-beta.7-win-x64.zip`（8,134,635 字节）、`maef-0.1.0-f28-beta.8-win-x64.zip`（8,146,479 字节）、`maef-0.1.0-f28-beta.9-win-x64.zip`（8,153,491 字节）与 `maef-0.1.0-f28-beta.10-win-x64.zip`（8,163,100 字节）保留原样，供负责人对照复核；**这一轮跑的是 beta.11**。
+
+**beta.15 相对 beta.14 变了什么**：**只改了包里的说明书，程序一个字节没改**。beta.14 的包里，`README.md`（来自 `RUNBOOK.md` 第五节）与 `DEMO-ACCEPTANCE.md` 第二节第 4 步**还在教已经被拒的底层入口**（`work-loop package` / `prepare`），而这两个命令从 beta.13 起从外面调用一律退出码 `3`——**包内说明与包内程序自相矛盾**。beta.15 把这两处换成新入口链（`doctor → round-start` 三段 → `approval` → `plan` → 取额度读数 → `run` → `closeout`），并写明底层入口从外面调用会被拒绝、契约由程序自己给出（`maef harness contract`）。同时 `acceptance/CHAIN.md` 第三节的命令形状与本节第二节的命令顺序一并换掉。**逐项读数见 `.sop/docs/validation.md` 第五十七节。**
 
 **beta.11 相对 beta.10 变了什么**：**改了程序**，只改一条行为。来由是 meet-us 上又真跑的一轮（`meetus-004-r5`，2026-11-30 至 12-01，用 **beta.10** 的包）：那一轮**整轮做成了**（最终 `ok:true`、`completed`，构建者交付 1 份报告、复核者交报告并通过，验收条目逐条成立、无阻塞缺陷），但**开头**被框架自己的阶段规则拦停过一次——**编排者连错两次**：第一次在 `knowledge_refs` 里填了**角色资产的 id**（不是项目事实的 id），被拒；第二次**跳过了构建者**、直接派复核者，被阶段规则拦停（`stage_violation`）。根因是：**阶段规则与合法的 `knowledge_refs` id 都不在角色的职责里**，而宿主**没有在编排者做决定之前告诉它**，于是它只能猜。代价：一次尝试、2/16 预算、约 2.5 分钟模型调用作废，三个角色一份报告都没交；续跑要**人先给一句「先派构建者」**的话才走得下去——白花**两段续跑、4 次派工预算**，还撞上厂商速率限制，把可用墙钟压到只剩 45 分钟。
 
@@ -72,16 +74,16 @@
 
 任务卡与验收条目的正文在 `acceptance/CHANGE.md`；验收链的设计在 `acceptance/CHAIN.md`。
 
-**这一轮的命令顺序**（顺序错了会失败）：`package → **写执行计划** → prepare → approval（等负责人批准后）→ plan → 取额度读数 → run → report / evidence`。
+**这一轮的命令顺序**（顺序错了会失败）：`doctor → round-start（第 1 次：写请求稿骨架并停）→ 写请求稿（含「要验清单」）→ round-start（第 2 次：备料、写执行计划骨架并停）→ 写执行计划 → round-start（第 3 次：冻结，给出摘要）→ approval（等负责人批准后）→ plan → 取额度读数 → run → closeout / report / evidence`。
 
-- `package` 按授权档生成这一轮的材料；这一轮的目录由程序算出：`<运行数据根>\projects\<项目标识>\runs\<轮次号>\`；
-- **执行计划**写在 `package` 报出来的 `planFile`（`…\materials\plan\<轮次号>-execution-plan.md`）。它是被摘要算进去的材料之一，**必须在 `prepare` 之前**写好：冻结之后再补写，摘要就变了，负责人那份批准就对不上材料。
-- `prepare` 吃的是 **package 产出的那份** `materials\spec\round-spec.json`，冻结出 `materials\managed\round-spec.json`，供后面 plan / run 用；
+- 请求侧**只有一条入口** `maef work-loop round-start`；整份契约由程序给出：`maef harness contract`。**底层入口 `package` / `prepare` / `start --config` / `resume-run` 从外面调用一律退出码 `3`**，所以这一轮的链里没有它们；
+- 三次 `round-start` 是**同一轮**：轮次名、两个端口与计划文件都不变；第 1 次**不进 `runs\`、不消耗轮次序号**；
+- 这一轮的目录由程序算出：`<运行数据根>\projects\<项目标识>\runs\<轮次号>\`；
+- **执行计划**写在第 2 次报出来的 `plan_file`（`…\materials\plan\<轮次号>-execution-plan.md`）。它是被摘要算进去的材料之一，**必须在第 3 次冻结之前**写好：冻结之后再补写，摘要就变了，负责人那份批准就对不上材料；
+- 第 3 次冻结产出的 `materials\managed\round-spec.json`（`spec_file`）与 `package_digest` 供后面 approval / plan / run / closeout 用；
 - `plan` 现在也判**复核者的写面**：配置里的复核者验证命令如果把输出写成**项目内的绝对路径**，`plan` 就会拒绝（退出码 3）并说出**那条路径**，**在花掉一次尝试之前**。所以 `plan` 的退出码必须看；
-- **额度读数（这一版新增，开跑前做）**：`maef quota probe --provider <id> --model <id> --endpoint <https-url> --credential-env <NAME> --ledger <额度账本文件> --snapshot <运行数据根>\projects\<项目标识>\runs\<轮次号>\evidence\quota-reading.json`。它把读数**复制**一份进这一轮的证据，**账本照旧写**；退出码 `6` 表示副本没写进去（这一轮就没有自己的读数），不当没发生；
+- **额度读数（开跑前做）**：`maef quota probe --provider <id> --model <id> --endpoint <https-url> --credential-env <NAME> --ledger <额度账本文件> --snapshot <运行数据根>\projects\<项目标识>\runs\<轮次号>\evidence\quota-reading.json`。它把读数**复制**一份进这一轮的证据，**账本照旧写**；退出码 `6` 表示副本没写进去（这一轮就没有自己的读数），不当没发生；
 - 三个根目录各管各的：**安装目录**（程序，只读）、**业务项目目录**（演示项目）、**运行数据根**（这一轮的全部产物）；**安装目录一个字节都不写**；基准目录若自己已经写着轮次号，程序在写入之前就拒绝（退出码 3）。
-
----
 
 ## 三、三个角色的模型（**由负责人填**）
 
@@ -107,7 +109,7 @@
 
 - 在演示项目里写 `src/calc.js` 与 `test/calc.test.js`；
 - 在运行数据根（`MAEF_HOME`）里写这一轮的材料、数据库、日志、证据；
-- 在演示项目里跑 `node --test test/`；
+- 在演示项目里跑 `node --test test/calc.test.js`；
 - 起一个**隔离的** OpenCode 后台（自己的数据目录、配置目录、端口、口令），用完就停。
 
 **不允许**
