@@ -255,9 +255,9 @@ maef harness contract
 
 | 文件 | 它决定入口里的哪一句话 | 本文件记录的对账值（sha256） |
 |---|---|---|
-| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `93a1b34bc08dc4e09f06dadfbfb72a02fd8513d8b481f01d0b3a471bbb8fb583` |
-| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `1ecca23395718e24b956d76b71c3a0d17b4dcdeabc5cd3e355ddb53aa27e245c` |
-| `docs/interfaces.md` | 「每个接口怎么调」 | `813e3d4bb17611f118a75d9960bb0a382ef956802951d798e55cc605f2bde715` |
+| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `a66c77aeae67fd4f1fbe99936ec77d35d9909176c7700e0fab8dce43a9cee426` |
+| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `8dff03faee1afb519f3abce25ae7d700adfd7b8acceffeb50707f2a23f5d4982` |
+| `docs/interfaces.md` | 「每个接口怎么调」 | `8fe7336fe34033012f34a4938ccea922b2305d5dcf1a156acda9d1f92bb8791e` |
 
 **任一份变了，这三条指纹就对不上。** 这不是故障，是提醒：这份入口文件和仓库不同代了。
 

@@ -8,10 +8,16 @@ import { describe, expect, it } from "vitest";
  *
  * The owner said on 2026-12-04, in their own words, 「按你的建议来」: the
  * direction of the next generation is the one the assistant proposed. That
- * is a decision about the direction. It is **not** a decision about the
+ * is a decision about the direction. It was **not** a decision about the
  * criterion of "done", about the models and the budget of the three roles,
- * and not about which old capabilities may be frozen. Those three remain
- * the owner's alone, and the ledger must show that.
+ * and not about which old capabilities may be frozen. Those three remained
+ * the owner's alone.
+ *
+ * On 2026-12-05 the owner answered 「全部按建议」 for the sixteen items of
+ * the approval sheet, so those three have answers now. Two things are
+ * still the owner's alone and are not touched by that answer: **the human
+ * acceptance signature** of the two cards that need one, and the seven
+ * parameters of the native message probe. The ledger must show that too.
  *
  * So this test checks four things:
  *
@@ -24,8 +30,11 @@ import { describe, expect, it } from "vitest";
  *  3. **The three decisions the owner still owes are still open.** No card
  *     of the next generation is closed, and the acceptance entries that
  *     belong to the stage say so.
- *  4. **The draft stays a draft.** The list declares itself a draft, and
- *     nothing in the running code reads it yet.
+ *  4. **The list is confirmed, the wiring is closed, and the stage is
+ *     still open.** The list says the owner confirmed it; the wiring (the
+ *     card of its own) is closed and the running code reads that very
+ *     file; and the card of the real readings stays open, because the
+ *     stage is not finished before the real round gives its readings.
  *
  * The test reads the documents and the ledger as text. It decides nothing,
  * approves nothing, and signs nothing.
@@ -38,7 +47,7 @@ const LIST = join(ROOT, "docs", "next-generation", "self-decision-list.json");
 const REQUIREMENTS = join(ROOT, ".sop", "docs", "requirements.md");
 const LEDGER = join(ROOT, ".sop", "tasks.json");
 
-const ENTRIES = ["AC-218", "AC-219", "AC-220"];
+const ENTRIES = ["AC-218", "AC-219", "AC-220", "AC-222"];
 const CARDS = ["B5-001", "B5-002", "B5-003"];
 
 interface DecisionList {
@@ -102,11 +111,28 @@ describe("the skeleton of the next generation", () => {
     }
   });
 
-  it("keeps the list a draft, and the stage free of a closed card", () => {
-    expect(readList().状态).toContain("草案");
+  it("holds the list confirmed, the wiring closed, and the readings open", () => {
+    // The owner confirmed the list on 2026-12-05: the file says so, and
+    // says where the confirmation comes from.
+    expect(readList().状态).toContain("已确认");
+    // The wiring is a card of its own and it is closed: the running code
+    // reads the confirmed list of the owner, the rule that stops and asks
+    // everything the list does not name is in the code, and the four kinds
+    // that belong to the owner are refused by the code itself.
+    const byId = new Map(cards().map((card) => [card.id, card]));
+    expect(byId.get("B5-002")?.status).toBe("done");
+    expect(byId.get("B5-002")?.verification).toBe("passed");
+    const wiring = readFileSync(
+      join(ROOT, "packages", "maef-orchestrator", "src", "self-decision.ts"),
+      "utf8",
+    );
+    expect(wiring).toContain("self-decision-list.json");
+    expect(wiring).toContain("never_self_decided");
+    // The stage is finished only when a real round gives its readings, so
+    // the card of the readings may not be closed before that.
+    expect(byId.get("B5-003")?.status).not.toBe("done");
     for (const card of cards()) {
       if (!card.id.startsWith("B5-")) continue;
-      expect(card.status).not.toBe("done");
       expect(card.ac_ids.every((id) => ENTRIES.includes(id))).toBe(true);
     }
   });

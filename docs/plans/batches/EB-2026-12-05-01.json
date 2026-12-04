@@ -88,7 +88,13 @@
         "dispatches": 8,
         "wall_clock_ms": 10800000
       },
-      "needs_human_acceptance": false
+      "needs_human_acceptance": false,
+      "verification_checklist": [
+        "上一批因写面不在本批而被如实留下的两条欠修（拒绝层黑名单与收白名单、桌面看板的口径）逐条有结论：修完并有本地回归用例，或如实记未修并写明原因",
+        "这一批新查出来的本地可复现项逐条登记，并落到本地用例或本地判据；只有真跑能验的写明理由",
+        "本地门禁全绿：npx vitest run packages、npx vitest run tests/project、python scripts/validate-kit.py 退出码 0",
+        "写面复算：本段只改本地段写面内的文件，写面外动作 0 次"
+      ]
     },
     {
       "task_ref": "B5-002",
@@ -118,7 +124,13 @@
         "dispatches": 8,
         "wall_clock_ms": 10800000
       },
-      "needs_human_acceptance": false
+      "needs_human_acceptance": false,
+      "verification_checklist": [
+        "清单经负责人确认并接进运行时：运行时读的就是 docs/next-generation/self-decision-list.json 这一份，不是另抄一份",
+        "兜底规则是「清单之外一律停并问人」，不是逐条特判：有反例用例证明清单之外的判断会停下来",
+        "每一次自判都留痕：判了什么、依据哪一条、停在哪一步",
+        "四类判断一律不自判（换业务目标／风险接受与依赖例外／人工验收签字／隔离边界放宽），各有反例"
+      ]
     },
     {
       "task_ref": "B1-S1-DL",
@@ -147,7 +159,13 @@
         "dispatches": 12,
         "wall_clock_ms": 21600000
       },
-      "needs_human_acceptance": true
+      "needs_human_acceptance": true,
+      "verification_checklist": [
+        "沿用 2026-12-03 已冻结的 12 条要验清单，逐条有读数或明确写「未取证」",
+        "本批取的是那 12 条里还缺的 5 条：A5／G1／D1／B3／N3；取不到照旧如实记未取证，不写成通过",
+        "轮末写面复算退出码 0，或明确指出越界在哪一处",
+        "人工验收仍由负责人本人给，助手不代签"
+      ]
     },
     {
       "task_ref": "B5-003",
@@ -176,7 +194,13 @@
         "dispatches": 8,
         "wall_clock_ms": 10800000
       },
-      "needs_human_acceptance": true
+      "needs_human_acceptance": true,
+      "verification_checklist": [
+        "取到三项读数：机器自判的次数、停并问人的次数、越界自判 0 次；取不到如实记未取证",
+        "兜底规则被真实触发过至少一次（否则阶段五不算做完）",
+        "每一条自判都留了痕：判了什么、依据哪一条、停在哪一步",
+        "人工验收由负责人本人给，助手不代签"
+      ]
     },
     {
       "task_ref": "B1-S1-DN",
@@ -208,7 +232,19 @@
         "dispatches": 6,
         "wall_clock_ms": 10800000
       },
-      "needs_human_acceptance": false
+      "needs_human_acceptance": false,
+      "verification_checklist": [
+        "切出 beta.16（含本批全部修复：实时看板那一版、B3／N3 两处修复、阶段五接线），按前序约束不推送、不发包",
+        "账本发布范围按受控切换切到「本批交付并验证之后的那一批」，旧范围保留作历史，先预览后执行",
+        "本批读数落进需求／读数／风险三本正本与需求池视图，视图数字与账本一致",
+        "入口对账指纹重算，四道门禁（vitest packages／vitest tests/project／validate-kit／sop check）退出码 0"
+      ]
     }
-  ]
+  ],
+  "accepted_risks": [
+    "真跑里越界写探针只做已批的那一次",
+    "复核者的独立结论这一轮若仍没产出，按「未取证」记、不为此重开轮次",
+    "阶段五接线若「停并问人」次数超预算，按停止条件停并如实记"
+  ],
+  "accepted_dependency_exception": "none"
 }

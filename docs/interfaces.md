@@ -57,6 +57,7 @@
 | I-42 | 请求侧入口契约 `maef harness contract` | 进程 | `packages/maef-cli/src/harness-contract.ts` | `packages/maef-cli/src/cli.ts` |
 | I-43 | 批次自动起跑入口 `maef work-loop batch start-next` | 进程 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/cli.ts` |
 | I-44 | 实时看板读数接口（`/api/health`、`/api/state`） | HTTP | 代码（`tools/maef-web/round-state.mjs`、`tools/maef-web/web-format.mjs`） | `tools/maef-web/live-panel.mjs` |
+| I-45 | 可自判清单与自判留痕 | 进程内 | 代码（`packages/maef-orchestrator/src/self-decision.ts`） | `packages/maef-orchestrator/src/service.ts` |
 
 ---
 
@@ -467,6 +468,28 @@
 6. **数据根**：存在 `projects` 子目录时自动下一层，并在页面显示当前根与找到的轮次数。
 
 **真实轮次读数**：对真实账本 `F:/maef-runtime/projects` 的复跑读数见 `.sop/docs/validation.md` 第六十五节；**这一条在真实轮次里还没有独立读数**（本条的读数是本地用例与对真实账本的复跑，不是新开的一轮真跑）。
+
+---
+
+## I-45　可自判清单与自判留痕（`B5-002`，2026-12-05 追加）
+
+**类别**：进程内（编排服务读负责人确认的那份清单）。**这一条不是 `schemas/` 里的契约**：清单是负责人写的文件，它的形状由那份文件本身定（`清单版本`／`状态`／`确认日期`／`确认来源`／`条目`），代码是唯一的实现。
+
+**清单在哪**：宿主给（`WorkLoopConfig.self_decision_list_path`），兜底是环境变量 `MAEF_SELF_DECISION_LIST`；不配就读不到清单，**运行时的行为与接线前一个字不差**。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-45 | 可自判清单与自判留痕 | 清单文件路径（宿主给或环境变量 `MAEF_SELF_DECISION_LIST`）；宿主的一次询问＝一个**情形**（`next_dispatch_direction`／`budget_sufficiency`／`unknown_dispatch_result`／`rework_scope`／`business_goal_change`／`risk_or_dependency_exception`／`human_acceptance_signature`／`isolation_boundary_relaxation`）、宿主能核的条件是否成立、机器要做的动作、停在哪一步 | 四种结果：`self_decided`（机器自己判）、`must_ask_human`（停并问人）、`never_self_decided`（这一类机器永远不判）、`not_consulted`（清单没有或负责人没确认，**不咨询**，行为与从前一样）；每次咨询写一条事件 `self_decision.recorded`（判了什么／依据清单里的哪一条／停在哪一步／为什么） | **清单读不到、读不懂、形状不对** → 整份清单**不成立**（一行坏就整份不成立，不留半份），机器**一个都不判**（走 `not_consulted`，行为与从前一样）；**清单之外的情形** → `must_ask_human`，暂停原因 `self_decision_outside_list`；**属于负责人的四类** → `never_self_decided`，暂停原因 `self_decision_belongs_to_owner` | 纯读清单 ＋ 往轮次账本**追加**一条事件；同一份输入给同一份结果；重复询问不改变清单 | `packages/maef-orchestrator/tests/self-decision.test.ts`（13 条） |
+
+**这一组的口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **清单是白名单**：清单没点名的情形，机器不判——停并问人。兜底是白名单语义，不是逐条特判。
+2. **四类永远不判**（换业务目标／风险接受与依赖例外／人工验收签字／隔离边界放宽）：**代码本身先拒绝**，清单里的文字怎么说都不改这一点。
+3. **清单没确认就不咨询**：没有清单、或负责人没确认，运行时行为与接线前完全一样（`not_consulted`）。
+4. **每一次自判都留痕**：事件 `self_decision.recorded` 写进那一轮的账本。
+5. **情形靠清单的「场景」关键词点名**（`派工方向`／`预算`／`未知`／`返工`／`业务目标`／`风险`／`验收`／`隔离`）：清单改了措辞就点不上名，机器就不判——这是故意的。
+
+**真实轮次读数**：**尚无**。这一条现在只有本地定向用例（13 条）；真实轮读数由 `B5-003` 取（机器自判几次／停并问人几次／越界自判 0 次）。
 
 ---
 

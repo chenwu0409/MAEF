@@ -38,3 +38,4 @@ export * from "./model-failure.js";
 export * from "./budget.js";
 export * from "./output-check.js";
 export * from "./batch-plan.js";
+export * from "./self-decision.js";
