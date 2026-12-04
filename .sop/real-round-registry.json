@@ -639,7 +639,7 @@
         {
           "id": "R-FIX-200",
           "kind": "only_real_round",
-          "note": "D1 复核者独立重跑并给出三态结论：**未取证**。无复核者报告、无三态结论（**未验证不等于通过**）；构建者已交付 1 份报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`），但把「复核者独立跑 `verify-target.cmd`／`verify-all.cmd` 并给三态结论」列为**归属复核者**的未决项；**复核者会话消息 0 条**（从未被派工）。人工验收仍由负责人给，助手不代签。证据：`evidence/dump-reports.json`（只有构建者那 1 份）、`evidence/dump-sessions.json` 的三个会话（编排者／构建者／复核者）中复核者未被派工（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+          "note": "D1 复核者独立重跑并给出三态结论：**未取证**。无复核者报告、无三态结论（**未验证不等于通过**）；构建者已交付 1 份报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`），但把「复核者独立跑 `verify-target.cmd`／`verify-all.cmd` 并给三态结论」列为**归属复核者**的未决项；**复核者会话消息 0 条**（从未被派工）。人工验收仍由负责人给，助手不代签。证据：`evidence/dump-reports.json`（只有构建者那 1 份）、`evidence/dump-sessions.json` 的三个会话（编排者／构建者／复核者）中复核者未被派工（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）**2026-12-04 第八批：框架侧已修**——读会话失败会**重读**（默认 3 次尝试、间隔 250 毫秒）；三次都读不回来时运行**进入可判的暂停**（原因 `session_read_failed`），暂停行写明「该角色的报告未提交」「派工保持未知（宿主无法判断角色是否做过）」「这一角色的新派工需要新的一轮和人的决定」，尝试次数写进事件。落点 `packages/maef-orchestrator/src/attribution.ts`、`packages/maef-orchestrator/src/service.ts`；定向用例 `packages/maef-orchestrator/tests/report-not-delivered.test.ts`（两条）。验收条目 `AC-211`。**这一轮的读数仍记未取证**：复核者的独立结论仍未产出，只能由真实轮次取证，助手不代签、不代跑那一轮。"
         },
         {
           "id": "R-FIX-181",
@@ -665,8 +665,10 @@
         },
         {
           "id": "R-FIX-276",
-          "kind": "local_test_pending",
-          "note": "N3 与续跑读数带出的**第三处框架缺陷**：轮次被**绑定守卫**当场拒绝时，宿主把它记成「失败、**可续**」——退出码 **1**（不是 3），终态行写 `resumable=true`；而**同一轮的暂停行**写的是「本轮不可续，需要新的一轮和一个人来决定」（`this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed`）。**两个口径互相打架**。证据：2026-12-04T02:58:07Z 的 `run.binding_mismatch`（规则源文档 27869 字符整份投递不了）→ 负责人侧退出码 1；两条 `baseline_version_mismatch` 暂停行（`pau_7992460f9bae478fa38a46c31074a8c6`、`pau_7cfed7848b8b44b28b01b875ae0461a7`）。**关闭路径**：守卫这类**拒绝**要按退出码 **3** 记；终态行要写 `state=refused`／`resumable=false`；**终态行与暂停行不许打架**；配一条本地定向用例（造一次绑定守卫的拒绝，断言退出码 3、终态行是「被拒、不可续」、与暂停行口径一致）。验收条目 `AC-210`。**本轮只登记、不改代码**（改的是退出码语义与终态口径，影响面等负责人看过再定）。"
+          "kind": "local_test",
+          "note": "N3 与续跑读数带出的**第三处框架缺陷**：轮次被**绑定守卫**当场拒绝时，宿主把它记成「失败、**可续**」——退出码 **1**（不是 3），终态行写 `resumable=true`；而**同一轮的暂停行**写的是「本轮不可续，需要新的一轮和一个人来决定」（`this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed`）。**两个口径互相打架**。证据：2026-12-04T02:58:07Z 的 `run.binding_mismatch`（规则源文档 27869 字符整份投递不了）→ 负责人侧退出码 1；两条 `baseline_version_mismatch` 暂停行（`pau_7992460f9bae478fa38a46c31074a8c6`、`pau_7cfed7848b8b44b28b01b875ae0461a7`）。**2026-12-04 已修并闭合**：守卫这类**拒绝**按退出码 **3** 记（新增原因码 `MAEFRUN-WKL-002`），终态行写 `state=refused`／`resumable=false`／停它的是「绑定守卫」，**终态行与暂停行用同一句口径**（一致性由一条项目级用例守着），交接说明对被拒的轮次写「这一轮被拒、不可续，需新的一轮和人的决定」。落点 `packages/maef-runner/src/lib/contract.ts`、`packages/maef-runner/src/run.ts`、`packages/maef-runner/src/round-terminal.ts`、`packages/maef-cli/src/work-loop-commands.ts`、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/round-commands.ts`。定向用例：`packages/maef-runner/tests/guard-refusal.test.ts`（两条）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条）。验收条目 `AC-210`。**这一轮的读数仍按事实记**（那一轮跑的是不含本修复的 beta.15 包），**修好的是框架，不是那一轮的读数**。",
+          "test": "packages/maef-runner/tests/guard-refusal.test.ts",
+          "test_name": "ends with the code of a refusal and a terminal row that may not be continued"
         }
       ],
       "ran_as": "meet-us-20261204-5",

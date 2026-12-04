@@ -38,6 +38,14 @@ export const SAFETY_CODES = {
   spawn_async_error: "MAEFRUN-SPN-005",
   work_loop_timeout: "MAEFRUN-TMO-001",
   work_loop_error: "MAEFRUN-WKL-001",
+  /**
+   * The work loop refused the round.
+   *
+   * A refusal is not a failure: the round was stopped by a gate that says
+   * "this may not go on", and the host has to say so with the code of a
+   * refusal (3) and not with the code of a round that did not finish (1).
+   */
+  work_loop_refused: "MAEFRUN-WKL-002",
   readiness_failed: "MAEFRUN-RDY-001",
   evidence_write: "MAEFRUN-EVD-001",
   evidence_exists: "MAEFRUN-EVD-002",

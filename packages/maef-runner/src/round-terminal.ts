@@ -13,8 +13,8 @@
  * round, whatever happened:
  *
  * - the **state**: `completed`, `failed`, `refused` or `lost`;
- * - **who stopped it**: the host, the work loop, the owner or a missing
- *   process;
+ * - **who stopped it**: the host, the work loop, the guard of the binding
+ *   of the run, the owner or a missing process;
  * - **whether the round may go on**: `resumable` says it, and it is the
  *   answer to the question a reader asks first;
  * - the **reason**: a fixed code when there is one, and the detail in the

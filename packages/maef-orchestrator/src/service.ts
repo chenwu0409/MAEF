@@ -1040,6 +1040,9 @@ export class WorkLoopService {
           if (dispatch.status !== "unknown") {
             this.markUnknown(run, dispatch, attribution.reason, attribution.detail);
           }
+          if (attribution.kind === "unknown") {
+            this.pauseOnReadFailure(run, dispatch, attribution);
+          }
           continue;
         }
         if (this.wallClockSpent(run)) {
@@ -2961,7 +2964,10 @@ export class WorkLoopService {
         );
         return "stop";
       }
-      this.markUnknown(run, dispatch, attribution.reason, attribution.detail);
+      this.markUnknown(run, dispatch, attribution.reason, attribution.detail, {
+        attempts: attribution.attempts ?? 1,
+      });
+      this.pauseOnReadFailure(run, dispatch, attribution);
       return "stop";
     }
     if (attribution.kind === "blocked") {
@@ -4689,6 +4695,7 @@ export class WorkLoopService {
     dispatch: DispatchRecord,
     reason: string,
     detail = "",
+    extra: Record<string, unknown> = {},
   ): void {
     if (dispatch.status === "unknown") return;
     this.store.updateDispatch(dispatch.dispatchId, { status: "unknown" });
@@ -4696,7 +4703,48 @@ export class WorkLoopService {
       dispatch_id: dispatch.dispatchId,
       reason,
       detail,
+      ...extra,
     });
+  }
+
+  /**
+   * The pause of a run whose session could not be read.
+   *
+   * The role did its work and the host could not read the answer back: the
+   * report of the role was never written down, and the dispatch stays
+   * unknown, because the host cannot tell whether the role worked on it.
+   *
+   * That is a state a reader has to be able to act on, so the run pauses
+   * with a reason of its own and says what a human may do next. Before
+   * this pause the run stayed **active** with an unknown dispatch: a reader
+   * could not tell whether the round was still running or whether it was
+   * over, and the report of the role was nowhere to be found.
+   */
+  private pauseOnReadFailure(
+    run: RunRecord,
+    dispatch: DispatchRecord,
+    attribution: {
+      readonly reason: string;
+      readonly detail: string;
+      readonly attempts?: number;
+    },
+  ): void {
+    if (attribution.reason !== "read_failed" && attribution.reason !== "input_lookup_failed") return;
+    const attempts = attribution.attempts ?? 1;
+    // The dispatch was marked unknown a moment ago: the row of the pause
+    // has to say so, and not the state it had before.
+    const current = this.store.getDispatch(dispatch.dispatchId) ?? dispatch;
+    this.pause(
+      run,
+      current,
+      "session_read_failed",
+      `the session of the ${dispatch.targetRole} could not be read after ${attempts} attempts: the report of the role was not submitted`,
+      [attribution.detail],
+      [
+        "the dispatch stays unknown: the host cannot tell whether the role worked on it",
+        "a new dispatch of this role needs a new run and a decision of a human; the message key of this dispatch is never sent again",
+      ],
+    );
   }
 
   private sessionOfRole(runId: string, role: WorkLoopRole): string | null {

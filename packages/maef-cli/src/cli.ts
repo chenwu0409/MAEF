@@ -18,6 +18,7 @@ import {
   startWorkLoopCommand,
   statusWorkLoopCommand,
   statusWorkLoopText,
+  workLoopExitCodeOf,
 } from "./work-loop-commands.js";
 import {
   checkRoundCommandLine,
@@ -1041,7 +1042,7 @@ async function main(): Promise<number> {
           ...(flags["schema-dir"] ? { schemaDir: flags["schema-dir"] } : {}),
         });
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-        return result.state === "completed" ? 0 : 1;
+        return workLoopExitCodeOf(result);
       }
       if (sub === "resume-run") {
         if (refuseLowLevelEntry("maef work-loop resume-run")) return 3;
@@ -1062,7 +1063,7 @@ async function main(): Promise<number> {
           ...(release ? { releaseDispatchId: release } : {}),
         });
         process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
-        return result.state === "completed" ? 0 : 1;
+        return workLoopExitCodeOf(result);
       }
       if (sub === "status") {
         const runId = required(flags, "run-id");

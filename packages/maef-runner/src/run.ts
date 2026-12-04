@@ -40,6 +40,7 @@ import { attemptLedgerPayload, readAttemptLedger } from "./lib/attempt-ledger.js
 import {
   INTERNAL_CALL_ENV,
   LOOPBACK_HOST,
+  RUNNER_EXIT,
   SAFETY_CODES,
   TASK_INPUT_MAX_CHARS,
 } from "./lib/contract.js";
@@ -408,6 +409,21 @@ export function workLoopCommandOf(
 }
 
 /**
+ * Whether the work loop **refused** the round.
+ *
+ * The exit code 3 is the code of a refusal: a gate said "this may not go
+ * on" — the guard of the binding of the run is the one that refuses most
+ * often — and the round was stopped on purpose. A round that was refused is
+ * not a round that did not finish: the host writes the code of a refusal,
+ * the terminal row says that the round was refused and that it may not be
+ * continued, and the pause row of the run says the same thing. The two
+ * records may not contradict each other.
+ */
+export function isWorkLoopRefusal(outcome: WorkLoopOutcome): boolean {
+  return !outcome.timed_out && outcome.exit_code === RUNNER_EXIT.refused;
+}
+
+/**
  * The failure of the round when the work loop of the round stops.
  *
  * The output of a child is text that may carry a secret, so it is never
@@ -419,6 +435,17 @@ export function workLoopCommandOf(
  */
 export function workLoopFailureOf(outcome: WorkLoopOutcome): CapturedFailure | null {
   if (outcome.exit_code === 0 && !outcome.timed_out) return null;
+  if (isWorkLoopRefusal(outcome)) {
+    // A refusal has its own code: the reader has to be able to tell a
+    // round that was refused from a round that simply did not finish.
+    return {
+      type: "WorkLoopRefusal",
+      message: `the work loop of the round was refused (${SAFETY_CODES.work_loop_refused}); the reason is in the evidence of the round`,
+      step: "run_work_loop",
+      stack: null,
+      code: SAFETY_CODES.work_loop_refused,
+    };
+  }
   const code = outcome.timed_out ? SAFETY_CODES.work_loop_timeout : SAFETY_CODES.work_loop_error;
   const exit = outcome.timed_out ? "timed out" : `stopped with the code ${String(outcome.exit_code)}`;
   return {
@@ -1449,6 +1476,11 @@ export async function executeRound({
   }
 
   const ok = failure === null && steps.every((step) => step.ok);
+  // A round that a gate refused is not a round that did not finish. The
+  // refusal of the guard of the binding is the one that happens most often:
+  // the rules of the run may not change under it, so the round is stopped
+  // on purpose and it may not be continued.
+  const refused = phase.workLoop !== null && isWorkLoopRefusal(phase.workLoop);
   // The state of the run of the ledger: a round that ends while its run
   // is still active has lost its run, and the terminal row says so
   // instead of leaving the reader with nothing.
@@ -1459,24 +1491,32 @@ export async function executeRound({
   } catch {
     runState = null;
   }
-  const lost = !ok && runState === "active";
+  const lost = !ok && !refused && runState === "active";
   writeTerminal(
-    lost ? "lost" : ok ? "completed" : "failed",
-    lost ? "the process of the round was lost" : ok ? "the work loop of the round" : "the host",
-    !ok,
+    refused ? "refused" : lost ? "lost" : ok ? "completed" : "failed",
+    refused
+      ? "the guard of the binding of the run"
+      : lost
+        ? "the process of the round was lost"
+        : ok
+          ? "the work loop of the round"
+          : "the host",
+    refused ? false : !ok,
     failure?.code ?? null,
-    lost
-      ? "the run of the round was still active when the round ended; the round may be resumed with the same credential"
-      : failure === null
-        ? "the round ended with every step in order"
-        : String(failure.message),
+    refused
+      ? "this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed"
+      : lost
+        ? "the run of the round was still active when the round ended; the round may be resumed with the same credential"
+        : failure === null
+          ? "the round ended with every step in order"
+          : String(failure.message),
   );
   // The handover note of the round is written by the entry of the round
   // (the CLI), because the shape of the note belongs to the package of
   // the host and not to the runner.
   return {
     ok,
-    refused: false,
+    refused,
     reason: failure === null ? null : redactDeep(failure.message, secrets),
     code: failure?.code ?? null,
     mode,
@@ -1488,7 +1528,7 @@ export async function executeRound({
     dumps,
     failures: redactDeep(failures, secrets),
     violations: guard.violations(),
-    exitCode: ok ? 0 : 1,
+    exitCode: refused ? RUNNER_EXIT.refused : ok ? 0 : 1,
   };
 }
 

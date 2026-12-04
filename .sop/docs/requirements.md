@@ -1573,7 +1573,7 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 
 ### 一、本节新增验收条目（**1 条**：`AC-210`）；`AC-001`…`AC-210` 共 **210** 条
 
-- **AC-210**（*守卫的拒绝按「被拒、不可续」记，退出码是 3*）：① 轮次被**绑定守卫**这类规则当场拒绝时，宿主按**拒绝**记——退出码 **3**（不是 1），终态行写 `state=refused`、`resumable=false`；② **终态行与暂停行不许打架**：暂停行写「本轮不可续」时，终态行不得写「可续」；③ 机器检查：一条本地定向用例（造一次绑定守卫的拒绝，断言退出码 3、终态行是「被拒、不可续」、与暂停行口径一致）。落点：宿主侧写终态行的那条路径与守卫拒绝的那条路径。**本轮只登记，不改代码**（缺陷本体见下面 `R-FIX-276`，它是这一轮把「不可续」说成「可续」的直接原因）。
+- **AC-210**（*守卫的拒绝按「被拒、不可续」记，退出码是 3*）：① 轮次被**绑定守卫**这类规则当场拒绝时，宿主按**拒绝**记——退出码 **3**（不是 1），终态行写 `state=refused`、`resumable=false`；② **终态行与暂停行不许打架**：暂停行写「本轮不可续」时，终态行不得写「可续」；③ 机器检查：一条本地定向用例（造一次绑定守卫的拒绝，断言退出码 3、终态行是「被拒、不可续」、与暂停行口径一致）。落点：宿主侧写终态行的那条路径与守卫拒绝的那条路径。**已实现**（2026-12-04 第八批）——落点 `packages/maef-runner/src/lib/contract.ts`（新增原因码 `MAEFRUN-WKL-002`）、`packages/maef-runner/src/run.ts`（退出码 3、终态行 `state=refused`／`resumable=false`／停它的是绑定守卫）、`packages/maef-runner/src/round-terminal.ts`、`packages/maef-cli/src/work-loop-commands.ts`（工作循环命令的退出码映射）、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/round-commands.ts`（交接说明的下一步）；定向用例 `packages/maef-runner/tests/guard-refusal.test.ts`（两条）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条：终态行与暂停行是同一句）。缺陷本体见 `R-FIX-276`，它是那一轮把「不可续」说成「可续」的直接原因。
 
 ### 二、本批修掉的两处框架真缺陷（`AC-208`／`AC-209` 已实现）
 
@@ -1595,3 +1595,29 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 - **没有把本地用例当轮内实况**：两处修复的读数来自**本地定向用例与本地全量用例**，**不是**一轮真跑的读数；那一轮跑的是 beta.15 包，**不含本批这两处修复**。
 - **没有替负责人选下一条派工的方向**：让那一轮接着走（编排者收到回执后派复核者）还是先停，等负责人一句指示；助手不代选、不代批。
 - **`R-FIX-276` 本轮只登记、不改代码**：它要改的是退出码语义（拒绝＝3）与终态行的口径，改法与影响面等负责人看过再定。
+
+## 2026-12-04 第八批：两处框架缺陷已修（守卫的拒绝按「被拒、不可续」记；读不回报告时有可判终态）——`AC-210` 末句改成「已实现」，新增 `AC-211`
+
+### 一、本节新增验收条目（**1 条**：`AC-211`）；`AC-001`…`AC-211` 共 **211** 条
+
+- **AC-211**（*读不回报告时有可判的终态*）：① 读一个角色的会话失败时，宿主**重读**（默认 3 次尝试、间隔 250 毫秒）——实例是机器上的一个进程，忙或重启时会答错而不是不答，一次读失败不是这一轮的事实；② 3 次都读不回来时，运行**进入可判的暂停**（原因 `session_read_failed`），暂停行写明「该角色的报告未提交」「派工保持未知（宿主无法判断角色是否做过）」「这一角色的新派工需要新的一轮和人的决定」，**尝试次数写进事件**；③ 机器检查：两条本地定向用例（首次读失败后重读成功即收敛；持续读失败则运行 `paused`、原因 `session_read_failed`、事件里 `attempts=3`）。落点 `packages/maef-orchestrator/src/attribution.ts`、`packages/maef-orchestrator/src/service.ts`；定向用例 `packages/maef-orchestrator/tests/report-not-delivered.test.ts`。**已实现**（本地定向用例）；**真实轮次读数未取**——复核者的独立结论仍未产出，那一条只能由真实轮次取证，助手不代签。
+
+### 二、本批修掉的两处框架缺陷
+
+- **`R-FIX-276`（守卫的拒绝被记成「失败、可续」）**：已修——守卫这类**拒绝**按退出码 **3** 记（新增原因码 `MAEFRUN-WKL-002`）；终态行写 `state=refused`／`resumable=false`／停它的是「绑定守卫」；**终态行与暂停行用同一句口径**，一致性由一条项目级用例守着；交接说明对被拒的轮次写「这一轮被拒、不可续，需新的一轮和人的决定」。落点 `packages/maef-runner/src/lib/contract.ts`、`packages/maef-runner/src/run.ts`、`packages/maef-runner/src/round-terminal.ts`、`packages/maef-cli/src/work-loop-commands.ts`、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/round-commands.ts`；定向用例 `packages/maef-runner/tests/guard-refusal.test.ts`（两条）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条）。
+- **`R-FIX-200` 的框架侧（读不回报告时没有可判的终态）**：已修——读会话失败会**重读**；三次都读不回来时运行**进入可判的暂停**（原因 `session_read_failed`），暂停行写明「报告未提交」「派工保持未知」「需新的一轮和人的决定」，尝试次数写进事件。落点 `packages/maef-orchestrator/src/attribution.ts`、`packages/maef-orchestrator/src/service.ts`；定向用例 `packages/maef-orchestrator/tests/report-not-delivered.test.ts`（两条）。**这一条仍未闭合**：复核者的**独立结论**仍未产出，只能由真实轮次取证，助手不代签、不代跑那一轮。
+- **本批改动的验收条目**：`AC-210` 的末句由「本轮只登记，不改代码」改成「**已实现**＋落点＋定向用例」；`AC-211` 为本节新增。**两条都挂在现有卡 `B1-S1-DK`**（整合轮·本地侧），**本批不新增任务卡**。
+
+### 三、分流与规模
+
+- **分流改判**：`R-FIX-276` 由「待修」改判为**已闭合**；`R-FIX-200` **仍是待修**（框架侧修好，独立结论仍未产出）。
+- **分流台账读数**：**139 行＝已闭合 125／待修 13／等负责人裁定 1**（「待修」由 14 → 13；等裁定仍是 1 —— `R-FIX-273`）。
+- **验收条目 211** 条（有效 205）——本节新增 1 条；**任务账本 118** 张（**本节无新增卡**；`AC-210`／`AC-211` 挂在现有卡 `B1-S1-DK`，该卡状态 `in_progress`／`partial` 不变）。
+- **本批的门禁**：`npx tsc -b tsconfig.build.json --force`（退出码 0）、`npx vitest run packages`（141 个测试文件、1596 条通过、1 条跳过）、`npx vitest run tests/project`（9 个测试文件、65 条通过）、`python scripts/validate-kit.py`、`python .sop/runtime/sop.py sync/check/audit`。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有代跑业务仓那一轮、没有代签人工验收、没有代批、没有改业务仓任何文件、没有推送、没有发布部署**：业务仓 `F:/projects/meetusmvp/meet-us` 至今**一个字未改**（只读检索）。
+- **没有把本地用例当轮内实况**：两处修复的读数来自**本地定向用例与本地全量用例**，**不是**一轮真跑的读数；业务仓那一轮跑的是 beta.15 包，**不含本批这两处修复**。
+- **没有替负责人选下一条派工的方向**：让那一轮接着走还是先停，等负责人一句指示；助手不代选、不代批。
+- **没有做发行包、没有动桌面看板**：这两件是负责人明确排在后面的（看板另立 `R-FIX-273`，等负责人裁定）。
