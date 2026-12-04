@@ -265,6 +265,7 @@ export function redact(message: string): string {
 
 export * from "./work-loop-port.js";
 export * from "./role-permissions.js";
+export * from "./command-whitelist.js";
 export * from "./team-gateway.js";
 export * from "./native-url.js";
 export * from "./provider-route.js";

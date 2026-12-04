@@ -4,7 +4,7 @@
   "project_id": "MAEF",
   "batch_id": "EB-2026-12-05-01",
   "plan_path": "docs/plans/batches/EB-2026-12-05-01.json",
-  "plan_sha256": "61a2344dddd00dabf330f602e76b0b9ac360fb20685ff89b59b8ec82af625145",
+  "plan_sha256": "7bdf39435773c17a21601d4ebcd477b9bdef7f9c73ad122372c9e05ef7d36a79",
   "created_at": "2026-12-05T00:00:00Z",
   "expires_at": "2026-12-31T00:00:00Z",
   "scope": {
@@ -48,6 +48,12 @@
     "batch_expires_at": "2026-12-31T00:00:00Z"
   },
   "acceptance_mode": "internal_then_batch",
-  "state": "pending",
-  "decision": null
+  "state": "approved",
+  "decision": {
+    "actor_type": "human",
+    "actor_id": "用户（MAEF 项目负责人）",
+    "decided_at": "2026-12-05T00:00:00Z",
+    "reason": "全部按建议。我要休息了，没有特殊的事情不要找我，在你权限范围内执行即可，如需要我审批的，你可以先按你的建议来做，完成后通知我即可。",
+    "verification_record": "docs/approvals/2026-12-05-owner-replies-batch-approval.json（负责人 2026-12-05 原话逐字转录，self_signed=false；16 件逐条结论在案；第 5 件的冻结摘要批准按该常设授权先行，人工验收签字仍留给负责人本人）"
+  }
 }

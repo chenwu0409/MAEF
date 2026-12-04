@@ -27,23 +27,57 @@ export function joinPath(base: string, name: string): string {
 }
 
 /**
+ * The environment of the machine, read defensively.
+ *
+ * The renderer has no `process.env`: the function answers nothing instead of
+ * throwing, so that the same module can be loaded by the window.
+ */
+function environmentOf(): Record<string, string | undefined> | undefined {
+  if (typeof process === "undefined") return undefined;
+  return (process as { env?: Record<string, string | undefined> }).env ?? undefined;
+}
+
+/**
  * The MAEF directory of this machine, as the CLI uses it.
  *
- * The environment is read defensively: the renderer has no `process.env`.
+ * This is the place of the state that a human wrote down: the scope file of
+ * the desktop panel lives here. It is **not** the data root of a release
+ * package: a package that names a data root keeps its own state under that
+ * root, and the run directory of the Core follows it (see
+ * {@link defaultRunDir}).
  */
 export function defaultMaefDir(): string {
-  const env =
-    typeof process === "undefined"
-      ? undefined
-      : ((process as { env?: Record<string, string | undefined> }).env ?? undefined);
+  const env = environmentOf();
   const home = env?.USERPROFILE ?? env?.HOME ?? ".";
   return joinPath(home, ".maef");
 }
 
 /**
+ * The data root of MAEF, as the fixed entries of a release package use it.
+ *
+ * A package names its data root in `MAEF_HOME`; without that name the
+ * convention of the machine is used and nothing else changes.
+ */
+export function defaultDataHome(): string {
+  const env = environmentOf();
+  const named = env?.MAEF_HOME?.trim();
+  if (named !== undefined && named !== "") return named;
+  return defaultMaefDir();
+}
+
+/**
  * The run directory of the Core, as the CLI uses it.
+ *
+ * This is the **same** place the Core writes its discovery record and its
+ * token, and it is the same rule the fixed entries of a release package use
+ * (`MAEF_HOME/core/run`). The desktop panel therefore reads the record of
+ * the Core that is running and not the record of an older session that a
+ * different convention left behind (`R-FIX-197`).
  */
 export function defaultRunDir(): string {
+  const env = environmentOf();
+  const named = env?.MAEF_HOME?.trim();
+  if (named !== undefined && named !== "") return joinPath(joinPath(named, "core"), "run");
   return joinPath(defaultMaefDir(), "run");
 }
 

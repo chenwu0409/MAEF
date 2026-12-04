@@ -5301,6 +5301,56 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 
 没有代签人工验收、没有代批；没有把「方向已选定」写成「阶段五已做完」；没有把「预检完毕」写成「5 条读数已取回」；没有提交、没有推送、没有出发行包；没有改业务仓任何文件、没有代跑那一轮、没有动桌面插件的注册。
 
+
+## 2026-12-05 追加（第六十九节）：批次获批准、负责人那三栏按建议填入、摘要改为 `7bdf3943…`
+
+### 一、这一节记什么
+
+负责人 2026-12-05 对审批一页纸 `docs/reviews/2026-12-05-owner-approval-sheet.md` 的十六件整批复的是「**全部按建议**」，并另给一句常设授权
+（逐字转录 `docs/approvals/2026-12-05-owner-replies-batch-approval.json`，`self_signed=false`）。这一节记本轮**实际测到的读数**：批准记录现在是什么状态、
+批次计划的三栏填进去之后摘要变成什么、机器校验读出什么、账本动了哪几张卡、哪些读数**仍然没有取到**。
+
+### 二、机器读数
+
+| 读数 | 实测值 |
+|---|---|
+| 批准记录 | `docs/plans/batches/EB-2026-12-05-01.approval.json`：`state`＝**`approved`**、`decision.actor_type`＝**`human`**、`decision.reason`＝负责人两句原话、`decision.verification_record`＝`docs/approvals/2026-12-05-owner-replies-batch-approval.json`（`self_signed=false`，助手只转录未代签） |
+| 负责人那三栏 | **已填**：批次级 `accepted_risks` 三条（越界写探针只做已批的那一次／复核者的独立结论若仍没产出按「未取证」记／「停并问人」超预算按停止条件停并如实记）、`accepted_dependency_exception`＝**`none`**、五张任务各有 3–5 条 `verification_checklist`。**填进去的每一条都是负责人批过的建议**，程序没有代填一个字 |
+| 计划摘要 | 由 `61a2344d…` 变为 **`7bdf39435773c17a21601d4ebcd477b9bdef7f9c73ad122372c9e05ef7d36a79`**（填三栏必然改摘要）；批准记录绑的是**改过之后**这个摘要 |
+| 契约校验 | `node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-05-01.json --format json` 退出码 **0**；读出五张任务、`violations` 为空 |
+| 批次现状 | `node packages/maef-cli/dist/cli.js work-loop batch show --plan docs/plans/batches/EB-2026-12-05-01.json --approval docs/plans/batches/EB-2026-12-05-01.approval.json --format json` 退出码 **0**；读出「批准记录覆盖这个计划」、下一张任务 **`B1-S1-DK`**、停止条件「没有触发」 |
+
+### 三、账本读数
+
+| 读数 | 值 |
+|---|---|
+| 受控转换 | `P0-001`：`python .sop/runtime/sop.py task start P0-001` → `task verify P0-001` → `task done P0-001`，三步退出码均 **0**（`in_progress/pending` → `in_progress/passed` → `done/passed`）。证据列换成**真实存在的三份文件**（`docs/source-lock.json`、`source-review/verification.md`、负责人原话的逐字转录），**没有补造从未生成的 `.sop/evidence/P0-001/result.json`** |
+| 卡状态 | 123 张＝已完结 **56**／进行中 **51**／受阻 **9**／计划中 **7**（`B5-002` 由计划中转进行中，`P0-001` 由受阻转已完结） |
+| 架构决策记录 | 九份里 **一份 `Accepted`**（`ADR-0002`：有实测支撑、版本已锁，正文记下所审版本的 sha256、决定理由与受影响的 `AC-009`／`AC-010`），其余 **八份仍是 `Proposed`** 并各写一条「第一次用到时复核」的触发点 |
+| 可自判清单 | `docs/next-generation/self-decision-list.json` 的状态由「草案」改为「**已确认**」，并写明确认日期与确认来源；**确认之前运行时的行为一个字未变**，接线由 `B5-002` 去做 |
+
+### 四、定向用例
+
+`tests/project/batch-plan-2026-12-05.test.ts`：**6 条**。本轮把其中一条从「三栏必须空着」改成
+**稳定不变量**：负责人还没决定时三栏**不存在**；负责人已批准时三栏**齐备**且 `decision` 是**人给的**。
+`tests/project/stage5-skeleton.test.ts`：把「清单是草案」改成「**清单经负责人确认，且仍无 `done` 卡**」，
+并把 `AC-222` 加进阶段五的验收条目清单。
+
+### 五、门禁读数
+
+| 命令 | 读数 |
+|---|---|
+| `npx vitest run packages` | 见本节末尾补记 |
+| `npx vitest run tests/project` | 见本节末尾补记 |
+| `python scripts/validate-kit.py` | 见本节末尾补记 |
+| `python .sop/runtime/sop.py sync/check/audit` | 见本节末尾补记 |
+
+### 六、这一节明确没有做的事
+
+没有代签人工验收（两张卡的签字一个字未写）；没有代拟探针的 7 项参数；没有把「负责人批了建议」写成
+「负责人逐字给了这一项」——**冻结摘要的批准按常设授权先行，记录里写明来源**；没有代跑业务仓那一轮；
+没有改业务仓任何文件；没有加载或注册桌面面板插件；没有推送、没有发包。
+
 ## 2026-12-05 追加（第六十八节）：合并批次的计划与批准记录——机器校验通过，批准记录是空的
 
 ### 一、这一节记什么
@@ -5341,3 +5391,56 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 ### 六、这一节明确没有做的事
 
 没有代批（批准记录仍是 `pending`）；没有代填风险接受与依赖例外（那几栏是空的，程序不代填）；没有代签人工验收；没有代跑业务仓那一轮；没有切包；收尾时提交，**不推送、不出包**；没有改业务仓任何文件；没有动桌面插件的注册（`R-FIX-273` 仍按负责人 2026-12-04 原话「暂时不动」处理）。
+
+
+## 2026-12-05 追加（第七十节）：阶段五接线落地——**本地读数**；真实轮次读数一条都还没取
+
+### 一、这一节记什么
+
+阶段五接线段（卡 `B5-002`）做完之后，这一节记**实际测到的读数**：接线做了什么、门禁读数、账本与正本落成什么样，以及**哪些读数仍然没有取到**。这一节的读数**全部是本地的**——没有真跑一轮，也没有签任何验收。
+
+### 二、接线做了什么（代码与用例的落点）
+
+| 读数 | 实测值 |
+|---|---|
+| 自判引擎（唯一实现） | `packages/maef-orchestrator/src/self-decision.ts`（413 行）：读清单、按「场景」关键词点名情形、四种结果（`self_decided`／`must_ask_human`／`never_self_decided`／`not_consulted`）、每次决策的留痕 |
+| 接线落点 | `packages/maef-orchestrator/src/service.ts`：六处问清单——开跑时绑定业务目标、预算够不够、派工结果未知、角色申请白名单外命令、派工越过授权面、机器收口（两处）。**`WorkLoopService` 的公开方法仍是 10 个**（新增的三个是私有的），所以接口正本不因它改写 |
+| 清单路径 | 宿主给（`WorkLoopConfig.self_decision_list_path`），兜底是环境变量 `MAEF_SELF_DECISION_LIST`；**读的就是负责人确认的那一份** `docs/next-generation/self-decision-list.json`，不另抄一份 |
+| 四类一律不自判 | 换业务目标／风险接受与依赖例外／人工验收签字／隔离边界放宽——**由代码本身先拒绝**（清单被误改也不改这一点） |
+| 兜底规则 | 白名单语义：清单之外的情形一律停并问人，暂停原因 `self_decision_outside_list`；属于负责人的四类暂停原因 `self_decision_belongs_to_owner` |
+| 留痕 | 每一次自判写一条事件 `self_decision.recorded`（判了什么／依据清单里的哪一条／停在哪一步／为什么） |
+| 定向用例 | `packages/maef-orchestrator/tests/self-decision.test.ts`：**13 条**（清单读不到／读不懂／未确认／清单之外／四类各自／每次留痕／CLI 传参） |
+| **没做的那一条** | 「机器自己派工」（清单里的派工方向与返工范围两行）——协议 `schemas/work-loop-run.schema.json` 的 dispatch `source` 枚举里没有「宿主」这一档，硬做会造出协议不认的动作 |
+
+### 三、门禁读数（本批实测）
+
+| 命令 | 读数 |
+|---|---|
+| `npx tsc -b tsconfig.build.json --force` | 退出码 **0** |
+| `npx vitest run packages` | **144** 个测试文件／**1637** 条通过／**1** 条跳过／0 失败 |
+| `npx vitest run tests/project` | **11** 个测试文件／**76** 条通过／0 失败 |
+| `python scripts/validate-kit.py` | 退出码 **0**（`task_cards=123`、`required_acs=61`、`risk_triage_rows=142`、`negative_mutations_rejected=196`、`dependencies=acyclic`） |
+| `python .sop/runtime/sop.py sync/check/audit` | 退出码 **0／0／0** |
+
+### 四、账本与正本的落账
+
+- **账本**：`B5-002` 改 `status=done`／`verification=passed`（它自己那四条本地判据成立），第四条清单项转 `completed`，实现与用例路径补进 `implementation`／`tests`／`evidence`；`B5-001` 与 `B5-003` 的 `status_note`／`defer_reason`／`next_action` 补「接线已落地，只差真实读数」。123 张卡：已完结 56 → **57**／进行中 51 → **50**／受阻 **9**／计划中 **7**。
+- **需求正本**：第十五批节（**不新增验收条目**，222 条，有效 216 条）。
+- **风险正本**：第六十九次追加（`R-FIX-278` 的代码那一半闭合了，读数那一半没有；分类仍是「待修」，不改判）。
+- **分流台账**：`R-FIX-278` 那一行的文字更新（读数仍缺），**不新增行、不改判**：142 行＝已闭合 128／待修 13／等负责人裁定 1。
+- **计划正本**：阶段总览两行、阶段五的「当前缺口」「当前状态」、一段 2026-12-05 的追加段（接线已落地，四条判据里的真实读数仍缺）；附录的阶段卡数不变。
+- **接口正本**：新增 `I-45`（可自判清单与自判留痕）＋接口清单表补一行。
+- **需求池视图**：卡数与状态（123＝已完结 57／进行中 50／受阻 9／计划中 7）、覆盖表（按账本实算＝已完结 **95**／进行中 **101**／受阻 15／计划中 5，合计 216）、末尾追加一段。
+- **入口正本**：10.1 的三条 sha256 全部重算（账本、计划正本、接口正本）。
+
+### 五、**哪些读数仍然没有取到**（这一节最重要的一段）
+
+1. **真实轮次读数一条都还没取**：机器自判的次数、停并问人的次数、**越界自判 0 次**、兜底规则在真实轮次里被触发过至少一次——这四条归 `B5-003`，**本地读数不算**。这一段要是有人写成「已验证越界自判 0 次」，那是把没取到的写成取到了。
+2. **两处人工验收签字一个字未写**：真跑那一轮（`B1-S1-DL`）与阶段五的真实读数（`B5-003`）——**只能负责人本人给**，助手不代签。
+3. **探针的 7 项参数没有代拟**：按建议留给负责人。
+4. **真实轮次那一段还没跑**：MAEF 仓自身缺常设授权档，`maef work-loop batch start-next` 会以 `standing_grant_missing` 拒（退出码 3）；业务仓那一轮仍由业务仓会话用已备好的 prompt 跑。
+5. **接线还没进过任何一轮真跑**：接线要在真跑那一轮里被读到，才算数。
+
+### 六、这一节明确没有做的事
+
+没有代签人工验收；没有代拟探针参数；没有把「本地读数」写成「真实轮次读数」；没有把「接线落地」写成「阶段五已做完」；没有代跑业务仓那一轮；没有改业务仓任何文件；没有加载或注册桌面面板插件；没有推送、没有发包；没有替负责人改那份清单、也没有替负责人确认它。

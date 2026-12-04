@@ -20,11 +20,14 @@ import {
  *    the digest of the plan. If the plan is edited afterwards, the digest
  *    changes and the approval no longer covers it. The check compares the
  *    digest that is written down with the digest of the file.
- * 2. **The fields of the owner stay empty.** The risks this batch accepts,
- *    the one dependency exception it accepts and the list of what each
- *    round has to prove are the words of a human. The program does not
- *    fill them, and while they are empty the plan says so instead of
- *    carrying an empty promise that looks like a permission.
+ * 2. **The fields of the owner are the words of a human, and only of a
+ *    human.** The risks this batch accepts, the one dependency exception
+ *    it accepts and the list of what each round has to prove are the
+ *    words of the owner. The program does not fill them: while the owner
+ *    has not decided, the plan says nothing about them instead of
+ *    carrying an empty promise that looks like a permission; once the
+ *    owner has approved, all three are there and each task says what it
+ *    has to prove.
  */
 
 const PLAN_PATH = "docs/plans/batches/EB-2026-12-05-01.json";
@@ -82,21 +85,43 @@ describe("the merged batch of 2026-12-05", () => {
     }
   });
 
-  it("the fields of the owner are empty: the program does not fill them", () => {
+  it("the fields of the owner are the words of a human: waiting they are empty, given they are there", () => {
     const plan = readJson(PLAN_PATH) as BatchPlan & {
       accepted_risks?: unknown;
       accepted_dependency_exception?: unknown;
     };
-    expect(plan.accepted_risks).toBeUndefined();
-    expect(plan.accepted_dependency_exception).toBeUndefined();
-    for (const task of plan.tasks as (BatchPlan["tasks"][number] & {
+    const approval = readJson(APPROVAL_PATH) as Approval;
+    const tasks = plan.tasks as (BatchPlan["tasks"][number] & {
       accepted_risks?: unknown;
       accepted_dependency_exception?: unknown;
       verification_checklist?: unknown;
-    })[]) {
-      expect(task.accepted_risks).toBeUndefined();
-      expect(task.accepted_dependency_exception).toBeUndefined();
-      expect(task.verification_checklist).toBeUndefined();
+    })[];
+    if (approval.state !== "approved") {
+      // While the owner has not decided, the plan says nothing about the
+      // risks this batch accepts: an empty promise would look like a
+      // permission that nobody gave.
+      expect(plan.accepted_risks).toBeUndefined();
+      expect(plan.accepted_dependency_exception).toBeUndefined();
+      for (const task of tasks) {
+        expect(task.accepted_risks).toBeUndefined();
+        expect(task.accepted_dependency_exception).toBeUndefined();
+        expect(task.verification_checklist).toBeUndefined();
+      }
+      return;
+    }
+    // Once the owner has approved, the three columns are there: the batch
+    // says which risks it accepts, which dependency exception it accepts
+    // (or that it accepts none), and what every task has to prove.
+    expect(Array.isArray(plan.accepted_risks)).toBe(true);
+    expect((plan.accepted_risks as string[]).length).toBeGreaterThan(0);
+    expect(typeof plan.accepted_dependency_exception).toBe("string");
+    expect((plan.accepted_dependency_exception as string).length).toBeGreaterThan(0);
+    for (const task of tasks) {
+      expect(Array.isArray(task.verification_checklist), `${task.task_ref} has no checklist`).toBe(true);
+      expect((task.verification_checklist as string[]).length).toBeGreaterThan(0);
+      for (const line of task.verification_checklist as string[]) {
+        expect(line.trim().length).toBeGreaterThan(0);
+      }
     }
   });
 

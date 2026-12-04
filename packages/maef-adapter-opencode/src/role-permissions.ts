@@ -87,6 +87,15 @@ import {
 } from "@maef/orchestrator";
 import { resolve } from "node:path";
 import { DEFAULT_DENY_POLICY } from "./team-gateway.js";
+import {
+  checkArgumentShape,
+  forbiddenOptionOf,
+  forbiddenPatternArgumentCharacters,
+  GIT_READ_ONLY_SUBCOMMANDS,
+  READ_ONLY_COMMAND_PROGRAMS,
+  SHELL_CHAIN_DENY_RESOURCES,
+  SHELL_OPTION_DENY_RESOURCES,
+} from "./command-whitelist.js";
 
 /**
  * The commands that the runtime refuses for every role.
@@ -97,25 +106,27 @@ import { DEFAULT_DENY_POLICY } from "./team-gateway.js";
  * granted command. These rules come after the grants, and the runtime
  * takes the **last** rule that matches, so a command that carries one of
  * these characters is denied even when the command itself is granted.
+ *
+ * The list is **derived** from the whitelist of the characters of a command
+ * (`command-whitelist.ts`): it refuses every character that the whitelist
+ * does not allow. The derivation is mechanical, so a character that nobody
+ * thought of is refused as well (`R-FIX-186`).
  */
-export const SHELL_CHAIN_DENY_RESOURCES: readonly string[] = Object.freeze([
-  "*&*",
-  "*|*",
-  "*;*",
-  "*>*",
-  "*<*",
-  "*$*",
-  "*`*",
-  "*\n*",
-  "*\r*",
-]);
+export { SHELL_CHAIN_DENY_RESOURCES } from "./command-whitelist.js";
 
 /**
  * The shapes of a command that the runtime refuses for every role.
  *
  * These rules come **before** the whole commands and **after** the
- * patterns, so that a pattern can never carry one of these shapes, and a
+ * patterns, so that a pattern may never carry one of these shapes, and a
  * command that a human wrote down as one string stays that string.
+ *
+ * The layer holds the **path** rules only. The programs that delete, that
+ * write the version control, that carry a piece of code of their own and
+ * that call out of the machine are not listed here any more: a pattern may
+ * only name a program of the whitelist of the programs that only read, so
+ * the enumeration of the dangerous programs was a second copy of a list that
+ * the host now keeps in one place (`command-whitelist.ts`).
  *
  * The runtime reads the whole command as the resource and normalises the
  * separators of the path, so `*?:/*` covers `C:\Windows` as well as
@@ -126,77 +137,19 @@ export const SHELL_SHAPE_DENY_RESOURCES: readonly string[] = Object.freeze([
   // a path that leaves the project
   "*..*",
   "*?:/*",
-  // deletion and overwrite
-  "rm *",
-  "rmdir *",
-  "del *",
-  "erase *",
-  "Remove-Item *",
-  "mv *",
-  "cp *",
-  "mkdir *",
-  "touch *",
-  "New-Item *",
-  // a write of the version control
-  "git reset*",
-  "git clean*",
-  "git checkout*",
-  "git commit*",
-  "git push*",
-  "git restore*",
-  "git stash*",
-  "git rm*",
-  // code of its own and calls out of the machine
-  "node -e *",
-  "node --eval *",
-  "python -c *",
-  "powershell *",
-  "pwsh *",
-  "sh -c *",
-  "bash -c *",
-  "curl *",
-  "wget *",
-  "Invoke-WebRequest *",
-  "npx *",
 ]);
 
 /**
- * The programs whose pattern grants may be given to a role.
+ * The programs whose pattern grants may be given to a role, and the
+ * subcommands of `git` that only read.
  *
- * Every one of them only reads: none of them writes a file, none of them
- * changes the version control and none of them calls out of the machine.
- * A program that is not on this list may not be granted as a pattern.
+ * They live in the whitelist module, because they are one list with one
+ * meaning: the programs a role may run and the arguments it may pass them.
  */
-export const READ_ONLY_COMMAND_PROGRAMS: readonly string[] = Object.freeze([
-  "cat",
-  "dir",
-  "echo",
-  "git",
-  "ls",
-  "pwd",
-  "rg",
-  "type",
-  "where",
-]);
-
-/**
- * The subcommands of `git` that only read.
- *
- * A pattern of `git` has to name one of them: `git*` would cover
- * `git reset` and `git push`.
- */
-export const GIT_READ_ONLY_SUBCOMMANDS: readonly string[] = Object.freeze([
-  "blame",
-  "branch",
-  "describe",
-  "diff",
-  "log",
-  "ls-files",
-  "rev-parse",
-  "shortlog",
-  "show",
-  "status",
-]);
+export {
+  GIT_READ_ONLY_SUBCOMMANDS,
+  READ_ONLY_COMMAND_PROGRAMS,
+} from "./command-whitelist.js";
 
 /**
  * The programs that run another program, and the files that tell a helper
@@ -313,10 +266,14 @@ export function checkCommandPattern(pattern: string): CommandPatternCheck {
   if (/[\u0000-\u001f\u007f]/.test(trimmed)) {
     return refuse("a pattern carries a control character");
   }
-  if (/[;&|`$><(){}!\"']/.test(trimmed)) {
-    return refuse(
-      "a pattern carries a character that the shell would read as more than one command",
-    );
+  const forbidden = forbiddenPatternArgumentCharacters();
+  for (const character of trimmed) {
+    if (character === " ") continue;
+    if (forbidden.includes(character)) {
+      return refuse(
+        "a pattern carries a character that the shell would read as more than one command",
+      );
+    }
   }
   if (!trimmed.includes("*") && !trimmed.includes("?")) {
     return refuse("a pattern carries a wildcard");
@@ -353,6 +310,12 @@ export function checkCommandPattern(pattern: string): CommandPatternCheck {
   }
 
   for (const token of tokens.slice(1)) {
+    const forbiddenOption = forbiddenOptionOf(program, token);
+    if (forbiddenOption !== null) {
+      return refuse(
+        `the option ${forbiddenOption} of ${program} runs something else, so its pattern is refused`,
+      );
+    }
     const problem = checkPatternArgument(token);
     if (problem !== null) return refuse(problem);
   }
@@ -367,19 +330,13 @@ export function checkCommandPattern(pattern: string): CommandPatternCheck {
  * than one command, and it may not name a path that leaves the project: a
  * pattern that reaches outside the project is a pattern that reads outside
  * the project.
+ *
+ * The characters are the ones of the whitelist of the arguments of a
+ * pattern (`command-whitelist.ts`): the list is the source of truth, so the
+ * refusal of the host and the refusal of the runtime cannot drift apart.
  */
 function checkPatternArgument(token: string): string | null {
-  if (token === "") return "an argument of the pattern is empty";
-  if (!/^[A-Za-z0-9_.,\-/=+@%#*?]+$/.test(token)) {
-    return `the argument ${token} carries a character that the shell would read as more than one command`;
-  }
-  if (token.includes("..")) {
-    return `the argument ${token} names a path that leaves the project`;
-  }
-  if (token.startsWith("/") || token.startsWith("\\")) {
-    return `the argument ${token} names a path that leaves the project`;
-  }
-  return null;
+  return checkArgumentShape(token);
 }
 
 /**
@@ -568,7 +525,7 @@ export function buildRolePermissions(
         }))
       : [];
     const chainDenials: PermissionRule[] = hasShellGrant
-      ? SHELL_CHAIN_DENY_RESOURCES.map((resource) => ({
+      ? [...SHELL_CHAIN_DENY_RESOURCES, ...SHELL_OPTION_DENY_RESOURCES].map((resource) => ({
           action: "shell" as const,
           resource,
           effect: "deny" as const,

@@ -5,6 +5,14 @@ import {
 } from "./guardian-command-grant.js";
 import { selectCurrentFactViews } from "./facts.js";
 import { classifyModelFailure, type ModelFailure } from "./model-failure.js";
+import {
+  decideSelfDecision,
+  isSelfDecisionListConfirmed,
+  loadSelfDecisionList,
+  type SelfDecisionList,
+  type SelfDecisionRequest,
+  type SelfDecisionVerdict,
+} from "./self-decision.js";
 /**
  * The work loop service.
  *
@@ -318,6 +326,21 @@ export interface WorkLoopServiceOptions {
   readonly maxRunEnvelopeLength?: number;
   /** The faults the host injects on purpose, for the tests. */
   readonly faults?: WorkLoopFaults;
+  /**
+   * The file of the list of the decisions the owner lets the machine take.
+   *
+   * The list is the one file of the owner:
+   * `docs/next-generation/self-decision-list.json`. The host reads **that**
+   * file and keeps no copy of it: a copy would drift away from the list of
+   * the owner.
+   *
+   * The field is optional, and when it is absent the environment variable
+   * `MAEF_SELF_DECISION_LIST` is read instead. A path that names no file,
+   * a file that cannot be read, a file that is not the list, and a list
+   * that the owner has not confirmed all grant **nothing**: the runtime
+   * then behaves exactly as it behaved before the wiring, word for word.
+   */
+  readonly selfDecisionListPath?: string;
 }
 
 /**
@@ -612,6 +635,23 @@ export class WorkLoopService {
    * restart, not in the middle of a run: the host does not watch files.
    */
   private readonly ruleViews = new Map<string, readonly ProjectRuleView[]>();
+  /**
+   * The list of the decisions the owner lets the machine take.
+   *
+   * The list is read once, when the service is opened, and it is read from
+   * the file of the owner. A list that is not there, that cannot be read,
+   * or that the owner has not confirmed is `null`: the runtime then keeps
+   * the behaviour it had before the wiring.
+   */
+  private readonly selfDecisionList: SelfDecisionList | null;
+  /**
+   * The verdict of the last consultation of the list.
+   *
+   * The pause that follows a refusal carries it, so that a reader of the
+   * round sees **why** the run stopped: the list of the owner refused, or
+   * the list of the owner does not name this situation.
+   */
+  private lastSelfDecision: SelfDecisionVerdict | null = null;
 
   private constructor(
     lock: CoreInstanceLock,
@@ -624,6 +664,7 @@ export class WorkLoopService {
     runDir: string,
     maxEnvelopeLength: number,
     maxRunEnvelopeLength: number,
+    selfDecisionList: SelfDecisionList | null,
   ) {
     this.lock = lock;
     this.store = store;
@@ -635,6 +676,7 @@ export class WorkLoopService {
     this.runDir = runDir;
     this.maxEnvelopeLength = maxEnvelopeLength;
     this.maxRunEnvelopeLength = maxRunEnvelopeLength;
+    this.selfDecisionList = selfDecisionList;
   }
 
   /**
@@ -677,6 +719,15 @@ export class WorkLoopService {
         options.maxRunEnvelopeLength ?? MAX_RUN_ENVELOPE_LENGTH,
         MAX_RUN_ENVELOPE_LENGTH,
       );
+      // The list of the decisions the owner lets the machine take is read
+      // once, here. The path is the one of the owner; the environment
+      // variable is the way for a host that keeps the list outside of its
+      // configuration. A list that is not there, or that is not confirmed,
+      // grants nothing and the runtime keeps the behaviour it had.
+      const selfDecisionListPath =
+        options.selfDecisionListPath ??
+        (typeof process === "undefined" ? undefined : process.env["MAEF_SELF_DECISION_LIST"]);
+      const selfDecisionList = loadSelfDecisionList(selfDecisionListPath ?? "");
       return new WorkLoopService(
         lock,
         store,
@@ -688,6 +739,7 @@ export class WorkLoopService {
         options.runDir,
         maxEnvelopeLength,
         maxRunEnvelopeLength,
+        selfDecisionList,
       );
     } catch (error) {
       lock.dispose();
@@ -819,6 +871,17 @@ export class WorkLoopService {
     // a refusal that may never happen: the host triggers it, and the
     // round says in its ledger that it did.
     this.probeStageRefusal(run);
+    // The goal of the round is the goal the owner wrote down. The machine
+    // binds it and never changes it: a change of the business goal is a
+    // decision of the owner, and the list of the owner says that the
+    // machine never takes it.
+    this.consultSelfDecision(run, {
+      kind: "business_goal_change",
+      conditionsHold: false,
+      action: `the machine binds the goal of the round ${input.taskRef} and does not change it`,
+      stoppedAt: `the run ${runId} starts with the goal of the owner`,
+      question: "the goal of the round changed: the owner has to say so.",
+    });
     return this.status(runId);
   }
 
@@ -3389,6 +3452,17 @@ export class WorkLoopService {
       // This is a proposal, not a tool execution. Reject it before any
       // worker receives it, then let Morgan correct it within the SAME
       // policy and bounded repair budget. Never silently trim or grant it.
+      // The boundary of the permissions is not relaxed by the machine: the
+      // list of the owner says that the machine never relaxes it, and the
+      // correction stays inside the grant the owner wrote down.
+      this.consultSelfDecision(run, {
+        kind: "isolation_boundary_relaxation",
+        conditionsHold: false,
+        action:
+          "the machine refuses the proposal, relaxes no boundary, and asks the role to correct it inside the same grant",
+        stoppedAt: `the run ${run.runId} refuses a proposal that leaves the grant`,
+        question: "may the boundary of the permissions of this round be widened?",
+      });
       return this.requestRepair(run, dispatch, "policy_violation",
         `派工申请未执行。请在原授权内修改申请，不重复已有工作、不扩大权限；无法完成则 decision=pause 说明需要的决定。拒绝原因：${describePolicy(scopeProblems)}`);
     }
@@ -3621,7 +3695,7 @@ export class WorkLoopService {
       !this.budgetAllows(run, 1) ||
       this.wallClockSpent(run)
     ) {
-      this.pause(run, dispatch, reason, detail, []);
+      this.pause(run, dispatch, reason, detail, this.selfDecisionEvidence());
       return "stop";
     }
     const dispatchId = newId("dsp");
@@ -3865,6 +3939,19 @@ export class WorkLoopService {
           ),
         };
       }
+      // The closure of the round is the judgement of the machine: the
+      // Builder delivered and the Guardian approved. It is **not** a human
+      // acceptance, and the list of the owner says that the machine never
+      // signs one: the judgement of the machine and the signature of the
+      // owner are two different things and they never replace each other.
+      this.consultSelfDecision(run, {
+        kind: "human_acceptance_signature",
+        conditionsHold: false,
+        action:
+          "the machine closes the round with its own judgement and does not sign a human acceptance",
+        stoppedAt: `the run ${run.runId} is closed by the judgement of the machine`,
+        question: "the round is closed by the machine: the human acceptance of the owner is still open.",
+      });
       return {
         kind: "complete",
         reason: "the Builder delivered and the Guardian approved",
@@ -3889,9 +3976,9 @@ export class WorkLoopService {
         pause: this.pauseRecord(
           run,
           dispatch,
-          "budget_exhausted",
+          this.selfDecisionPauseReason("budget_exhausted"),
           `the run ${run.runId} spent ${run.budgetConsumed + run.budgetReserved} of its ${run.budgetTotal} dispatches`,
-          [],
+          this.selfDecisionEvidence(),
         ),
       };
     }
@@ -4067,6 +4154,20 @@ export class WorkLoopService {
         ...(request.expected_outputs ? { expected_outputs: [...request.expected_outputs] } : {}),
       });
     }
+    if (requests.length === 0) return;
+    // A request for a command that is not on the approved list is a
+    // request to accept a risk or a dependency exception. The machine
+    // records the request and grants nothing: the acceptance of a risk
+    // belongs to the owner, and the list of the owner says that the
+    // machine never takes it.
+    this.consultSelfDecision(run, {
+      kind: "risk_or_dependency_exception",
+      conditionsHold: false,
+      action:
+        "the machine records the requests of the role, grants no command, and does not accept any risk",
+      stoppedAt: `the run ${run.runId} waits for the owner on ${requests.length} requested commands`,
+      question: "may the commands that the role asked for run outside the approved list?",
+    });
   }
 
   /**
@@ -4085,9 +4186,9 @@ export class WorkLoopService {
         pause: this.pauseRecord(
           run,
           null,
-          "budget_exhausted",
+          this.selfDecisionPauseReason("budget_exhausted"),
           `the run ${run.runId} spent ${run.budgetConsumed + run.budgetReserved} of its ${run.budgetTotal} dispatches`,
-          [],
+          this.selfDecisionEvidence(),
         ),
       };
     }
@@ -4173,9 +4274,9 @@ export class WorkLoopService {
           this.pause(
             run,
             dispatch,
-            "budget_exhausted",
+            this.selfDecisionPauseReason("budget_exhausted"),
             `the run ${run.runId} spent ${run.budgetConsumed + run.budgetReserved} of its ${run.budgetTotal} dispatches`,
-            [],
+            this.selfDecisionEvidence(),
           );
           return true;
         }
@@ -4240,6 +4341,17 @@ export class WorkLoopService {
           this.pause(run, dispatch, "closure_incomplete", closure.reason, []);
           return true;
         }
+        // The closure of the round is the judgement of the machine, and
+        // not a human acceptance: the two are registered apart and the
+        // machine never signs one.
+        this.consultSelfDecision(run, {
+          kind: "human_acceptance_signature",
+          conditionsHold: false,
+          action:
+            "the machine closes the round with its own judgement and does not sign a human acceptance",
+          stoppedAt: `the run ${run.runId} is closed by the judgement of the machine`,
+          question: "the round is closed by the machine: the human acceptance of the owner is still open.",
+        });
         this.store.finishRun(
           run.runId,
           "completed",
@@ -4689,6 +4801,80 @@ export class WorkLoopService {
     return problems;
   }
 
+  /**
+   * Ask the list of the owner about one situation, and leave the trace.
+   *
+   * The rules are the ones of the list itself:
+   *
+   * - a list that is not there, or that the owner has not confirmed, is
+   *   **not consulted at all**: the caller keeps the behaviour it had, and
+   *   not one word of it changes;
+   * - the list is a **whitelist**: a situation that the list does not name
+   *   is not decided by the machine, and the caller stops the run and asks
+   *   the owner;
+   * - the four kinds that belong to the owner are refused by the code
+   *   itself, whatever the file says;
+   * - every decision leaves a trace in the ledger of the run.
+   */
+  private consultSelfDecision(run: RunRecord, request: SelfDecisionRequest): SelfDecisionVerdict {
+    const list = this.selfDecisionList;
+    if (list === null || !isSelfDecisionListConfirmed(list)) {
+      // The list of the owner is not there, or the owner has not confirmed
+      // it: the machine decides nothing that the list would have decided,
+      // and the caller keeps its own behaviour. The verdict is computed
+      // anyway, so that the code that reads it never has to know whether
+      // the list is there.
+      return decideSelfDecision(null, request);
+    }
+    const verdict = decideSelfDecision(list, request);
+    this.lastSelfDecision = verdict;
+    if (verdict.outcome === "not_consulted") return verdict;
+    // The trace says what was decided, the entry of the list it rests on,
+    // and where the run stopped: a reader of the round sees the judgement
+    // and not only its effect.
+    this.store.appendEvent(run.runId, "self_decision.recorded", {
+      kind: request.kind,
+      item_id: verdict.trace?.itemId ?? "—",
+      scenario: verdict.trace?.scenario ?? "—",
+      outcome: verdict.outcome,
+      decided: verdict.trace?.decided ?? request.action,
+      basis: verdict.trace?.basis ?? "",
+      stopped_at: request.stoppedAt,
+      reason: verdict.reason,
+    });
+    return verdict;
+  }
+
+  /**
+   * The lines that a pause carries when the list of the owner refused.
+   *
+   * A run that stops because the list of the owner says so says **why**:
+   * the reader of the round sees the entry of the list and not only the
+   * fact that the round stopped.
+   */
+  private selfDecisionEvidence(): readonly string[] {
+    const verdict = this.lastSelfDecision;
+    if (verdict === null) return [];
+    if (verdict.outcome === "self_decided" || verdict.outcome === "not_consulted") return [];
+    return [`the list of the owner: ${verdict.reason}`];
+  }
+
+  /**
+   * The reason of a pause that follows a refusal of the list.
+   *
+   * A run that stops because the list of the owner does not name the
+   * situation says **that**: the reason of the pause is not the budget and
+   * not the clock, it is the list of the owner. A run that stops because
+   * the situation belongs to the owner says that too.
+   */
+  private selfDecisionPauseReason(fallback: string): string {
+    const verdict = this.lastSelfDecision;
+    if (verdict === null) return fallback;
+    if (verdict.outcome === "must_ask_human") return "self_decision_outside_list";
+    if (verdict.outcome === "never_self_decided") return "self_decision_belongs_to_owner";
+    return fallback;
+  }
+
   /** Mark a dispatch as unknown: its outcome is not known and it stays. */
   private markUnknown(
     run: RunRecord,
@@ -4704,6 +4890,19 @@ export class WorkLoopService {
       reason,
       detail,
       ...extra,
+    });
+    // The list of the owner is asked about this situation. The machine
+    // does the two fixed things of the entry and nothing else: it does not
+    // send the message again, it does not change the model, and the
+    // dispatch stays unknown. Whether the message may be released again is
+    // a decision of the owner.
+    this.consultSelfDecision(run, {
+      kind: "unknown_dispatch_result",
+      conditionsHold: true,
+      action:
+        "the machine does not send the message again, does not change the model, and leaves the dispatch unknown",
+      stoppedAt: `the dispatch ${dispatch.dispatchId} to the ${dispatch.targetRole} stays unknown`,
+      question: "may the message of this dispatch be released again?",
     });
   }
 
@@ -4752,9 +4951,29 @@ export class WorkLoopService {
     return owner ? owner.sessionId : null;
   }
 
-  /** Whether the run may spend one more dispatch. */
+  /**
+   * Whether the run may spend one more dispatch.
+   *
+   * The list of the owner is asked about this situation. When the owner
+   * confirmed the list, the machine decides by itself that the grant pays
+   * for the dispatch, and it records that decision. When the grant does
+   * not pay for it, the machine does not decide: the caller stops the run
+   * and asks the owner, and the pause says that the list of the owner
+   * refused.
+   */
   private budgetAllows(run: RunRecord, cost: number): boolean {
-    return run.budgetConsumed + run.budgetReserved + cost <= run.budgetTotal;
+    const fits = run.budgetConsumed + run.budgetReserved + cost <= run.budgetTotal;
+    const verdict = this.consultSelfDecision(run, {
+      kind: "budget_sufficiency",
+      conditionsHold: fits,
+      action: `the machine spends ${cost} of the ${run.budgetTotal} dispatches that the owner granted`,
+      stoppedAt: `the run ${run.runId} spends the grant of the owner`,
+      question: "the grant of the owner does not pay for this dispatch: may it be spent anyway?",
+    });
+    if (verdict.outcome === "not_consulted") return fits;
+    if (verdict.outcome === "self_decided") return true;
+    // The machine does not decide this: the run stops and asks the owner.
+    return false;
   }
 
   /** Whether the run ran out of its wall clock. */

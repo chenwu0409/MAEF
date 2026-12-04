@@ -249,6 +249,18 @@ export interface WorkLoopConfig {
   readonly task_input: string;
   /** The directory of the work-loop file; one below the project by default. */
   readonly run_dir?: string;
+  /**
+   * The file of the list of the decisions the owner lets the machine take.
+   *
+   * The list is the one file of the owner:
+   * `docs/next-generation/self-decision-list.json`. The runtime reads that
+   * file and keeps no copy of it.
+   *
+   * The field is optional. A run that does not name it, and a host that
+   * has no environment variable `MAEF_SELF_DECISION_LIST`, consult no list
+   * at all: the runtime then behaves exactly as it behaved before.
+   */
+  readonly self_decision_list_path?: string;
   /** The directory of the contracts of the repository. */
   readonly schema_dir?: string;
   /**
@@ -653,6 +665,9 @@ export function readWorkLoopConfig(path: string): WorkLoopConfig {
     project_ref: projectRef,
     task_input: taskInput,
     ...(optionalString("run_dir") ? { run_dir: optionalString("run_dir") } : {}),
+    ...(optionalString("self_decision_list_path")
+      ? { self_decision_list_path: optionalString("self_decision_list_path") }
+      : {}),
     ...(optionalString("schema_dir") ? { schema_dir: optionalString("schema_dir") } : {}),
     ...(optionalString("policy_dir") ? { policy_dir: optionalString("policy_dir") } : {}),
     ...(optionalString("core_store_id") ? { core_store_id: optionalString("core_store_id") } : {}),
@@ -1683,6 +1698,9 @@ export async function startWorkLoopCommand(
       ownerId: "maef-work-loop",
       baseline,
       ...(schemaDir ? { schemaDir } : {}),
+      ...(config.self_decision_list_path
+        ? { selfDecisionListPath: config.self_decision_list_path }
+        : {}),
       ...(options.clock ? { clock: options.clock } : {}),
     });
 
@@ -2077,6 +2095,9 @@ export async function resumeWorkLoopCommand(
       ownerId: "maef-work-loop",
       baseline,
       ...(schemaDir ? { schemaDir } : {}),
+      ...(config.self_decision_list_path
+        ? { selfDecisionListPath: config.self_decision_list_path }
+        : {}),
       ...(options.clock ? { clock: options.clock } : {}),
     });
 
