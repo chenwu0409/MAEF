@@ -135,6 +135,7 @@ class FailingReadPort extends FakeWorkLoopPort {
 }
 
 describe("the classes of a model fault", () => {
+
   it.each([
     ["insufficient_quota: the plan of the account is exhausted", "quota_exhausted"],
     ["rate_limit_reached: too many requests", "rate_limited"],
@@ -214,6 +215,39 @@ describe("the classes of a model fault", () => {
     expect(failure.description).not.toContain(SECRET);
     expect(failure.description.length).toBeGreaterThan(0);
     expect(failure.actions.join(" ")).toContain("不自动重发或换模型");
+  });
+
+  it("tells the fault of the instance itself apart from a network fault", () => {
+    // The instance of the round answered with "the service is not
+    // available". That is not a network fault of the machine: the root
+    // cause of it is only in the log of the instance, and reading it as a
+    // network fault sends the person to the wrong place.
+    const failure = classifyModelFailure(
+      { status: 503, message: "service unavailable" },
+      { origin: "instance" },
+    );
+    expect(failure.category).toBe("instance_unavailable");
+    expect(failure.description).toContain("运行实例自身接口不可用");
+    // The status code travels with the reading: the evidence says which
+    // answer it was.
+    expect(failure.status_code).toBe(503);
+    expect(failure.actions.join(" ")).toContain("不自动重发或换模型");
+  });
+
+  it("keeps a fault of the upstream a network fault", () => {
+    // The same answer from the provider is still a network fault: the
+    // class depends on **who** reported it.
+    expect(classifyModelFailure({ status: 503, message: "service unavailable" }).category).toBe(
+      "network_error",
+    );
+  });
+
+  it("keeps the quota of the upstream a quota even when the instance reports it", () => {
+    const failure = classifyModelFailure(
+      { status: 429, message: UPSTREAM_QUOTA_TEXT },
+      { origin: "instance" },
+    );
+    expect(failure.category).toBe("quota_exhausted");
   });
 });
 

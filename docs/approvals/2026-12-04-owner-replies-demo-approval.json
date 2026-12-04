@@ -11,7 +11,7 @@
   "owner_words_verbatim_2026_12_04_second": "放行 `node --test test/calc.test.js`，重开一轮跑出全绿\n放行两条只读 git 命令（status / diff）, 放行 certutil 摘要命令, 把两份判据原文纳入角色读面\n批准，按这份摘要开跑",
   "owner_words_verbatim_2026_12_04_third": "接受并接续这一轮",
   "owner_words_verbatim_2026_12_04_fourth": "1、验收\n2、面板暂时不动\n3、今天可以做断网操作\n4、你写一段prompt，我发给业务仓",
-  "answer_source": "负责人在当前对话中先后四批答复（逐字）。**本文件由助手如实转录，不代签、不代裁**：批准仍是负责人本人给的，助手只当记录者。",
+  "answer_source": "负责人在当前对话中先后五批答复（逐字）。**本文件由助手如实转录，不代签、不代裁**：批准仍是负责人本人给的，助手只当记录者。",
   "how_to_read_this_record": "**「批准」＝负责人同意那件事往下走**，不等于读数已取到。凡只能由真实轮次取得的读数，本记录写「仍未取证」的就仍是未取证。",
   "decisions": [
     {
@@ -97,8 +97,23 @@
       "owner_words": "4、你写一段prompt，我发给业务仓",
       "assistant_answer": "已产出一段可直接粘贴的正文：`docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`。内容含：beta.15 包（`F:\\projects\\MAEF\\build\\release\\maef-0.1.0-f28-beta.15-win-x64.zip`、8,332,283 字节、SHA-256 `cab164f8…c6214`、搬迁验证 50/50）；卡 `MEETUS-004`；`--accepted-risks none --accepted-dependency-exception none`；三角色模型（minimax-cn-coding-plan-go／MiniMax-M2.7-highspeed）；冻结摘要的 `package_digest` 贴回来后按负责人原话「批准」落批准记录；断网窗口今天可安排（负责人手工断，助手只通知）；12 条要验清单与归宿对照 `docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md`。**助手不代跑、不代签、不代批**。",
       "effect": "业务仓侧跑那一轮，MAEF 侧只等读数回来落账；演示轮的读数**不顶替**业务仓这一轮的读数。"
+    },
+    {
+      "id": "D-18",
+      "topic": "复核者那三类用例怎么进定向清单",
+      "owner_words": "1、按甲路：构建者在轮内写进定向清单文件",
+      "assistant_answer": "**走甲路**：不动业务仓的常设授权档 `maef/standing-grants.json`（负责人的文件），由**构建者在轮内**把复核者那三类用例（`GuardianAC009IndependentVerificationTest`、`GuardianYearNormalizationReflectionTest`、`GuardianYearUnificationIndependentTest`）写进定向清单文件 `Java/meetus-api/target/maef-targeted-tests.txt`；复核者随后用**已经在白名单里**的 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd` 重跑定向，按输出里的 `targets=` 自己核对。**该清单文件在构建者的写面里（`Java/meetus-api/target/**`），也必须在复核者的读面里**；备料阶段的自检会一次性上交读面缺口，缺了就报回来，不绕过去。**助手不代改业务仓任何文件**：这一条由业务仓侧那个会话在轮内完成。",
+      "effect": "已写进给业务仓的 prompt（`docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`）：请求稿里点名这一条、执行计划的**第三条硬要求**、G1 那一条的归宿、以及边界段（不走乙路、不加白名单外命令、不改授权档）。`R-FIX-262` 的分类从「等负责人裁定」改为「按甲路待取证」。"
+    },
+    {
+      "id": "D-19",
+      "topic": "演示轮查出的两个框架真缺陷",
+      "owner_words": "2、修，并入当前批次的小修",
+      "assistant_answer": "**修，并入当前批次的小修**。两个缺陷都是框架自己的代码（业务仓 `F:/projects/meetusmvp/meet-us` 至今一个字未改）：①**端口占用表跨项目不互认**——占用表原来按项目各读各的，一个项目的轮次能取走另一个项目仍在跑的轮次的端口，演示轮接不上正是这个原因；②**故障分类缺「运行实例自身不可用」这一类**——隔离实例自己的接口返回 5xx 被归成网络故障，把人引到错的日志里，根因只在实例侧日志里。修法：占用表按**机器**读（跨全部项目），取不到端口时报错**点名是谁占着**；故障分类新增「运行实例自身不可用」一类，状态码随读数进证据，原消息由实例侧报出时按实例侧故障归类（上游报出的同类回答仍是网络故障）。",
+      "effect": "改在 `packages/maef-cli/src/round-identity.ts`、`packages/maef-cli/src/free-port.ts`、`packages/maef-orchestrator/src/model-failure.ts`、`packages/maef-orchestrator/src/service.ts`（**如实登记**：实例侧那一份原本改在 `packages/maef-adapter-opencode/**`，但该目录**不在本批批准写面内**（`docs/plans/batches/EB-2026-12-03-01.approval.json` 的 `scope.files`），因此那份改动已撤销，实例侧的故障分类改由编排者侧承担）；新增定向用例 `packages/maef-cli/tests/cross-project-port-claims.test.ts`（4 条）与 `packages/maef-orchestrator/tests/model-failure.test.ts`（新增 3 条）。`R-FIX-271` 与 `R-FIX-272` 改判闭合，读数记在 `.sop/docs/validation.md` 第六十节（读数来自本地定向用例与本地全量用例，**不是**一轮真跑的读数）。"
     }
   ],
   "human_acceptance_by": "负责人本人（MAEF 项目负责人）",
-  "signed_by_assistant": false
+  "signed_by_assistant": false,
+  "owner_words_verbatim_2026_12_04_fifth": "1、按甲路：构建者在轮内写进定向清单文件\n2、修，并入当前批次的小修"
 }

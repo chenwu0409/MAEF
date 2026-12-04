@@ -4803,3 +4803,68 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 **入口指纹已重算并对上**：`.sop/tasks.json`＝`ba4a288d…c24d`、`docs/roadmap.md`＝`4fdccfdc…d179d`、`docs/interfaces.md`＝`91882ddc…be2`（`docs/START-HERE.md` 第十节 10.1 已同步）。
 
 **落账这一批改动了哪几处（一次改动落多处的清单）**：① 逐字转录 `docs/approvals/2026-12-04-owner-replies-demo-approval.json`（新增 `owner_words_verbatim_2026_12_04_fourth` 与 `D-14`…`D-17`；`D-8` 的旧说法标注为被 `D-16` 改掉）；② 发行包验收单 `docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md`（第五节签字栏、第一节三件事表、3.1 第 12 条、第六节、第七节）；③ 风险账本 `.sop/docs/risk.md`（第四十八次）；④ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-266` 改判、`R-FIX-273` 新登记）；⑤ 决策包 `docs/reviews/2026-12-02-owner-decision-packet.md`（`R-FIX-273` 小节、一览表、第四节签字表、第六节、2026-12-04 追加一节）；⑥ 入口 `docs/START-HERE.md`（第十节等裁定清单与第四批段落，三条指纹重算）；⑦ 计划正本 `docs/roadmap.md`（第四批条目与当前状态，136 行）；⑧ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`（分流行 135→136、已闭合 118→119、第四批段落）；⑨ 需求正文 `.sop/docs/requirements.md`（第四批一节）；⑩ 任务账本 `.sop/tasks.json`（卡 `B1-S1-DL` 的 `next_action`／`status_note` 追加第四批，**状态与 `verification` 未改**，diff 仅 2 行）；⑪ 进展日志 `docs/PROJECT_STATUS.md`（第四批一节）；⑫ 旧版 prompt `docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md`（标注「给业务仓发时用 2026-12-04 新版」）；⑬ 本节 `.sop/docs/validation.md`；⑭ 新交付物 `docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`。
+
+## 2026-12-04 追加（第六十节）：负责人第五批两句回话落账——复核者定向清单走「甲路」、两处框架真缺陷已修并有定向用例
+
+### 一、这一节读的是什么
+
+这一节**不是**一轮真跑的读数——这一轮**没有新的真跑**。这一节读的是三件事：负责人那两句话**落成了什么**，两处框架真缺陷**修成了什么**（读数是本地用例，**不是**轮内实况），以及**这一批明确没有做什么**。
+
+负责人逐字原话：「**1、按甲路：构建者在轮内写进定向清单文件　2、修，并入当前批次的小修**」。逐字转录：`docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `owner_words_verbatim_2026_12_04_fifth` 与 `D-18`／`D-19`（`self_signed = false`，助手只是记录者）。
+
+### 二、两句分别落成什么（读数）
+
+| 负责人那句 | 落成什么 | 读数 |
+|---|---|---|
+| 「1、按甲路：构建者在轮内写进定向清单文件」 | 复核者那 9 个用例的**处理路径已定并落成规则** | 走**甲路**：不动业务仓的常设授权档，由**构建者在轮内**把复核者三类用例（`GuardianAC009IndependentVerificationTest`／`GuardianYearNormalizationReflectionTest`／`GuardianYearUnificationIndependentTest`）写进 `Java/meetus-api/target/maef-targeted-tests.txt`，复核者随后用**已在白名单**的 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd` 重跑并按输出 `targets=` 自核；这一条已写进给业务仓的轮内提示 `docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`（第三条硬要求）。**如实登记**：它**只闭合了处理路径**，那 9 个用例的定向读数**仍未取回**——要等业务仓那一轮给出后按读数另记 |
+| 「2、修，并入当前批次的小修」 | 阶段四演示轮查出的**两处框架真缺陷已修好** | 见第三节；两条各有定向用例，分流台账里由「待修」改判为**已闭合** |
+
+### 三、两处修复的读数（本地用例，**不是**轮内实况）
+
+- **`R-FIX-271`（端口占用表跨项目不互认）**：占用表改为**跨项目共享**——`packages/maef-cli/src/round-identity.ts` 新增 `claimedPortsOfMachine()`／`claimedPortsAcrossProjects()`／`portsOfRuns()`／`portsOfClaims()`，`claimRoundWithPorts()` 与 `deriveRoundIdentity()` 改用跨项目排除；`packages/maef-cli/src/free-port.ts` 的 `allocateRoundPorts` 新增 `holders` 选项，取不到端口时错误信息**点名端口被谁占**。定向用例 `packages/maef-cli/tests/cross-project-port-claims.test.ts`：**4 条全过**（读别的项目的端口、点名占用者、两个项目不互撞、报错里点名占用者）。
+- **`R-FIX-272`（「实例自身不可用」被并进网络故障）**：`packages/maef-orchestrator/src/model-failure.ts` 新增分类 `instance_unavailable`、`ModelFailureOrigin`（`upstream`／`instance`）与 `status_code` 字段；`packages/maef-orchestrator/src/service.ts` 的派工发送失败路径按 `{ origin: "instance" }` 归类，实例侧状态码带进证据。定向用例 `packages/maef-orchestrator/tests/model-failure.test.ts`：该文件 **27 条全过**（其中**新增 3 条**：实例故障与网络故障分得开、上游故障仍是网络故障、实例报的额度仍是额度）。**上游侧的网络故障与额度耗尽分类一个字未改**。
+
+**写面说明（如实登记）**：实例侧的故障分类由**编排者侧**承担，因为 `packages/maef-adapter-opencode/**` **不在**本批批准写面内（`docs/plans/batches/EB-2026-12-03-01.approval.json` 的 `scope.files`）；先前落在适配器侧的那份改动已撤销。
+
+### 四、分流改判（读数）
+
+| id | 改前 | 改后 | 依据 |
+|---|---|---|---|
+| `R-FIX-262` | `fix_owed`（等负责人裁定走甲路还是乙路） | `rule_closed` | 负责人 2026-12-04 逐字裁定「按甲路」，处理路径已写进轮内提示；**读数仍未取回**，照旧如实记 |
+| `R-FIX-271` | `fix_owed`（团队欠一次修复） | `rule_closed` | 已修并有定向用例 4 条 |
+| `R-FIX-272` | `fix_owed`（团队欠一次修复） | `rule_closed` | 已修并有定向用例 3 条 |
+
+分流台账读数：**136 行＝已闭合 122／待修 13／等负责人裁定 1**（「已闭合」由 119 变 122；「待修」由 16 变 13；等裁定仍是 `R-FIX-273` 一条）。入口文件 `docs/START-HERE.md` 第十节的「等裁定」清单随之更新（仍是那一条），两向一致。
+
+### 五、规模读数
+
+- **验收条目 207** 条（有效 201）——本节**新增 2 条**（`AC-206` 端口占用表跨项目互认、`AC-207` 模型故障分类有「实例自身不可用」一类），两条挂在现有卡 `B1-S1-DK`。
+- **任务卡 118** 张（已完结 51／进行中 52／受阻 10／计划中 5）——**本节无新增卡**；`B1-S1-DK` 的状态与 `verification` **一个字未改**（仍 `in_progress`／`partial`），`B1-S1-DL` 仍 `in_progress`／`pending`。
+- **接口协议正本 `docs/interfaces.md` 一个字未改**（指纹不变）——这一批不涉及任何接口语义。
+
+### 六、门禁读数（2026-12-04，本批）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 包内用例 | `npx vitest run packages` | **0** | **137** 个测试文件／**1582 条通过**／1 条跳过／**0 失败**（共 1583 条） |
+| 定向用例 | `npx vitest run packages/maef-cli/tests/cross-project-port-claims.test.ts packages/maef-orchestrator/tests/model-failure.test.ts packages/maef-adapter-opencode/tests/work-loop-port.test.ts` | **0** | 3 个文件／**56 条全过**（4 ＋ 27 ＋ 25） |
+| 项目门禁 | `npx vitest run tests/project` | **0** | 8 个文件／**64 条全部通过**（含 `canonical-sync.test.ts` 的入口指纹与两向一致两条、`owner-decision-packet.test.ts` 的三条） |
+| 结构校验 | `python scripts/validate-kit.py` | **0** | 契约 17 份、正例 17 条、反例拒收 196 条、任务卡 **118**、必需验收条目 61、**风险裁定分流 136 行**、压缩回归 20 问 3 组、SOP 本地扩展 `MAEF-SOP-LOCAL-EXT-1`、依赖无环；`runtime_tests: NOT_RUN`、`sop_L4: NOT_RUN`、`human_approvals: PENDING`（如实记：**没有**跑运行时测试层、**没有**跑 L4） |
+| 固定门禁同步 | `python .sop/runtime/sop.py sync` | **0** | 状态同步完成（同步状态标识记在 `.sop/state.json`，不在这里抄一遍数字） |
+| 固定门禁检查 | `python .sop/runtime/sop.py check` | **0** | L0 检查通过 |
+| 固定门禁审计 | `python .sop/runtime/sop.py audit` | **0** | L0 audit 通过 |
+
+**入口指纹已重算并对上**：`.sop/tasks.json`＝`0f21c376…c564e`、`docs/roadmap.md`＝`d68d2561…78783c`、`docs/interfaces.md`＝`91882ddc…d11be2`（未改，指纹不变；`docs/START-HERE.md` 第十节 10.1 已同步）。
+
+### 七、这一批明确没有做的事（如实登记）
+
+- **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）。
+- **没有改业务仓的常设授权档**：甲路不需要改它，助手也不去改。
+- **没有扩写面**：适配器侧那份改动已撤销；实例侧的行为由编排者侧的实现覆盖。
+- **没有把本地用例当轮内实况**：这两处修复的读数来自本地定向用例与本地全量用例，**不是**一轮真跑的读数。
+- **没有把未取证写成已取证**：复核者那 9 个用例的定向读数、业务仓那一轮那 12 条要验读数、演示轮第 9 条（未取证）与第 12 条（未验证），三样照旧。
+- **没有代签人工验收、没有代批、没有代做断网、没有推送、没有发布部署**。
+
+### 八、落账这一批改动了哪几处（一次改动落多处的清单）
+
+① 需求正文 `.sop/docs/requirements.md`（第五批一节，新增 `AC-206`／`AC-207`）；② 任务账本 `.sop/tasks.json`（卡 `B1-S1-DK` 挂两条新验收条目、加两处实现与两个用例文件、清单加两条已闭合项、`next_action`／`status_note` 追加本批，**状态与 `verification` 未改**）；③ 计划正本 `docs/roadmap.md`（第五批一条与当前规模）；④ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`（验收条目 205→207、有效 199→201、分流已闭合 119→122／待修 16→13、覆盖栏 92→94、第五批段落）；⑤ 风险账本 `.sop/docs/risk.md`（第四十九次）；⑥ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-262`／`R-FIX-271`／`R-FIX-272` 三行改判）；⑦ 决策包 `docs/reviews/2026-12-02-owner-decision-packet.md`（`R-FIX-262` 小节移出、一览表与抬头更新、第五批追加一节）；⑧ 轮次台账 `.sop/real-round-registry.json`（演示轮 `R-FIX-271`／`R-FIX-272` 两条由「本地用例待补」改为指向真实存在的本地用例，`R-FIX-266` 说明按负责人回话更新，新增 `R-FIX-273` 一条）；⑨ 入口 `docs/START-HERE.md`（第十节 10.3 追加本批，三条指纹重算）；⑩ 进展日志 `docs/PROJECT_STATUS.md`（第五批一节）；⑪ 本节 `.sop/docs/validation.md`。

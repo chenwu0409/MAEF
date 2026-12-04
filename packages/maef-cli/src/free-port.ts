@@ -92,10 +92,15 @@ export interface RoundPorts {
  *
  * The ports are taken one after the other, and the second one is never the
  * first one: the round holds both at the same time.
+ *
+ * The holders of the excluded ports may be named: a round that finds no
+ * port left has to say **who** holds the ports of the range, otherwise the
+ * person who reads the error has to go looking for it.
  */
 export async function allocateRoundPorts(options?: {
   readonly range?: PortRange;
   readonly exclude?: readonly number[];
+  readonly holders?: readonly { readonly port: number; readonly holder: string }[];
 }): Promise<RoundPorts> {
   const range = options?.range ?? DEFAULT_PORT_RANGE;
   const taken = new Set<number>([...(options?.exclude ?? []), ...RESERVED_PORTS]);
@@ -107,8 +112,11 @@ export async function allocateRoundPorts(options?: {
     found.push(port);
   }
   if (found.length < 2) {
+    const held = (options?.holders ?? [])
+      .filter((entry) => entry.port >= range.start && entry.port <= range.end)
+      .map((entry) => `${entry.port} is held by ${entry.holder}`);
     throw new Error(
-      `no two free ports are left in the range ${range.start}-${range.end}`,
+      `no two free ports are left in the range ${range.start}-${range.end}${held.length === 0 ? "" : ` (${held.join("; ")})`}`,
     );
   }
   return { instancePort: found[0]!, corePort: found[1]! };

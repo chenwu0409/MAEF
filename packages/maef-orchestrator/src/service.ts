@@ -2873,7 +2873,11 @@ export class WorkLoopService {
           this.markUnknown(run, dispatch, "send_timeout");
         }
       } else {
-        const failure = classifyModelFailure(result.error);
+        // The fault was reported by the instance of the round (the port
+        // talks to the local instance and to nothing else), so it is
+        // classified as an instance-side fault: the status code travels
+        // with the reading and lands in the evidence.
+        const failure = classifyModelFailure(result.error, { origin: "instance" });
         this.store.appendEvent(run.runId, "model.failure", { dispatch_id: dispatch.dispatchId, message_key: dispatch.messageKey, ...failure });
         this.markUnknown(run, dispatch, failure.category === "unknown" ? "send_failed" : `model_${failure.category}`, failure.description);
       }
