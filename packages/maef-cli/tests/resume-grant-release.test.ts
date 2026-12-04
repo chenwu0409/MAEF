@@ -258,6 +258,103 @@ describe("the grant and the release of the owner at the fixed entrance", () => {
     }
   });
 
+  it("refuses a decision that was consumed already instead of letting the run go on", async () => {
+    const workspace = mkdtempSync(join(tmpdir(), "maef-grant-workspace-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "maef-grant-project-"));
+    let service: WorkLoopService | undefined;
+    try {
+      writeFixtureProject(projectDir, { taskRef: "task_resume" });
+      writeFactsOfProject(projectDir);
+      // The port keeps the message but never answers it: the outcome of
+      // the dispatch stays unknown, and a decision of a human is needed.
+      const port = new FakeWorkLoopPort({
+        roleBySession: roleMapOf(ROLES),
+        script: directPassScript,
+        sendMode: "accept_lost_ack",
+      });
+
+      service = WorkLoopService.open({
+        runDir: workspace,
+        port,
+        epoch: "epoch_one",
+        ownerId: "owner_one",
+        schemaDir: SCHEMA_DIR,
+      });
+      const started = service.start(startInputOf(projectDir));
+      const runId = started.run.runId;
+      await service.advance(runId, { waitForRoles: true });
+      const unknownDispatch = service.status(runId).outstanding.find((d) => d.status === "unknown");
+      expect(unknownDispatch).toBeDefined();
+      const dispatchId = unknownDispatch?.dispatchId ?? "";
+      service.close();
+      service = undefined;
+
+      const configPath = writeConfigOf(workspace, projectDir);
+      const gateway = makeGateway(ROLES.map((binding) => binding.sessionId));
+      const submit = async (): Promise<unknown> =>
+        resumeWorkLoopCommand({
+          configPath,
+          runId,
+          note: "负责人决定：接受并接续这一轮。",
+          port,
+          gateway,
+          scopeVerifier: async () => scopeOk,
+          releaseDispatchId: dispatchId,
+        });
+
+      // The first submission consumes the decision.
+      await submit();
+
+      service = WorkLoopService.open({
+        runDir: workspace,
+        port,
+        epoch: "audit_epoch",
+        ownerId: "audit_owner",
+        schemaDir: SCHEMA_DIR,
+      });
+      const before = service.status(runId);
+      const beforeCounts = {
+        dispatches: before.dispatches.length,
+        reports: before.reports.length,
+        consumed: before.run.budgetConsumed,
+        reserved: before.run.budgetReserved,
+      };
+      service.close();
+      service = undefined;
+
+      // The second submission of the same decision is refused: it is not
+      // a decision that "needs nothing", it is a decision that was spent.
+      await expect(submit()).rejects.toMatchObject({
+        message: expect.stringContaining("already consumed"),
+      });
+
+      service = WorkLoopService.open({
+        runDir: workspace,
+        port,
+        epoch: "audit_epoch",
+        ownerId: "audit_owner",
+        schemaDir: SCHEMA_DIR,
+      });
+      const after = service.status(runId);
+      // The counts of the run did not move.
+      expect({
+        dispatches: after.dispatches.length,
+        reports: after.reports.length,
+        consumed: after.run.budgetConsumed,
+        reserved: after.run.budgetReserved,
+      }).toEqual(beforeCounts);
+      // The ledger holds the one release, and it does not hold the "this
+      // time no decision of a human is needed" of the old behaviour.
+      const kinds = after.events.map((event) => event.kind);
+      expect(kinds.filter((kind) => kind === "dispatch.released")).toHaveLength(1);
+      expect(kinds).not.toContain("dispatch.release_not_needed");
+    } finally {
+      service?.close();
+      rmSync(workspace, { recursive: true, force: true });
+      rmSync(projectDir, { recursive: true, force: true });
+    }
+  });
+
   it("refuses a run whose wall clock is spent when nobody granted it anything", async () => {
     const workspace = mkdtempSync(join(tmpdir(), "maef-grant-workspace-"));
     const projectDir = mkdtempSync(join(tmpdir(), "maef-grant-project-"));

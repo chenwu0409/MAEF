@@ -7218,3 +7218,43 @@ Build 数字分身审批只提供待确认草案，未启用授权；固定 repo
 - **没有把机器判词改写成读数**，也没有把「取到」写成「通过」——「取到」说的是**宿主侧有可核的证据**，不是**人工验收通过**。
 - **没有改框架代码**：这一节只登记与转录。
 - **下一条派工的方向等负责人一句指示**：先给构建者（默认建议）还是先扩授权面，**助手不代选、不代批**。
+## 2026-12-04 追加（第六十一次）：业务仓那一轮（`meetus-004-r9`，实跑轮次号 `meet-us-20261204-5`）**续跑后的最新读数**落账——取到 7／部分取到 1／未通过 1／未取证 3；`R-FIX-274`、`R-FIX-275` 已修并闭合；新登记 `R-FIX-276`（守卫的拒绝被记成「失败、可续」）
+
+### 一、这一节读的是什么
+
+上一节（第五十次）落的是**那一轮首轮**的读数（事件 460 条、派工 3、报告 0、预算已用 3）。**那一轮在我工作期间仍在推进**，所以本节按**最新实测**重取一遍：事件流水 **2379** 条、派工 **8**（完成 3／失败 2／被拒 2／未收敛 1）、角色报告 **1** 份（构建者交付，`rpt_44fb8e37dbbf40c3afca8e7872cbf226`，4 个产物）、预算 12 次派发**已用 7**（预留 1）、暂停行 **5** 条、轮次状态 `active`（最后一条派工——构建者→编排者的交付回执——停在 `sent` 未收敛）。
+
+**12 条要验读数＝取到 7／部分取到 1／未通过 1／未取证 3**。逐条判词与证据出处见底稿 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`；读数正本见 `.sop/docs/validation.md` 第六十二节。
+
+**变更的四条**：B2 由「部分取到」改成「**取到**」（报告计数 0→1）；A5 由「未取证（记的是没有任何写尝试）」改成「**未取证**（记的是写尝试有、越界写被拒没有）」；N1 由「未取证（记的是本轮无调用记录）」改成「**取到**」（一次真实调用＋一次被拒，分属两次派工）；N3 由「取到（两版并存）」改成「**部分取到**」（最后一次取数尝试连退出码和自己的终态行都没留下）。
+
+**机器判词一个字未改**：收口程序判 12 条全 `not_taken`、人工验收 `not_verified`，与宿主侧可核读数**分开登记**。
+
+### 二、`R-FIX-274` 已修并闭合（终态行被后一次取数覆盖）
+
+- **缺陷**：同一份 `terminal-state.json` 先后被写进两种终态——现版是 `state=failed`／`resumable=true`／`MAEFRUN-WKL-001`／`ended_at=2026-12-04T03:24:16.983Z`，此前那一版是 `state=refused`／`resumable=false`／`MAEFRUN-APR-003`／`ended_at=2026-12-04T01:31:35.449Z`。**按不同时间点读会读到不同结论**，「这一轮还能不能续」这句话不成立。
+- **修法**：**一次尝试写一行**——首行仍是 `terminal-state.json`，后续行文件名带时间戳（`terminal-state.<stamp>.json`），**后来的取数／续跑尝试不得覆盖先前行**；每行带来源（`run`／`resume`）与写入时间；读的时候有一行、几行与最新一行的读法（`readTerminalRows`／`readLatestTerminalRow`）。
+- **落点**：`packages/maef-runner/src/round-terminal.ts`、`packages/maef-runner/src/run.ts`。
+- **机器检查**：`packages/maef-runner/tests/round-terminal.test.ts`（两条新用例：先前的行不被后来的行替换；一行的读取按写入时间排序）。
+
+### 三、`R-FIX-275` 已修并闭合（同一份已消费的决定第二次提交没有被拒）
+
+- **缺陷**：那一轮里同一份已消费的决定第二次提交**没有被拒**——事件流水 seq 460 是 `dispatch.release_not_needed`，台账只记了一条「这次不需要负责人决定」（`the dispatch does not wait for a decision of a human`），负责人侧退出码 **1**（不是 3）；轮次计数未变，但读者**分不出这是被拒还是没跑完**。
+- **修法**：续跑之前先读台账里**已消费**的决定（`dispatch.released` 事件），已消费就**当场拒绝**：退出码 **3**、原因码 `MAEFRUN-RSM-008`、写一行终态留痕、**轮次计数不变**；**不再以「这次不需要负责人决定」放行**。编排者层记 `dispatch.release_repeated` 并抛 `RESUME_REFUSED`；命令行层同样不再放行已消费的决定。
+- **落点**：`packages/maef-runner/src/run.ts`、`packages/maef-runner/src/recovery-state.ts`、`packages/maef-orchestrator/src/service.ts`、`packages/maef-orchestrator/src/store.ts`、`packages/maef-cli/src/work-loop-commands.ts`、`packages/maef-runner/src/lib/contract.ts`。
+- **机器检查**：`packages/maef-runner/tests/release-decision.test.ts`（两条）、`packages/maef-cli/tests/resume-grant-release.test.ts`（一条）、`packages/maef-orchestrator/tests/recovery.test.ts`（一条）。
+
+### 四、新登记一条框架真缺陷：`R-FIX-276`（守卫的拒绝被记成「失败、可续」）
+
+- **缺陷**：轮次被**绑定守卫**当场拒绝时，宿主把它记成「失败、**可续**」——退出码 **1**（不是 3），终态行写 `resumable=true`；而**同一轮的暂停行**写的是「本轮不可续，需要新的一轮和一个人来决定」。**两个口径互相打架**：同一轮既说「可续」又说「不可续」。
+- **证据**：2026-12-04T02:58:07Z 那次续跑被绑定守卫拒（事件 `run.binding_mismatch`，原文 `the project rules of the run … may not be read again: the source docs/year-normalization-unification-2026-11-27.md of the fact meetus-year-normalize-two-paths holds 27869 characters and may not be delivered whole`），负责人侧退出码 **1**（`resume3.exit.txt`＝`EXITCODE=1`），终态行写 `resumable=true`；两条 `baseline_version_mismatch` 暂停行（`pau_7992460f9bae478fa38a46c31074a8c6`、`pau_7cfed7848b8b44b28b01b875ae0461a7`）的 `next_steps` 逐字写着 `this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed`。
+- **为什么这一轮撞上它**：规则源文档太长（27869 字符）整份投递不了，绑定守卫就把续跑拒了；负责人随后把那份文档压到 7618 字符，03:24 起的那次续跑才走过去——**压缩文档是绕过了这条守卫，不是修好了它**。
+- **欠一次修复（团队）**：守卫这类**拒绝**要按退出码 **3** 记；终态行要写 `state=refused`、`resumable=false`；**终态行与暂停行不许打架**；配一条本地定向用例（造一次绑定守卫的拒绝，断言退出码 3、终态行是「被拒、不可续」、与暂停行口径一致）。落点：宿主侧写终态行的那条路径与守卫拒绝的那条路径。**本轮只登记，不改代码**（改的是退出码语义与终态口径，影响面等负责人看过再定）。
+- **对应的验收条目**：`AC-210`（新增，挂在卡 `B1-S1-DK`）。
+
+### 五、这一节明确没有做的事（如实登记）
+
+- **没有代跑那一轮、没有代签人工验收、没有代批、没有代做断网、没有推送**：业务仓 `F:/projects/meetusmvp/meet-us` 至今**一个字未改**（只读检索）；那一轮的续跑与取数都是**业务仓侧**跑的；业务仓的常设授权档未改。
+- **没有把本地用例当轮内实况**：两处修复的读数来自**本地定向用例与本地全量用例**；那一轮跑的是 beta.15 包，**不含本批这两处修复**。
+- **没有替负责人选下一条派工的方向**（让那一轮接着走、还是先停），也没有代跑续跑。
+- **`R-FIX-276` 本轮只登记**：改法与影响面等负责人看过再定。

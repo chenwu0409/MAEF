@@ -1314,6 +1314,40 @@ export class WorkLoopStore {
     return row ? String(row["body"]) : null;
   }
 
+  /**
+   * The proof that the decision about a dispatch was consumed already.
+   *
+   * The decision of a human about a dispatch whose outcome the host does
+   * not know is consumed once. The ledger writes the event
+   * `dispatch.released` when it consumes it, and that event is the proof:
+   * a second submission of the same decision is refused, and this is the
+   * reading that lets it be refused.
+   *
+   * A ledger that holds no such event holds no consumed decision.
+   */
+  consumedDecisionOf(dispatchId: string): { createdAt: string; note: string } | null {
+    if (!this.hasTable("work_loop_events")) return null;
+    const rows = this.db
+      .prepare(
+        `SELECT detail, created_at FROM work_loop_events WHERE kind = 'dispatch.released' ORDER BY run_id, seq`,
+      )
+      .all() as Record<string, unknown>[];
+    for (const row of rows) {
+      let detail: Record<string, unknown>;
+      try {
+        detail = JSON.parse(String(row["detail"])) as Record<string, unknown>;
+      } catch {
+        continue;
+      }
+      if (detail["dispatch_id"] !== dispatchId) continue;
+      return {
+        createdAt: String(row["created_at"]),
+        note: typeof detail["note"] === "string" ? detail["note"] : "",
+      };
+    }
+    return null;
+  }
+
   listDispatches(runId: string): DispatchRecord[] {
     if (!this.hasTable("work_loop_dispatches")) return [];
     const rows = this.db

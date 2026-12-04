@@ -1258,6 +1258,26 @@ export class WorkLoopService {
           dispatchId: request.dispatchId,
         });
       }
+      // A decision of a human is consumed once. The ledger holds the proof
+      // of the consumption, and the second submission of the same decision
+      // is refused there and then -- with the refusal written into the
+      // ledger, so that a reader of the run sees that the decision was
+      // already spent.
+      const consumed = this.store.consumedDecisionOf(dispatch.dispatchId);
+      if (consumed !== null) {
+        this.store.appendEvent(runId, "dispatch.release_repeated", {
+          dispatch_id: dispatch.dispatchId,
+          consumed_at: consumed.createdAt,
+          note: request.note ?? "",
+          effect:
+            "a decision of a human is consumed once; the second submission of the same decision is refused and nothing of the run changes",
+        });
+        throw new WorkLoopError(
+          "RESUME_REFUSED",
+          `the decision about the dispatch ${dispatch.dispatchId} was already consumed at ${consumed.createdAt}; a decision of a human is consumed once`,
+          { runId, dispatchId: dispatch.dispatchId, consumed_at: consumed.createdAt },
+        );
+      }
       if (dispatch.status !== "unknown") {
         throw new WorkLoopError(
           "INVALID_INPUT",

@@ -2235,6 +2235,17 @@ function releaseDispatchOf(
       { runId, dispatch_id: dispatchId },
     );
   }
+  // A decision of a human is consumed once. A decision that was consumed
+  // already is not a decision that "needs nothing": it is a decision that
+  // was spent, and the host refuses it instead of letting the run go on.
+  const consumed = service.database.consumedDecisionOf(dispatchId);
+  if (consumed !== null) {
+    throw new MaefError(
+      "CONFLICT",
+      `the decision about the dispatch ${dispatchId} was already consumed at ${consumed.createdAt}; a decision of a human is consumed once`,
+      { runId, dispatch_id: dispatchId, consumed_at: consumed.createdAt },
+    );
+  }
   if (dispatch.status !== "unknown") {
     // The outcome of the dispatch is known (or the dispatch is not open
     // any more): the decision of the owner is recorded, and nothing is

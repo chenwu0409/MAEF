@@ -1,10 +1,12 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ROUND_TERMINAL_FILE,
+  readLatestTerminalRow,
   readTerminalRow,
+  readTerminalRows,
   terminalRowPath,
   writeTerminalRow,
 } from "../src/round-terminal";
@@ -65,5 +67,69 @@ describe("the terminal row of a round", () => {
     const file = terminalRowPath(dir);
     require("node:fs").writeFileSync(file, JSON.stringify({ state: "unknown" }), "utf8");
     expect(readTerminalRow(file)).toBeNull();
+  });
+
+  it("never replaces the row of an earlier attempt with the row of a later one", () => {
+    const dir = roundDir();
+    const first = writeTerminalRow(dir, {
+      run_id: "run-3",
+      state: "failed",
+      who_stopped: "the host",
+      resumable: true,
+      reason: "MAEFRUN-WKL-001",
+      detail: "the work loop of the round stopped with the code 1",
+      ended_at: "2026-12-04T02:42:14.524Z",
+      source: "resume",
+    });
+    const firstRow = readFileSync(first, "utf8");
+
+    const second = writeTerminalRow(dir, {
+      run_id: "run-3",
+      state: "refused",
+      who_stopped: "the host",
+      resumable: false,
+      reason: "MAEFRUN-APR-003",
+      detail: "the approval record was written for other materials of the round",
+      ended_at: "2026-12-04T03:24:16.983Z",
+      source: "resume",
+    });
+
+    // The row of the first attempt is still the row of the first attempt.
+    expect(readFileSync(first, "utf8")).toBe(firstRow);
+    expect(second).not.toBe(first);
+    // The two rows are in files of their own.
+    expect(readTerminalRow(first)?.state).toBe("failed");
+    expect(readTerminalRow(second)?.state).toBe("refused");
+  });
+
+  it("reads every row of a round in the order of the time they were written", () => {
+    const dir = roundDir();
+    writeTerminalRow(dir, {
+      run_id: "run-4",
+      state: "failed",
+      who_stopped: "the host",
+      resumable: true,
+      reason: "MAEFRUN-WKL-001",
+      detail: "the work loop of the round stopped with the code 1",
+      ended_at: "2026-12-04T02:42:14.524Z",
+      source: "resume",
+    });
+    writeTerminalRow(dir, {
+      run_id: "run-4",
+      state: "failed",
+      who_stopped: "the host",
+      resumable: true,
+      reason: "MAEFRUN-WKL-001",
+      detail: "the work loop of the round stopped with the code 1",
+      ended_at: "2026-12-04T03:24:16.983Z",
+      source: "resume",
+    });
+    const rows = readTerminalRows(dir);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.ended_at).toBe("2026-12-04T02:42:14.524Z");
+    // The last row is the state of the round.
+    expect(readLatestTerminalRow(dir)?.ended_at).toBe("2026-12-04T03:24:16.983Z");
+    // Every row says which attempt wrote it.
+    expect(rows.every((row) => row.source === "resume")).toBe(true);
   });
 });

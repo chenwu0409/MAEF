@@ -1,4 +1,4 @@
-import { readRecoveryRun } from "./recovery-state.js";
+import { readConsumedDecisions, readRecoveryRun } from "./recovery-state.js";
 /**
  * The runner of a round.
  *
@@ -751,10 +751,10 @@ export async function executeRound({
   const refuse = (
     name: string,
     reason: string,
-    extra: { code?: string } = {},
+    extra: { code?: string; resumable?: boolean } = {},
   ): RunOutcome => {
     record(name, false, reason);
-    writeTerminal("refused", "the host", false, extra.code ?? null, reason);
+    writeTerminal("refused", "the host", extra.resumable ?? false, extra.code ?? null, reason);
     return {
       ok: false,
       refused: true,
@@ -803,6 +803,9 @@ export async function executeRound({
         reason,
         detail: String(redactDeep(detail, secrets)),
         ended_at: new Date(deps.now()).toISOString(),
+        // The attempt that wrote this row. A round that ran twice has two
+        // rows, and the reader needs to tell them apart.
+        source: mode,
       });
     } catch {
       // The row is a reading for a human. A round that cannot write it
@@ -1037,6 +1040,35 @@ export async function executeRound({
     // work-loop command of the round is told which run it continues, so
     // that it does not start a second one.
     waitingRunId = String(run["run_id"] ?? "");
+
+    // The decision of the owner about a dispatch is consumed **once**.
+    //
+    // The real round `meet-us-20261204-5` of the 4th of December 2026
+    // showed what happens when it is not: the second submission of the
+    // same decision was not refused. The ledger only wrote "this time no
+    // decision of a human is needed", the round went on, and the command
+    // ended with the code 1 -- a reader could not tell a refusal from a
+    // round that simply did not finish.
+    //
+    // So the host reads the ledger of the run before it starts anything:
+    // a decision that was consumed already is refused there and then,
+    // the refusal is written into the row of the round, and the counts of
+    // the round stay where they were.
+    if (releaseDispatchId !== null && releaseDispatchId !== undefined && releaseDispatchId !== "") {
+      const consumed = readConsumedDecisions(paths.dbFile, waitingRunId);
+      if (consumed.includes(releaseDispatchId)) {
+        return refuse(
+          "check_release_decision",
+          `the decision about the dispatch ${releaseDispatchId} was already consumed; a decision of a human is consumed once (${SAFETY_CODES.resume_decision_consumed})`,
+          { code: SAFETY_CODES.resume_decision_consumed, resumable: true },
+        );
+      }
+      record(
+        "check_release_decision",
+        true,
+        `the decision about the dispatch ${releaseDispatchId} was not consumed yet`,
+      );
+    }
 
     for (const port of [spec.instance_port, spec.core_port]) {
       if (!(await deps.portFree(port, LOOPBACK_HOST))) {

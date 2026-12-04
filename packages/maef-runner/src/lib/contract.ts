@@ -55,6 +55,7 @@ export const SAFETY_CODES = {
   resume_store_missing: "MAEFRUN-RSM-005",
   resume_ledger_missing: "MAEFRUN-RSM-006",
   resume_ledger_mismatch: "MAEFRUN-RSM-007",
+  resume_decision_consumed: "MAEFRUN-RSM-008",
   runtime_write_violation: "MAEFRUN-RUN-001",
 } as const;
 

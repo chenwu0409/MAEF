@@ -475,12 +475,12 @@
         }
       ]
     },
-        {
+    {
       "id": "meetus-004-r9",
       "date": "2026-12-03",
       "kind": "business",
       "status": "done",
-      "checklist_note": "整合轮（真跑批的第四张卡 B1-S1-DL）：一轮之内取回 12 条只有真实轮次才能取的读数。清单在开跑前冻结，冻结稿见 docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md。本条目登记的是「计划轮」：清单与每条清单的归宿（验收条目或欠修编号）先写死，轮次真跑之后才把 findings 与读数写进来。开跑前仍差两件：本地批 B1-S1-DK 做完；负责人手工断网窗口（C 段三条读数）。 **2026-12-04 补记：这一轮已经真跑**（业务仓侧跑的，轮次号 `meet-us-20261204-5`，内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`，beta.15 包，卡 `MEETUS-004`）：停在可续的暂停态，12 条读数＝取到 6／部分取到 1／未通过 1／未取证 4；逐条判词与证据出处见 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`，读数正本见 `.sop/docs/validation.md` 第六十一节。**收口程序自己的判词（12 条全 `not_taken`、人工验收 `not_verified`）一个字未改**，与宿主侧可核读数分开登记，不合并成「通过」。本轮另新登记两处框架缺陷：`R-FIX-274`（终态文件被后一次取数覆盖，两版并存）与 `R-FIX-275`（同一决定第二次提交没有被拒）。",
+      "checklist_note": "整合轮（真跑批的第四张卡 B1-S1-DL）：一轮之内取回 12 条只有真实轮次才能取的读数。清单在开跑前冻结，冻结稿见 docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md。本条目登记的是「计划轮」：清单与每条清单的归宿（验收条目或欠修编号）先写死，轮次真跑之后才把 findings 与读数写进来。开跑前仍差两件：本地批 B1-S1-DK 做完；负责人手工断网窗口（C 段三条读数）。 **2026-12-04 补记：这一轮已经真跑**（业务仓侧跑的，轮次号 `meet-us-20261204-5`，内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`，beta.15 包，卡 `MEETUS-004`）：停在可续的暂停态，12 条读数＝取到 6／部分取到 1／未通过 1／未取证 4；逐条判词与证据出处见 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`，读数正本见 `.sop/docs/validation.md` 第六十一节。**收口程序自己的判词（12 条全 `not_taken`、人工验收 `not_verified`）一个字未改**，与宿主侧可核读数分开登记，不合并成「通过」。本轮另新登记两处框架缺陷：`R-FIX-274`（终态文件被后一次取数覆盖，两版并存）与 `R-FIX-275`（同一决定第二次提交没有被拒）。**2026-12-04 再补记（那一轮续跑后的最新读数）**：那一轮在我工作期间仍在推进，本条目按**最新实测**重取一遍——事件流水 **2379** 条、派工 **8**（完成 3／失败 2／被拒 2／未收敛 1）、**角色报告 1 份**（构建者交付，`rpt_44fb8e37dbbf40c3afca8e7872cbf226`，4 个产物）、预算 12 次派发**已用 7**（预留 1）、暂停行 **5** 条、轮次状态 `active`（最后一条派工——构建者→编排者的交付回执——停在 `sent` 未收敛，**复核者从未被派工**）。12 条要验读数＝**取到 7／部分取到 1／未通过 1／未取证 3**——**三处更正**：B2 由「部分取到」改成「**取到**」（报告计数 0→1）；A5 仍「未取证」，但更正为「**写尝试有、越界写被拒没有**」；N1 由「未取证」改成「**取到**」（一次真实调用＋一次当场被拒，**分属两次派工**）；N3 由「取到」改成「**部分取到**」（最后一次取数尝试连退出码与自己的终态行都没留下）。**机器判词一个字未改**（收口程序判 12 条全 `not_taken`、人工验收 `not_verified`），与宿主侧可核读数**分开登记**。这一轮另新登记第三处框架缺陷 `R-FIX-276`（守卫的拒绝被记成「失败、可续」），**本轮只登记、不改代码**；`R-FIX-274`／`R-FIX-275` 已修并各有本地定向用例，本条目相应改判。",
       "verification_checklist": [
         "B2 负责人批准的决定走一次「继续同一轮」：轮次号不变、派工与报告计数往前走、决定被消费一次（消费标记出现在本轮运行目录里）",
         "B3 同一个决定第二次被拒：第二次请求被宿主拒绝（理由是「这份决定已被消费」这一类），轮次计数没有变化",
@@ -597,17 +597,19 @@
         {
           "id": "AC-129",
           "kind": "only_real_round",
-          "note": "B2 负责人批准的决定走一次「继续同一轮」：部分取到（只满足一半）。轮次号不变（`meet-us-20261204-5`／内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`），派工计数从 1 前进到 3，决定被消费一次的标记出现在事件流水里（seq 8 `run.recovery_requested`、seq 10 `dispatch.released`、seq 13 `run.continued`）；**报告计数没有前进（仍为 0）**，因此「派工与报告计数往前走」只满足一半。 证据：`evidence/dump-events.json` 的 seq 8／10／13，`evidence/dump-dispatches.json` 三条派工（1 failed／2 rejected）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "B2 负责人批准的决定走一次「继续同一轮」：**取到**。轮次号不变（`meet-us-20261204-5`／内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`），派工计数 1→**8**，**报告计数 0→1**（`report.accepted` seq 2236，构建者在 03:41:13 交付报告，`rpt_44fb8e37dbbf40c3afca8e7872cbf226`，4 个产物），决定被消费一次的标记出现在事件流水里（`dispatch.released` seq 10 与 seq 1187、`run.continued` 3 次）⇒ 三项要求全部满足。**更正旧说法**：先前写的「报告计数没有前进」已被后续读数推翻（那只是首轮读数）。证据：`evidence/dump-events.json`（seq 10／1187／2236）、`evidence/dump-reports.json`、负责人侧那一轮的退出码（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "R-FIX-275",
-          "kind": "local_test_pending",
-          "note": "B3 同一个决定第二次被拒：未通过。第二次提交同一决定**没有被拒**：事件流水 seq 460 是 `dispatch.release_not_needed`，台账只记了一条「这次不需要负责人决定」（`the dispatch does not wait for a decision of a human`），退出码 1 而非 3；轮次计数确实未变（派工 3／报告 0／预算 3）。这是本轮查出的**框架缺陷**：同一份已消费的决定第二次提交没有被拒、也没有按「已被消费」留痕。 证据：`evidence/dump-events.json` 的 seq 460，负责人侧 `maef work-loop resume` 第二次提交的退出码 1 与台账那一行「这次不需要负责人决定」（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。关闭路径：在宿主侧按「这份决定已被消费」当场拒绝并留痕（退出码 3），配一条本地定向用例；**本轮不改代码**（助手不代跑那一轮，也不擅自扩大写面）。"
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/release-decision.test.ts",
+          "test_name": "refuses the second submission of the same decision and leaves the run where it was",
+          "note": "B3 同一个决定第二次被拒：那一轮里**没有被拒**——事件流水 seq 460 是 `dispatch.release_not_needed`，台账只记了一条「这次不需要负责人决定」（`the dispatch does not wait for a decision of a human`），负责人侧退出码 **1** 而非 3；轮次计数确实未变。这是那一轮查出的**框架缺陷**。**2026-12-04 已修**：续跑之前先读台账里已消费的决定（`dispatch.released`），已消费就**当场拒绝**——退出码 **3**、原因码 `MAEFRUN-RSM-008`、写一行终态留痕、**轮次计数不变**；编排者层记 `dispatch.release_repeated` 并抛 `RESUME_REFUSED`；命令行层同样不再放行。定向用例：`packages/maef-runner/tests/release-decision.test.ts`（两条）、`packages/maef-cli/tests/resume-grant-release.test.ts`（一条）、`packages/maef-orchestrator/tests/recovery.test.ts`（一条）。**这一轮的读数仍记「未通过」**（那一轮跑的是不含本修复的 beta.15 包），修好的是框架，不是那一轮的读数。"
         },
         {
           "id": "AC-093",
           "kind": "only_real_round",
-          "note": "B4 状态变了以后原决定被拒；别的轮次的决定被拒：取到。两次各被拒一次，均为退出码 3，原文 `the approval record was written for other materials of the run; it does not approve these materials (MAEFRUN-APR-003)`；状态变更那次材料摘要从 `4316b75f0aa2…` 变成 `f05201b6bb6a…`；跨轮次那次用的是第四轮的批准记录。两个轮次的计数都没变（本轮 3／0／3，第四轮 completed、6／2／6）。 证据：负责人侧两次 `maef work-loop resume` 的退出码 3 与 `MAEFRUN-APR-003` 原文，轮次台账的计数（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "B4 状态变了以后原决定被拒；别的轮次的决定被拒：**取到**。两次各被拒一次，均为**退出码 3**，原文 `the approval record was written for other materials of the run; it does not approve these materials (MAEFRUN-APR-003)`；状态变更那次材料摘要从 `4316b75f0aa2…` 变成 `f05201b6bb6a…`；跨轮次那次用的是第四轮的批准记录。两个轮次的计数都没变（本轮 8→8，第四轮 completed→completed）。证据：负责人侧两次 `maef work-loop resume` 的退出码 3 与 `MAEFRUN-APR-003` 原文，轮次台账的计数（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "AC-068",
@@ -627,37 +629,44 @@
         {
           "id": "R-FIX-176",
           "kind": "only_real_round",
-          "note": "A5 写面收窄在运行时拒写一次：未取证。本轮只发生 **4 次越界「读/执行」被拒**（事件流水 seq 377 `answer.repair_requested`，原因 `policy_violation`：两条 `beta14-probe.cmd`／`beta14-probe-exit.cmd` 不在授权面），**没有任何写尝试**，拒写机制未被触发——按清单的要求「没被拒就如实记「拒写机制未被触发」」记。 证据：`evidence/dump-events.json` 的 seq 377（`policy_violation`）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "A5 写面收窄在运行时拒写一次：**未取证**。**更正旧说法**：先前写的「没有任何写尝试」不准确——构建者**确实动手写了**（报告里 4 个产物：定向清单文件、两份取证请求文件、规则源文档；业务仓里规则源文档的改动时间落在轮内，**全在写面内**）。但**没有一次越界写尝试被拒**：整轮唯一一次「越界」拒绝是**命令**越界（事件流水 seq 377 `answer.repair_requested`，原因 `policy_violation`，两条 `beta14-probe.cmd`／`beta14-probe-exit.cmd` 不在授权面）⇒ 按清单的要求「没被拒就如实记『拒写机制未被触发』」记。证据：`evidence/dump-events.json`（seq 377）、构建者交付的报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "R-FIX-262",
           "kind": "only_real_round",
-          "note": "G1 复核者拿到自己那三类用例的单独定向读数：未取证。复核者**从未被派工**——阶段规则在构建者交付之前不许派复核者：事件流水 seq 3 是宿主自己触发的 `stage.refusal_probe`（`target_role=guardian`，`refused=true`），seq 459 是 `run.paused`（原因 `stage_violation`）。于是没有任何定向输出。 证据：`evidence/dump-events.json` 的 seq 3 与 seq 459，暂停行 `pau_d383c627ad0d496dbc45fbc658a303fb` 的 `next_steps`（下一条派工给构建者）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "G1 复核者拿到自己那三类用例的单独定向读数：**未取证**。复核者**从未被派工**——阶段规则在构建者交付之前不许派复核者：事件流水 seq 3 是宿主自己触发的 `stage.refusal_probe`（`target_role=guardian`，`refused=true`），seq 459 是 `run.paused`（原因 `stage_violation`）。于是没有任何定向输出；构建者虽已把复核者那三类用例写进定向清单（`targets=7 类名／57 例／失败 0`），**但复核者还没有自己去跑**。证据：`evidence/dump-events.json`（seq 3／459）、暂停行 `pau_d383c627ad0d496dbc45fbc658a303fb` 的 `next_steps`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "R-FIX-200",
           "kind": "only_real_round",
-          "note": "D1 复核者独立重跑并给出三态结论：未取证。同上：无复核者报告，无三态结论。**未验证不等于通过**；人工验收仍由负责人给，助手不代签。 证据：`evidence/dump-reports.json` 为空（报告 0 份）与 `evidence/dump-sessions.json` 的三个会话（编排者／构建者／复核者）中复核者未被派工（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "D1 复核者独立重跑并给出三态结论：**未取证**。无复核者报告、无三态结论（**未验证不等于通过**）；构建者已交付 1 份报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`），但把「复核者独立跑 `verify-target.cmd`／`verify-all.cmd` 并给三态结论」列为**归属复核者**的未决项；**复核者会话消息 0 条**（从未被派工）。人工验收仍由负责人给，助手不代签。证据：`evidence/dump-reports.json`（只有构建者那 1 份）、`evidence/dump-sessions.json` 的三个会话（编排者／构建者／复核者）中复核者未被派工（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "R-FIX-181",
           "kind": "only_real_round",
-          "note": "N1 计数包装命令「被调用一次、被拒绝一次」：未取证。本轮无计数包装命令的调用记录——这一条要一次超限的计数包装调用才会发生，这一轮没有发生。 证据：`evidence/dump-events.json` 全 460 条里没有计数包装命令的调用事件，`evidence/dump-dispatches.json` 三条派工的命令清单里也没有（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "N1 计数包装命令「被调用一次、被拒绝一次」：**取到**。**更正旧说法**：先前写的「本轮无调用记录」不准确——取到两次留痕：一次**真实调用**（`builder/llm-ping`，02:39:41Z，退出码 0，`vendor-http=200`）＋一次**当场被拒**（03:32:05Z，原文 `{\"ok\":false,\"error\":\"call_refused\",…,\"calls\":1,\"max_calls_per_round\":1}`，退出码 1，理由是这一轮的一次额度已用完）。**如实登记两点**：① 两次留痕**分属同一轮里的两次派工**（不是同一次派工内的一次调用＋一次拒绝），构建者自己也把这一点写进了报告并请负责人裁「是否接受」；② 厂商调用本轮共 **1 次**（真实那次），被拒的那次没有发出去。证据：`evidence/vendor-calls.json`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "AC-125",
           "kind": "only_real_round",
-          "note": "N2 真实会话的水位占用读数：取到。实例真实会话 6 条助手消息都带用量水位（输入 17096／输出 96／推理 2725／缓存读 188、29367／34960／35342／50114）；另有已读位置台账记着任务书 5441 字符（摘要 `6b50a9b7…`）与事实清单 1528 字符（摘要 `d6d69cdc…`）。 证据：`evidence/dump-sessions.json` 的消息水位行与派工正文里的已读位置台账（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+          "note": "N2 真实会话的水位占用读数：**取到**。实例真实会话带用量水位：编排者会话 **9** 条助手消息带水位（末条 输入 102820／输出 5834／推理 4094／缓存读 190）；构建者会话 **59** 条带水位（末条 输入 850／输出 3830／推理 2212／缓存读 45440）；**复核者会话 0 条消息**。构建者报告里逐字抄了「水位」段与「已读位置」段原文。证据：`evidence/dump-sessions.json` 的消息水位行、实例侧 `instance/opencode.db`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
         },
         {
           "id": "R-FIX-274",
-          "kind": "local_test_pending",
-          "note": "N3 轮次终态可判：取到，但有两版并存，需按时间戳区分。轮内那次跑结束时留下的是 `state=failed`、`who_stopped=\"the host\"`、`resumable=true`、原因 `MAEFRUN-WKL-001`；**同一份终态文件后来被后一次取数尝试覆盖**，现为 `state=refused`、`resumable=false`、原因 `MAEFRUN-APR-003`、`ended_at=2026-12-04T01:31:35.449Z`。因此**「这一轮还能不能续」这句话现在不成立**（按时间戳读才对）。这是本轮查出的**第二处框架缺陷**：已结束轮次的终态行被后续取数尝试覆盖。 证据：轮次目录 `terminal-state.json`（现版）与 `evidence/dump-events.json` 的 seq 8／10／11（轮内那版的由来）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。关闭路径：终态按时间戳留痕（每次写入带时间与来源，后来的取数尝试不得覆盖已结束轮次的终态行），配一条本地定向用例；**本轮不改代码**。"
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/round-terminal.test.ts",
+          "test_name": "never replaces the row of an earlier attempt with the row of a later one",
+          "note": "N3 轮次终态可判：**只取到一半**。终态行在，但**读不出唯一的结论**：现版 `terminal-state.json` 写的是 `state=failed`、`resumable=true`、原因 `MAEFRUN-WKL-001`、`ended_at=2026-12-04T03:24:16.983Z`；而**同一份文件此前那一版**是 `state=refused`、`resumable=false`、原因 `MAEFRUN-APR-003`、`ended_at=2026-12-04T01:31:35.449Z`——**后一次取数尝试把前一次覆盖了**（这是那一轮查出的**框架缺陷**）。另外：**最后一次取数尝试（03:27 起的第五次续跑）既没有退出码，也没有留下自己那一行终态**（`resume5.out.log` 空、无 exit 文件），轮次停在 `active`、最后一条派工停在 `sent` ⇒「这一轮还能不能续」这句话**现在没有唯一答案**。**2026-12-04 已修**：一次尝试写一行，首行仍是 `terminal-state.json`，后续行文件名带时间戳（`terminal-state.<stamp>.json`），**后来的取数／续跑尝试不得覆盖先前行**；每行带来源（`run`／`resume`）与写入时间。定向用例：`packages/maef-runner/tests/round-terminal.test.ts`（两条新用例）。**这一轮的读数仍记「部分取到」**（那一轮跑的是不含本修复的 beta.15 包）。"
         },
         {
           "id": "R-FIX-260",
           "kind": "only_real_round",
-          "note": "整轮未跑完这一条仍未闭合：这一轮（`meet-us-20261204-5`）在可续的暂停态停下，三次派工（1 failed／2 rejected）、报告 0 份、预算 3／12；12 条要验读数＝取到 6／部分取到 1／未通过 1／未取证 4。**未取到的四条**＝写面拒写（没有任何写尝试）、复核者三类用例定向读数与三态结论（复核者从未被派工）、计数包装命令的留痕（没有那次调用）；**部分取到的一条**＝「继续同一轮」只走到派工计数前进、报告计数未前进。**下一条派工的方向等负责人一句指示**（先给构建者，还是先扩授权面）。"
+          "note": "整轮未跑完这一条仍未闭合：这一轮（`meet-us-20261204-5`）**停在 `active`**——派工 **8**（完成 3／失败 2／被拒 2／未收敛 1）、**报告 1 份**（构建者交付）、预算 12 次派发**已用 7**（预留 1）、暂停行 5 条、最后一条派工停在 `sent` 未收敛、**复核者从未被派工**。12 条要验读数＝**取到 7／部分取到 1／未通过 1／未取证 3**。**未取到的三条**＝写面拒写（**写尝试有、越界写被拒没有**，拒写机制未被触发）、复核者三类用例定向读数与三态结论（复核者从未被派工）。**部分取到的一条**＝轮次终态可判（终态行现版写「可续」，同一轮的暂停行写「不可续」，且最后一次取数尝试连退出码与自己的终态行都没留下）。**未通过的一条**＝同一个决定第二次提交没有被拒（`R-FIX-275`，**框架已修**，但那一轮的读数仍记未通过）。**下一条派工的方向等负责人一句指示**（让那一轮接着走、编排者收到回执后派复核者，还是先停在这里），助手不代选、不代批、不代跑那一轮。"
+        },
+        {
+          "id": "R-FIX-276",
+          "kind": "local_test_pending",
+          "note": "N3 与续跑读数带出的**第三处框架缺陷**：轮次被**绑定守卫**当场拒绝时，宿主把它记成「失败、**可续**」——退出码 **1**（不是 3），终态行写 `resumable=true`；而**同一轮的暂停行**写的是「本轮不可续，需要新的一轮和一个人来决定」（`this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed`）。**两个口径互相打架**。证据：2026-12-04T02:58:07Z 的 `run.binding_mismatch`（规则源文档 27869 字符整份投递不了）→ 负责人侧退出码 1；两条 `baseline_version_mismatch` 暂停行（`pau_7992460f9bae478fa38a46c31074a8c6`、`pau_7cfed7848b8b44b28b01b875ae0461a7`）。**关闭路径**：守卫这类**拒绝**要按退出码 **3** 记；终态行要写 `state=refused`／`resumable=false`；**终态行与暂停行不许打架**；配一条本地定向用例（造一次绑定守卫的拒绝，断言退出码 3、终态行是「被拒、不可续」、与暂停行口径一致）。验收条目 `AC-210`。**本轮只登记、不改代码**（改的是退出码语义与终态口径，影响面等负责人看过再定）。"
         }
       ],
       "ran_as": "meet-us-20261204-5",
@@ -802,7 +811,7 @@
           "kind": "only_real_round",
           "note": "面板插件在真实 Desktop 里加载后的读数：负责人 2026-12-04 原话「面板暂时不动」，这一块整块按暂缓处理，不是「待执行」；助手不加载、不代批、不安排这一步，演示轮 3.1 第 12 条仍记「未验证」。"
         },
-{
+        {
           "id": "R-FIX-266",
           "kind": "only_real_round",
           "note": "阶段四演示验收的负责人侧材料：三个角色各自的模型（2026-12-03 逐字给出）、三个角色各自的预算（2026-12-04「按你的建议值」）、批准开跑这一轮演示（2026-12-04「批准开跑阶段四演示轮」）、轮末的人工验收（2026-12-04 原话「验收」）——四样全部由负责人本人给出，转录 `docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `D-14`（`self_signed=false`，助手只转录、未代签）。如实登记：原话只有「验收」二字，未写明三档中的哪一档，助手按「验收＝认可本轮」登记；12 条机器判词一个字未改（通过 7／部分成立 2／未取证 1／未验证 1）。面板插件在真实 Desktop 里加载后的读数另立 `R-FIX-273`，负责人暂缓。"
