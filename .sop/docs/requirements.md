@@ -1404,3 +1404,41 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 - **没有代做断网**：断网窗口由负责人本人手工操作，助手只在窗口到达时通知。
 - **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）。
 - **没有改框架代码、没有新增花费面、没有 Git 推送**：本批只登记与转录。
+
+## 2026-12-04 第五批：负责人两句回话落账（复核者定向清单走「甲路」、演示轮查出的两处框架真缺陷已修）
+
+负责人逐字回话：「**1、按甲路：构建者在轮内写进定向清单文件　2、修，并入当前批次的小修**」。逐字转录：`docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `owner_words_verbatim_2026_12_04_fifth` 与 `D-18`／`D-19`（`self_signed=false`，助手只是记录者）。
+
+### 一、两句分别落成什么
+
+- **「1、按甲路」**（`R-FIX-262`）：复核者那 9 个用例的定向重跑**按甲路安排**——不动业务仓的常设授权档，由**构建者在轮内**把复核者三类用例（`GuardianAC009IndependentVerificationTest`／`GuardianYearNormalizationReflectionTest`／`GuardianYearUnificationIndependentTest`）写进定向清单文件 `Java/meetus-api/target/maef-targeted-tests.txt`，复核者随后用**已在白名单**的 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd` 重跑并按输出 `targets=` 自核。这一条已写进给业务仓的轮内提示（`docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md` 第三条硬要求）。**如实登记**：这一条**只闭合了处理路径**，那 9 个用例的定向读数**仍未取回**，等业务仓那一轮给出后按读数另记。助手**不改业务仓的常设授权档**、**不代跑那一轮**。
+- **「2、修，并入当前批次的小修」**（`R-FIX-271`／`R-FIX-272`）：阶段四演示轮查出的两处框架真缺陷已在本批修好，各有定向用例（见下）。
+
+### 二、本节新增验收条目 **2 条**（`AC-206`…`AC-207`）；`AC-001`…`AC-207` 共 **207** 条。
+
+- **AC-206**（端口占用表**跨项目互认**）：① 别的项目**已经冻结**的端口，本项目**取不到**；② 占用表**跨项目共享**——分配端口前先查别的项目已冻结的规格与已认领的端口；③ 取不到时错误信息**点名端口被谁占**；④ **机器检查**：`packages/maef-cli/tests/cross-project-port-claims.test.ts`（4 例：读别的项目的端口、点名占用者、两个项目不互撞、报错里点名占用者）。落点：`packages/maef-cli/src/round-identity.ts`（`claimedPortsOfMachine()`／`claimedPortsAcrossProjects()`／`portsOfRuns()`／`portsOfClaims()`）、`packages/maef-cli/src/free-port.ts`（`allocateRoundPorts` 的 `holders` 选项）。
+- **AC-207**（模型故障分类里有「**实例自身不可用**」这一类）：① 隔离实例对**自己**的模型目录接口返回 503 时，派工发送失败**按「实例自身不可用」归类**，不并进网络故障；② 证据里**带实例侧的状态码**；③ 上游侧的网络故障与额度耗尽分类**一个字未改**；④ **机器检查**：`packages/maef-orchestrator/tests/model-failure.test.ts`（新增 3 例：实例故障与网络故障分得开、上游故障仍是网络故障、实例报的额度仍是额度）。落点：`packages/maef-orchestrator/src/model-failure.ts`（`instance_unavailable`、`ModelFailureOrigin`、`status_code`）、`packages/maef-orchestrator/src/service.ts`（派工发送失败按 `{ origin: "instance" }` 归类）。
+
+### 三、分流改判（读数）
+
+| id | 改前 | 改后 | 依据 |
+|---|---|---|---|
+| `R-FIX-262` | `fix_owed`（等负责人裁定走哪条路） | `rule_closed` | 负责人 2026-12-04 逐字裁定「按甲路」，处理路径已写进轮内提示；**读数仍未取回**，照旧如实记 |
+| `R-FIX-271` | `fix_owed`（端口占用表跨项目不互认） | `rule_closed` | 已修：占用表跨项目共享，报错点名占用者；定向用例 4 条全过 |
+| `R-FIX-272` | `fix_owed`（缺「实例自身不可用」这一类） | `rule_closed` | 已修：新增这一类分类、证据带实例侧状态码；定向用例新增 3 条全过 |
+
+分流台账读数：**136 行＝已闭合 122／待修 13／等负责人裁定 1**（「已闭合」由 119 变 122，「待修」由 16 变 13；等裁定仍是 1 条 `R-FIX-273`）。
+
+### 四、规模读数
+
+- **验收条目 207** 条（有效 201）——本节新增 2 条。
+- **任务卡 118** 张（已完结 51／进行中 52／受阻 10／计划中 5）——**本批无新增卡**；`AC-206`／`AC-207` 挂在现有卡 `B1-S1-DK`（整合轮·本地侧）。
+- **风险裁定分流 136 行**（已闭合 122／待修 13／等负责人裁定 1）。
+
+### 五、这一节明确没有做的事（如实登记）
+
+- **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）；那 9 个用例的定向读数**仍未取回**。
+- **没有改业务仓的常设授权档**：甲路不需要改它，助手也不去改。
+- **没有扩写面**：`packages/maef-adapter-opencode/**`（实例侧适配器）**不在本批批准写面内**（`docs/plans/batches/EB-2026-12-03-01.approval.json`），实例侧的故障分类由编排者侧（`packages/maef-orchestrator/**`）承担；这一条如实登记。
+- **没有把本地用例当轮内实况**：两处修复的读数来自本地定向用例与全量用例，**不是**一轮真跑的读数。
+- **没有代签人工验收、没有代批、没有代做断网、没有推送**。

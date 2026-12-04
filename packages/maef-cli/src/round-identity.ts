@@ -276,9 +276,13 @@ export async function claimRoundWithPorts(options: {
         if (code !== "EEXIST") throw error;
         continue;
       }
-      const claimed = claimedPortsOfProject({ projectRef, runtimeRoot });
+      const machineClaims = claimedPortsOfMachine({ runtimeRoot });
       const ports = await allocateRoundPorts({
-        exclude: [...claimed, ...(options.excludePorts ?? [])],
+        exclude: [...machineClaims.map((claim) => claim.port), ...(options.excludePorts ?? [])],
+        holders: machineClaims.map((claim) => ({
+          port: claim.port,
+          holder: `the round ${claim.runId} of the project ${claim.projectRef}`,
+        })),
       });
       writeFileSync(
         claimFile,
@@ -497,42 +501,96 @@ export function claimedPortsOfProject(options: {
   readonly projectRef: string;
   readonly runtimeRoot: string;
 }): readonly number[] {
+  return claimedPortsOfRuns({ runtimeRoot: options.runtimeRoot, projectRef: options.projectRef });
+}
+
+/** One port that a round holds, and who holds it. */
+export interface ClaimedPort {
+  readonly port: number;
+  readonly projectRef: string;
+  readonly runId: string;
+}
+
+/**
+ * The ports that the rounds of the machine have already claimed.
+ *
+ * The table of claims used to be kept per project: each project read its
+ * own rounds and its own claims, and a round of one project could take
+ * the port of a round of **another** project. That is what happened in
+ * the third round of the demo: the demo froze the ports 45104 and 45105,
+ * and a round of the business project took them as soon as the instance of
+ * the demo stopped — so the demo could not be continued, and the error
+ * said nothing about the port.
+ *
+ * The ports of a machine are a fact of the machine and not of a project:
+ * the table is therefore read across every project of the data root, and
+ * the port that another project holds is excluded as well.
+ */
+export function claimedPortsOfMachine(options: {
+  readonly runtimeRoot: string;
+}): readonly ClaimedPort[] {
+  const runtimeRoot = options.runtimeRoot;
+  const projectsDir = join(runtimeRoot, "projects");
+  let projects: string[];
+  try {
+    projects = readdirSync(projectsDir);
+  } catch {
+    return [];
+  }
+  const claims: ClaimedPort[] = [];
+  for (const projectRef of projects) {
+    const runsDir = join(projectsDir, projectRef, "runs");
+    for (const [runId, port] of portsOfRuns(runsDir)) {
+      claims.push({ port, projectRef, runId });
+    }
+    const claimsDir = join(projectsDir, projectRef, "requests", ".claims");
+    for (const [runId, port] of portsOfClaims(claimsDir)) {
+      claims.push({ port, projectRef, runId });
+    }
+  }
+  return claims;
+}
+
+/** The ports that the rounds of every project of the machine hold. */
+export function claimedPortsAcrossProjects(options: {
+  readonly runtimeRoot: string;
+}): readonly number[] {
+  return [...new Set(claimedPortsOfMachine(options).map((claim) => claim.port))].sort((left, right) => left - right);
+}
+
+/**
+ * The ports of the rounds of one project, read out of the specs and the
+ * claims of that project.
+ */
+function claimedPortsOfRuns(options: {
+  readonly runtimeRoot: string;
+  readonly projectRef: string;
+}): readonly number[] {
   const runsDir = join(options.runtimeRoot, "projects", options.projectRef, "runs");
-  const ports = new Set<number>();
+  const ports: number[] = [];
+  for (const [, port] of portsOfRuns(runsDir)) ports.push(port);
+  for (const [, port] of portsOfClaims(claimsDirOf(options.runtimeRoot, options.projectRef))) ports.push(port);
+  return ports;
+}
+
+/**
+ * The ports of the rounds that are there, read out of their specs.
+ *
+ * A round of this machine keeps its spec in two places: the draft one
+ * under `materials/spec/`, and the frozen one under `materials/managed/`.
+ * The old layout put it directly under the round; that place is read as
+ * well, so that a round that was prepared by an older version of the
+ * program is not forgotten.
+ */
+function portsOfRuns(runsDir: string): readonly (readonly [string, number])[] {
+  const found: (readonly [string, number])[] = [];
   let entries: string[];
   try {
     entries = readdirSync(runsDir);
   } catch {
-    entries = [];
-  }
-  // The claims of the rounds that are being named right now: their ports
-  // are taken before the spec of the round is written, and a round that
-  // takes them dies before it begins.
-  try {
-    for (const entry of readdirSync(claimsDirOf(options.runtimeRoot, options.projectRef))) {
-      if (!entry.endsWith(".claim")) continue;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(readFileSync(join(claimsDirOf(options.runtimeRoot, options.projectRef), entry), "utf8"));
-      } catch {
-        continue;
-      }
-      if (typeof parsed !== "object" || parsed === null) continue;
-      const record = parsed as Record<string, unknown>;
-      for (const key of ["instance_port", "core_port"]) {
-        const value = record[key];
-        if (typeof value === "number" && Number.isInteger(value)) ports.add(value);
-      }
-    }
-  } catch {
-    // The data root holds no claim of this project yet.
+    return found;
   }
   for (const entry of entries) {
-    // A round of this machine keeps its spec in two places: the draft one
-    // under `materials/spec/`, and the frozen one under
-    // `materials/managed/`. The old layout put it directly under the
-    // round; that place is read as well, so that a round that was
-    // prepared by an older version of the program is not forgotten.
     const specFiles = [
       join(runsDir, entry, "materials", "spec", "round-spec.json"),
       join(runsDir, entry, "materials", "managed", "round-spec.json"),
@@ -547,13 +605,47 @@ export function claimedPortsOfProject(options: {
       }
       if (typeof parsed !== "object" || parsed === null) continue;
       const record = parsed as Record<string, unknown>;
+      const runId = typeof record["run_id"] === "string" ? record["run_id"] : entry;
       for (const key of ["instance_port", "core_port"]) {
         const value = record[key];
-        if (typeof value === "number" && Number.isInteger(value)) ports.add(value);
+        if (typeof value === "number" && Number.isInteger(value)) found.push([runId, value]);
       }
     }
   }
-  return [...ports];
+  return found;
+}
+
+/**
+ * The ports of the rounds that are being named right now: their ports are
+ * taken before the spec of the round is written, and a round that takes
+ * them dies before it begins.
+ */
+function portsOfClaims(claimsDir: string): readonly (readonly [string, number])[] {
+  const found: (readonly [string, number])[] = [];
+  let entries: string[];
+  try {
+    entries = readdirSync(claimsDir);
+  } catch {
+    return found;
+  }
+  for (const entry of entries) {
+    if (!entry.endsWith(".claim")) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(readFileSync(join(claimsDir, entry), "utf8"));
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== "object" || parsed === null) continue;
+    const record = parsed as Record<string, unknown>;
+    const runId =
+      typeof record["run_id"] === "string" ? record["run_id"] : entry.replace(/\.claim$/, "");
+    for (const key of ["instance_port", "core_port"]) {
+      const value = record[key];
+      if (typeof value === "number" && Number.isInteger(value)) found.push([runId, value]);
+    }
+  }
+  return found;
 }
 
 /**
@@ -589,7 +681,7 @@ export async function deriveRoundIdentity(options: {
   const runtimeRoot = options.runtimeRoot ?? runtimeRootOf();
   const installRoot = options.installRoot ?? installRootOf();
   const projectRef = options.projectRef ?? projectRefOf(options.projectDir);
-  const claimed = claimedPortsOfProject({ projectRef, runtimeRoot });
+  const claimed = claimedPortsAcrossProjects({ runtimeRoot });
   let runId: string;
   let ports: RoundPorts;
   if (options.ports !== undefined) {

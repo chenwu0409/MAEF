@@ -3634,3 +3634,36 @@ Build 数字分身审批只提供待确认草案，未启用授权；固定 repo
 - **没有代做断网**：断网窗口由负责人本人手工操作，助手只在窗口到达时通知。
 - **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）。
 - **没有改框架代码**：这一节只登记与转录，不在本轮授权面内。
+
+## 2026-12-04 追加（第四十九次）：负责人第五批两句回话落账——复核者定向清单走「甲路」、演示轮查出的两处框架真缺陷已修
+
+### 一、这一批是什么
+
+负责人逐字回话：「**1、按甲路：构建者在轮内写进定向清单文件　2、修，并入当前批次的小修**」。逐字转录 `docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `owner_words_verbatim_2026_12_04_fifth` 与 `D-18`／`D-19`（`self_signed=false`，助手只是记录者）。
+
+**这一批没有新的真跑**：它是一次「负责人裁两句话 → 助手把两处框架真缺陷修掉并落账」的批次。读数来自本地定向用例与本地全量用例，**不是**一轮真跑的读数。
+
+### 二、分流改判（改前 → 改后 → 依据）
+
+| id | 改前 | 改后 | 依据 |
+|---|---|---|---|
+| `R-FIX-262` | `fix_owed`：等负责人裁定走甲路还是乙路 | `rule_closed` | 负责人 2026-12-04 逐字裁定「按甲路」，处理路径已写进给业务仓的轮内提示；**读数仍未取回**，照旧如实记 |
+| `R-FIX-271` | `fix_owed`：端口占用表跨项目不互认，团队欠一次修复 | `rule_closed` | 已修：占用表跨项目共享、报错点名占用者；定向用例 4 条全过 |
+| `R-FIX-272` | `fix_owed`：故障分类缺「实例自身不可用」一类，团队欠一次修复 | `rule_closed` | 已修：新增这一类分类、证据带实例侧状态码；定向用例新增 3 条全过 |
+
+分流台账现状：**136 行＝已闭合 122／待修 13／等负责人裁定 1**（「已闭合」由 119 变 122；「待修」由 16 变 13；等裁定仍是 `R-FIX-273` 一条）。
+
+### 三、两处修复的实体内容
+
+- **`R-FIX-271`（端口占用表跨项目不互认）**：占用表改为**跨项目共享**——`packages/maef-cli/src/round-identity.ts` 新增 `claimedPortsOfMachine()`／`claimedPortsAcrossProjects()`／`portsOfRuns()`／`portsOfClaims()`，`claimRoundWithPorts()` 与 `deriveRoundIdentity()` 改用跨项目排除；`packages/maef-cli/src/free-port.ts` 的 `allocateRoundPorts` 新增 `holders` 选项，取不到端口时错误信息**点名端口被谁占**。定向用例 `packages/maef-cli/tests/cross-project-port-claims.test.ts`（4 条）。
+- **`R-FIX-272`（「实例自身不可用」被并进网络故障）**：`packages/maef-orchestrator/src/model-failure.ts` 新增分类 `instance_unavailable`、`ModelFailureOrigin`（`upstream`／`instance`）与 `status_code` 字段；`packages/maef-orchestrator/src/service.ts` 的派工发送失败路径按 `{ origin: "instance" }` 归类，并把实例侧状态码带进证据。定向用例 `packages/maef-orchestrator/tests/model-failure.test.ts`（新增 3 条）。**上游侧的网络故障与额度耗尽分类一个字未改**。
+
+**写面说明（如实登记）**：实例侧的故障分类由**编排者侧**承担，因为 `packages/maef-adapter-opencode/**` **不在**本批批准写面内（`docs/plans/batches/EB-2026-12-03-01.approval.json` 的 `scope.files`）；先前落在适配器侧的那份改动已撤销，框架行为由编排者侧的实现覆盖。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）。
+- **没有改业务仓的常设授权档**：甲路不需要改它，助手也不去改；复核者那 9 个用例的定向读数**仍未取回**。
+- **没有扩写面**：适配器侧那份改动已撤销。
+- **没有把本地用例当轮内实况**：两处修复的读数来自本地定向用例与本地全量用例。
+- **没有代签人工验收、没有代批、没有代做断网、没有推送、没有发布部署**。
