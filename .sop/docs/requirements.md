@@ -1647,3 +1647,41 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 - **没有改现有批次计划与它的批准**：`EB-2026-12-03-01.json` 与同名 `.approval.json` **一字未改**。
 - **没有把本地用例当轮内实况**：本批读数来自本地定向用例与本地全量用例。
 - **没有做发行包、没有动桌面看板**：这两件是负责人明确排在后面的。
+
+## 2026-12-04 第十批：实时看板对「这一轮现在到底怎么样」的判读已一次修完——新增 `AC-213`
+
+### 一、本节新增验收条目（**1 条**：`AC-213`）；`AC-001`…`AC-213` 共 **213** 条
+
+- **AC-213**（看板对轮次状态的判读不再失真）：① **终态轮次的用时冻结在结束证据时刻**，不再随墙上时钟走（改前一条 16 分钟跑完的轮次在页面上显示成 9.6 小时且一直涨）；② **进行中但卡住的轮次有判词**：进程已经不在／期限已过／久无新记录，判「疑似卡住」并列出原因，用时冻结在最后活动时间，页面与接口说的是同一句话；③ **需求表与任务表只看当前选中轮次**（各带一列「轮次」，标题条数按去重后的需求包数算，不把轮次数当需求条数）；④ **卡片总运行时长只看当前轮次**，且本轮没有派发的角色不写「进行中」；⑤ **顶栏显示用时、上限与「已超时」**，时刻一律带日期（`MM/DD HH:MM:SS`）；⑥ **暂停、派发、intent、report 各有自己的时间戳**并渲染出来；⑦ **选一个不存在的轮次返回 404 并说清「该轮不存在」**，不再静默落到别的轮次；⑧ **数据根指错一层时自动下一层**并把当前根与找到的轮次数显示出来；⑨ 机器检查：一条本地定向用例真起面板跑端到端，加上两个新模块各自的定向用例（轮次状态与用时口径 10 条、时刻与时长格式 3 条、时长口径 8 条、需求与任务两表 17 条）。落点：`tools/maef-web/round-state.mjs`、`tools/maef-web/web-format.mjs`（新增）、`tools/maef-web/live-panel.mjs`、`tools/maef-web/business-view.mjs`、`tools/maef-web/runtime-duration.mjs`；定向用例 `tests/maef-web/round-state.test.ts`、`tests/maef-web/web-format.test.ts`、`tests/maef-web/live-panel.test.ts`、`tests/maef-web/runtime-duration.test.ts`、`tests/web-business/business-view.test.ts`。
+
+## 2026-12-04 第十一批：阶段一陈年接线卡清账——闭合四张，剩下十二张各有归属——新增 `AC-214`…`AC-217`
+
+### 一、本节新增验收条目（**4 条**：`AC-214`、`AC-215`、`AC-216`、`AC-217`）；`AC-001`…`AC-217` 共 **217** 条
+
+- **AC-214**（真实工作流接线包 `B1-S1-E` 登记的接线行为在**真实轮次**里成立）：① **唯一入口** `maef work-loop start --config <file>` 走完「范围核对 → 团队初始化 → 提交契约 → 派发 → 收集报告 → 完成或暂停」；② 三个角色绑到**三个互异的顶层会话**并被**精确回读**；③ 角色报告的**正文**（不是摘要）传给下游；④ 发送结果未知时**不自动二次派发**，等负责人裁定（`dispatch.unknown` 之后没有第二次派发）；⑤ 写面复算：写面之外 0、删除 0、越界 0。**判据**：这五条在真实轮次里逐条成立。**证据落点**：演示轮 `demo-project-20261204-3`（运行号 `run_94edce823d91484a8c8c8978591682ce`，beta.15 包，退出码 0，轮次 `completed`，派工 8 次＝完成 5／失败 1／被拒 2，三个顶层会话 `ses_maef_85051774ee4493cfe47c54b6`／`ses_maef_0687f7365c94063f28aabcd7`／`ses_maef_497ce9b3ea4d7a4be5999e1b`，被拒带机器固定码 `invalid_intent`／`invalid_report`，事件流 `dispatch.unknown` 1 次且无第二次派发），读数底稿 `docs/reviews/2026-12-04-stage1-card-settlement.md` 第一节。**机器怎么查**：`packages/maef-adapter-opencode/tests/work-loop-port.test.ts`、`packages/maef-orchestrator/tests/team.test.ts`、`tests/integration/work-loop-native.test.ts`、`tests/integration/work-loop-cli.test.ts`（合成层）与 `docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md` 的逐条判词（真实层）。**已实现并已验证**（2026-12-04 取到读数）；本条**不含人工验收**，助手不代签。
+
+- **AC-215**（接线集中修复包 `B1-S1-F` 登记的十条根因 NWL-01…NWL-10 在**真实轮次**里未复发）：① 角色档案真正送达角色（信封 `role_profile` 必填）；② 一次 404 **不触发自动重建**，未尝试与可能已尝试被区分开；③ 达到原生页上限仍有 next 时**明确报不完整**，不把前缀当全集；④ 拒绝**带机器固定码**返回；⑤ 检查前置到建库、建会话、派发**之前**。**判据**：这十条对应的症状在两轮真实轮次里**一次都没有出现**，其中五条有直接读数（档案送达、未知不重建、拒绝带固定码、检查前置、拒绝不回显口令）。**证据落点**：同上两轮的事件流水与报告；逐条判词见 `docs/reviews/2026-12-04-stage1-card-settlement.md` 第二节。**机器怎么查**：`packages/maef-orchestrator/tests/team.test.ts`、`packages/maef-orchestrator/tests/attribution.test.ts`、`packages/maef-adapter-opencode/tests/work-loop-port.test.ts`、`tests/integration/work-loop-native.test.ts`、`tests/integration/work-loop-cli.test.ts`。**已实现并已验证**（2026-12-04 取到读数）；本条**不含人工验收**，助手不代签。
+
+- **AC-216**（接线修复收口 `B1-S1-G` 登记的五项收口 NWL-05／06／07／09／11 在**真实轮次**里成立）：① 假 canonical **失败关闭**；② 拒绝路径**不回显口令**（检查结果、异常消息、命令行输出都不含 userinfo／query／fragment）；③ 取得租约后的所有路径受释放保护，失败方**零创建零派发**；④ 与实际启动同一份输入的校验**前移**到一切持久化之前；⑤ `ready → conflict` 可持久化，回读恢复正常也**不自动清除**，只有明确人工决定能改变。**判据**：这五项在真实轮次里未复发，其中「拒绝带固定码且不回显口令」「检查前置导致当场拒绝」有直接读数（两次被拒分别是 `invalid_intent` 与 `invalid_report`）。**证据落点**：同上两轮事件流水；逐条判词见 `docs/reviews/2026-12-04-stage1-card-settlement.md` 第二节。**机器怎么查**：`packages/maef-adapter-opencode/tests/work-loop-port.test.ts`、`packages/maef-orchestrator/tests/store.test.ts`、`packages/maef-orchestrator/tests/team.test.ts`、`tests/integration/work-loop-cli.test.ts`。**已实现并已验证**（2026-12-04 取到读数）；本条**不含人工验收**，助手不代签。
+
+- **AC-217**（接线修复的两条补齐路径 `B1-S1-H` 在**真实轮次**里成立）：① **模型条目内部**按已核实形状核验（不是按字段名黑名单），未核实的覆盖失败关闭；② **批准复查不等于批准创建**——复查后仍 404 时**继续阻塞且零 create**，原记录完整匹配才恢复为 `ready`，不匹配仍为 `conflict`，历史证据保留。**判据**：两条路径在合成层有定向用例，在真实轮次里**未复发**。**证据落点**：演示轮与业务仓那一轮的事件流水；逐条判词见 `docs/reviews/2026-12-04-stage1-card-settlement.md` 第二节。**机器怎么查**：`packages/maef-adapter-opencode/tests/provider-route.test.ts`、`packages/maef-orchestrator/tests/team.test.ts`、`tests/integration/work-loop-cli.test.ts`。**已实现并已验证**（2026-12-04 取到读数）；本条**不含人工验收**，助手不代签。
+
+### 二、这一节改了什么、没改什么
+
+- **改了账本里的四张卡**：`B1-S1-E`／`F`／`G`／`H` 走受控状态转换（`task verify` → `task done`）闭合为 `done`／`passed`，并各挂一条只属于它自己的验收条目（本节四条）。任务账本**总数不变**（119 张），分布：已完结 51 → **55**、进行中 53 → **49**。
+- **没有给底座那三张发条目**：`B1-S1-I`／`J`／`K` **不闭合**——「真实模型是否逐条遵守底座」这条读数**仍未取到**（未闭合风险 `R-NW-30`），只有真跑能取。给还没闭合的卡发专属验收条目等于提前发验收。
+- **没有为七张准备包历史卡发条目、也没有关它们**：需求正文第 3 行与第 13 行明写那批条目**只保留追溯**、**不新增第二份完成账本**；这一轮对它们只做记账措辞的更正（追加「历史条目封存：不是待办」），卡片证据文件从未生成过这一点照实保留。
+- **伞卡 `B1-S1` 与 `B1-S1-D` 不闭合**：伞卡三条留白（`AC-022`／`AC-024`／`AC-025`）不因这次清账变成通过；`B1-S1-D` 的原生消息探针还缺负责人 7 项参数。
+- **上游套餐容量剩余与账户扣减金额**不归这四张卡：归位到承接卡 `B1-S1-CO`（上游额度探测），本节**不**因此声称容量已知。
+- **原生持久数据实例身份（BR-08）**按负责人 2026-11-16 的决定**永久范围外、永不声称**。
+
+### 三、规模与分流
+
+- **验收条目 217** 条（有效 **211** 条）——本节新增 4 条；**任务账本 119** 张（**本节无新增卡**）；**风险裁定分流 140 行＝已闭合 127／待修 12／等负责人裁定 1**（**分流台账未变**：本节不新登记风险、不改判任何一条；等裁定的仍只有 `R-FIX-273` 一条，负责人 2026-12-04 回话「暂时不动」）。
+- **本批的门禁**：`npx vitest run packages`、`npx vitest run tests/project`、`python scripts/validate-kit.py`、`python .sop/runtime/sop.py sync/check/audit`。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有代签人工验收、没有代批**：这四条验收条目是**机器可查的技术判据**，不是人工验收；伞卡三条留白、九份 ADR 的架构取舍、`B1-S1-D` 的探针批准都仍等负责人本人。
+- **没有把「观察到模型遵守底座的最低交付要求」写成「逐条遵守底座」**：那是两条不同的读数，后者仍缺。
+- **没有提交、没有推送、没有出发行包**；没有改业务仓任何文件、没有代跑那一轮、没有动桌面插件的注册。

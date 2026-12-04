@@ -12,9 +12,12 @@
  *     last record of that round is the end of the evidence, so a round
  *     that died on the 18th is not a role that has been working until
  *     today;
- *   - the total of a role is the sum of its runs over every round, and a
- *     round whose ledger cannot be read is left out and counted apart
- *     rather than guessed.
+ *   - the runtime of a role is the sum of its runs **in the round that is
+ *     being looked at**. The owner ruled on this on 2026-12-04: the
+ *     figure under the selected round is the figure of that round, so
+ *     that a number on the page always belongs to the round above it.
+ *     The rounds before it are not added to it, and a role that was never
+ *     dispatched in this round has nothing in progress here.
  *
  * The counting lives here, apart from the file that reads the disk, so
  * that it can be checked by a test instead of by a look at the page.
@@ -37,8 +40,14 @@ export function safeParse(text) {
  *
  * The ledger of the host holds both moments, so a round is counted
  * whether or not its instance is still on the disk.
+ *
+ * `options.bound` is the moment an unfinished dispatch is counted up to.
+ * It defaults to the last record of the round: a round that stopped
+ * long ago has no evidence beyond that record. A round that is still
+ * running passes `null`, and an unfinished dispatch is then counted up
+ * to the current time.
  */
-export function splitRuntime(ledger) {
+export function splitRuntime(ledger, options = {}) {
   const sentAt = new Map();
   const endAt = new Map();
   for (const event of ledger.events) {
@@ -51,7 +60,8 @@ export function splitRuntime(ledger) {
       endAt.set(id, event.created_at);
     }
   }
-  const bound = ledger.lastEventAt ? Date.parse(ledger.lastEventAt) : null;
+  const bound =
+    options.bound === undefined ? (ledger.lastEventAt ? Date.parse(ledger.lastEventAt) : null) : options.bound;
   const closed = new Map();
   const open = [];
   for (const dispatch of ledger.dispatches) {
@@ -102,50 +112,20 @@ export function materialize(runtime, now) {
 }
 
 /**
- * The runtime of one role over the rounds that came before this one.
+ * The runtime of one role in the round that is being looked at.
  *
- * `rounds` is a list of `{ name, runtime }`, where `runtime` is what
- * `materialize` answered (or `null` for a round whose ledger cannot be
- * read). The rounds that cannot be read are not guessed: they are left
- * out and counted apart.
+ * The number is the sum of the runs of that role in this round: one
+ * dispatch at a time, from the moment it was sent to the moment the
+ * host recorded its end. The rounds before it are not added: the owner
+ * ruled on 2026-12-04 that the figure under a selected round is the
+ * figure of that round, so that a number on the page always belongs to
+ * the round above it.
  */
-export function mergeRuntimes(rounds) {
-  const perRole = new Map();
-  let counted = 0;
-  let unreadable = 0;
-  let open = 0;
-  for (const round of rounds) {
-    if (round.runtime === null || round.runtime === undefined) {
-      unreadable += 1;
-      continue;
-    }
-    counted += 1;
-    open += round.runtime.open;
-    for (const [role, value] of round.runtime.perRole) {
-      const cur = perRole.get(role) ?? { ms: 0, count: 0, open: 0 };
-      cur.ms += value.ms;
-      cur.count += value.count;
-      cur.open += value.open;
-      perRole.set(role, cur);
-    }
-  }
-  return { perRole, counted, unreadable, open };
-}
-
-/**
- * The runtime of one role: this round, the rounds before it, and the sum.
- *
- * The sum is what the panel calls the total runtime of the role: the
- * duration of every run of that role, one dispatch at a time.
- */
-export function roleRuntime(here, before, role) {
-  const round = here.perRole.get(role) ?? { ms: 0, count: 0, open: 0 };
-  const past = before.perRole.get(role) ?? { ms: 0, count: 0, open: 0 };
+export function roleRuntime(here, role) {
+  const round = here?.perRole?.get(role) ?? { ms: 0, count: 0, open: 0 };
   return {
-    roundMs: round.ms,
-    totalMs: round.ms + past.ms,
-    roundCount: round.count,
-    totalCount: round.count + past.count,
-    open: round.open + past.open,
+    ms: round.ms,
+    count: round.count,
+    open: round.open,
   };
 }

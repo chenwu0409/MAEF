@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import {
-  mergeRuntimes,
-  materialize,
-  roleRuntime,
-  splitRuntime,
-} from "../../tools/maef-web/runtime-duration.mjs";
+import { materialize, roleRuntime, splitRuntime } from "../../tools/maef-web/runtime-duration.mjs";
 
 /**
  * The runtime of the roles, as the live panel counts it.
  *
  * The rule is the one the owner read on the page: one run of a role is
  * one dispatch — from the moment the host sends the task out to the
- * moment the host records the end of it — and the total of a role is the
- * sum of its runs over every round.
+ * moment the host records the end of it — and the figure under a round
+ * is the figure of that round. The owner ruled on 2026-12-04 that the
+ * total of a role is the total of the round that is selected: the
+ * rounds before it are not added to it, and a role that was never
+ * dispatched in this round has nothing in progress here.
  *
  * Before this counting lived in the file of the panel, which sat on the
  * desktop of the owner: the rules of the repository, its checks and its
@@ -79,6 +77,23 @@ describe("the runtime of a role, as the panel counts it", () => {
     expect(here.perRole.get("builder")?.ms).toBe(2 * 60 * 60 * 1000);
   });
 
+  it("counts a round that is still running up to now, not up to its last record", () => {
+    const ledger = ledgerOf(
+      [{ dispatch_id: "d1", target_role: "guardian", created_at: "2026-11-26T10:00:00Z" }],
+      [event("dispatch.sent", "d1", "2026-11-26T10:00:00Z")],
+      "2026-11-26T11:00:00Z",
+    );
+
+    // A round whose process is still there is counted with `bound: null`:
+    // the clock of the round runs with the work.
+    const here = materialize(
+      splitRuntime(ledger, { bound: null }),
+      Date.parse("2026-11-26T11:30:00Z"),
+    );
+
+    expect(here.perRole.get("guardian")?.ms).toBe(90 * 60 * 1000);
+  });
+
   it("counts a dispatch that was never sent from the moment it was prepared", () => {
     const ledger = ledgerOf(
       [{ dispatch_id: "d1", target_role: "orchestrator", created_at: "2026-11-26T10:00:00Z" }],
@@ -111,60 +126,23 @@ describe("the runtime of a role, as the panel counts it", () => {
     expect(here.perRole.get("builder")?.count).toBe(1);
   });
 
-  it("leaves a round whose ledger cannot be read out of the total and says how many", () => {
-    const readable = materialize(
-      splitRuntime(
-        ledgerOf(
-          [{ dispatch_id: "d1", target_role: "builder", created_at: "2026-11-26T10:00:00Z" }],
-          [
-            event("dispatch.sent", "d1", "2026-11-26T10:00:00Z"),
-            event("dispatch.updated", "d1", "2026-11-26T10:01:00Z", "completed"),
-          ],
-          "2026-11-26T10:01:00Z",
-        ),
-      ),
-      Date.parse("2026-11-26T12:00:00Z"),
-    );
-
-    const merged = mergeRuntimes([
-      { name: "run-69", runtime: readable },
-      { name: "run-70", runtime: null },
-    ]);
-
-    expect(merged.counted).toBe(1);
-    expect(merged.unreadable).toBe(1);
-    expect(merged.perRole.get("builder")?.ms).toBe(60_000);
-  });
-
-  it("adds this round to the rounds before it, and keeps the two apart", () => {
+  it("gives a role the runtime of this round, and keeps the rounds before it out of it", () => {
     const here = {
       perRole: new Map([["builder", { ms: 120_000, count: 2, open: 1 }]]),
       open: 1,
     };
-    const before = {
-      perRole: new Map([["builder", { ms: 600_000, count: 5, open: 0 }]]),
-      open: 0,
-    };
 
-    const role = roleRuntime(here, before, "builder");
+    const role = roleRuntime(here, "builder");
 
-    expect(role.roundMs).toBe(120_000);
-    expect(role.totalMs).toBe(720_000);
-    expect(role.roundCount).toBe(2);
-    expect(role.totalCount).toBe(7);
+    expect(role.ms).toBe(120_000);
+    expect(role.count).toBe(2);
     expect(role.open).toBe(1);
   });
 
-  it("answers zero for a role that never ran", () => {
+  it("answers zero for a role that never ran in this round", () => {
     const empty = { perRole: new Map(), open: 0 };
-    const role = roleRuntime(empty, empty, "guardian");
+    const role = roleRuntime(empty, "guardian");
 
-    expect(role).toEqual({
-      roundMs: 0,
-      totalMs: 0,
-      roundCount: 0,
-      totalCount: 0,
-      open: 0,
-    });
+    expect(role).toEqual({ ms: 0, count: 0, open: 0 });
   });
 });

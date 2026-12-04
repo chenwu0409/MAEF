@@ -56,6 +56,7 @@
 | I-41 | 开跑前上游额度读数（provider → 端点与凭据变量名的映射） | 进程 | `packages/maef-cli/src/quota-endpoints.ts`、`packages/maef-cli/src/quota-probe.ts` | `packages/maef-cli/src/pre-run-quota.ts` |
 | I-42 | 请求侧入口契约 `maef harness contract` | 进程 | `packages/maef-cli/src/harness-contract.ts` | `packages/maef-cli/src/cli.ts` |
 | I-43 | 批次自动起跑入口 `maef work-loop batch start-next` | 进程 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/cli.ts` |
+| I-44 | 实时看板读数接口（`/api/health`、`/api/state`） | HTTP | 代码（`tools/maef-web/round-state.mjs`、`tools/maef-web/web-format.mjs`） | `tools/maef-web/live-panel.mjs` |
 
 ---
 
@@ -443,6 +444,29 @@
 **机器检查**：`packages/maef-cli/tests/batch-start.test.ts`（8 条）。契约面：`maef harness contract` 的 `batch_entry` 段（契约版本 `2026-12-04`）。
 
 **真实轮次读数**：**尚无**。这一条的读数来自本地定向用例与对着现有批次计划的一次实测（`batch start-next` 退出码 3、理由 `accepted_risks_missing`——**一个轮次都没起**，这是正确行为）；真实轮读数由 `B1-S1-DL` 取。
+
+---
+
+## I-44　实时看板读数接口（`B1-S1-DM`，2026-12-04 追加）
+
+**类别**：进程外调用方（本机浏览器）→ 本机上的看板服务（`tools/maef-web/live-panel.mjs`）。回环地址，只监听本机。**这一条不是 `schemas/` 里的契约**：看板是观测工具，它的字段唯一来源是代码里的两个模块（`tools/maef-web/round-state.mjs` 与 `tools/maef-web/web-format.mjs`），页面通过 `${fn.toString()}` 注入复用同一套规则，规则不会在服务端与页面之间漂移。
+
+**口径裁定（负责人 2026-12-04）**：**需求表与任务表只看当前选中轮次**；**卡片总运行时长只看当前轮次**。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-44 | 实时看板读数接口 | 端口号（命令行参数）、环境变量 `MAEF_PANEL_ROOT`（数据根）、`MAEF_PANEL_TEMP_ROOT`、`MAEF_PANEL_INSTANCE`；路径 `GET /api/health`、`GET /api/state?round=<项目>/<轮次>` | `/api/health`：面板、实例、进程号、端口、当前数据根、配置的数据根、是否自动下一层；`/api/state`：**当前选中轮次**的判词与理由、用时与上限、是否超时、三张角色卡片、需求表与任务表（各带「轮次」列）、时间轴（时刻带日期） | **HTTP 404**：轮次不存在，正文写明「该轮不存在：…」（不静默落到别的轮次）；**HTTP 200**：轮次存在 | 纯读：只读账本与实例库，**一个字都不写**；同一份输入给同一份结果 | `tests/maef-web/live-panel.test.ts`（1 条，真起面板跑端到端）、`tests/maef-web/round-state.test.ts`（10 条）、`tests/maef-web/web-format.test.ts`（3 条）、`tests/maef-web/runtime-duration.test.ts`（8 条）、`tests/web-business/business-view.test.ts`（17 条） |
+
+**这一组的口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **终态轮次**（已完成／已暂停／被拒／失败／中止）的用时**冻结在结束证据时刻**，不再随墙上时钟走。
+2. **进行中**的轮次按「现在」计，并与期限比；**进程已经不在／期限已过／久无新记录** → 判「**疑似卡住**」，用时冻结在最后活动时间，并列出原因。页面与接口说的是同一句话（同一处 `judgeSentence`）。
+3. **需求表与任务表只取当前选中轮次**，各带一列「轮次」；标题条数按**去重后的需求包数**算，不把轮次数当需求条数。
+4. **卡片总运行时长只看当前轮次**；本轮没有派发的角色不写「进行中」；轮次已终态或进程已死时判「已结束」。
+5. **时刻一律带日期**（`MM/DD HH:MM:SS`），**顶栏显示用时、上限与「已超时」**。
+6. **数据根**：存在 `projects` 子目录时自动下一层，并在页面显示当前根与找到的轮次数。
+
+**真实轮次读数**：对真实账本 `F:/maef-runtime/projects` 的复跑读数见 `.sop/docs/validation.md` 第六十五节；**这一条在真实轮次里还没有独立读数**（本条的读数是本地用例与对真实账本的复跑，不是新开的一轮真跑）。
 
 ---
 

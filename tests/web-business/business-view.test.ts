@@ -65,11 +65,34 @@ describe("Web business requirement/task hierarchy (read only)", () => {
     const v = f.view(); expect(v.inputCount).toBe(0); expect(v.unknownInputs).toBe(1);
     expect(v.requirements[0].status).toBe("已暂停"); expect(v.requirements[0].tasks[0].status).toContain("已暂停");
   });
-  it("keeps another project out and gives repeated input packages separate traceable identities", () => {
+  it("shows only the round that is selected, and keeps the other rounds out of it", () => {
     const a = fixture(); const b = fixture(); b.record.ledger.run = { ...b.record.ledger.run, run_id: "other-run" };
     const other = fixture(); other.record.ledger.run = { ...other.record.ledger.run, run_id: "foreign", project_dir: "F:/other" };
     const v = buildBusinessOverview([a.record, b.record, other.record], a.record.ledger.run.run_id);
-    expect(v.inputCount).toBe(2); expect(new Set(v.requirements.map((r: {id:string}) => r.id)).size).toBe(2);
+    // The owner ruled on 2026-12-04: the two tables are the round that
+    // is selected. The other rounds of the project are not mixed into
+    // it, and a row can be traced back to the round it came from.
+    expect(v.requirements).toHaveLength(1);
+    expect(v.requirements[0].round).toBe("round-web");
+    expect(v.inputCount).toBe(1);
+  });
+  it("counts requirement packages, not rounds, in the headline", () => {
+    const a = fixture(); const b = fixture(); b.record.ledger.run = { ...b.record.ledger.run, run_id: "other-run" };
+    const v = buildBusinessOverview([a.record, b.record], a.record.ledger.run.run_id);
+    // The same package entered twice is one package: the headline never
+    // reports a round as if it were a requirement.
+    expect(v.inputCount).toBe(1);
+    expect(v.requirements).toHaveLength(1);
+    expect(renderBusinessOverview(v)).toContain("只显示当前选中的这一轮");
+  });
+  it("puts the round on every row of the two tables", () => {
+    const html = renderBusinessOverview(fixture({ stage: "coding" }).view());
+    expect(html).toContain("轮次");
+    expect(html).toContain("round-web");
+  });
+  it("does not call a finished round a live session", () => {
+    const v = fixture({ state: "completed", stage: "done" }).view();
+    expect(v.requirements[0].roles.builder.session).toBe("本轮已结束");
   });
   it("does not turn an unaccepted or mismatched decision into an approved task", () => {
     const f = fixture({ stage: "coding" }); f.record.ledger.events.length = 0; expect(f.view().taskCount).toBe(0);

@@ -1,6 +1,7 @@
 /** Read-only Web projection. Never a second task ledger or an approval authority. */
 import { statSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { escapeHtml } from "./web-format.mjs";
 
 const ROLES = ["orchestrator", "builder", "guardian"];
 const LABELS = { orchestrator: "Morgan", builder: "Leo", guardian: "Claire" };
@@ -183,24 +184,57 @@ function sessionState(role, run, current) {
   if (run.run_id !== current?.runId) return "历史记录（非实时会话）";
   const s = current.sessions?.find(s => s.role === role);
   if (!s) return "会话状态未知";
+  // A round that is over has no live session, whatever the session
+  // record says about being busy.
+  if (["completed", "paused", "failed", "aborted", "cancelled"].includes(run.state)) return "本轮已结束";
   if (current.alive === false) return "实例已停止";
   if (s.busy && (!s.idle || s.idle < s.busy)) return "会话工作中";
   return "会话空闲（不等于任务完成）";
 }
-/** One input package is one record. Do not invent semantic requirement IDs from prose. */
+/**
+ * The two tables of the round that is selected.
+ *
+ * The owner ruled on 2026-12-04: the requirement and task tables show
+ * the round that is selected in the picker, and only that round. The
+ * rounds before it each have their own tables when they are selected.
+ * Before that, one table mixed fourteen rounds, so a row could not be
+ * traced back to the round it came from, and the headline counted the
+ * rounds as if they were requirements.
+ */
 export function buildBusinessOverview(records, selectedRun, current = null) {
-  const selected = records.find(r => r.ledger?.run?.run_id === selectedRun)?.ledger?.run;
-  if (!selected) return { available: false, requirements: [], inputCount: 0, taskCount: 0, unknownInputs: 0, unavailableRounds: records.filter(r => !r.ledger).length };
-  const scope = projectIdentity(selected);
-  const requirements = records.filter(r => r.ledger?.run && projectIdentity(r.ledger.run) === scope).map(r => runView(r, current));
-  return { available: true, selectedRun, project: summary(selected.project_dir || selected.project_ref), requirements,
-    inputCount: requirements.filter(r => r.inputKnown).length, unknownInputs: requirements.filter(r => !r.inputKnown).length,
-    taskCount: requirements.reduce((n, r) => n + r.tasks.length, 0), unavailableRounds: records.filter(r => !r.ledger).length,
-    note: "按当前项目汇总：需求按 Build 实际传入的需求包／轮次计数，不自动拆句；同一需求跨轮重复输入可能多次计数。任务仅统计 Morgan 派给 Leo 且宿主契约校验放行的工单，Claire 的复核不另算一条开发任务。人工审批／验收未登记就不认定通过。" };
+  const selected = records.find(r => r.ledger?.run?.run_id === selectedRun);
+  if (!selected) {
+    return {
+      available: false,
+      requirements: [],
+      inputCount: 0,
+      taskCount: 0,
+      unknownInputs: 0,
+      unavailableRounds: records.filter(r => !r.ledger).length,
+    };
+  }
+  const requirements = [runView(selected, current)];
+  const known = requirements.filter(r => r.inputKnown);
+  // The headline counts requirement packages, not rounds: the same
+  // package entered twice is one package.
+  const packages = new Set(known.map(r => r.ref));
+  return {
+    available: true,
+    selectedRun,
+    round: selected.round,
+    project: summary(selected.ledger?.run?.project_dir || selected.ledger?.run?.project_ref),
+    requirements,
+    inputCount: packages.size,
+    unknownInputs: requirements.length - known.length,
+    taskCount: requirements.reduce((n, r) => n + r.tasks.length, 0),
+    unavailableRounds: records.filter(r => !r.ledger).length,
+    note:
+      "只显示当前选中的这一轮：需求按这一轮实际传入的需求包计数，不自动拆句，同一需求包重复输入只算一个。任务仅统计 Morgan 派给 Leo 且宿主契约校验放行的工单，Claire 的复核不另算一条开发任务。人工审批／验收未登记就不认定通过。",
+  };
 }
 /** Self-contained two-table renderer. Relation IDs are stable, never inferred from row order. */
 export function renderBusinessOverview(view) {
-  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const esc = escapeHtml;
   const names = ["orchestrator", "builder", "guardian"];
   const duration = ms => {
     if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "时长未知";
@@ -212,25 +246,25 @@ export function renderBusinessOverview(view) {
     return `<td class="${role?.active ? "business-working" : "business-idle"}">${esc(role?.phase ?? "未知")}（${duration(role?.workMs)}）<div class="tiny muted">${esc(role?.session ?? "会话状态未知")}</div></td>`;
   }).join("");
   const status = item => `<td class="${names.some(r => item.roles?.[r]?.active) ? "business-working" : "business-idle"}">${esc(item.status)}</td>`;
-  const head = task => `<thead><tr><th>序号</th><th>编号</th>${task ? "<th>关联需求编号</th>" : ""}<th>${task ? "任务" : "需求"}名</th><th>${task ? "任务" : "需求"}详情</th><th>目前状态</th><th>Morgan 状态（工作时长）</th><th>Leo 状态（工作时长）</th><th>Claire 状态（工作时长）</th></tr></thead>`;
+  const head = task => `<thead><tr><th>序号</th><th>编号</th>${task ? "<th>关联需求编号</th>" : ""}<th>轮次</th><th>${task ? "任务" : "需求"}名</th><th>${task ? "任务" : "需求"}详情</th><th>目前状态</th><th>Morgan 状态（工作时长）</th><th>Leo 状态（工作时长）</th><th>Claire 状态（工作时长）</th></tr></thead>`;
   let html = '<section class="card business-overview"><style>.business-overview .business-working{color:#ff6464;font-weight:600}.business-overview .business-idle{color:#939ba5}.business-table-scroll{overflow-x:auto}.business-overview table{width:100%;min-width:1150px;border-collapse:collapse}.business-overview td,.business-overview th{vertical-align:top;white-space:normal;overflow-wrap:anywhere;min-width:85px}.business-overview td:nth-child(2){font-size:12px}.business-overview .business-details{min-width:240px;max-width:420px}</style>';
   if (!view?.available) return html + '<h2>业务需求与任务</h2>当前项目关联数据暂不可读。</section>';
-  html += `<h2>需求清单（${esc(view.inputCount)} 条已确认输入）</h2><p class="tiny muted">${esc(view.note)} 时长为对应派发的助手消息活动区间之和，不含消息间空闲；缺记录显示未知。红色＝正在进行，灰色＝空闲／未进行。</p>`;
+  html += `<h2>需求清单（${esc(view.inputCount)} 条已确认输入 · ${esc(view.round ?? "当前轮次")}）</h2><p class="tiny muted">${esc(view.note)} 时长为对应派发的助手消息活动区间之和，不含消息间空闲；缺记录显示未知。红色＝正在进行，灰色＝空闲／未进行。</p>`;
   if (view.unknownInputs || view.unavailableRounds) html += `<p class="warn">${esc(view.unknownInputs)} 份需求正文缺失，${esc(view.unavailableRounds)} 轮账本不可读，未知项不计入已确认数量。</p>`;
   html += '<div class="business-table-scroll"><table aria-label="需求清单">' + head(false) + '<tbody>';
   for (const [i, req] of view.requirements.entries()) {
-    html += `<tr id="business-${esc(req.id)}"><td>${i + 1}</td><td>${esc(req.id)}<div class="tiny muted">${esc(req.ref)} · ${esc(req.round)}</div></td><td>${esc(req.name || req.ref)}</td><td class="business-details">${esc(req.summary || "需求正文未留存")}${req.planSummary ? `<details><summary>Morgan 方案说明</summary>${esc(req.planSummary)}</details>` : ""}<div class="tiny muted">${esc(req.approval)}</div></td>${status(req)}${agents(req.roles)}</tr>`;
+    html += `<tr id="business-${esc(req.id)}"><td>${i + 1}</td><td>${esc(req.id)}<div class="tiny muted">${esc(req.ref)}</div></td><td class="tiny muted">${esc(req.round)}</td><td>${esc(req.name || req.ref)}</td><td class="business-details">${esc(req.summary || "需求正文未留存")}${req.planSummary ? `<details><summary>Morgan 方案说明</summary>${esc(req.planSummary)}</details>` : ""}<div class="tiny muted">${esc(req.approval)}</div></td>${status(req)}${agents(req.roles)}</tr>`;
   }
-  if (!view.requirements.length) html += '<tr><td colspan="8">尚无可核实需求记录</td></tr>';
+  if (!view.requirements.length) html += '<tr><td colspan="9">尚无可核实需求记录</td></tr>';
   html += '</tbody></table></div>';
-  html += `<h2>任务清单（${esc(view.taskCount)} 条已放行开发任务）</h2><div class="business-table-scroll"><table aria-label="任务清单">${head(true)}<tbody>`;
+  html += `<h2>任务清单（${esc(view.taskCount)} 条已放行开发任务 · ${esc(view.round ?? "当前轮次")}）</h2><div class="business-table-scroll"><table aria-label="任务清单">${head(true)}<tbody>`;
   let n = 0;
   for (const req of view.requirements) {
     for (const task of req.tasks) {
-      html += `<tr><td>${++n}</td><td>${esc(task.id)}</td><td><a href="#business-${esc(task.requirementId)}">${esc(task.requirementId)}</a></td><td>${esc(task.name || task.ref)}</td><td class="business-details">${esc(task.summary)}<div class="tiny muted">${esc(task.approval)} · ${esc(task.approvalEvidence)}</div></td>${status(task)}${agents(task.roles)}</tr>`;
+      html += `<tr><td>${++n}</td><td>${esc(task.id)}</td><td><a href="#business-${esc(task.requirementId)}">${esc(task.requirementId)}</a></td><td class="tiny muted">${esc(task.round ?? req.round)}</td><td>${esc(task.name || task.ref)}</td><td class="business-details">${esc(task.summary)}<div class="tiny muted">${esc(task.approval)} · ${esc(task.approvalEvidence)}</div></td>${status(task)}${agents(task.roles)}</tr>`;
     }
   }
-  if (!n) html += '<tr><td colspan="9">尚无可核实的开发工单；计划文字不自动算已批准任务。</td></tr>';
+  if (!n) html += '<tr><td colspan="10">尚无可核实的开发工单；计划文字不自动算已批准任务。</td></tr>';
   html += '</tbody></table></div>';
   const unlinked = view.requirements.reduce((n, r) => n + r.unlinkedReviews, 0);
   if (unlinked) html += `<p class="warn">${esc(unlinked)} 条复核派发缺少唯一任务关联，未猜测归属。</p>`;
