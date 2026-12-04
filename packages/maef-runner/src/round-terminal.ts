@@ -1,5 +1,5 @@
 /**
- * The terminal row of a round.
+ * The terminal rows of a round.
  *
  * The real round `meetus-004-r8` of the 2nd of December 2026 stopped in
  * the state `active`: the dispatch of the reviewer stood at `sent`, there
@@ -9,27 +9,39 @@
  * was still alive, whether it had ended, or whether it had lost its
  * process -- and the framework wrote **nothing** that says.
  *
- * So the framework writes one row, and it writes it in the directory of
- * the round, whatever happened:
+ * So the framework writes a row, and it writes it in the directory of the
+ * round, whatever happened:
  *
  * - the **state**: `completed`, `failed`, `refused` or `lost`;
  * - **who stopped it**: the host, the work loop, the owner or a missing
  *   process;
  * - **whether the round may go on**: `resumable` says it, and it is the
  *   answer to the question a reader asks first;
- * - the **reason**: a fixed code when there is one, and the detail in
- *   the words of the host.
+ * - the **reason**: a fixed code when there is one, and the detail in the
+ *   words of the host.
  *
- * The row is written before the evidence of the round and it is never
- * replaced: a round that ran twice has two rows, and the last one is the
- * state of the round.
+ * A round that runs more than once has **more than one row**, and the
+ * last row is the state of the round. The rows live in files of their
+ * own, so that no row ever replaces another one.
+ *
+ * That is not a new rule: the interface book already says it ("一行一
+ * 终态，不覆盖：同一轮跑两次就有两行，最后一行是这一轮的终态"), and the
+ * code did not do it. The real round `meet-us-20261204-5` of the 4th of
+ * December 2026 showed the difference: every attempt wrote the **same**
+ * file, and the file ended up holding the row of the last attempt only.
+ * A reader of that round could not tell what the earlier attempts had
+ * said, and the row that was left said `failed` while the ledger of the
+ * run said that the round could not go on at all.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-/** The name of the file of the terminal row inside the directory of the round. */
+/** The name of the file of the first terminal row inside the directory of the round. */
 export const ROUND_TERMINAL_FILE = "terminal-state.json";
+
+/** The prefix of the name of every file of a terminal row. */
+export const ROUND_TERMINAL_PREFIX = "terminal-state";
 
 /** The state a round may end in. */
 export type RoundTerminalState = "completed" | "failed" | "refused" | "lost";
@@ -52,6 +64,14 @@ export interface RoundTerminalRow {
   readonly detail: string;
   /** When the row was written. */
   readonly ended_at: string;
+  /**
+   * The attempt that wrote this row.
+   *
+   * It is the source of the row: `run` for the attempt that started the
+   * round, `resume` for an attempt that continued it. A reader of a round
+   * that ran twice needs it to tell the two attempts apart.
+   */
+  readonly source?: string;
 }
 
 /** The path of the terminal row inside a round directory. */
@@ -60,15 +80,42 @@ export function terminalRowPath(roundDir: string): string {
 }
 
 /**
+ * The name of the file of a terminal row that is not the first one.
+ *
+ * The stamp of the row is in the name, so that the rows of a round can be
+ * told apart by looking at the directory alone.
+ */
+function stampedRowName(endedAt: string, taken: number): string {
+  const stamp = endedAt.replace(/[^0-9A-Za-z]+/g, "-").replace(/-+$/, "");
+  return taken <= 1
+    ? `${ROUND_TERMINAL_PREFIX}.${stamp}.json`
+    : `${ROUND_TERMINAL_PREFIX}.${stamp}-${taken}.json`;
+}
+
+/**
  * Write the terminal row of a round.
  *
  * The write goes through a temporary file and a rename, so that a crash
  * in the middle of the write leaves the old row and not half of one.
+ *
+ * The row never replaces another row: the first row of a round keeps the
+ * name that the round directory always has, and every later row goes into
+ * a file of its own.
  */
 export function writeTerminalRow(roundDir: string, row: Omit<RoundTerminalRow, "schema">): string {
-  const file = terminalRowPath(roundDir);
-  mkdirSync(dirname(file), { recursive: true });
+  mkdirSync(roundDir, { recursive: true });
   const full: RoundTerminalRow = { schema: "maef.round-terminal/0.1.0", ...row };
+  const primary = terminalRowPath(roundDir);
+  let file = primary;
+  if (existsSync(primary)) {
+    let taken = 1;
+    let candidate = join(roundDir, stampedRowName(row.ended_at, taken));
+    while (existsSync(candidate)) {
+      taken += 1;
+      candidate = join(roundDir, stampedRowName(row.ended_at, taken));
+    }
+    file = candidate;
+  }
   const temporary = `${file}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(full, null, 2)}\n`, "utf8");
   renameSync(temporary, file);
@@ -104,5 +151,45 @@ export function readTerminalRow(file: string): RoundTerminalRow | null {
     reason: typeof record["reason"] === "string" ? record["reason"] : null,
     detail: typeof record["detail"] === "string" ? record["detail"] : "",
     ended_at: typeof record["ended_at"] === "string" ? record["ended_at"] : "",
+    ...(typeof record["source"] === "string" ? { source: record["source"] } : {}),
   };
+}
+
+/**
+ * Every terminal row of a round, in the order of the time they were
+ * written.
+ *
+ * The rows of a round that ran more than once are all here: the reader
+ * sees what every attempt said, and the last row is the state of the
+ * round.
+ */
+export function readTerminalRows(roundDir: string): RoundTerminalRow[] {
+  let names: string[];
+  try {
+    names = readdirSync(roundDir);
+  } catch {
+    return [];
+  }
+  const rows: RoundTerminalRow[] = [];
+  for (const name of names) {
+    if (!name.startsWith(ROUND_TERMINAL_PREFIX) || !name.endsWith(".json")) continue;
+    const row = readTerminalRow(join(roundDir, name));
+    if (row !== null) rows.push(row);
+  }
+  rows.sort((left, right) => {
+    if (left.ended_at === right.ended_at) return 0;
+    return left.ended_at < right.ended_at ? -1 : 1;
+  });
+  return rows;
+}
+
+/**
+ * The last terminal row of a round: the state the round is in.
+ *
+ * A round without a row has no terminal row: it is still running, or it
+ * is a round of a host that was too old to write one.
+ */
+export function readLatestTerminalRow(roundDir: string): RoundTerminalRow | null {
+  const rows = readTerminalRows(roundDir);
+  return rows.length === 0 ? null : rows[rows.length - 1]!;
 }

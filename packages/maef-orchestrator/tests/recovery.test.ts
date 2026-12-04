@@ -477,6 +477,48 @@ describe("the release of an unknown dispatch", () => {
     }
   });
 
+  it("refuses the release of a dispatch whose decision was consumed already", async () => {
+    const port = makePort(directPassScript, { sendMode: "reject_before_accept" });
+    const service = openService(port, "epoch_one", "owner_one");
+    try {
+      const started = service.start(makeInput());
+      await service.advance(started.run.runId);
+      const unknown = service.status(started.run.runId).dispatches[0]!;
+      service.resume(started.run.runId, {
+        dispatchId: unknown.dispatchId,
+        action: "release",
+        note: "the human looked at the session and released it",
+      });
+      const before = service.status(started.run.runId);
+
+      // The second submission of the same decision is refused: a decision
+      // of a human is consumed once.
+      expect(() =>
+        service.resume(started.run.runId, {
+          dispatchId: unknown.dispatchId,
+          action: "release",
+          note: "the human looks at the session and releases it again",
+        }),
+      ).toThrowError(/already consumed/);
+
+      const after = service.status(started.run.runId);
+      // The refusal is in the ledger of the run.
+      const refusal = after.events.find((event) => event.kind === "dispatch.release_repeated");
+      expect(refusal).toBeTruthy();
+      expect(refusal?.detail["dispatch_id"]).toBe(unknown.dispatchId);
+      // The decision was consumed once, and the counts of the run did not
+      // move.
+      expect(after.events.filter((event) => event.kind === "dispatch.released")).toHaveLength(1);
+      expect(after.dispatches.length).toBe(before.dispatches.length);
+      expect(after.reports.length).toBe(before.reports.length);
+      expect(after.run.budgetConsumed).toBe(before.run.budgetConsumed);
+      expect(after.run.budgetReserved).toBe(before.run.budgetReserved);
+      expect(after.dispatches[0]?.status).toBe("failed");
+    } finally {
+      service.close();
+    }
+  });
+
   it("refuses a release without the note of the human", async () => {
     const port = makePort(directPassScript, { sendMode: "reject_before_accept" });
     const service = openService(port, "epoch_one", "owner_one");
