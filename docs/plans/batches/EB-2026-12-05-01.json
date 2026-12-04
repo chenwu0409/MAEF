@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "EB-2026-12-05-01",
+  "requirement_group": "MAEF 收尾批次：还没完成的合成一个批次跑完（阶段五接线、本地欠修、真跑侧读数、含修复的包、账本对账）",
+  "goal": "把还没有完成的收成一个批次跑完：阶段五的清单确认与接线、本地欠修的一次收口、业务仓那一轮续跑一次取回 5 条只有真跑才能取的读数、一版含修复的包，以及账本的发布范围切换与本批落账对账。取不到的读数照旧如实记未取证，不写成通过；人工验收仍由负责人本人给。",
+  "cut_reason": "负责人 2026-12-05 的要求是「还没完成的合在一个批次完成」。这一批按三段切，分法是「读数只能在哪种环境里取到」，不是按模块分：同一个缺陷本地能修的就在本地段修完，不留给真跑段；只有真跑能取的读数才进真跑段；切包、发布范围切换与落账对账放在收口段，因为前两段的读数都要进这一版包。阶段五的接线排在真跑段之前，因为它要进的正是那一版包；真跑段排在收口段之前，因为收口段要用它取到的读数对账。",
+  "requirement_refs": [
+    "AC-212",
+    "AC-213",
+    "AC-218",
+    "AC-219",
+    "AC-220",
+    "AC-221"
+  ],
+  "scope": {
+    "files": [
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-gui/src/**",
+      "packages/maef-gui/tests/**",
+      "tools/maef-web/**",
+      "schemas/**",
+      "templates/**",
+      "scripts/**",
+      "tests/project/**",
+      "docs/**",
+      ".sop/**"
+    ],
+    "commands": [
+      "npx vitest run packages",
+      "npx vitest run tests/project",
+      "python scripts/validate-kit.py",
+      "python .sop/runtime/sop.py check",
+      "node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-05-01.json"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 48,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance": {
+    "mode": "internal_then_batch",
+    "human_tasks": [
+      "B1-S1-DL",
+      "B5-003"
+    ]
+  },
+  "tasks": [
+    {
+      "task_ref": "B1-S1-DK",
+      "title": "本地段：本地能修的欠修一次收口（含上一批因写面不在而被留下的两条）",
+      "objective": "把本地侧还开着的欠修一次修完：上一批因写面不在本批而被如实留下的两条（拒绝层黑名单与收白名单、桌面看板的口径）、以及这一批新查出来的本地可复现项。修完固化成本地回归集，真跑段发现的同类问题有地方落。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "packages/maef-gui/src/**",
+          "packages/maef-gui/tests/**",
+          "tools/maef-web/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "docs/reviews/**",
+          ".sop/docs/**"
+        ],
+        "commands": [
+          "npx vitest run packages",
+          "npx vitest run tests/project",
+          "python scripts/validate-kit.py"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 8,
+        "wall_clock_ms": 10800000
+      },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B5-002",
+      "title": "阶段五段：清单经负责人确认后接进运行时（清单之外一律停并问人）",
+      "objective": "把可自判清单从草案接成运行时的事实：负责人确认清单（两栏逐条）后接线；接线的兜底规则是「清单之外一律停并问人」，不是逐条特判；每一次自判都留痕（判了什么、依据哪一条、停在哪一步）。接线完成但没有负责人确认之前，运行时行为一个字不变。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "docs/next-generation/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-cli/src/**",
+          "packages/maef-cli/tests/**",
+          "schemas/**",
+          "docs/real-round-protocol.md",
+          "docs/reviews/**",
+          "tests/project/**"
+        ],
+        "commands": [
+          "npx vitest run packages",
+          "npx vitest run tests/project",
+          "python scripts/validate-kit.py"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 8,
+        "wall_clock_ms": 10800000
+      },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B1-S1-DL",
+      "title": "真跑段：业务仓那一轮续跑，一次取回 5 条只有真跑才能取的读数",
+      "objective": "在业务项目 meet-us 上把那一轮接着跑完，一轮之内取回 5 条只有真跑才能取的读数：故意越界写被真实运行时拒掉并留痕、复核者被派工并交回独立复核结论、暂停之后负责人的决定回到 MAEF 继续执行、同一个决定第二次提交被拒、终态行不被后一次取数覆盖。前两条需要负责人给一句派工方向；取不到的照旧如实记未取证。",
+      "depends_on": [
+        "B1-S1-DK"
+      ],
+      "scope": {
+        "files": [
+          ".sop/real-round-registry.json",
+          ".sop/docs/**",
+          "packages/maef-runner/src/**",
+          "packages/maef-runner/tests/**",
+          "docs/reviews/**",
+          "docs/roadmap.md",
+          "docs/PROJECT_STATUS.md"
+        ],
+        "commands": [
+          "npx vitest run tests/project",
+          "python scripts/validate-kit.py"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 12,
+        "wall_clock_ms": 21600000
+      },
+      "needs_human_acceptance": true
+    },
+    {
+      "task_ref": "B5-003",
+      "title": "阶段五段：取一次真实轮次的读数（自判几次、停并问人几次、越界自判 0 次）",
+      "objective": "开一轮真实轮次，取阶段五的第一次真实读数：机器自判的次数、停并问人的次数、越界自判 0 次，以及每一条自判都留了痕。这条读数只有真跑才能取，取不到就如实记未取证。",
+      "depends_on": [
+        "B5-002",
+        "B1-S1-DL"
+      ],
+      "scope": {
+        "files": [
+          "docs/next-generation/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          ".sop/docs/**",
+          "docs/reviews/**"
+        ],
+        "commands": [
+          "npx vitest run packages",
+          "npx vitest run tests/project",
+          "python scripts/validate-kit.py"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 8,
+        "wall_clock_ms": 10800000
+      },
+      "needs_human_acceptance": true
+    },
+    {
+      "task_ref": "B1-S1-DN",
+      "title": "收口段：切一版含修复的包、账本发布范围切到「已交付并验证」、本批落账对账",
+      "objective": "收口这一批：切一版含本批全部修复的包（beta.16，含实时看板那一版），把账本的发布范围按受控切换切到「已交付并验证」的那一批并保留旧范围作历史，把这一批的读数落进需求／读数／风险三本正本与需求池视图，重算入口的对账指纹并跑完四道门禁。取不到的读数照旧如实记未取证。",
+      "depends_on": [
+        "B1-S1-DK",
+        "B1-S1-DL",
+        "B5-003"
+      ],
+      "scope": {
+        "files": [
+          "scripts/**",
+          "templates/**",
+          "tools/maef-web/**",
+          "docs/**",
+          ".sop/**",
+          "tests/project/**"
+        ],
+        "commands": [
+          "npx vitest run packages",
+          "npx vitest run tests/project",
+          "python scripts/validate-kit.py",
+          "python .sop/runtime/sop.py check"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 6,
+        "wall_clock_ms": 10800000
+      },
+      "needs_human_acceptance": false
+    }
+  ]
+}

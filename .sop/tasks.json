@@ -11277,6 +11277,62 @@
       "delivery_disposition": "backlog",
       "defer_reason": "阶段五不在本次 release 范围；前置（清单确认、接线、新包、负责人批准）都不具备。",
       "next_action": "1) 等 B5-002 接线完成并有负责人确认的清单；2) 等负责人给模型与预算、风险与依赖例外、冻结摘要批准；3) 切一版含接线的包（负责人点头才发）；4) 开一轮，取机器自判次数／停并问人次数／越界自判 0 次。"
+    },
+    {
+      "id": "B1-S1-DN",
+      "title": "收口这一批：切一版含修复的包、账本发布范围切到「已交付并验证」、落账对账",
+      "phase": 1,
+      "status": "planned",
+      "verification": "pending",
+      "ac_ids": [
+        "AC-221"
+      ],
+      "depends_on": [
+        "B1-S1-DK",
+        "B1-S1-DL",
+        "B5-003"
+      ],
+      "owner": "OpenCode 执行者（切包与落账）；负责人（发包动作、发布范围切换、人工验收）——助手不代发包、不代签",
+      "implementation": [
+        "docs/plans/batches/EB-2026-12-05-01.json",
+        "docs/plans/batches/EB-2026-12-05-01.approval.json",
+        "docs/reviews/2026-12-05-owner-approval-sheet.md",
+        "scripts/pack"
+      ],
+      "tests": [
+        "tests/project/batch-plan-2026-12-05.test.ts"
+      ],
+      "evidence": [
+        "docs/plans/batches/EB-2026-12-05-01.json",
+        "docs/plans/batches/EB-2026-12-05-01.approval.json",
+        "docs/reviews/2026-12-05-owner-approval-sheet.md"
+      ],
+      "checklist": [
+        {
+          "item": "合并批次的计划与批准记录已经写好：批次计划 `docs/plans/batches/EB-2026-12-05-01.json`（五张任务：本地段／阶段五接线／真跑段／阶段五读数／收口段），批准记录 `docs/plans/batches/EB-2026-12-05-01.approval.json`（当前 `state`＝`pending`、`decision`＝`null`，绑定计划摘要）。",
+          "status": "completed"
+        },
+        {
+          "item": "机器校验过：批次计划通过契约校验（退出码 0），并读出下一张任务与停止条件；负责人字段（风险接受／依赖例外／要验清单）留空，程序不代填。",
+          "status": "completed"
+        },
+        {
+          "item": "切含修复的包（beta.16）尚未发生：发包是负责人的动作，助手不擅自切包。",
+          "status": "pending"
+        },
+        {
+          "item": "账本发布范围切到「已交付并验证」尚未发生：受控切换要等前两段的读数落账后再做。",
+          "status": "pending"
+        },
+        {
+          "item": "本批的落账对账（读数进三本正本、需求池视图数字、入口对账指纹、四道门禁）尚未发生。",
+          "status": "pending"
+        }
+      ],
+      "status_note": "2026-12-05：负责人要求「还没完成的合在一个批次完成」。本卡是这个合并批次的**收口段**：切一版含本批全部修复的包、把账本的发布范围按受控切换切到「已交付并验证」、把这一批的读数落进正本并重算入口对账指纹。批次计划与批准记录已写好并通过机器校验；**批准记录仍是 `pending`**——批次的批准、风险接受、要验清单与人工验收都等负责人本轮原话，助手不代批、不代填、不代签。",
+      "delivery_disposition": "backlog",
+      "defer_reason": "本批不在本次 release 的必需产品故事里（`release.required_task_ids` 一个字未动）；收口段的前置是负责人批准批次并给出风险接受与要验清单。",
+      "next_action": "1) 负责人给本轮审批（一页纸 `docs/reviews/2026-12-05-owner-approval-sheet.md`）；2) 批准后把负责人原话写进批次计划（风险接受／依赖例外／要验清单），重算摘要并把批准记录由 `pending` 改为 `approved`；3) 批次跑完后切 beta.16（含实时看板那一版），再按受控切换把账本发布范围切到「已交付并验证」，旧范围保留作历史；4) 落账对账并跑完四道门禁。"
     }
   ],
   "release_history": [

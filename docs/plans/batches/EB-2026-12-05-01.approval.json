@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "approval_id": "apr-batch-2026-12-05-01",
+  "project_id": "MAEF",
+  "batch_id": "EB-2026-12-05-01",
+  "plan_path": "docs/plans/batches/EB-2026-12-05-01.json",
+  "plan_sha256": "61a2344dddd00dabf330f602e76b0b9ac360fb20685ff89b59b8ec82af625145",
+  "created_at": "2026-12-05T00:00:00Z",
+  "expires_at": "2026-12-31T00:00:00Z",
+  "scope": {
+    "files": [
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-gui/src/**",
+      "packages/maef-gui/tests/**",
+      "tools/maef-web/**",
+      "schemas/**",
+      "templates/**",
+      "scripts/**",
+      "tests/project/**",
+      "docs/**",
+      ".sop/**"
+    ],
+    "commands": [
+      "npx vitest run packages",
+      "npx vitest run tests/project",
+      "python scripts/validate-kit.py",
+      "python .sop/runtime/sop.py check",
+      "node packages/maef-cli/dist/cli.js work-loop batch validate --plan docs/plans/batches/EB-2026-12-05-01.json"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 48,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance_mode": "internal_then_batch",
+  "state": "pending",
+  "decision": null
+}
