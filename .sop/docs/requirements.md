@@ -1621,3 +1621,29 @@ mSync 在文件被占用时会静默留下文件，orce 会吞掉错误）。�
 - **没有把本地用例当轮内实况**：两处修复的读数来自**本地定向用例与本地全量用例**，**不是**一轮真跑的读数；业务仓那一轮跑的是 beta.15 包，**不含本批这两处修复**。
 - **没有替负责人选下一条派工的方向**：让那一轮接着走还是先停，等负责人一句指示；助手不代选、不代批。
 - **没有做发行包、没有动桌面看板**：这两件是负责人明确排在后面的（看板另立 `R-FIX-273`，等负责人裁定）。
+
+## 2026-12-04 第九批：批次批准之后自动起下一轮（接线已做完）——新增 `AC-212`
+
+### 一、本节新增验收条目（**1 条**：`AC-212`）；`AC-001`…`AC-212` 共 **212** 条
+
+- **AC-212**（*批次批准之后自动起下一轮*）：① 批次批准必须覆盖计划摘要，且批准记录里必须有**负责人的决定**（`actor_type=human`）与**负责人的原话**，否则拒（退出码 3，理由 `batch_approval_does_not_cover`／`batch_approval_not_human`／`batch_approval_without_words`）；② **本轮接受哪些风险**来自批次计划新增的两个可选字段 `accepted_risks` 与 `accepted_dependency_exception`（任务级优先，批次级为默认；`none` 表示不接受任何依赖例外）——**程序一律不代填**，两处都没有写就拒 `accepted_risks_missing`；③ **这一轮要证明什么**来自批次计划任务级的 `verification_checklist`，没有就取卡上的 `verification_plan.expected`，两处都没有就拒 `verification_checklist_missing`；④ **一次批准批次代替逐轮批准**：这一轮的批准记录由批次批准**逐字转录**（`answer_source=human`、`self_signed=false`、`approved_by`＝批次批准的 `actor_id`、`expires_at`＝批次批准的到期），运行器自己读这份记录时**不拒**；⑤ **写面按任务收窄**（常设授权档收窄成这张任务的写面；复核者的写面与验证命令**不收窄**），收窄不出来拒 `task_scope_outside_grant`；任务写面超出批次批准范围拒 `task_scope_outside_approval`；批次停在可数停止条件拒 `batch_stopped`；卡不在本项目账本或卡已关闭拒 `task_card_missing`／`task_card_closed`；⑥ **固定入口** `maef work-loop batch start-next --plan <批次计划> --approval <批次批准> --project <项目目录> [--state] [--runtime-root] [--profile] [--prepare-only] [--format]`，并写进批次入口契约 `maef harness contract` 的 `batch_entry` 段（契约版本 `2026-12-04`）；⑦ **机器检查**：八条本地定向用例（把派生出来的那张任务变成一轮已经备好料的真实轮；一次批准批次代替每张任务各自的批准，运行器读这一轮的批准记录时不拒；写面收窄与收窄不出来就拒；要验清单从卡上取；没有写风险接受就停在说清缺什么的地方，一个轮次都不起；批次批准不覆盖就一个轮次都不起；批次停在可数停止条件上就一个轮次都不起；卡不在本项目账本里就一个轮次都不起）。落点 `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/round-materials.ts`、`packages/maef-cli/src/harness-contract.ts`、`packages/maef-orchestrator/src/batch-plan.ts`、`schemas/batch-plan.schema.json`；定向用例 `packages/maef-cli/tests/batch-start.test.ts`。**已实现**（本地定向用例）。**真实轮次读数未取**：自动起跑的那一轮要由负责人先在批次计划里写明本轮接受哪些风险、并重新批准这个计划——现有批次计划 `EB-2026-12-03-01` 与它的批准**一字未改**（改了会改掉计划摘要、废掉负责人已经给的那一次批准），所以它现在会停在「没有写风险接受」。助手不代填、不代批。
+
+### 二、本批改掉的那一处框架缺口
+
+- **缺口**（`R-FIX-184` 的 GAP-11-1）：批次批准到「自动起下一轮」之间没有接线——批准之后能算出下一张任务，但那张任务不会自己开跑。
+- **修法**：新增固定入口与接线模块 `packages/maef-cli/src/batch-start.ts`（`startNextBatchRound()`、`narrowedGrantForTask()`、`cardProofs()`、`composeRequest()`／`composePlan()`、`stateAfterRound()`），把「批准一个批次」变成「一轮真的开跑起来的轮次」；批次计划契约新增三个可选字段（`accepted_risks`／`accepted_dependency_exception`／`verification_checklist`，任务级与批次级各一份）；这一轮的批准记录由批次批准逐字转录（`round-materials.ts` 的 `approvalRecord()` 新增 `approvedBy`／`expiresAt`）；入口契约新增 `batch_entry` 段（`harness-contract.ts`，版本 `2026-12-04`）。
+- **机器检查**：`packages/maef-cli/tests/batch-start.test.ts`（八条）。
+- **分流改判**：`R-FIX-184` 由「待修」改判为**已闭合**。
+
+### 三、分流与规模
+
+- **分流读数**：**139 行＝已闭合 126／待修 12／等负责人裁定 1**（「待修」由 13 → 12；等裁定仍是 1 —— `R-FIX-273`）。
+- **验收条目 212** 条（有效 206）——本节新增 1 条；**任务账本 118** 张（**本节无新增卡**；`AC-212` 挂在现有卡 `B1-S1-DK`，该卡状态 `in_progress`／`partial` 不变）。
+- **本批的门禁**：`npx tsc -b tsconfig.build.json --force`（退出码 0）、`npx vitest run packages`（142 个测试文件、1604 条通过、1 条跳过）、`npx vitest run tests/project`（9 个测试文件、65 条通过）、`python scripts/validate-kit.py`、`python .sop/runtime/sop.py sync/check/audit`。
+
+### 四、这一节明确没有做的事（如实登记）
+
+- **没有代跑那一轮、没有代签人工验收、没有代批**：四项必须人给的东西（业务判据、三角色模型、本轮接受的风险与依赖例外、冻结摘要的批准）**一项都没有被自动化**。
+- **没有改现有批次计划与它的批准**：`EB-2026-12-03-01.json` 与同名 `.approval.json` **一字未改**。
+- **没有把本地用例当轮内实况**：本批读数来自本地定向用例与本地全量用例。
+- **没有做发行包、没有动桌面看板**：这两件是负责人明确排在后面的。

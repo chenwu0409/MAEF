@@ -36,6 +36,7 @@ import { readRoundRequests, renderRoundRequests } from "./round-requests.js";
 import { readCommandScope, renderCommandScope } from "./command-scope.js";
 import { probeQuota, renderQuotaReading } from "./quota-probe.js";
 import { readBatch, readBatchAdvance, readNextTask, renderBatch, renderBatchAdvance, renderNextTask } from "./batch-commands.js";
+import { renderBatchStart, startNextBatchRound } from "./batch-start.js";
 import { createRealBuildControl, decisionDraft, trustedApprovalsDir } from "./build-control-adapters.js";
 import { efficiencyStats, renderEfficiencyStats } from "./efficiency-stats.js";
 import { modelUsageStats, renderModelUsage } from "./model-usage.js";
@@ -141,12 +142,14 @@ Usage:
       [--role orchestrator|builder|guardian] [--format text|json]
       (whether one command is inside the command surface of the round, and
        which line of the grant covers it)
-  maef work-loop batch validate|show|next|advance --plan <file> [--state <file>]
+  maef work-loop batch validate|show|next|advance|start-next --plan <file> [--state <file>]
       [--approval <file>] [--out <file>] [--format text|json]
       (the plan of a batch: whether it hangs together, where the batch
-       stands, which task comes next under the approval of the owner, and
-       the advance of the batch itself — the next task, or the countable
-       stop condition that stops the batch)
+       stands, which task comes next under the approval of the owner, the
+       advance of the batch itself — the next task, or the countable
+       stop condition that stops the batch — and start-next: the next task
+       of an approved batch opened as a real round of its own, under the
+       approval of the batch, without a new approval of its own)
   maef work-loop report-digest --spec <file> [--run-id <id>] [--out-dir <dir>]
       [--summary-cap <n>] [--format text|json]
       (the digest of the role reports: the conclusion of every report and a
@@ -947,8 +950,8 @@ async function main(): Promise<number> {
         const approvalFile = optionValueOf(process.argv.slice(2), "approval");
         const outFile = optionValueOf(process.argv.slice(2), "out");
         const format = optionValueOf(process.argv.slice(2), "format") ?? "text";
-        if (!planFile || !["validate", "show", "next", "advance"].includes(action ?? "") || !["text", "json"].includes(format)) {
-          process.stderr.write("maef work-loop batch validate|show|next|advance --plan <file> [--state <file>] [--approval <file>] [--out <file>] [--format text|json]\n");
+        if (!planFile || !["validate", "show", "next", "advance", "start-next"].includes(action ?? "") || !["text", "json"].includes(format)) {
+          process.stderr.write("maef work-loop batch validate|show|next|advance|start-next --plan <file> [--state <file>] [--approval <file>] [--out <file>] [--format text|json]\n");
           return 2;
         }
         const options = {
@@ -970,6 +973,32 @@ async function main(): Promise<number> {
           const advance = readBatchAdvance(planFile, { ...options, ...(outFile ? { outFile } : {}) });
           process.stdout.write(format === "json" ? `${JSON.stringify(advance, null, 2)}\n` : renderBatchAdvance(advance));
           return advance.ok ? 0 : 3;
+        }
+        if (action === "start-next") {
+          // 批次批准之后自动起下一轮：把派生出来的那张任务变成一轮已经
+          // 开跑的真实轮。这一步需要项目目录（轮次在项目里跑），也
+          // 需要批次批准（一次批准代替每张任务各自的批准）。
+          const argv = process.argv.slice(2);
+          const projectDir = optionValueOf(argv, "project");
+          if (!projectDir || !approvalFile) {
+            process.stderr.write("maef work-loop batch start-next --plan <file> --approval <file> --project <dir> [--state <file>] [--runtime-root <path>] [--profile <file>] [--prepare-only] [--format text|json]\n");
+            return 2;
+          }
+          const started = await startNextBatchRound({
+            planFile,
+            approvalFile,
+            projectDir,
+            ...(stateFile ? { stateFile } : {}),
+            ...(optionValueOf(argv, "runtime-root") ? { runtimeRoot: optionValueOf(argv, "runtime-root")! } : {}),
+            ...(optionValueOf(argv, "profile") ? { profileFile: optionValueOf(argv, "profile")! } : {}),
+            ...(optionValueOf(argv, "prepare-only") ? { prepareOnly: true } : {}),
+            env: process.env,
+          });
+          process.stdout.write(format === "json" ? `${JSON.stringify(started, null, 2)}\n` : renderBatchStart(started));
+          // 0：这一轮起起来了（并且跑完了）；1：这一轮起了但没跑完；
+          // 3：这一轮被拒了，拒因说清缺什么。
+          if (!started.ok && started.run === null) return 3;
+          return started.run === null ? 0 : started.run.exit_code;
         }
         const next = readNextTask(planFile, options);
         process.stdout.write(format === "json" ? `${JSON.stringify(next, null, 2)}\n` : renderNextTask(next));

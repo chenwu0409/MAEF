@@ -75,6 +75,29 @@ export interface BatchTask {
   readonly scope: BatchScope;
   readonly budget: { readonly dispatches: number; readonly wall_clock_ms: number };
   readonly needs_human_acceptance: boolean;
+  /**
+   * The risks the owner accepts in the round of this task.
+   *
+   * The approval of the owner binds the digest of the plan, so the risks
+   * that are written down here are risks that the owner accepted when it
+   * approved this plan. The program never fills this field in: a round
+   * whose owner has not said which risks he accepts may not be opened,
+   * and the reading says so.
+   */
+  readonly accepted_risks?: readonly string[];
+  /**
+   * The limited dependency risk the owner accepts in the round of this
+   * task. `none` means that no dependency exception is accepted.
+   */
+  readonly accepted_dependency_exception?: string;
+  /**
+   * What the round of this task has to prove: the checklist of the round.
+   *
+   * A round without a list of what it has to prove is a round whose
+   * success nobody can judge, and the program does not write that list
+   * on the owner's behalf.
+   */
+  readonly verification_checklist?: readonly string[];
 }
 
 /** The plan of a batch. */
@@ -90,6 +113,55 @@ export interface BatchPlan {
   readonly stop_conditions: BatchStopConditions;
   readonly acceptance: BatchAcceptance;
   readonly tasks: readonly BatchTask[];
+  /**
+   * The risks the owner accepts in the rounds of the tasks that name none
+   * of their own.
+   */
+  readonly accepted_risks?: readonly string[];
+  /**
+   * The limited dependency risk the owner accepts in the rounds of the
+   * tasks that name none of their own. `none` means that no dependency
+   * exception is accepted.
+   */
+  readonly accepted_dependency_exception?: string;
+}
+
+/**
+ * The risks the owner accepts in the round of one task.
+ *
+ * The task names its own risks when it names any; otherwise the batch
+ * names them for the tasks that name none. A plan that names neither
+ * accepts nothing, and the round that would need those risks is refused:
+ * the acceptance of a risk is the owner's own words.
+ */
+export function acceptedRisksOf(plan: BatchPlan, task: BatchTask): string[] {
+  const named = task.accepted_risks ?? plan.accepted_risks ?? [];
+  return [...new Set(named.map((entry) => String(entry).trim()).filter((entry) => entry !== ""))];
+}
+
+/**
+ * The limited dependency risk the owner accepts in the round of one task.
+ *
+ * The task names its own when it names one; otherwise the batch names it
+ * for the tasks that name none. `none` is the answer when nobody names
+ * anything: no dependency exception is accepted.
+ */
+export function acceptedDependencyExceptionOf(plan: BatchPlan, task: BatchTask): string {
+  const named = task.accepted_dependency_exception ?? plan.accepted_dependency_exception ?? "none";
+  const clean = String(named).trim();
+  return clean === "" ? "none" : clean;
+}
+
+/**
+ * The list of what the round of one task has to prove.
+ *
+ * The list is written down in the plan of the batch, because the plan is
+ * what the owner approves. A task that names none has no list, and the
+ * round that would need one is refused rather than opened without one.
+ */
+export function verificationChecklistOf(plan: BatchPlan, task: BatchTask): string[] {
+  const named = task.verification_checklist ?? [];
+  return named.map((entry) => String(entry).trim()).filter((entry) => entry !== "");
 }
 
 /** The state of one task of a batch. */

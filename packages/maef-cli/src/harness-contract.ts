@@ -24,7 +24,7 @@
  */
 
 /** The version of the contract: it moves when the entries move. */
-export const HARNESS_CONTRACT_VERSION = "2026-12-03";
+export const HARNESS_CONTRACT_VERSION = "2026-12-04";
 
 /** One step of the life of a round, from the request side. */
 export interface HarnessStep {
@@ -51,6 +51,28 @@ export interface HarnessLowLevelEntry {
   readonly why: string;
 }
 
+/**
+ * The entry that opens a round under the approval of a batch.
+ *
+ * It is not the request-side entry: the request side of a round is still
+ * `maef work-loop round-start`. This entry is what a batch does when the
+ * owner approved the batch once: the next task of the batch is derived,
+ * turned into a real round, and run under the approval of the batch —
+ * without an approval of its own. The four things that only the owner can
+ * give are still the owner's: they come out of the plan of the batch and
+ * out of the approval of the batch, both of which are the owner's own
+ * words.
+ */
+export interface HarnessBatchEntry {
+  readonly command: string;
+  /** What it does, in one sentence. */
+  readonly what: string;
+  /** Where the four things that only the owner can give come from. */
+  readonly owner_gives: readonly string[];
+  /** The refusals of this entry. */
+  readonly refusals: readonly string[];
+}
+
 /** The contract of the entry of the harness. */
 export interface HarnessContract {
   readonly version: string;
@@ -61,6 +83,8 @@ export interface HarnessContract {
   readonly steps: readonly HarnessStep[];
   /** The things that only the owner can give. */
   readonly owner_only: readonly string[];
+  /** The entry that opens a round under the approval of a batch. */
+  readonly batch_entry: HarnessBatchEntry;
   /** The entries that are not the entry. */
   readonly low_level: readonly HarnessLowLevelEntry[];
 }
@@ -146,6 +170,26 @@ export function harnessContract(): HarnessContract {
       "本轮接受哪些风险、哪个依赖例外",
       "冻结摘要的批准",
     ],
+    batch_entry: {
+      command: "maef work-loop batch start-next --plan <批次计划> --approval <批次批准> --project <项目目录>",
+      what:
+        "一次批准批次之后自动起下一轮：推出下一张任务，把它变成一轮已经开跑的真实轮，" +
+        "用批次批准代替这张任务自己的批准，按可数的停止条件停",
+      owner_gives: [
+        "这一轮要证明什么（业务判据）：批次计划里这张任务的 verification_checklist，没有就取卡上的 verification_plan.expected",
+        "三角色用什么模型：项目常设的模型选择（负责人允许复用的那一份）",
+        "本轮接受哪些风险、哪个依赖例外：批次计划里写下的 accepted_risks 与 accepted_dependency_exception",
+        "冻结摘要的批准：批次批准（负责人对计划摘要的那一次批准，逐字转录进这一轮的批准记录，self_signed 恒为 false）",
+      ],
+      refusals: [
+        "batch_approval_does_not_cover（退出码 3）：批次批准不覆盖这个计划的摘要",
+        "batch_stopped（退出码 3）：批次停在可数停止条件上",
+        "accepted_risks_missing（退出码 3）：计划里没有写这一轮接受哪些风险",
+        "verification_checklist_missing（退出码 3）：这一轮要证明什么还没有写",
+        "task_card_missing / task_card_closed（退出码 3）：卡不在本项目账本里，或卡已经关闭",
+        "task_scope_outside_approval / task_scope_outside_grant（退出码 3）：这一轮的写面超出批次批准，或超出常设授权档",
+      ],
+    },
     low_level: [
       {
         command: "maef work-loop package",
@@ -187,6 +231,15 @@ export function renderHarnessContract(contract: HarnessContract = harnessContrac
   lines.push("");
   lines.push("只有负责人能给的四样（程序一律不代给）：");
   for (const item of contract.owner_only) lines.push(`  - ${item}`);
+  lines.push("");
+  lines.push("批次批准之后自动起下一轮（不是请求侧的入口；四样仍然是负责人的）：");
+  lines.push(`  命令：${contract.batch_entry.command}`);
+  lines.push(`  做什么：${contract.batch_entry.what}`);
+  lines.push("  四样从哪来：");
+  for (const item of contract.batch_entry.owner_gives) lines.push(`    - ${item}`);
+  if (contract.batch_entry.refusals.length > 0) {
+    lines.push(`  拒绝：${contract.batch_entry.refusals.join("；")}`);
+  }
   lines.push("");
   lines.push("底层入口（不是请求侧的入口；从外面调用会被拒绝，退出码 3）：");
   for (const entry of contract.low_level) lines.push(`  - ${entry.command}：${entry.why}`);

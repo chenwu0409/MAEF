@@ -7304,3 +7304,41 @@ Build 数字分身审批只提供待确认草案，未启用授权；固定 repo
 ① 读数正本 `.sop/docs/validation.md`（第六十三节）；② 风险账本 `.sop/docs/risk.md`（本节）；③ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-276` 改判已闭合、`R-FIX-200` 理由更新）；④ 需求正本 `.sop/docs/requirements.md`（`AC-210` 末句改成「已实现」＋新增 `AC-211`）；⑤ 任务账本 `.sop/tasks.json`（卡 `B1-S1-DK`：两条清单项改判、加两条新条目、加实现与用例文件）；⑥ 计划正本 `docs/roadmap.md`；⑦ 接口协议正本 `docs/interfaces.md`（退出码口径与 `I-34` 的拒绝语义）；⑧ 入口文件 `docs/START-HERE.md`（10.1 的三条指纹重算）；⑨ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`；⑩ 项目状态 `docs/PROJECT_STATUS.md`；⑪ 真实轮次台账 `.sop/real-round-registry.json`（`R-FIX-276` 由「本地用例待补」改成「本地用例」并指到用例名；`R-FIX-200` 的注记补「框架已修、该轮读数仍记未取证」）；⑫ 本批底稿 `docs/reviews/2026-12-04-harness-core-fixes.md`。
 
 **规模**：验收条目 **211** 条（有效 **205** 条）、任务卡 **118** 张、风险裁定分流 **139 行**（**已闭合 125／待修 13／等负责人裁定 1**，等裁定的仍只有 `R-FIX-273` 一条）。
+
+## 2026-12-04 追加（第六十三次）：`R-FIX-184`（批次批准到「自动起下一轮」之间）的接线已做完，该条闭合
+
+### 一、这一节读的是什么
+
+`R-FIX-184` 记的是「批次批准到自动起下一轮之间还没接线」（缺口 GAP-11-1）：批准之后能推出下一张任务，但推出来的那张不会自己开跑。**这一节记的是这一段的接法、读数，以及它闭合之后剩下的那件事。**
+
+### 二、接法（八条口径，逐条能指出地方）
+
+1. **批次批准必须覆盖计划摘要**（`approvalCoversPlan()`）——不覆盖就拒 `batch_approval_does_not_cover`（退出码 3）。
+2. **批准必须是人的决定，且带负责人的原话**（`decision.actor_type === "human"`、`decision.reason` 非空）——否则拒 `batch_approval_not_human`／`batch_approval_without_words`（退出码 3）。
+3. **本轮接受哪些风险**来自批次计划新增的 `accepted_risks` 与 `accepted_dependency_exception`（任务级优先、批次级为默认；`none`＝不接受任何依赖例外），**程序一律不代填**；两处都没有写就拒 `accepted_risks_missing`（退出码 3）。
+4. **这一轮要证明什么**来自批次计划任务级的 `verification_checklist`，没有就取卡上的 `verification_plan.expected`；两处都没有就拒 `verification_checklist_missing`（退出码 3）。
+5. **一次批准批次代替逐轮批准**：这一轮的批准记录由批次批准**逐字转录**（`answer_source=human`、`self_signed=false`、`approved_by`＝批次批准的 `actor_id`、`expires_at`＝批次批准的到期）；运行器自己读这份记录时**不拒**。
+6. **写面按任务收窄**（常设授权档收窄成这张任务的写面；复核者的写面与验证命令**不收窄**）——收窄不出来就拒 `task_scope_outside_grant`（退出码 3）。
+7. **任务写面超出批次批准范围**——拒 `task_scope_outside_approval`（退出码 3）。
+8. **批次停在可数停止条件／卡不在本项目账本／卡已关闭**——拒 `batch_stopped`／`task_card_missing`／`task_card_closed`（退出码 3）。
+
+### 三、落点与机器检查
+
+- **落点**：`packages/maef-cli/src/batch-start.ts`（新增）、`packages/maef-cli/src/cli.ts`（入口与用法文本）、`packages/maef-cli/src/round-materials.ts`（`approvalRecord()` 新增 `approvedBy`／`expiresAt`）、`packages/maef-cli/src/harness-contract.ts`（契约版本 `2026-12-04` 与新增的 `batch_entry` 段）、`packages/maef-orchestrator/src/batch-plan.ts`（三个新字段与三个派生函数）、`schemas/batch-plan.schema.json`（三个可选字段）。
+- **机器检查**：`packages/maef-cli/tests/batch-start.test.ts`（八条）、`packages/maef-cli/tests/harness-contract.test.ts`、`tests/project/harness-entry.test.ts`。
+- **实测**：对着现有批次计划 `EB-2026-12-03-01` 跑 `batch validate` 退出码 0（摘要 `9a8941a2…e775`）；跑 `batch start-next` 退出码 **3**、理由 `accepted_risks_missing`——**一个轮次都没起**。这是**正确**的行为：风险接受是负责人的事，现有批次计划与它的批准一字未改（改了会改掉计划摘要、废掉负责人已经给的那一次批准）。
+
+### 四、分流改判
+
+`R-FIX-184` 由「待修」改判为**已闭合**。改判后的分流：**139 行＝已闭合 126／待修 12／等负责人裁定 1**（等裁定的仍只有 `R-FIX-273` 一条）。
+
+### 五、这一节明确没有做的事（如实登记）
+
+- **没有代跑那一轮、没有代签人工验收、没有代批、没有改业务仓任何文件、没有推送、没有发布部署**：四项必须人给的东西（业务判据、三角色模型、本轮接受的风险与依赖例外、冻结摘要的批准）**一项都没有被自动化**。
+- **没有改现有批次计划与它的批准**。
+- **没有把本地用例当轮内实况**：读数来自本地定向用例与本地全量用例。
+- **没有做发行包、没有动桌面看板**：这两件是负责人明确排在后面的。
+
+### 六、这次改动落了几处（一次改动落多处的清单）
+
+① 读数正本 `.sop/docs/validation.md`（第六十四节）；② 风险账本 `.sop/docs/risk.md`（本节）；③ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-184` 改判已闭合）；④ 需求正本 `.sop/docs/requirements.md`（新增 `AC-212`）；⑤ 任务账本 `.sop/tasks.json`（卡 `B1-S1-DK`：`ac_ids` 加 `AC-212`、实现与用例加三个文件、新增一条清单项）；⑥ 计划正本 `docs/roadmap.md`；⑦ 接口协议正本 `docs/interfaces.md`（`I-43` 与批次计划的新字段）；⑧ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`；⑨ 项目状态 `docs/PROJECT_STATUS.md`；⑩ 入口文件 `docs/START-HERE.md`（10.1 的三条指纹重算、10.3 补一段）；⑪ 本批底稿 `docs/reviews/2026-12-04-batch-start-wiring.md`。

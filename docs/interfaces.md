@@ -55,6 +55,7 @@
 | I-40 | 机器自检 `maef doctor` | 进程 | `packages/maef-cli/src/doctor.ts` | 同上 |
 | I-41 | 开跑前上游额度读数（provider → 端点与凭据变量名的映射） | 进程 | `packages/maef-cli/src/quota-endpoints.ts`、`packages/maef-cli/src/quota-probe.ts` | `packages/maef-cli/src/pre-run-quota.ts` |
 | I-42 | 请求侧入口契约 `maef harness contract` | 进程 | `packages/maef-cli/src/harness-contract.ts` | `packages/maef-cli/src/cli.ts` |
+| I-43 | 批次自动起跑入口 `maef work-loop batch start-next` | 进程 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/cli.ts` |
 
 ---
 
@@ -392,6 +393,56 @@
 **这一条同时补上一处真缺陷**（由真实闭环测试读出，见 I-38）：两段式流程里第二轮次身份不固定。落点 `packages/maef-cli/src/round-identity.ts`（`runIdOfRequestFile`、`runIdOfRequestContent`）、`packages/maef-cli/src/round-start.ts`（`existingRoundOf`）。
 
 **真实轮次读数**：**尚无**。这一条的读数来自本地闭环实测与定向用例；真实轮读数由 `B1-S1-DL` 取。
+
+---
+
+## I-43　批次自动起跑入口 `maef work-loop batch start-next`（`B1-S1-DK`，2026-12-04 追加）
+
+**类别**：进程。**它不是请求侧的入口**——请求侧仍然只有 `maef work-loop round-start`（I-42）。这一条是**批次**在负责人批准一次之后，自己往下一轮走的那一步。
+
+**为什么**：负责人批准一个批次之后，期望 MAEF 自己往下做；改前它停在「下一张任务已经算出来了」，推出来的那张不会自己开跑（缺口 GAP-11-1）。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-43 | 批次自动起跑入口 `maef work-loop batch start-next` | `--plan <批次计划>`（必需）、`--approval <批次批准>`（必需）、`--project <项目目录>`（必需）、`--state <批次状态文件>`、`--runtime-root <数据根>`、`--profile <常设授权档>`、`--prepare-only`（只备料不起跑）、`--format text\|json` | 一轮**已经开跑起来的真实轮**（请求稿、执行计划、冻结件、这一轮自己的批准记录都落在轮次目录里）；这一轮的读数（退出码、终态、能不能续、派工用了几次）；写回后的批次状态；下一步该跑什么 | 退出码 **0**（跑完）／**3**（被拒，理由见下）／**1**（没做完） | 同一份批次状态反复跑，推出的下一张任务相同；这一轮的批准记录**一次写成就不再改写**（已存在的批准记录不被重写） | `packages/maef-cli/tests/batch-start.test.ts`（8 条）、`packages/maef-cli/tests/harness-contract.test.ts`（5 条） |
+
+**拒绝码（每一个都说清缺什么）**：
+
+| 拒绝码 | 退出码 | 它说的是什么 |
+|---|---|---|
+| `batch_approval_does_not_cover` | 3 | 批次批准不覆盖这个计划的摘要（计划改过，原批准不覆盖） |
+| `batch_approval_not_human`／`batch_approval_without_words` | 3 | 批准记录里没有负责人的决定，或没有负责人的原话 |
+| `accepted_risks_missing` | 3 | 计划里没有写这一轮接受哪些风险——**程序不代填** |
+| `verification_checklist_missing` | 3 | 这一轮要证明什么还没有写 |
+| `task_scope_outside_approval` | 3 | 这张任务的写面超出批次批准的范围 |
+| `task_scope_outside_grant` | 3 | 这张任务的写面收窄不出常设授权档 |
+| `batch_stopped`／`batch_finished` | 3 | 批次停在可数停止条件上，或批次里没有下一张任务了 |
+| `task_card_missing`／`task_card_closed` | 3 | 卡不在本项目账本里，或卡已经关闭 |
+
+**批次计划契约新增的三个可选字段**（`schemas/batch-plan.schema.json`；批次级与任务级各一份，**任务级优先、批次级为默认**）：
+
+| 字段 | 含义 | 缺了会怎样 |
+|---|---|---|
+| `accepted_risks` | 本轮接受哪些风险（一条一项） | 拒 `accepted_risks_missing` |
+| `accepted_dependency_exception` | 本轮接受的有限依赖风险（`none` 表示不接受任何依赖例外） | 缺省按 `none` 处理 |
+| `verification_checklist` | 这一轮要证明什么（一条一行） | 取卡上的 `verification_plan.expected`；两处都没有就拒 `verification_checklist_missing` |
+
+**四样必须负责人给的，从哪来**（程序一律不代给）：
+
+| 必须人给的 | 这一条里从哪来 |
+|---|---|
+| 这一轮要证明什么（业务判据） | 批次计划任务级的 `verification_checklist`，或卡上的 `verification_plan.expected` |
+| 三角色用什么模型 | 项目常设的模型选择（负责人允许复用的那一份） |
+| 本轮接受哪些风险、哪个依赖例外 | 批次计划里的 `accepted_risks` 与 `accepted_dependency_exception` |
+| 冻结摘要的批准 | 批次批准（负责人对计划摘要的那一次批准，逐字转录进这一轮的批准记录，`self_signed` 恒为 `false`） |
+
+**一次批准批次代替逐轮批准**：这一轮的批准记录由批次批准**逐字转录**（`answer_source=human`、`approved_by`＝批次批准的 `actor_id`、`expires_at`＝批次批准的到期）；运行器自己读这份记录时**不拒**（定向用例证明：读的是运行器自己的摘要与范围事实）。
+
+**写面按任务收窄**：常设授权档收窄成这张任务的写面（复核者的写面与验证命令**不收窄**——那是这一轮交报告的机器）；收窄不出来就拒 `task_scope_outside_grant`。
+
+**机器检查**：`packages/maef-cli/tests/batch-start.test.ts`（8 条）。契约面：`maef harness contract` 的 `batch_entry` 段（契约版本 `2026-12-04`）。
+
+**真实轮次读数**：**尚无**。这一条的读数来自本地定向用例与对着现有批次计划的一次实测（`batch start-next` 退出码 3、理由 `accepted_risks_missing`——**一个轮次都没起**，这是正确行为）；真实轮读数由 `B1-S1-DL` 取。
 
 ---
 
