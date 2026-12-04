@@ -63,6 +63,11 @@ const RESOURCE_TREES = [
   { from: "templates", to: "templates", why: "the instructions of a round and the fixed helper commands" },
   { from: "tools/maef-web", to: "tools/maef-web", why: "the read only web panel" },
   { from: "assets/team-avatars/cartoon-v1/panel", to: "assets/team-avatars/cartoon-v1/panel", why: "the faces of the panel" },
+  {
+    from: "docs/next-generation",
+    to: "docs/next-generation",
+    why: "the list of the decisions the owner confirmed the machine may make for itself; the runtime reads this file and keeps no copy of it, so a package that does not carry it has no list to read",
+  },
 ];
 
 /**
@@ -188,6 +193,7 @@ const BUILD_INPUT_TREES = [
   { from: "templates", to: "templates", kind: "asset" },
   { from: "scripts/pack", to: "scripts/pack", kind: "builder" },
   { from: "tools/maef-web", to: "tools/maef-web", kind: "asset" },
+  { from: "docs/next-generation", to: "docs/next-generation", kind: "asset" },
 ];
 
 const BUILD_INPUT_FILES = [
