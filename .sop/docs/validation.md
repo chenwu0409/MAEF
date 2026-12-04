@@ -4748,3 +4748,58 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 **落账这一轮改动了哪几处（一次改动落七处的清单）**：① 需求正文 `.sop/docs/requirements.md`（新增「演示轮真跑完成」一节，含旧说法的更正）；② 任务账本 `.sop/tasks.json`（卡 `B1-S1-DL` 由 `planned` 转 `in_progress`，`verification` 仍 `pending`，`status_note`／`next_action` 写明读数与仍缺三件事）；③ 计划正本 `docs/roadmap.md`（阶段四新增「演示轮已真跑完成」一条与当前状态）；④ 接口协议正本 `docs/interfaces.md`（真实轮次读数索引新增 `demo-project-20261204-3` 一行）；⑤ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`（分流行 133→135、待修 14→16、卡片状态分布与验收条目覆盖分布按账本实算更新）；⑥ 入口 `docs/START-HERE.md`（10.3 追加本轮现状，三条指纹重算）；⑦ 读数正本 `.sop/docs/validation.md`（本节）＋ 风险账本 `.sop/docs/risk.md`（第四十七次）＋ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-271`／`R-FIX-272` 两行、`R-FIX-266` 补充三）＋ 轮次台账 `.sop/real-round-registry.json`（新增 `demo-project-20261204-3`）＋ 进展日志 `docs/PROJECT_STATUS.md`（本轮一节）。
 
 **本轮清理动作**：删掉演示项目目录下的 `.maef/`（4 个文件，框架写的进度快照，运行时产物、可重生成）。它与清理判据原文「项目目录与安装目录里没有这一轮的东西」冲突——**判据原文要不要改，留给负责人裁定，助手不自行改判据**。
+
+## 2026-12-04 追加（第五十九节）：负责人第四批四句回话落账（人工验收已给出、面板暂缓、断网窗口改到今天、业务仓 prompt 已产出）
+
+### 一、这一节读的是什么
+
+这一节**不是**一轮真跑的读数——这一轮**没有新的真跑**。这一节读的是**负责人 2026-12-04 第四批四句回话**被逐字落成了什么：哪些事从「等负责人」变成「已给出」，哪一条改判了分流，产物在哪里，以及**这一批明确没有做什么**。
+
+负责人逐字原话：「**1、验收　2、面板暂时不动　3、今天可以做断网操作　4、你写一段prompt，我发给业务仓**」。逐字转录：`docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `owner_words_verbatim_2026_12_04_fourth` 与 `D-14`…`D-17`（`self_signed = false`，助手只是记录者）。
+
+### 二、四句分别落成什么（读数）
+
+| 负责人那句 | 落成什么 | 读数 |
+|---|---|---|
+| 「1、验收」 | 阶段四演示轮**轮末的人工验收结论**由负责人给出 | 第五节签字栏按原话与日期填好（`docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md`）；**助手只转录、未代签、未代裁三档**。**如实登记**：原话只有「验收」二字，未写明「通过／不通过／部分通过」三档中的哪一档，助手按「验收＝认可本轮」登记。**12 条机器判词一个字未改**：通过 7／部分成立 2／未取证 1／未验证 1，第 11 条下 2 行清理判据仍有差异，第 9 条仍未取证、第 12 条仍未验证 |
+| 「2、面板暂时不动」 | 面板插件在真实 Desktop 里加载后那一面读数**整块暂缓** | **更正旧说法**：先前写成「全局插件注册已获批准、只差加载一次」——现按这一句整块按**暂缓**处理，不是「待执行」。助手不加载、不代批、不安排这一步。单列 `R-FIX-273`（分类 `owner_decision`）；演示轮 3.1 第 12 条仍记**未验证** |
+| 「3、今天可以做断网操作」 | 手工断网窗口由「明天（2026-12-05）再约」改到**今天（2026-12-04）可安排** | 断网仍由**负责人本人手工操作**：只断外网、不断回环、断约一分钟、在角色等模型回话时断；助手只在这个窗口到达时发一条通知，**不代做、不自选方式**。旧说法（`D-8`）由 `D-16` 改掉，两处都留在案 |
+| 「4、你写一段prompt，我发给业务仓」 | 给业务仓的可粘贴 prompt 已产出 | `docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`：beta.15 包（8,332,283 字节，SHA-256 `cab164f80868d990f217a5f76b8209efe20ecaaeea2e210c3c7843aa82fc6214`、搬迁验证 50/50）、`doctor` 自检、`round-start`（`--budget 12`、`--accepted-risks none --accepted-dependency-exception none`）、`approval`（按负责人原话「批准」落批准记录）、`plan`／取额度读数／`run`／`closeout`、12 条要验清单逐条对照（含归宿）、「首条决定先派复核者」与「读面够用」两条硬要求、断网窗口今天可办、退出码语义。**助手不代跑、不代签、不代批** |
+
+### 三、分流改判（读数）
+
+| id | 改前 | 改后 | 依据 |
+|---|---|---|---|
+| `R-FIX-266` | `owner_decision`（等负责人给轮末人工验收签字） | `rule_closed` | 负责人侧四样齐：模型（2026-12-03 逐字）、预算（2026-12-04「按你的建议值」）、批准开跑（2026-12-04「批准开跑阶段四演示轮」）、轮末人工验收（2026-12-04 原话「验收」） |
+| `R-FIX-273` | （新登记） | `owner_decision` | 面板插件在真实 Desktop 里加载后的读数；负责人「面板暂时不动」，什么时候做、由谁做只能由负责人定 |
+
+分流台账读数：**136 行＝已闭合 119／待修 16／等负责人裁定 1**（「已闭合」由 118 变 119；「等裁定」仍是 1 条，但换成 `R-FIX-273`）。入口文件 `docs/START-HERE.md` 第十节的「等裁定」清单随之由旧那条换成 `R-FIX-273`，两向一致（`canonical-sync.test.ts` 与 `owner-decision-packet.test.ts` 各守一头）。
+
+### 四、规模读数（本轮无新增）
+
+- **验收条目 205** 条（有效 199）——**本轮无新增**。
+- **任务卡 118** 张（已完结 51／进行中 52／受阻 10／计划中 5）——**本轮无新增**。卡 `B1-S1-DL` 仍 `in_progress`／`pending`：它那 12 条要验读数仍要业务仓那一轮给出，**演示轮的读数不顶替它**。
+- **接口协议正本 `docs/interfaces.md` 一个字未改**（指纹不变）——这一批不涉及任何接口语义。
+
+### 五、这一批明确没有做的事（如实登记）
+
+- **没有代签人工验收**：第五节填的是负责人自己的原话「验收」，助手只是逐字转录；**三档未写明**这件事照实登记在案。
+- **没有代批全局插件注册、没有加载面板**：这一块按负责人「暂时不动」暂缓。
+- **没有把未取证写成已取证**：第 9 条未取证、第 12 条未验证、第 11 条 2 行有差异，三样照旧。
+- **没有代做断网**：断网窗口由负责人本人手工操作，助手只在窗口到达时通知。
+- **没有代跑业务仓那一轮、没有改业务仓**：`F:/projects/meetusmvp/meet-us` 至今一个字未改（只读检索）。
+- **没有改框架代码、没有新增花费面、没有 Git 推送**：这一批只做登记与转录。
+
+### 六、落账后的门禁读数（2026-12-04，本批）
+
+| 门禁 | 命令 | 退出码 | 读数 |
+|---|---|---|---|
+| 项目门禁 | `npx vitest run tests/project` | **0** | 8 个文件 / **64 条全部通过**（含 `canonical-sync.test.ts`、`owner-decision-packet.test.ts` 两处与本批直接相关的一条：入口第十节的「等裁定」编号必须与分流台账里 `owner_decision` 那一批恰为一致） |
+| 结构校验 | `python scripts/validate-kit.py` | **0** | 契约 17 份、正例 17 条、反例拒收 196 条、任务卡 **118**、必需验收条目 61、**风险裁定分流 136 行**、压缩回归 20 问 3 组、SOP 本地扩展 `MAEF-SOP-LOCAL-EXT-1`、依赖无环；`runtime_tests: NOT_RUN`、`sop_L4: NOT_RUN`、`human_approvals: PENDING`（如实记：**没有**跑运行时测试层、**没有**跑 L4） |
+| 固定门禁同步 | `python .sop/runtime/sop.py sync` | **0** | 状态同步完成（同步状态标识记在 `.sop/state.json`，不在这里抄一遍数字） |
+| 固定门禁检查 | `python .sop/runtime/sop.py check` | **0** | L0 检查通过 |
+| 固定门禁审计 | `python .sop/runtime/sop.py audit` | **0** | L0 audit 通过 |
+
+**入口指纹已重算并对上**：`.sop/tasks.json`＝`ba4a288d…c24d`、`docs/roadmap.md`＝`4fdccfdc…d179d`、`docs/interfaces.md`＝`91882ddc…be2`（`docs/START-HERE.md` 第十节 10.1 已同步）。
+
+**落账这一批改动了哪几处（一次改动落多处的清单）**：① 逐字转录 `docs/approvals/2026-12-04-owner-replies-demo-approval.json`（新增 `owner_words_verbatim_2026_12_04_fourth` 与 `D-14`…`D-17`；`D-8` 的旧说法标注为被 `D-16` 改掉）；② 发行包验收单 `docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md`（第五节签字栏、第一节三件事表、3.1 第 12 条、第六节、第七节）；③ 风险账本 `.sop/docs/risk.md`（第四十八次）；④ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-266` 改判、`R-FIX-273` 新登记）；⑤ 决策包 `docs/reviews/2026-12-02-owner-decision-packet.md`（`R-FIX-273` 小节、一览表、第四节签字表、第六节、2026-12-04 追加一节）；⑥ 入口 `docs/START-HERE.md`（第十节等裁定清单与第四批段落，三条指纹重算）；⑦ 计划正本 `docs/roadmap.md`（第四批条目与当前状态，136 行）；⑧ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`（分流行 135→136、已闭合 118→119、第四批段落）；⑨ 需求正文 `.sop/docs/requirements.md`（第四批一节）；⑩ 任务账本 `.sop/tasks.json`（卡 `B1-S1-DL` 的 `next_action`／`status_note` 追加第四批，**状态与 `verification` 未改**，diff 仅 2 行）；⑪ 进展日志 `docs/PROJECT_STATUS.md`（第四批一节）；⑫ 旧版 prompt `docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md`（标注「给业务仓发时用 2026-12-04 新版」）；⑬ 本节 `.sop/docs/validation.md`；⑭ 新交付物 `docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`。
