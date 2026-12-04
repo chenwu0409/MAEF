@@ -36,7 +36,9 @@
  * Usage: node tools/maef-web/live-panel.mjs [port]
  */
 import { buildBusinessOverview, readBusinessLedgers, renderBusinessOverview } from "./business-view.mjs";
-import { mergeRuntimes, materialize, roleRuntime as roleRuntimeOf, safeParse, splitRuntime } from "./runtime-duration.mjs";
+import { judgeRound, judgeSentence, pickDataRoot } from "./round-state.mjs";
+import { escapeHtml, formatDuration, formatStamp } from "./web-format.mjs";
+import { materialize, roleRuntime as roleRuntimeOf, safeParse, splitRuntime } from "./runtime-duration.mjs";
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { existsSync, readdirSync, statSync, readFileSync } from "node:fs";
@@ -71,11 +73,36 @@ const Database = require("better-sqlite3");
  * releases kept them flat, one directory per round, and the panel reads
  * those as well: the rounds that already went on stay readable.
  */
-const LIVE_ROOT = process.env.MAEF_PANEL_ROOT ?? join(REPO, "build", "three-role-live");
+const LIVE_ROOT_CONFIGURED = process.env.MAEF_PANEL_ROOT ?? join(REPO, "build", "three-role-live");
 /** The temporary root of the owner, where the isolated instance of a round lives. */
 const TEMP_ROOT =
   process.env.MAEF_PANEL_TEMP_ROOT ?? process.env.MAEF_OPENCODE_TEMP_ROOT ?? join(tmpdir(), "opencode");
 const PORT = Number(process.argv[2] ?? 52700);
+
+/**
+ * The data root the panel actually reads.
+ *
+ * A data root that points one level too high finds no round at all, and
+ * the page then says that nothing has ever run here — which reads
+ * exactly like a machine that never ran. When the `projects` directory
+ * is under the root, the panel goes down into it, and the page says
+ * which root it reads and how many rounds it found there, so that "no
+ * round here" and "the root points at the wrong place" do not look the
+ * same.
+ */
+let liveRootCache = null;
+function liveRoot() {
+  if (liveRootCache !== null) return liveRootCache;
+  let hasProjects = false;
+  try {
+    hasProjects = existsSync(join(LIVE_ROOT_CONFIGURED, "projects")) &&
+      statSync(join(LIVE_ROOT_CONFIGURED, "projects")).isDirectory();
+  } catch {
+    hasProjects = false;
+  }
+  liveRootCache = { ...pickDataRoot(LIVE_ROOT_CONFIGURED, hasProjects), configured: LIVE_ROOT_CONFIGURED };
+  return liveRootCache;
+}
 
 /**
  * The names of the three roles.
@@ -116,13 +143,6 @@ const short = (text, max = 200) => {
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
 };
 
-const hhmm = (ms) => {
-  if (!ms) return "--:--:--";
-  const date = new Date(ms);
-  const pad = (value) => String(value).padStart(2, "0");
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-};
-
 function readOnly(path) {
   if (!existsSync(path)) return null;
   try {
@@ -145,10 +165,11 @@ function readOnly(path) {
  */
 function roundRoots() {
   const rounds = [];
-  if (!existsSync(LIVE_ROOT)) return rounds;
-  for (const entry of readdirSync(LIVE_ROOT, { withFileTypes: true })) {
+  const root = liveRoot().root;
+  if (!existsSync(root)) return rounds;
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const child = join(LIVE_ROOT, entry.name);
+    const child = join(root, entry.name);
     const runs = join(child, "runs");
     let grouped = false;
     try {
@@ -264,6 +285,7 @@ function listRounds() {
       ledger,
       instance,
       touched: ledgerTouched(ledger),
+      instanceTouched: instance === null ? 0 : ledgerTouched(instance),
     });
   }
   rounds.sort((a, b) => b.touched - a.touched);
@@ -442,44 +464,78 @@ function readSessions(path, roleBySession) {
 }
 
 /**
- * The runtime of every role over every round that came before this one.
+ * The ledger of a round, kept by the moment it last changed.
  *
- * The numbers come from the ledger of the host, so a round whose
- * instance is gone is still counted. The rounds whose ledger cannot be
- * read are not guessed: they are left out and the panel says how many.
+ * The panel reads the disk every two seconds. Reading the ledgers of
+ * every round on every read was the cost that the owner saw: the first
+ * answer took four seconds and every one after it still walked the disk
+ * of the rounds that were not changing. A ledger that did not change is
+ * read once and then kept; a ledger that changed is read again.
+ */
+const ledgerCache = new Map();
+
+function pruneLedgerCache(rounds) {
+  const alive = new Set(rounds.map((round) => `${round.key}:${round.touched}`));
+  for (const key of [...ledgerCache.keys()]) {
+    if (!alive.has(key)) ledgerCache.delete(key);
+  }
+}
+
+function ledgerOf(round) {
+  const key = `${round.key}:${round.touched}`;
+  if (ledgerCache.has(key)) return ledgerCache.get(key);
+  const ledger = readLedger(round.ledger);
+  ledgerCache.set(key, ledger);
+  return ledger;
+}
+
+/**
+ * The runtime of a round, by role.
+ *
+ * The counting itself lives in `runtime-duration.mjs`, where a test can
+ * check it; this file only reads the ledger and hands it over.
+ *
+ * A round whose process is still there is counted up to now; a round
+ * that stopped is counted up to its own last record.
  */
 const runtimeCache = new Map();
 
-/**
- * Drop the entries of the rounds that are not on the list any more, so
- * that the cache of the panel does not grow without a bound.
- */
-function pruneRuntimeCache(rounds) {
-  const alive = new Set(rounds.map((round) => `${round.key}:${round.touched}`));
-  for (const key of [...runtimeCache.keys()]) {
-    if (!alive.has(key)) runtimeCache.delete(key);
-  }
-}
-
-function runtimeOfRound(round, now) {
-  const key = `${round.key}:${round.touched}`;
+function runtimeOfRound(round, alive) {
+  const key = `${round.key}:${round.touched}:${alive ? "live" : "frozen"}`;
   let runtime = runtimeCache.get(key);
   if (runtime === undefined) {
-    const ledger = readLedger(round.ledger);
-    runtime = ledger === null ? null : splitRuntime(ledger);
+    const ledger = ledgerOf(round);
+    runtime = ledger === null ? null : splitRuntime(ledger, { bound: alive ? null : undefined });
     runtimeCache.set(key, runtime);
   }
-  return runtime === null ? null : materialize(runtime, now);
+  return runtime;
 }
 
-function runtimeOverRounds(rounds, skipKey, now) {
-  pruneRuntimeCache(rounds);
-  const read = [];
-  for (const round of rounds) {
-    if (round.key === skipKey) continue;
-    read.push({ name: round.name, runtime: runtimeOfRound(round, now) });
+/**
+ * The sessions of a round, kept by the moment the store of the instance
+ * last changed.
+ *
+ * The store of the instance changes while a round runs, and does not
+ * change at all once the round is over. Reading it again every two
+ * seconds when nothing has changed is the other half of the cost that
+ * the owner saw on the page.
+ */
+const sessionCache = new Map();
+
+function pruneSessionCache(rounds) {
+  const alive = new Set(rounds.map((round) => `${round.key}:${round.touched}:${round.instanceTouched}`));
+  for (const key of [...sessionCache.keys()]) {
+    if (!alive.has(key)) sessionCache.delete(key);
   }
-  return mergeRuntimes(read);
+}
+
+function sessionsOf(round, roleBySession) {
+  if (round.instance === null) return [];
+  const key = `${round.key}:${round.touched}:${round.instanceTouched}`;
+  if (sessionCache.has(key)) return sessionCache.get(key);
+  const sessions = readSessions(round.instance, roleBySession);
+  sessionCache.set(key, sessions);
+  return sessions;
 }
 
 // ------------------------------------------------------------- the timeline
@@ -542,25 +598,79 @@ function buildTimeline(ledger) {
 }
 
 // ------------------------------------------------------------- the state
+/**
+ * The state of one round, and the list of the rounds.
+ *
+ * A round that is asked for by a name that does not exist is not
+ * answered with another round. The panel used to fall back to the first
+ * round of the list, so a request for a round that was never there
+ * showed a round that was, and the page read as if it were the one that
+ * had been asked for.
+ */
 async function stateOf(roundKey) {
   const rounds = listRounds();
-  if (rounds.length === 0) return { rounds: [], round: null };
-  const chosen = rounds.find((round) => round.key === roundKey) ?? rounds[0];
-  const ledger = readLedger(chosen.ledger);
+  const root = liveRoot();
+  pruneLedgerCache(rounds);
+  pruneSessionCache(rounds);
+
+  const rootInfo = {
+    path: root.root,
+    configured: root.configured,
+    adjusted: root.adjusted,
+  };
+
+  // The list of the rounds is what the picker shows. Every entry says
+  // what the round is and when it last wrote something, so that the
+  // round that is picked can be told apart from the others.
+  const list = rounds.map((round) => {
+    const ledger = ledgerOf(round);
+    const info = judgeRound({
+      state: ledger?.run?.state ?? null,
+      startedAt: ledger?.run?.started_at ?? null,
+      deadlineAt: ledger?.run?.deadline_at ?? null,
+      lastEventAt: ledger?.lastEventAt ?? null,
+      alive: null,
+    });
+    return {
+      name: round.name,
+      key: round.key,
+      project: round.project,
+      hasInstance: round.instance !== null,
+      touched: round.touched,
+      state: info.state,
+      status: info.status,
+      label: info.label,
+      lastActivityAt: info.lastActivityAt,
+      idleMs: info.idleMs,
+    };
+  });
+
+  if (rounds.length === 0) {
+    return { rounds: list, round: null, root: rootInfo, roundCount: 0 };
+  }
+
+  let chosen = null;
+  if (typeof roundKey === "string" && roundKey !== "") {
+    chosen = rounds.find((round) => round.key === roundKey) ?? null;
+    if (chosen === null) {
+      return {
+        rounds: list,
+        round: null,
+        error: "该轮不存在：" + roundKey,
+        root: rootInfo,
+        roundCount: rounds.length,
+      };
+    }
+  } else {
+    chosen = rounds[0];
+  }
+
+  const ledger = ledgerOf(chosen);
   const run = ledger?.run ?? null;
 
   const roleBySession = new Map();
   for (const binding of ledger?.bindings ?? []) {
     roleBySession.set(binding.session_id, binding.role);
-  }
-
-  let elapsed = null;
-  let total = null;
-  if (run?.started_at && run?.deadline_at) {
-    const started = Date.parse(run.started_at);
-    const deadline = Date.parse(run.deadline_at);
-    elapsed = Math.max(0, Math.round((Date.now() - started) / 1000));
-    total = Math.round((deadline - started) / 1000);
   }
 
   // is the round still running? the ports of its own configuration say so
@@ -576,64 +686,98 @@ async function stateOf(roundKey) {
   }
   const alive = await portAlive(instancePort);
   const sizes = sizesOf(chosen);
+  const sessions = sessionsOf(chosen, roleBySession);
 
-  const sessions =
-    chosen.instance === null ? [] : readSessions(chosen.instance, roleBySession);
-
-  // The runtime of every role over the rounds that came before this one,
-  // and the runtime of this round itself. Both come from the ledger of
-  // the host: one dispatch is one run of a role.
+  // What this round is doing now, and how long it has been going. The
+  // time of a round that is over stops at its own last record: the
+  // ledger of the host has no column for the end of a round, and the
+  // clock of the panel is not evidence.
   const now = Date.now();
-  const here = ledger === null ? { perRole: new Map(), open: 0 } : materialize(splitRuntime(ledger), now);
-  const history = runtimeOverRounds(rounds, chosen.key, now);
+  const judgement = judgeRound(
+    {
+      state: run?.state ?? null,
+      startedAt: run?.started_at ?? null,
+      deadlineAt: run?.deadline_at ?? null,
+      lastEventAt: ledger?.lastEventAt ?? null,
+      alive,
+    },
+    { now },
+  );
 
-  // The numbers of one role: this round and the whole history.
-  const roleRuntime = (role) => roleRuntimeOf(here, history, role);
+  // The runtime of the three roles in this round: a round that is still
+  // running is counted up to now, a round that stopped is counted up to
+  // its own last record.
+  const runtime = runtimeOfRound(chosen, alive);
+  const here = runtime === null ? { perRole: new Map(), open: 0 } : materialize(runtime, now);
 
   const sessionByRole = new Map();
   for (const session of sessions) {
     if (session.role && !sessionByRole.has(session.role)) sessionByRole.set(session.role, session);
   }
   const cards = ["orchestrator", "builder", "guardian"].map((role) => {
-    const runtime = roleRuntime(role);
+    const numbers = roleRuntimeOf(here, role);
     const session = sessionByRole.get(role) ?? null;
+    const busy = session?.busy ?? null;
+    const idle = session?.idle ?? null;
+    const working = Boolean(busy && (!idle || idle < busy));
+    // A round that is over, or whose process is gone, is not "working":
+    // the page said "working" for a round that had been dead for hours.
+    const phase = judgement.terminal
+      ? "已结束"
+      : judgement.status === "stuck"
+        ? "疑似卡住"
+        : working
+          ? "工作中"
+          : "空闲";
     return {
       role,
       sessionId: session?.id ?? null,
       model: session?.model ?? "",
       messages: session?.messages ?? 0,
       updated: session?.updated ?? null,
-      busy: session?.busy ?? null,
-      idle: session?.idle ?? null,
+      busy,
+      idle,
       activity: session?.activity ?? [],
-      ...runtime,
+      ms: numbers.ms,
+      count: numbers.count,
+      open: numbers.open,
+      phase,
     };
   });
 
   return {
-    businessOverview: buildBusinessOverview(readBusinessLedgers(rounds, Database), run?.run_id, { runId: run?.run_id, alive, sessions }),
-    rounds: rounds.map((round) => ({
-      name: round.name,
-      key: round.key,
-      project: round.project,
-      hasInstance: round.instance !== null,
-      touched: round.touched,
-    })),
+    businessOverview: buildBusinessOverview(
+      readBusinessLedgers([chosen], Database),
+      run?.run_id,
+      { runId: run?.run_id, alive, sessions },
+    ),
+    rounds: list,
+    root: rootInfo,
+    roundCount: rounds.length,
     round: {
       name: chosen.name,
       key: chosen.key,
       project: chosen.project,
       runId: run?.run_id ?? null,
-      state: run?.state ?? null,
+      state: judgement.state,
+      status: judgement.status,
+      label: judgement.label,
+      sentence: judgeSentence(judgement),
+      reasons: judgement.reasons,
+      terminal: judgement.terminal,
       budget: {
         consumed: run?.budget_consumed ?? null,
         reserved: run?.budget_reserved ?? null,
         total: run?.budget_total ?? null,
       },
-      elapsed,
-      total,
-      startedAt: run?.started_at ?? null,
-      deadlineAt: run?.deadline_at ?? null,
+      elapsedMs: judgement.elapsedMs,
+      limitMs: judgement.limitMs,
+      overDeadline: judgement.overDeadline,
+      overtimeMs: judgement.overtimeMs,
+      startedAt: judgement.startedAt,
+      deadlineAt: judgement.deadlineAt,
+      lastActivityAt: judgement.lastActivityAt,
+      idleMs: judgement.idleMs,
       lastEvent: ledger?.events?.[ledger.events.length - 1] ?? null,
       eventKinds: ledger?.kinds ?? [],
       instancePort,
@@ -658,6 +802,7 @@ async function stateOf(roundKey) {
           reason: short(body.reason, 400),
           instruction: short(body.instruction, 700),
           knownState: short(body.known_state, 500),
+          createdAt: intent.created_at ?? null,
           nextSteps: Array.isArray(body.next_steps)
             ? body.next_steps.map((step) => short(step, 220))
             : [],
@@ -672,6 +817,7 @@ async function stateOf(roundKey) {
           role: report.role ?? body.role ?? "-",
           outcome: body.outcome ?? "-",
           summary: short(body.summary, 1200),
+          createdAt: report.created_at ?? null,
           artifacts: Array.isArray(body.artifacts) ? body.artifacts : [],
           findings: Array.isArray(body.findings)
             ? body.findings.map((finding) => short(finding, 300))
@@ -695,11 +841,10 @@ async function stateOf(roundKey) {
         idle: session.idle,
         activity: session.activity,
       })),
-      // How many rounds the total is built from, so that a number is never
-      // read as more than it is, and how many dispatches are still running.
-      runtimeRounds: history.counted + 1,
-      runtimeRoundsUnreadable: history.unreadable,
-      runtimeOpen: here.open + history.open,
+      // How many dispatches of this round are still running. The rounds
+      // before it are not counted here: the owner ruled on 2026-12-04
+      // that the numbers under a round belong to that round.
+      runtimeOpen: here.open,
     },
   };
 }
@@ -726,6 +871,7 @@ const PAGE = `<!doctype html>
   .s-paused    { background: #6b4a12; color: #ffe0a3; }
   .s-failed    { background: #6d2020; color: #ffbcbc; }
   .s-idle      { background: #333a43; color: #c8d2dc; }
+  .s-stuck     { background: #6b4a12; color: #ffe0a3; }
   .muted { color: #8d9bab; }
   .tiny  { font-size: 12px; }
   .card { background: #161b21; border: 1px solid #232b34; border-radius: 8px;
@@ -779,14 +925,18 @@ const PAGE = `<!doctype html>
     <span id="budget" class="muted"></span>
     <span id="life" class="muted"></span>
     <span id="disk" class="muted"></span>
+    <span id="root" class="muted"></span>
     <span id="clock" class="muted"></span>
-    <span class="muted" style="margin-left:auto">只读 · 每 2 秒刷新</span>
+    <span class="muted" style="margin-left:auto">只读 · 有变化时 2 秒刷新，没变化时 8 秒</span>
   </div>
   <div id="body"></div>
 <script>
 const renderBusinessOverview = ${renderBusinessOverview.toString()};
+const escapeHtml = ${escapeHtml.toString()};
+const formatStamp = ${formatStamp.toString()};
+const formatDuration = ${formatDuration.toString()};
 const el = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const esc = escapeHtml;
 const ROLE = { orchestrator: "Morgan", builder: "Leo", guardian: "Claire" };
 const AVATAR = ${AVATAR_JSON};
 const AVATAR_ROLE = { orchestrator: "morgan", builder: "leo", guardian: "claire" };
@@ -796,57 +946,97 @@ const avatarTag = (role, cls) => {
   const url = key ? AVATAR[key] : null;
   return url ? '<img class="' + cls + '" src="' + url + '" alt="" />' : "";
 };
-const dur = (ms) => {
-  // Zero is a fact (the role has not worked yet), not a missing value.
-  if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return "--:--:--";
-  const total = Math.floor(ms / 1000);
-  const p = (v) => String(v).padStart(2, "0");
-  return p(Math.floor(total / 3600)) + ":" + p(Math.floor((total % 3600) / 60)) + ":" + p(total % 60);
-};
-const hhmm = (ms) => {
-  if (!ms) return "--:--:--";
-  const d = new Date(ms);
-  const p = (v) => String(v).padStart(2, "0");
-  return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
-};
+const dur = formatDuration;
+const stamp = formatStamp;
 let current = "";
+let delay = 2000;
+let timer = null;
+let lastSignature = "";
+let busy = false;
+let requestSeq = 0;
+
+/** The panel reads every two seconds while something moves, and slows down when nothing does. */
+function schedule() {
+  if (timer !== null) clearTimeout(timer);
+  timer = setTimeout(() => { tick(); }, delay);
+}
+
+async function tick() {
+  const changed = await refresh();
+  delay = changed ? 2000 : 8000;
+  schedule();
+}
 
 async function refresh() {
+  // One read at a time, and only the newest answer is used: an answer
+  // that arrives after a newer one must not put the page back to the
+  // round that was asked for before.
+  if (busy) return false;
+  busy = true;
+  const seq = ++requestSeq;
   let data;
   try {
     const res = await fetch("/api/state" + (current ? "?round=" + encodeURIComponent(current) : ""), { cache: "no-store" });
     data = await res.json();
   } catch (error) {
-    el("body").innerHTML = '<div class="card bad">读取失败：' + esc(error.message) + "</div>";
-    return;
+    busy = false;
+    if (seq === requestSeq) el("body").innerHTML = '<div class="card bad">读取失败：' + esc(error.message) + "</div>";
+    return false;
   }
-  if (!data.round) { el("body").innerHTML = '<div class="card">还没有任何一轮带工具的运行。</div>'; return; }
+  busy = false;
+  if (seq !== requestSeq) return false;
+  if (data.error) {
+    el("body").innerHTML = '<div class="card bad">' + esc(data.error) + "。面板不会替您换成别的轮次，请从左上角重新选一轮。</div>";
+    return false;
+  }
+  if (!data.round) {
+    el("body").innerHTML = '<div class="card">还没有任何一轮带工具的运行。数据根：' + esc(data.root?.path ?? "-")
+      + "　这个根下找到 " + esc(data.roundCount ?? 0) + " 轮。"
+      + (data.root?.adjusted ? "（面板已自动进入 projects 子目录）" : "") + "</div>";
+    return false;
+  }
   const r = data.round;
-  current = r.key ?? r.name;
+  // The choice of the owner is never overwritten by an answer: only an
+  // empty choice takes the round that the panel answers with.
+  if (!current) current = r.key ?? r.name;
+  const signature = [r.key, r.lastActivityAt, r.alive, Math.floor((r.elapsedMs ?? 0) / 1000)].join("|");
+  const changed = signature !== lastSignature;
+  lastSignature = signature;
 
   const picker = el("picker");
   picker.innerHTML = data.rounds.map((x) => {
     const key = x.key ?? x.name;
-    const label = x.project ? x.project + " / " + x.name : x.name;
+    const label = (x.project ? x.project + " / " : "") + x.name + " · " + (x.label ?? x.state ?? "-")
+      + " · 最后活动 " + stamp(x.lastActivityAt);
     return '<option value="' + esc(key) + '"' + (key === current ? " selected" : "") + ">" + esc(label) + "</option>";
   }).join("");
-  picker.onchange = () => { current = picker.value; refresh(); };
+  picker.onchange = () => { current = picker.value; delay = 2000; tick(); };
 
-  const state = r.state ?? "-";
-  el("state").innerHTML = '<span class="pill s-' + esc(state) + '">' + esc(state) + "</span>";
-  el("budget").textContent = "预算 " + (r.budget.consumed ?? "-") + "/" + (r.budget.total ?? "-") + " 次派发 · 用时 " + (r.elapsed ?? "-") + "s";
+  const status = r.status ?? r.state ?? "-";
+  el("state").innerHTML = '<span class="pill s-' + esc(status) + '">' + esc(r.label ?? status) + "</span>";
+  el("budget").textContent = "预算 " + (r.budget.consumed ?? "-") + "/" + (r.budget.total ?? "-") + " 次派发 · 用时 " + dur(r.elapsedMs)
+    + (r.limitMs === null || r.limitMs === undefined ? "" : " / 上限 " + dur(r.limitMs))
+    + (r.overDeadline ? "（已超时 " + Math.floor((r.overtimeMs ?? 0) / 60000) + " 分钟）" : "");
   el("life").innerHTML = r.alive
     ? '<span class="warn">实例还活着（端口 ' + esc(r.instancePort) + "）</span>"
     : '<span class="ok">已停止，无进程占用</span>';
   el("disk").textContent = "占盘 " + (r.disk.build / 1048576).toFixed(1) + " MB（仓库） + " + (r.disk.temp / 1048576).toFixed(1) + " MB（临时）";
-  el("clock").textContent = "更新于 " + hhmm(Date.now());
+  el("root").textContent = "数据根 " + (data.root?.path ?? "-") + " · " + (data.roundCount ?? 0) + " 轮"
+    + (data.root?.adjusted ? "（已自动进入 projects 子目录）" : "");
+  el("clock").textContent = "更新于 " + stamp(Date.now());
 
-  let html = renderBusinessOverview(data.businessOverview);
+  let html = '<div class="card"><b>这一轮现在怎么样：</b>' + esc(r.sentence ?? "")
+    + "　最后活动时间 " + stamp(r.lastActivityAt)
+    + (r.startedAt ? "　开始 " + stamp(r.startedAt) : "")
+    + (r.deadlineAt ? "　期限 " + stamp(r.deadlineAt) : "")
+    + "</div>";
+  html += renderBusinessOverview(data.businessOverview);
 
   // ---- 这张表是什么
   html += '<div class="card legend"><b>这张表怎么读：</b>'
-    + '<div>· <b>下拉框</b>＝每一轮带工具的真实运行（run-01 起）。每轮都有自己的账本、数据库和证据，<b>跑完就停，不会占着内存或进程</b>，只会留下磁盘上的记录。</div>'
-    + '<div>· <b>状态</b>：<code>active</code>＝还在跑；<code>completed</code>＝三角色闭环走完；<code>paused</code>＝宿主按契约暂停（例如某角色的回执不合规）。</div>'
+    + '<div>· <b>下拉框</b>＝每一轮带工具的真实运行。每一项写着这一轮的状态和它最后活动的时间，选中哪一项，下面的数据就是哪一轮的。</div>'
+    + '<div>· <b>状态</b>：<code>进行中</code>＝还在跑；<code>已完成</code>＝三角色闭环走完；<code>已暂停</code>＝宿主按契约停下；<code>疑似卡住</code>＝账本还写着在跑，但进程没了、期限过了，或者很久没有新记录。</div>'
+    + '<div>· <b>用时</b>＝这一轮从开始到最后一条记录之间的时长。一轮跑完了，用时就停在那里，不会再走。</div>'
     + '<div>· <b>派发</b>＝宿主和角色之间的一次问答，不是人数。同一个角色会被多次派发：Morgan 先派工单，收完 Leo 的回执再派下一单，收完 Claire 的回执再收口，所以"Morgan"会出现 3 次。</div>'
     + '<div>· <b>intent</b>＝Morgan 交回的<b>派工单</b>（下一步派给谁、为什么、已核实的事实）。<b>report</b>＝Leo / Claire 交回的<b>回执</b>（做了什么、结论、有没有缺陷）。一去一回就是一轮。</div>'
     + "</div>";
@@ -854,28 +1044,25 @@ async function refresh() {
   // ---- 三个真实会话（放在时间轴的上方）
   html += "<h2>三个真实会话（谁是谁）</h2>";
   html += "<div class='tiny muted'>时长口径：<b>一次派发算一次运行</b> —— 从宿主把任务发出去的那一刻起算，到这次派发结束（完成 / 被拒 / 失败）为止。"
-    + "「本次运行时长」＝本轮里这个角色所有派发的时长之和；「总运行时长」＝这个角色在所有轮次里所有派发的时长之和（当前共 "
-    + r.runtimeRounds + " 个轮次进了统计"
-    + (r.runtimeRoundsUnreadable > 0 ? "，另有 " + r.runtimeRoundsUnreadable + " 个轮次的账本读不出来，未计入" : "")
-    + (r.runtimeOpen > 0 ? "；其中 " + r.runtimeOpen + " 次派发还没收到结束记录，按「进行中」算到当前时间" : "")
-    + "）。数字来自每一轮的宿主账本，跟实例数据还在不在没有关系。</div>";
+    + "<b>只看当前这一轮</b>（负责人 2026-12-04 裁定）：下面的时长是这一轮里这个角色所有派发的时长之和，历史轮次不计入；这一轮里没有派过工的角色不显示任何「进行中」。"
+    + "数字来自这一轮的宿主账本，跟实例数据还在不在没有关系。</div>";
   html += "<div class='grid2'>";
   for (const c of r.cards) {
-    const working = c.busy && (!c.idle || c.idle < c.busy);
+    const pill = c.phase === "工作中" ? "active" : c.phase === "疑似卡住" ? "stuck" : "idle";
     html += '<div class="card"><div class="sess-head"><h3>' + avatarTag(c.role, "avatar avatar-lg")
       + "<span>" + esc(roleName(c.role)) + "</span></h3>"
-      + '<span class="pill s-' + (working ? "active" : "idle") + '">' + (working ? "工作中" : "空闲") + "</span></div>"
-      + "<div class='tiny muted'>总运行时长 " + dur(c.totalMs) + " · 本次运行时长 " + dur(c.roundMs) + "</div>"
-      + "<div class='tiny muted'>本轮 " + c.roundCount + " 次派发 · 累计 " + c.totalCount + " 次派发"
+      + '<span class="pill s-' + pill + '">' + esc(c.phase) + "</span></div>"
+      + "<div class='tiny muted'>总运行时长（本轮口径） " + dur(c.ms) + "</div>"
+      + "<div class='tiny muted'>本轮 " + c.count + " 次派发"
       + (c.open > 0 ? "（其中 " + c.open + " 次还在进行中）" : "") + "</div>"
       + (c.sessionId
         ? "<div class='tiny muted'>" + esc(c.sessionId) + "</div>"
-          + "<div class='tiny muted'>" + esc(c.model) + " · " + c.messages + " 条消息 · 最近更新 " + hhmm(c.updated) + "</div>"
+          + "<div class='tiny muted'>" + esc(c.model) + " · " + c.messages + " 条消息 · 最近更新 " + stamp(c.updated) + "</div>"
         : "<div class='tiny muted'>（本轮没有留下会话记录，时长按账本里的派发算）</div>");
     if (c.activity.length === 0) html += "<div class='tiny muted'>（还没有消息）</div>";
     for (const a of c.activity) {
       const cls = a.kind.startsWith("tool") ? "tool" : (a.kind === "思考" ? "think" : "answer");
-      html += "<div class='act " + cls + "'><span class='k'>" + hhmm(a.at) + " " + esc(a.kind) + (a.status ? "·" + esc(a.status) : "") + "</span> " + esc(a.text) + "</div>";
+      html += "<div class='act " + cls + "'><span class='k'>" + stamp(a.at) + " " + esc(a.kind) + (a.status ? "·" + esc(a.status) : "") + "</span> " + esc(a.text) + "</div>";
     }
     html += "</div>";
   }
@@ -884,16 +1071,16 @@ async function refresh() {
   // ---- 时间轴
   html += "<h2>时间轴（谁在什么时候把什么交给谁）</h2><div class='card'><div class='tl'>";
   for (const item of r.timeline) {
-    html += "<div class='tl-item " + esc(item.kind) + "'><span class='tl-time'>" + hhmm(item.at) + "</span> · "
+    html += "<div class='tl-item " + esc(item.kind) + "'><span class='tl-time'>" + stamp(item.at) + "</span> · "
       + esc(item.text) + (item.detail ? " <span class='muted tiny'>（" + esc(item.detail) + "）</span>" : "") + "</div>";
   }
   html += "</div></div>";
 
   // ---- 派发表
   html += "<h2>宿主账本：派发（一次问答 = 一行）</h2><div class='card'><table>"
-    + "<tr><th>#</th><th>发给谁</th><th>来自</th><th>状态</th><th>交回</th><th>预算</th></tr>";
+    + "<tr><th>#</th><th>时间</th><th>发给谁</th><th>来自</th><th>状态</th><th>交回</th><th>预算</th></tr>";
   for (const d of r.dispatches) {
-    html += "<tr><td>" + d.seq + "</td><td>" + esc(roleName(d.role)) + "</td><td class='muted'>"
+    html += "<tr><td>" + d.seq + "</td><td class='muted'>" + stamp(d.createdAt) + "</td><td>" + esc(roleName(d.role)) + "</td><td class='muted'>"
       + esc(d.source === "contract" ? "任务书（宿主）" : roleName(d.source)) + "</td><td>"
       + esc(d.status) + "</td><td>"
       + (d.hasIntent ? "intent" : (d.hasReport ? "report" : "-")) + "</td><td>" + esc(d.budget) + "</td></tr>";
@@ -905,6 +1092,7 @@ async function refresh() {
     html += "<h2>intent ＝ Morgan 的派工单</h2>";
     for (const i of r.intents) {
       html += "<div class='card'><h3>决定 <code>" + esc(i.decision) + "</code> · 下一步派给 " + esc(roleName(i.target)) + "</h3>"
+        + "<div class='tiny muted'>时间：" + stamp(i.createdAt) + "</div>"
         + "<div class='tiny muted'>为什么：" + esc(i.reason) + "</div>"
         + "<div class='tiny muted'>已核实：" + esc(i.knownState) + "</div>"
         + "<div class='tiny muted'>交代：" + esc(i.instruction) + "</div>";
@@ -917,6 +1105,7 @@ async function refresh() {
     html += "<h2>report ＝ 角色交回的回执</h2>";
     for (const p of r.reports) {
       html += "<div class='card'><h3>" + esc(roleName(p.role)) + " · 结论 <code>" + esc(p.outcome) + "</code></h3>"
+        + "<div class='tiny muted'>时间：" + stamp(p.createdAt) + "</div>"
         + "<div class='tiny muted'>" + esc(p.summary) + "</div>";
       if (p.artifacts.length) html += "<div class='tiny'>改动的文件：" + esc(p.artifacts.join(", ")) + "</div>";
       for (const f of p.findings) html += "<div class='act answer'><span class='k'>finding</span> " + esc(f) + "</div>";
@@ -925,13 +1114,13 @@ async function refresh() {
   }
   if (r.pauses.length) {
     html += "<h2>暂停</h2>";
-    for (const p of r.pauses) html += "<div class='card'><span class='bad'>" + esc(p.reason) + "</span><br/><span class='tiny muted'>" + esc(p.evidence) + "</span></div>";
+    for (const p of r.pauses) html += "<div class='card'><span class='bad'>" + esc(p.reason) + "</span> <span class='tiny muted'>" + stamp(p.createdAt) + "</span><br/><span class='tiny muted'>" + esc(p.evidence) + "</span></div>";
   }
 
   el("body").innerHTML = html;
+  return changed;
 }
-refresh();
-setInterval(refresh, 2000);
+tick();
 </script>
 </body>
 </html>`;
@@ -951,7 +1140,9 @@ const server = createServer((request, response) => {
         instance: process.env.MAEF_PANEL_INSTANCE ?? null,
         pid: process.pid,
         port: PORT,
-        root: LIVE_ROOT,
+        root: liveRoot().root,
+        configuredRoot: liveRoot().configured,
+        rootAdjusted: liveRoot().adjusted,
       }),
     );
     return;
@@ -964,7 +1155,10 @@ const server = createServer((request, response) => {
   if (url.pathname === "/api/state") {
     stateOf(url.searchParams.get("round") ?? undefined)
       .then((state) => {
-        response.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+        // A round that does not exist is an answer of its own, not a
+        // quiet fall back onto another round.
+        const code = state.error ? 404 : 200;
+        response.writeHead(code, { "content-type": "application/json; charset=utf-8" });
         response.end(JSON.stringify(state));
       })
       .catch((error) => {
