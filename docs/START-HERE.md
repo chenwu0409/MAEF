@@ -254,7 +254,7 @@ maef harness contract
 
 | 文件 | 它决定入口里的哪一句话 | 本文件记录的对账值（sha256） |
 |---|---|---|
-| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `bd78771c4044e622b483141f5f9f7113c84d69fe2d19c4bb3582303d00e44464` |
+| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `5084bd00eeec641483d2415ac4dc621d7bc777b320c617a7a327190dbffd8a17` |
 | `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `b243ba1e0e4630d8c3883ddd46bfe749baf5da13111a5687925ac4edbc601cab` |
 | `docs/interfaces.md` | 「每个接口怎么调」 | `60702d485a79007b30d32f48c9d66213b6c7a567655425f7d6f9c6b40893dc39` |
 
