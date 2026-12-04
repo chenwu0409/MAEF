@@ -82,6 +82,7 @@ maef harness contract
 | `docs/requirements/` | 需求池视图（不是第二份账本） | 看需求规模与分布 |
 | `docs/tasks/` | 任务说明材料 | 要理解某张卡时 |
 | `docs/proposals/` | 提案（含角色规范批准稿） | 查提案原文 |
+| `docs/next-generation/` | 阶段五（下一代）的骨架材料（当前：可自判清单**草案**） | 要看阶段五的方向与判定边界时 |
 | `docs/releases/` | 发行包与真实验收材料 | 要出包或做人工验收 |
 | `docs/research/` | 调研记录 | 需要背景 |
 | `docs/acceptance/` | 验收材料 | 需要验收证据时 |
@@ -254,8 +255,8 @@ maef harness contract
 
 | 文件 | 它决定入口里的哪一句话 | 本文件记录的对账值（sha256） |
 |---|---|---|
-| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `6525e857a8faee670d6246520461bf93c71df5b3eae44bff868950e0ca82b2ad` |
-| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `dbd8a36836fead82c8d16a82911ca4617e14ad814ca2491cea6b1b83a7ca1706` |
+| `.sop/tasks.json` | 「有多少张卡、哪些还等裁定、整体到哪儿」 | `817a82cb2450a570a39d152c294d611b11e14f2fc46c066dbd68677e9ee30574` |
+| `docs/roadmap.md` | 「五个阶段、每阶段给什么、什么条件进下一阶段」 | `2a109d1e7993e07ff7398eac334c08962cae17926d8586bb7a73fc0354f56776` |
 | `docs/interfaces.md` | 「每个接口怎么调」 | `813e3d4bb17611f118a75d9960bb0a382ef956802951d798e55cc605f2bde715` |
 
 **任一份变了，这三条指纹就对不上。** 这不是故障，是提醒：这份入口文件和仓库不同代了。
