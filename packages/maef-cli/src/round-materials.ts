@@ -1458,6 +1458,22 @@ export interface ApprovalOptions {
   readonly acceptedRisks?: readonly string[];
   /** The limited dependency risk the owner accepts in this round. */
   readonly acceptedDependencyException?: string;
+  /**
+   * The name of the person who approved the round.
+   *
+   * It is the owner's own name, and it defaults to the owner of the MAEF
+   * project. A round that is opened under the approval of a batch names
+   * the person who approved the batch.
+   */
+  readonly approvedBy?: string;
+  /**
+   * The moment the record stops being good.
+   *
+   * It defaults to twelve hours after the record is written. A round
+   * that is opened under the approval of a batch does not outlive the
+   * approval of the batch.
+   */
+  readonly expiresAt?: string;
 }
 
 export interface ApprovalResult {
@@ -1522,9 +1538,9 @@ export function approvalRecord(options: ApprovalOptions): ApprovalResult {
   const record = {
     scope: String(spec.run_id ?? ""),
     status: "approved",
-    approved_by: "负责人（MAEF 项目所有者）",
+    approved_by: options.approvedBy?.trim() === "" ? "负责人（MAEF 项目所有者）" : (options.approvedBy?.trim() ?? "负责人（MAEF 项目所有者）"),
     approved_at: now.toISOString(),
-    expires_at: new Date(now.getTime() + 12 * 60 * 60 * 1000).toISOString(),
+    expires_at: options.expiresAt?.trim() === "" ? new Date(now.getTime() + 12 * 60 * 60 * 1000).toISOString() : (options.expiresAt?.trim() ?? new Date(now.getTime() + 12 * 60 * 60 * 1000).toISOString()),
     answer_source: options.answerSource,
     owner_words: options.ownerWords,
     package_digest: digest,

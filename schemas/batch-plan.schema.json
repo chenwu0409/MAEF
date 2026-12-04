@@ -68,6 +68,22 @@
     "acceptance": {
       "$ref": "#/$defs/acceptance"
     },
+    "accepted_risks": {
+      "description": "本批次接受的风险：适用于没有自己写明 accepted_risks 的那些任务。风险接受是负责人的事，程序不代填。",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "accepted_dependency_exception": {
+      "description": "本批次接受的有限依赖风险：适用于没有自己写明的那些任务。none 表示不接受任何依赖例外。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "tasks": {
       "description": "The tasks of the batch, in the order the team wants them done. A task is a run of its own.",
       "type": "array",
@@ -253,6 +269,32 @@
         },
         "needs_human_acceptance": {
           "type": "boolean"
+        },
+        "accepted_risks": {
+          "description": "这一轮接受的风险。批次批准绑着计划摘要，所以这里写下的风险就是负责人批准计划时接受的风险。程序不代填。",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "accepted_dependency_exception": {
+          "description": "这一轮接受的有限依赖风险。none 表示不接受任何依赖例外。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "verification_checklist": {
+          "description": "这一轮要证明什么：一条一行。写下来的是负责人在批准计划时一起批准的内容。",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
         }
       }
     }
