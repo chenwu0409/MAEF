@@ -395,7 +395,9 @@ function writeHandoverNoteOfRound(outcome: RunOutcome, specFile: string): void {
       blockers: outcome.failures.map((failure) => failure.message.slice(0, 200)),
       next_step: outcome.ok
         ? "the orchestrator or the owner decides the next step"
-        : "this round did not run through: fix the blockers above and start the same round again (the credential stays in the directory of the round)",
+        : outcome.refused
+          ? "this round was refused and may not be continued: the resume runs the same gate and is refused as well; a new run and a decision of a human are needed"
+          : "this round did not run through: fix the blockers above and start the same round again (the credential stays in the directory of the round)",
       pending_decisions: [],
     });
     writeFileSync(join(paths.roundRoot, "handover.md"), `${note.text}\n`, "utf8");

@@ -5035,3 +5035,55 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 ① 读数正本 `.sop/docs/validation.md`（本节）；② 轮次底稿 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`（整篇重写为最新读数）；③ 轮次台账 `.sop/real-round-registry.json`（`meetus-004-r9` 补记最新读数，14 条 finding 逐条改判，`R-FIX-274`／`R-FIX-275` 改判为 `local_test` 并指向真实用例，新登记 `R-FIX-276`）；④ 需求正本 `.sop/docs/requirements.md`（第七批一节，新增 `AC-210`；`AC-208`／`AC-209` 末句改为「已实现＋落点＋定向用例」）；⑤ 任务账本 `.sop/tasks.json`（卡 `B1-S1-DL` 那 12 条清单项按最新判词改判；卡 `B1-S1-DK` 挂 `AC-210`、两条清单项由 `planned` 改判 `completed`、新增 `R-FIX-276` 一条 `planned`；**两卡的状态与 `verification` 未改**）；⑥ 风险账本 `.sop/docs/risk.md`（第六十一次，`R-FIX-274`／`R-FIX-275` 已修闭合，新登记 `R-FIX-276`）；⑦ 分流台账 `.sop/docs/risk-triage.md`（`R-FIX-274`／`R-FIX-275` 改判 `rule_closed`，新增 `R-FIX-276` 一行 `fix_owed`）；⑧ 计划正本 `docs/roadmap.md`（阶段四一条与当前规模数字）；⑨ 接口正本 `docs/interfaces.md`（`I-34` 行改新文件布局与拒绝码 `MAEFRUN-RSM-008`，真实轮次读数索引补最新读数）；⑩ 需求池视图 `docs/requirements/MAEF-followup-backlog.md`（数字与第七批段）；⑪ 入口 `docs/START-HERE.md`（第十节 10.3 追加本批，三条 sha256 重算）；⑫ 进展日志 `docs/PROJECT_STATUS.md`（第七批一节）。
 
 **规模**：验收条目 **210** 条（有效 **204** 条）、任务卡 **118** 张、风险裁定分流 **139** 行（**已闭合 124／待修 14／等负责人裁定 1**，等裁定的只有 `R-FIX-273` 一条）。
+
+## 2026-12-04 追加（第六十三节）：两处框架缺陷已修（守卫的拒绝按「被拒、不可续」记；读不回报告时有可判终态）——读数全部是本地的
+
+### 一、这一节记什么
+
+两处修复的**机器读数**。读数分两类：**定向用例**（每处都有专门盯它的用例）与**门禁**（全量与结构校验）。**没有一轮真跑**——业务仓那一轮跑的是 beta.15 包，**不含本批这两处修复**。
+
+### 二、`R-FIX-276`：守卫的拒绝按「被拒、不可续」记（退出码 3）
+
+| 读什么 | 读到的值 |
+|---|---|
+| 守卫当场拒绝时的退出码 | **3**（不是 1）；原因码 `MAEFRUN-WKL-002` |
+| 那一次的终态行 | `state=refused`、`resumable=false`、`who_stopped="the guard of the binding of the run"` |
+| 终态行与暂停行的口径 | **同一句**：`this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed` |
+| 交接说明的下一步 | 「这一轮被拒、不可续，需新的一轮和人的决定」 |
+| 「失败」与「被拒」是否仍分得开 | **分得开**：退出码 1 的轮次终态行仍是 `state=failed`、`resumable=true` |
+
+**定向用例**：`packages/maef-runner/tests/guard-refusal.test.ts`（2 条）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（4 条）、`tests/project/guard-refusal-wording.test.ts`（1 条）。
+
+### 三、`R-FIX-200` 的框架侧：读不回报告时有可判终态
+
+| 读什么 | 读到的值 |
+|---|---|
+| 第一次读失败 | **重读**；重读成功 ⇒ 派工收敛，运行照常往前走（没有多余的暂停行） |
+| 连续读失败 | 默认 **3 次尝试**；三次都失败 ⇒ 运行 **`paused`**，暂停原因 `session_read_failed` |
+| 暂停行写了什么 | 「该角色的报告未提交」「派工保持未知：宿主无法判断角色是否做过」「这一角色的新派工需要新的一轮和人的决定」 |
+| 尝试次数 | 写进事件（`dispatch.unknown` 的 `attempts`＝**3**） |
+| 派工的状态 | 仍是 **unknown**（宿主确实无法判断角色做没做） |
+
+**定向用例**：`packages/maef-orchestrator/tests/report-not-delivered.test.ts`（2 条）。
+
+**这一条仍然没有闭合的部分（如实登记）**：**复核者的独立结论仍未产出**——只能由真实轮次取证，助手不代签、不代跑那一轮。
+
+### 四、门禁读数（本批跑过的命令与退出码）
+
+| 命令 | 读数 |
+|---|---|
+| `npx tsc -b tsconfig.build.json --force` | 退出码 **0**（无输出） |
+| `npx vitest run packages` | **141** 个测试文件、**1596** 条通过、**1** 条跳过、0 失败 |
+| `npx vitest run tests/project` | **9** 个测试文件、**65** 条通过、0 失败 |
+| `python scripts/validate-kit.py` | 退出码 **0** |
+| `python .sop/runtime/sop.py sync` ／ `check` ／ `audit` | 退出码均 **0** |
+
+### 五、规模与分流
+
+- 验收条目 **211** 条（有效 **205** 条）：本节新增 **1** 条（`AC-211`，读不回来时有可判终态），`AC-210` 的末句由「只登记」改成「**已实现**＋落点＋定向用例」。
+- 任务卡 **118** 张（**本节无新增卡**；`AC-211` 挂在现有卡 `B1-S1-DK`）。
+- 风险裁定分流 **139 行＝已闭合 125／待修 13／等负责人裁定 1**（`R-FIX-276` 由待修改判为已闭合；`R-FIX-200` 仍是待修——框架侧修好，独立结论仍未产出）。
+
+### 六、这一节明确没有做的事
+
+没有代跑业务仓那一轮、没有代签人工验收、没有代批、没有改业务仓任何文件、没有推送、没有发布部署；没有把本地用例当轮内实况；没有替负责人选下一条派工的方向；没有做发行包、没有动桌面看板。

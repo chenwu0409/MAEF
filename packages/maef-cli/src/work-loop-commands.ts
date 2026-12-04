@@ -361,6 +361,33 @@ export interface WorkLoopStartResult {
   readonly evidence: readonly string[];
 }
 
+/**
+ * The exit code of a command of the work loop.
+ *
+ * The three codes mean three different things, and the host has to be able
+ * to tell them apart:
+ *
+ * - **0**: the run is over and it ended the way it was supposed to;
+ * - **3**: the run was **refused** by a gate — the guard of the binding of
+ *   the run refused it, because the rules of the run may not change under
+ *   it. Such a run may not be continued: the resume runs the same guard
+ *   and is refused as well;
+ * - **1**: the run did not finish — it waits for a human, it ran out of its
+ *   budget or its wall clock, or a step of it failed.
+ *
+ * A refusal that is reported as "did not finish" leaves the reader with a
+ * round that looks recoverable when it is not: that is the defect this
+ * code closes.
+ */
+export function workLoopExitCodeOf(result: {
+  readonly state: string;
+  readonly blocked_reason: string | null;
+}): number {
+  if (result.state === "completed") return 0;
+  if (result.blocked_reason === "baseline_version_mismatch") return 3;
+  return 1;
+}
+
 export interface WorkLoopStatusOptions {
   readonly runId: string;
   readonly runDir?: string;

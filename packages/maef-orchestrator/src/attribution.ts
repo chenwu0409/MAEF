@@ -36,7 +36,7 @@
  * session again, and it must not be used as one.
  */
 
-import { deadlineSpent, remainingMs, withDeadlineAt, type DeadlineBudget } from "./deadline.js";
+import { deadlineSpent, remainingMs, withDeadlineAt, type DeadlineBudget, type DeadlineResult } from "./deadline.js";
 import { isOutputKind, isRuntimeRecordKind, type PortMessage, type WorkLoopPort } from "./port.js";
 import { decodeEnvelope } from "./protocol.js";
 import type { ProgressNotification, WorkLoopRole } from "./types.js";
@@ -56,7 +56,21 @@ export type AttributionResult =
       readonly intermediates: readonly PortMessage[];
     }
   | { readonly kind: "waiting"; readonly reason: string; readonly detail: string }
-  | { readonly kind: "unknown"; readonly reason: string; readonly detail: string }
+  | {
+      readonly kind: "unknown";
+      readonly reason: string;
+      readonly detail: string;
+      /**
+       * How many times the host read the session before it gave up.
+       *
+       * A read of a session that failed once is not a fact about the
+       * role: the instance that holds the session is a process on the
+       * machine, and a process that is busy answers with an error instead
+       * of an answer. The host reads again, and only a read that failed
+       * again and again is a fact about the round.
+       */
+      readonly attempts?: number;
+    }
   | { readonly kind: "blocked"; readonly reason: string; readonly detail: string; readonly evidence: readonly string[]; readonly terminalFailure?: boolean };
 
 export interface AttributionOptions {
@@ -69,6 +83,21 @@ export interface AttributionOptions {
   readonly maxPages?: number;
   /** The deadline of one call to the port. */
   readonly timeoutMs?: number;
+  /**
+   * How many times a read of the session is tried.
+   *
+   * The default is three: the first read, and two more when the first one
+   * failed. A read that failed three times is a fact about the round.
+   */
+  readonly readAttempts?: number;
+  /**
+   * The wait between two attempts, in milliseconds.
+   *
+   * The wait is short: the host is waiting for a role that is at work, and
+   * a long wait would spend the patience of the round on a process that is
+   * restarting.
+   */
+  readonly retryDelayMs?: number;
   /**
    * The absolute deadline of the whole round, in milliseconds since the
    * epoch. Every call of the round shares it.
@@ -94,12 +123,71 @@ const DEFAULT_PAGE_SIZE = 20;
 const DEFAULT_MAX_PAGES = 32;
 const DEFAULT_TIMEOUT_MS = 5_000;
 
+/**
+ * How many times a read of a session is tried before the host gives up.
+ */
+const DEFAULT_READ_ATTEMPTS = 3;
+
+/**
+ * The wait between two attempts of a read, in milliseconds.
+ */
+const DEFAULT_RETRY_DELAY_MS = 250;
+
+/**
+ * The result of a read that may be tried again.
+ */
+interface RetriedRead<T> {
+  readonly result: DeadlineResult<T>;
+  /** How many times the read was made. */
+  readonly attempts: number;
+}
+
+/**
+ * Read the session, and read it again when the read failed.
+ *
+ * The instance that holds the session is a process on the machine. A
+ * process that is busy, restarting or half-way through a restart answers
+ * with an error instead of an answer, and the host used to read that as
+ * "the outcome of the dispatch is unknown" — which is what happened to the
+ * reviewer of the real round `run-70r3`: it had done its work, and the
+ * report was never written down because one read of the session failed.
+ *
+ * So a read that fails is tried again. A read that failed again and again
+ * is a fact about the round, and the host says so.
+ */
+async function readWithRetry<T>(
+  work: (signal: AbortSignal) => Promise<T>,
+  budget: DeadlineBudget,
+  attempts: number,
+  delayMs: number,
+): Promise<RetriedRead<T>> {
+  let used = 1;
+  let result = await withDeadlineAt(work, budget);
+  while (!result.ok && !result.timedOut && used < attempts) {
+    if (deadlineSpent(budget)) break;
+    if (delayMs > 0) await delay(delayMs);
+    result = await withDeadlineAt(work, budget);
+    used += 1;
+  }
+  return { result, attempts: used };
+}
+
+/** The wait between two attempts of a read. */
+function delay(ms: number): Promise<void> {
+  return new Promise<void>((resolveDelay) => {
+    const timer = setTimeout(resolveDelay, Math.max(0, ms)) as unknown as { unref?: () => void };
+    if (typeof timer.unref === "function") timer.unref();
+  });
+}
+
 export async function attributeOutput(
   port: WorkLoopPort,
   options: AttributionOptions,
 ): Promise<AttributionResult> {
   const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
   const maxPages = options.maxPages ?? DEFAULT_MAX_PAGES;
+  const readAttempts = Math.max(1, options.readAttempts ?? DEFAULT_READ_ATTEMPTS);
+  const retryDelayMs = Math.max(0, options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS);
   const budget: DeadlineBudget = {
     timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
     ...(options.deadlineAt === undefined ? {} : { deadlineAt: options.deadlineAt }),
@@ -110,15 +198,17 @@ export async function attributeOutput(
     return expired("the round ran out of its time before the input was read");
   }
 
-  const found = await withDeadlineAt(
+  const found = await readWithRetry(
     (signal) => port.findInput(options.sessionId, options.messageKey, signal),
     budget,
+    readAttempts,
+    retryDelayMs,
   );
-  if (!found.ok) {
-    if (found.timedOut) {
+  if (!found.result.ok) {
+    if (found.result.timedOut) {
       return {
         kind: "unknown",
-        reason: found.reason === "run_deadline" ? "deadline_exceeded" : "input_lookup_timeout",
+        reason: found.result.reason === "run_deadline" ? "deadline_exceeded" : "input_lookup_timeout",
         detail: `the session did not show the input of this dispatch within ${budget.timeoutMs} ms`,
       };
     }
@@ -126,12 +216,13 @@ export async function attributeOutput(
       kind: "unknown",
       reason: "input_lookup_failed",
       detail: "the session could not be read",
+      attempts: found.attempts,
     };
   }
   if (deadlineSpent(budget)) {
     return expired("the round ran out of its time while the input was read");
   }
-  const input = found.value;
+  const input = found.result.value;
   if (input === null) {
     return {
       kind: "unknown",
@@ -163,7 +254,7 @@ export async function attributeOutput(
     if (deadlineSpent(budget)) {
       return expired(`the round ran out of its time before page ${pages} was read`);
     }
-    const read = await withDeadlineAt(
+    const read = await readWithRetry(
       (signal) =>
         port.readMessages(options.sessionId, {
           ...(cursor === undefined ? {} : { afterId: cursor }),
@@ -171,16 +262,18 @@ export async function attributeOutput(
           signal,
         }),
       budget,
+      readAttempts,
+      retryDelayMs,
     );
-    if (!read.ok) {
-      if (read.timedOut) {
+    if (!read.result.ok) {
+      if (read.result.timedOut) {
         return {
           kind: "unknown",
-          reason: read.reason === "run_deadline" ? "deadline_exceeded" : "read_timeout",
+          reason: read.result.reason === "run_deadline" ? "deadline_exceeded" : "read_timeout",
           detail: `the messages of the session did not come within ${budget.timeoutMs} ms`,
         };
       }
-      const incomplete = paginationProblem(read.error);
+      const incomplete = paginationProblem(read.result.error);
       if (incomplete !== null) {
         return {
           kind: "blocked",
@@ -193,12 +286,13 @@ export async function attributeOutput(
         kind: "unknown",
         reason: "read_failed",
         detail: "the messages of the session could not be read",
+        attempts: read.attempts,
       };
     }
     if (deadlineSpent(budget)) {
       return expired(`the round ran out of its time while page ${pages} was read`);
     }
-    const page = read.value;
+    const page = read.result.value;
 
     // The page has to agree with itself: a complete page names no cursor,
     // an incomplete page names one.
