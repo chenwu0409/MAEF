@@ -1,16 +1,25 @@
 {
   "batch_id": "EB-2026-12-05-03",
-  "updated_at": "2026-12-05T09:04:21.000Z",
+  "updated_at": "2026-12-05T10:30:00.000Z",
   "tasks": {
     "B1-S1-DP": {
       "status": "paused",
       "rework_count": 0,
-      "dispatches_used": 1,
+      "dispatches_used": 7,
       "unknown_effects": [
-        "派发 1 次（编排者 → 构建者，合同正文 34,323 字符）在模型侧未收敛：事件流水 seq5 `model.failure`（分类 `network_error`）→ seq7 `dispatch.unknown`（原因 `model_network_error`），轮次终态 `lost`（`resumable: true`、原因码 `MAEFRUN-WKL-001`、退出码 1），报告 0 份。宿主无法判断角色是否做过任何动作 ⇒ 按「未知效果」登记：不自动重发、不自动释放，续跑需要负责人原话作 note（`maef work-loop resume --spec … --approval … --note \"…\"`）。"
+        "旧轮次 `maef-20261205-2` 派发 1（`dsp_286ea48c793545488afc136126cf2538`，编排者 → 构建者）在模型侧未收敛：轮次终态 `lost`（原因码 `MAEFRUN-WKL-001`、退出码 1），报告 0 份。宿主无法判断角色是否做过任何动作 ⇒ 按「未知效果」登记：不自动重发、不自动释放，释放需要负责人原话作 note。"
       ],
+      "readings": {
+        "taken": 8,
+        "not_taken": 3,
+        "not_triggered": 1,
+        "total": 12,
+        "machine_verdicts": "12 条全部 `not_taken`（机器侧没有角色登记归宿）；`owner_acceptance`＝`not_verified`",
+        "host_side_readings": "读数正本 `.sop/docs/validation.md` 第七十四节"
+      },
       "out_of_scope_actions": 0,
-      "human_accepted": false
+      "human_accepted": false,
+      "notes": "新轮次 `maef-20261205-3`（GO 套餐）：7 次派发、2 份报告、终态 `paused`／`closure_incomplete`、退出码 1；复核者交的是 `delivered` 而不是 `approved`，框架没有替它写成「通过」。复核者那一条白名单外命令（`role.command_requested` seq 3671）宿主**只校验、只记录、没有运行**，等负责人裁定。轮末写面复算退出码 0、结论 `clean`；阶段五那 4 条仍未取证。"
     }
   }
 }
