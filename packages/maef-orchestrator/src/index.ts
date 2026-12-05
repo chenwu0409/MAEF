@@ -13,6 +13,8 @@ export * from "./deadline.js";
 export * from "./policy.js";
 export * from "./schema.js";
 export * from "./contracts.js";
+export * from "./answer-shape.js";
+export * from "./authorization-files.js";
 export * from "./protocol.js";
 export * from "./attribution.js";
 export * from "./checkpoint.js";

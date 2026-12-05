@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.6.0",
+  "schema_version": "0.7.0",
   "kind": "control",
   "run_id": "run_example",
   "task_ref": "task_example",

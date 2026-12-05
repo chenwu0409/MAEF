@@ -136,12 +136,25 @@ import {
   roleProfileOf,
   ENVELOPE_SCHEMA_VERSION,
   MAX_ENVELOPE_LENGTH,
+  MAX_NOTE_LENGTH,
   MAX_RUN_ENVELOPE_LENGTH,
   type ContractEnvelope,
   type HostEnvelope,
   type ReportContent,
   type RoleProfile,
 } from "./protocol.js";
+import {
+  ANSWER_SHAPE_REQUIREMENT,
+  answerShapeNote,
+  answerShapeTemplate,
+  scopeChecklist,
+  type AnswerShapeContext,
+} from "./answer-shape.js";
+import {
+  AUTHORIZATION_FILE_REFUSAL,
+  authorizationFileOf,
+  authorizationFileProblems,
+} from "./authorization-files.js";
 import type { PortMessage, WorkLoopPort } from "./port.js";
 import { hasOwn, SchemaRegistry, resolveSchemaDir, validateAgainstSchema, type SchemaViolation } from "./schema.js";
 import {
@@ -194,6 +207,20 @@ import {
  * refusal pauses the run, as it did before the repair existed.
  */
 const MAX_REPAIRS_PER_ROLE = 2;
+
+/**
+ * How many times one role may be asked for the **shape** of its answer
+ * again in one run.
+ *
+ * The shape of an answer and the meaning of an answer are counted apart:
+ * a form that is wrong has an allowance of its own, and it does not take
+ * the allowance of a request that left the scope. A pure form that is
+ * wrong may not push a real violation out of the round.
+ *
+ * The number was decided by the owner on 2026-12-05, with the rest of the
+ * self-repair loop of that day.
+ */
+const MAX_SHAPE_REPAIRS_PER_ROLE = 1;
 
 /**
  * How many times one round may ask the Builder for a rework.
@@ -522,6 +549,72 @@ function truncateMiddle(text: string, limit: number): string {
 }
 
 /**
+ * The class of a repair.
+ *
+ * The **shape** of an answer is its form: it is not an object, it does not
+ * carry the fields the contract asks for, and it names a field the
+ * contract does not have. The **meaning** of an answer is what it asks
+ * for: it asks for something outside the scope, it leans on a report that
+ * is not the current one, it names a stage that may not come next.
+ *
+ * The two are counted apart, so that a form that is wrong does not spend
+ * the allowance of a request that left the scope. A pure form that is
+ * wrong may not push a real violation out of the round.
+ *
+ * The class is decided **at the place of the refusal**, not by the name of
+ * the reason: the same reason (`invalid_intent`) covers a decision that
+ * is not an object at all and a decision that carries a field the
+ * contract does not have, and those two are not the same thing.
+ */
+export type RepairClass = "shape" | "meaning";
+
+/**
+ * The class of a refusal, by its reason.
+ *
+ * The reason names the kind of the refusal, and most of the reasons name
+ * one class only. The reason `invalid_intent` and `invalid_report` cover
+ * both classes, and the call site decides.
+ */
+export function repairClassOfReason(reason: string): RepairClass {
+  return reason === "policy_violation" ||
+    reason === "stale_reference" ||
+    reason === "stage_violation" ||
+    reason === "knowledge_reference_invalid"
+    ? "meaning"
+    : "shape";
+}
+
+/**
+ * The class of a refusal, by the event of the ledger.
+ *
+ * An event of an earlier version of the host carries no class, and its
+ * reason decides then.
+ */
+export function repairClassOfEvent(detail: Readonly<Record<string, unknown>>): RepairClass {
+  const declared = detail["repair_kind"];
+  if (declared === "shape" || declared === "meaning") return declared;
+  return repairClassOfReason(String(detail["reason"] ?? ""));
+}
+
+/**
+ * The answer that was refused, as the ledger keeps it.
+ *
+ * The ledger keeps the answer, so that nobody has to dig it out of the
+ * instance of a session later: the reading of the round of 2026-12-05 had
+ * to do exactly that to find out why two answers were refused.
+ *
+ * The excerpt is cut in the middle when it is long, and the values that
+ * look like a credential are masked: the ledger of a run is read by people
+ * and it is copied into reports.
+ */
+export function redactedExcerpt(body: string, limit = 4000): string {
+  const masked = body
+    .replace(/\b([A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD)[A-Za-z0-9_]*)\s*=\s*("[^"]*"|'[^']*'|\S+)/g, "$1=***")
+    .replace(/\b(Bearer)\s+\S+/g, "$1 ***");
+  return truncateMiddle(masked, limit);
+}
+
+/**
  * One extra body that the index of the task input names.
  *
  * The body is a file of the disk: the host writes it before it writes the
@@ -827,9 +920,18 @@ export class WorkLoopService {
         task_ref: input.taskRef,
         task_input: this.contractTaskInput(run),
         // The first message of the run carries the stage rule of the
-        // framework and the ids that a decision may name: the Orchestrator
-        // does not know the rule and does not have to guess the ids.
-        note: this.stageNoteOf(run),
+        // framework, the ids that a decision may name and the shape of the
+        // answer: the Orchestrator does not know the rule, does not have to
+        // guess the ids and does not have to guess the shape of its answer.
+        // The note of the contract carries the shape of the answer at its
+        // head and at its tail: the note is cut in the middle when it does
+        // not fit, and the sentence that says the shape has to survive the
+        // cut.
+        note: this.composeNote([
+          `【回答形状】${ANSWER_SHAPE_REQUIREMENT}`,
+          this.stageNoteOf(run),
+          this.shapeNoteOf(run, "orchestrator"),
+        ]),
         role_profile: this.profileFor(
           run,
           "orchestrator",
@@ -1418,8 +1520,14 @@ export class WorkLoopService {
       : "";
     // Preserve the owner's words; only the generated diagnostic suffix is
     // bounded. Full rejection evidence remains in the original ledger.
-    const resumeNote = scopeCorrection && note.length < 1999
-      ? `${note}\n${correctionContext.slice(0, 1999 - note.length)}` : note;
+    //
+    // The note of a control message is the words of the owner and of the
+    // host, and nothing else: the shape of the answer is written into the
+    // contract message and into the first message of every dispatch, and
+    // the words of the owner are never rewritten.
+    const room = MAX_NOTE_LENGTH;
+    const resumeNote = scopeCorrection && note.length < room
+      ? `${note}\n${correctionContext.slice(0, room - note.length)}` : note;
     const body = this.envelopeBody(
       {
         schema_version: ENVELOPE_SCHEMA_VERSION,
@@ -2054,6 +2162,53 @@ export class WorkLoopService {
       },
       budget,
     );
+  }
+
+  /**
+   * The note that carries the shape of the answer to a role.
+   *
+   * The shape of an answer is written down once, in `answer-shape.ts`, and
+   * it travels in the **first** message of a role and in the note of a
+   * repair. A role that only hears the shape when its answer was refused
+   * spends one of the repairs of the round on something it was never told:
+   * the reading of a real round is that a reviewer answered with a document
+   * for a human and with no object at all, and the round paid a dispatch to
+   * say that the answer has to be an object.
+   *
+   * The note is cut in the middle when it is too long, so the sentence that
+   * says the shape stands at its head and at its tail.
+   */
+  private shapeNoteOf(
+    run: RunRecord,
+    role: "orchestrator" | "builder" | "guardian",
+    options: { readonly dispatchId?: string; readonly requiredReports?: readonly string[] } = {},
+  ): string {
+    const schema = this.registry.load(
+      role === "orchestrator" ? INTENT_SCHEMA_NAME : REPORT_SCHEMA_NAME,
+    );
+    const context: AnswerShapeContext = {
+      role,
+      schema,
+      runId: run.runId,
+      taskRef: run.taskRef,
+      ...(options.dispatchId === undefined ? {} : { dispatchId: options.dispatchId }),
+      ...(options.requiredReports === undefined ? {} : { requiredReports: options.requiredReports }),
+    };
+    return answerShapeNote(context);
+  }
+
+  /**
+   * The note of a message, out of the parts that carry it.
+   *
+   * The parts are joined in the order they are written, and the note is
+   * cut in the middle when it does not fit into the length the contract of
+   * the messages allows. The cut keeps the head and the tail of the note,
+   * and the sentence that says the shape of the answer stands at the head
+   * and at the tail of that note.
+   */
+  private composeNote(parts: readonly string[]): string {
+    const joined = parts.filter((part) => part.trim() !== "").join("\n");
+    return joined.length <= MAX_NOTE_LENGTH ? joined : truncateMiddle(joined, MAX_NOTE_LENGTH);
   }
 
   /**
@@ -3422,6 +3577,7 @@ export class WorkLoopService {
         "invalid_intent",
         `the Orchestrator did not answer with an intent: ${describeViolations(parsed.violations)}`,
         parsed.dropped ?? [],
+        { rejectedBody: body },
       );
     }
     const required = this.requiredReportsOf(dispatch);
@@ -3431,7 +3587,14 @@ export class WorkLoopService {
     // runs it. Morgan may correct the proposal, never the grant. Missing
     // report identities and invalid stages keep their own guards.
     const targetRole = intent.target_role;
+    // The files of the boundary are refused before the other problems of
+    // the scope: a file that no role may write is refused with its own
+    // reason, and not with the reason of a path that is outside the grant.
+    const authorizationProblems = targetRole
+      ? authorizationFileProblems(intent.files ?? [])
+      : [];
     const scopeProblems = [
+      ...authorizationProblems,
       ...(targetRole ? readReferenceProblems(run.policy, targetRole, intent.read_files ?? []) : []),
       ...(targetRole && run.policy.roleWrites ? checkScopeSubset("files", intent.files ?? [], run.policy.roleWrites[targetRole] ?? []) : []),
       ...(targetRole && run.policy.roleCommands ? checkScopeSubset("commands", intent.commands ?? [], run.policy.roleCommands[targetRole] ?? []) : []),
@@ -3443,12 +3606,14 @@ export class WorkLoopService {
       // Correct a read/write mix-up without widening either permission.
       const readOnlyReview = targetRole === "guardian" && run.policy.roleWrites?.guardian?.length === 0
         && (intent.files?.length ?? 0) > 0
+        && authorizationProblems.length === 0
         && readReferenceProblems(run.policy, "guardian", intent.files ?? []).length === 0
         && checkScopeSubset("commands", intent.commands ?? [], run.policy.roleCommands?.guardian ?? run.policy.commands).length === 0
         && checkScopeSubset("network", intent.network ?? [], run.policy.network).length === 0
         && readReferenceProblems(run.policy, "guardian", intent.read_files ?? []).length === 0;
       if (readOnlyReview) return this.requestRepair(run, dispatch, "invalid_intent",
-        "Claire本轮只读复核：files仅申请写入，必须为[]；把待审源码放入read_files，使用原有读权限。只纠正派工，不重做已交付工作，不扩大命令或写面。");
+        "Claire本轮只读复核：files仅申请写入，必须为[]；把待审源码放入read_files，使用原有读权限。只纠正派工，不重做已交付工作，不扩大命令或写面。",
+        [], { rejectedBody: body, repairClass: "meaning" });
       // This is a proposal, not a tool execution. Reject it before any
       // worker receives it, then let Morgan correct it within the SAME
       // policy and bounded repair budget. Never silently trim or grant it.
@@ -3464,7 +3629,14 @@ export class WorkLoopService {
         question: "may the boundary of the permissions of this round be widened?",
       });
       return this.requestRepair(run, dispatch, "policy_violation",
-        `派工申请未执行。请在原授权内修改申请，不重复已有工作、不扩大权限；无法完成则 decision=pause 说明需要的决定。拒绝原因：${describePolicy(scopeProblems)}`);
+        `派工申请未执行。请在原授权内修改申请，不重复已有工作、不扩大权限；无法完成则 decision=pause 说明需要的决定。拒绝原因：${describePolicy(scopeProblems)}`,
+        [],
+        {
+          rejectedBody: body,
+          ...(targetRole === "builder" || targetRole === "guardian"
+            ? { checklistRole: targetRole }
+            : {}),
+        });
     }
     if (intent.decision === "dispatch" && intent.knowledge_refs !== undefined) {
       // A fact that the run may not use is a mistake of the shape of the
@@ -3480,7 +3652,8 @@ export class WorkLoopService {
           message_key: dispatch.messageKey,
           ...failure,
         });
-        return this.requestRepair(run, dispatch, "knowledge_reference_invalid", failure.description);
+        return this.requestRepair(run, dispatch, "knowledge_reference_invalid", failure.description,
+          [], { rejectedBody: body });
       }
     }
     const stale = this.findStaleReports(run, intent);
@@ -3522,7 +3695,7 @@ export class WorkLoopService {
       }
     }
     if (problems.length > 0) {
-      return this.requestRepair(run, dispatch, "invalid_intent", problems.join("; "));
+      return this.requestRepair(run, dispatch, "invalid_intent", problems.join("; "), [], { rejectedBody: body });
     }
     if (this.wallClockSpent(run)) {
       this.pause(
@@ -3666,12 +3839,18 @@ export class WorkLoopService {
    * message. A role may ask for two repairs in one run; the third refusal
    * pauses the run as it did before, so that a run cannot ask forever.
    *
+   * The **shape** of an answer and the **meaning** of an answer are
+   * counted apart (the reading of the round of 2026-12-05): a form that is
+   * wrong has its own allowance of one repair, and it does not take the
+   * allowance of a request that left the scope. A pure form that is wrong
+   * may not push a real violation out of the round.
+   *
    * The **contract** envelope is the first message of a run, and it is the
    * one message of the host that carries no answer of a role. It is asked
    * for again like every other message: the host sends the same contract
    * with a new id of a dispatch and with the note that says what the host
    * refused. A first answer that does not fit the contract is a mistake of
-   * the shape of the answer and not the end of the run.
+   * the shape of the answer and not the end of the round.
    */
   private requestRepair(
     run: RunRecord,
@@ -3679,23 +3858,51 @@ export class WorkLoopService {
     reason: "invalid_intent" | "invalid_report" | "stale_reference" | "stage_violation" | "knowledge_reference_invalid" | "policy_violation",
     detail: string,
     dropped: readonly string[] = [],
+    options: {
+      /** The answer that was refused; the ledger keeps it. */
+      readonly rejectedBody?: string;
+      /** The role whose scope the note has to spell out. */
+      readonly checklistRole?: "builder" | "guardian";
+      /**
+       * The class of this refusal, decided at the place of the refusal.
+       *
+       * The reason names the kind of the refusal, and most reasons name
+       * one class only. The reason `invalid_intent` and `invalid_report`
+       * cover both classes, so the place of the refusal decides.
+       */
+      readonly repairClass?: RepairClass;
+    } = {},
   ): "progress" | "stop" {
+    const repairClass = options.repairClass ?? repairClassOfReason(reason);
+    const shapeReason = repairClass === "shape";
     const attempts = this.store
       .listEvents(run.runId)
       .filter(
         (event) =>
           event.kind === "answer.repair_requested" &&
-          event.detail["role"] === dispatch.targetRole,
+          event.detail["role"] === dispatch.targetRole &&
+          repairClassOfEvent(event.detail) === repairClass,
       ).length;
     const previous = this.store.getDispatchBody(dispatch.dispatchId);
     const envelope = previous ? decodeEnvelope(previous) : null;
     if (
-      attempts >= MAX_REPAIRS_PER_ROLE ||
+      attempts >= (shapeReason ? MAX_SHAPE_REPAIRS_PER_ROLE : MAX_REPAIRS_PER_ROLE) ||
       envelope === null ||
       !this.budgetAllows(run, 1) ||
       this.wallClockSpent(run)
     ) {
-      this.pause(run, dispatch, reason, detail, this.selfDecisionEvidence());
+      this.pause(
+        run,
+        dispatch,
+        reason,
+        detail,
+        [
+          ...this.selfDecisionEvidence(),
+          ...(options.rejectedBody === undefined || options.rejectedBody === ""
+            ? []
+            : [`the answer that was refused: ${redactedExcerpt(options.rejectedBody)}`]),
+        ],
+      );
       return "stop";
     }
     const dispatchId = newId("dsp");
@@ -3713,7 +3920,8 @@ export class WorkLoopService {
       dispatchId,
       detail,
       dropped,
-      stageReading.length > 0 ? 2000 - stageReading.length - 1 : 2000,
+      stageReading.length > 0 ? MAX_NOTE_LENGTH - stageReading.length - 1 : MAX_NOTE_LENGTH,
+      { ...options, shapeReason },
     );
     let next: HostEnvelope;
     if (envelope.kind === "assignment") {
@@ -3798,6 +4006,13 @@ export class WorkLoopService {
       reason,
       detail,
       dropped: [...dropped],
+      // The answer that was refused is kept in the ledger of the run, so
+      // that nobody has to dig it out of the instance of a session later:
+      // the reading of the round of 2026-12-05 had to do exactly that.
+      repair_kind: shapeReason ? "shape" : "meaning",
+      ...(options.rejectedBody === undefined || options.rejectedBody === ""
+        ? {}
+        : { rejected_body: redactedExcerpt(options.rejectedBody) }),
     });
     return "progress";
   }
@@ -3815,6 +4030,17 @@ export class WorkLoopService {
    * forbids them would send the role into a repair that never ends: the
    * role would be told to write a report without the fields the contract
    * requires, and it would be refused again and again.
+   *
+   * The list of the fields is the one of `answer-shape.ts`: the same
+   * generator that writes it into the first message of a role writes it
+   * here, so that the two messages cannot disagree about the shape of an
+   * answer.
+   *
+   * The repair that is about the **meaning** of an answer carries the
+   * checklist of the scope as well: the role that asked for something
+   * outside its scope gets the scope it may ask for, in the form a request
+   * may take. The repair that is about the **shape** of an answer does not
+   * carry it: a form that is wrong does not need the scope of a role.
    */
   private repairNote(
     run: RunRecord,
@@ -3822,82 +4048,32 @@ export class WorkLoopService {
     nextDispatchId: string,
     detail: string,
     dropped: readonly string[] = [],
-    maxLength = 2000,
+    maxLength = MAX_NOTE_LENGTH,
+    options: {
+      readonly checklistRole?: "builder" | "guardian";
+      readonly shapeReason?: boolean;
+    } = {},
   ): string {
     const schema = this.registry.load(
       dispatch.targetRole === "orchestrator" ? INTENT_SCHEMA_NAME : REPORT_SCHEMA_NAME,
     );
-    const schemaVersion = answerSchemaVersion(schema);
-    // The contract that still declares the version 0.1.0 alone keeps the
-    // note it always had. A contract that declares the version 0.2.0 asks
-    // for the fields of that version, and the note names them.
-    const structured = answerSchemaVersions(schema).some(
-      (version) => reportVersionRules(version)?.structuredArtifacts === true,
-    );
-    // The note names the shape of the version the contract asks for: the
-    // findings of the version 0.3.0 are objects and not texts, and the
-    // Guardian of that version has to carry the verification plan.
-    const structuredFindings = reportVersionRules(schemaVersion)?.structuredFindings === true;
-    // The form of a round that needs no delivery: the contract of the
-    // version that opens it names the outcome and the declaration, and the
-    // note tells the role how to write them. The versions that do not know
-    // the form keep the note they always had.
-    const declarationForm = reportVersionRules(schemaVersion)?.noDeliveryDeclaration === true;
-    const planForGuardian =
-      reportVersionRules(schemaVersion)?.verificationPlanForGuardian === true &&
-      dispatch.targetRole === "guardian";
-    // The plan of the round is asked of the Orchestrator by the version of
-    // the intent that the contract asks for, and only for a dispatch: a
-    // pause and a summary decide nothing that is carried out.
-    const intentPlanRequired =
-      dispatch.targetRole === "orchestrator" &&
-      intentVersionRules(schemaVersion)?.planForDispatch === true;
     const reason = detail.length > 600 ? `${detail.slice(0, 600)}…` : detail;
     const required = this.requiredReportsOf(dispatch);
-    const template =
-      dispatch.targetRole === "orchestrator"
-        ? [
-            `本次回答的字段（值照抄）："schema_version": "${schemaVersion}", "run_id": "${run.runId}", "task_ref": "${run.taskRef}"；`,
-            `允许的顶层字段只有：${Object.keys((schema.properties ?? {}) as Record<string, unknown>).join(", ")}；按decision填写，不要写清单以外的字段。`,
-            `files仅申请写入；只读复核files=[]，待读源码可写read_files且须在既有读面内。instruction的长度上限见本条消息role_profile.output_contract.field_limits.instruction（该契约的instruction.maxLength），写在上限之内直接接收。`,
-            `network只填原授权主机名，不是URL；不能通过删改字段含义来执行未批准的操作。`,
-            required.length > 0
-              ? `prior_reports 必须整段等于本条消息最外层的 required_reports，即 ["${required.join('", "')}"]。`
-              : `prior_reports 写成 []。`,
-            intentPlanRequired
-              ? `decision="dispatch" 时必须写 "plan"：{"goal": "<目标理解>", "tasks": [{"role": "builder|guardian", "objective": "<任务>"}], "verification": [{"route": "<验证路径>", "command": "<命令>"}], "expected_artifacts": [{"kind": "file|dir|test|other", "path": "<预期产物路径>"}]}；plan 只写路线与拆分，细化设计由被派工的角色在自己的产物里交代。`
-              : `不要写 "plan"：这一版契约的决定不携带方案。`,
-            `不要写 dispatch_id、session_id、kind、role_profile 等任何其它顶层字段。`,
-          ].join("\n")
-        : structured
-          ? [
-              `本次回答的字段（值照抄）："schema_version": "${schemaVersion}", "run_id": "${run.runId}", "dispatch_id": "${nextDispatchId}", "role": "${dispatch.targetRole}"；`,
-              `再加上 "outcome"、"summary"、"artifacts"、"findings"、"ac_refs"、"test_evidence"、"limitations"、"open_items"${planForGuardian ? `、"verification_plan"` : ""}。`,
-              structuredFindings
-                ? `summary 是一个字符串；findings 的每一项是一个对象：{"summary": "<发现>", "reviewed_version": "<被审版本>", "ac_refs": ["AC-..."], "severity": "blocker|major|minor|info", "evidence": {"reproduction": "<复现步骤>", "observed": "<观察到的结果>", "command": "<命令>"}, "recommended_action": "<建议动作>", "status": "open|accepted|fixed|rejected"}；findings 可以是空数组。`
-                : `summary 是一个字符串；findings 的每一项都只是一个字符串。`,
-              `artifacts 的每一项是一个对象：{"kind": "file|dir|test|other", "path": "<项目根相对路径>", "version": "<版本，建议 sha256:<摘要>>", "digest": "<64 位小写十六进制>"}；artifacts 至少写一项。`,
-              ...(declarationForm
-                ? [
-                    `本轮确实不需要交付时：outcome 写 "no_delivery_required"，artifacts 写 []，并写 "no_delivery"：{"reason": "<为什么本轮不需要交付>", "review_target": "<复核者该看什么>", "acceptance_basis": "<验收条目怎么判>"}。`,
-                  ]
-                : []),
-              `ac_refs 是字符串数组，每一项是 AC 编号或需求编号；ac_refs 至少写一项。`,
-              `test_evidence 是数组，每一项是 {"command": "<整串命令>", "exit_code": <整数>, "covers": ["<被覆盖的改动或 AC>"]}。`,
-              `limitations 与 open_items 都是字符串数组；test_evidence、limitations、open_items 可以是空数组，但三个字段本身都要写出来。`,
-              planForGuardian
-                ? `verification_plan 是一个对象：{"assumptions": ["<你要攻击的假设>"], "routes": [{"purpose": "<目的>", "route": "<路线>", "command": "<命令>"}]}；必须写出来。`
-                : `不要写 session_id、task_ref、prior_reports、kind、role_profile；除了上面点名的字段以外，不要写其它顶层字段。`,
-              ...(planForGuardian
-                ? [`不要写 session_id、task_ref、prior_reports、kind、role_profile；除了上面点名的字段以外，不要写其它顶层字段。`]
-                : []),
-            ].join("\n")
-          : [
-              `本次回答的字段（值照抄）："schema_version": "${schemaVersion}", "run_id": "${run.runId}", "dispatch_id": "${nextDispatchId}", "role": "${dispatch.targetRole}"；`,
-              `再加上 "outcome"、"summary"、"artifacts"、"findings"。`,
-              `summary 是一个字符串；artifacts 与 findings 的每一项都只是一个字符串。`,
-              `不要写 session_id、task_ref、prior_reports、kind、role_profile 等任何其它顶层字段。`,
-            ].join("\n");
+    const template = answerShapeTemplate({
+      role: dispatch.targetRole,
+      schema,
+      runId: run.runId,
+      taskRef: run.taskRef,
+      ...(dispatch.targetRole === "orchestrator" ? {} : { dispatchId: nextDispatchId }),
+      requiredReports: required,
+    });
+    const checklistRole =
+      options.checklistRole ??
+      (dispatch.targetRole === "orchestrator" ? undefined : dispatch.targetRole);
+    const checklist =
+      options.shapeReason === true || checklistRole === undefined
+        ? []
+        : [scopeChecklist(run.policy, checklistRole)];
     const note = [
       "【宿主：请只重新给出你的回答，不要重做已经完成的工作】",
       `宿主拒绝了你的上一条回答，原文：${reason}`,
@@ -3905,7 +4081,11 @@ export class WorkLoopService {
         ? [`你的回答里有契约之外的顶层字段：${dropped.join("、")}；请去掉它们。`]
         : []),
       template,
-      "请回答一个 JSON 对象，不要用 YAML，不要在对象之外加解释段落。",
+      // The checklist comes after the template on purpose: a note that is
+      // cut in the middle keeps its tail, and the tail is where the scope
+      // that the role may copy stands.
+      ...checklist,
+      ANSWER_SHAPE_REQUIREMENT,
     ].join("\n");
     return note.length <= maxLength ? note : truncateMiddle(note, maxLength);
   }
@@ -4011,6 +4191,10 @@ export class WorkLoopService {
           handed,
         ),
         reports: handed,
+        // The first message of the role carries the shape of its answer:
+        // the role does not have to spend a repair of the round on a form
+        // of the answer that nobody told it.
+        note: this.shapeNoteOf(run, target, { dispatchId }),
         role_profile: this.profileFor(
           run,
           target,
@@ -4057,6 +4241,7 @@ export class WorkLoopService {
         "invalid_report",
         `the ${dispatch.targetRole} did not answer with a report: ${describeViolations(parsed.violations)}`,
         parsed.dropped ?? [],
+        { rejectedBody: body },
       );
     }
     const reportContext = {
@@ -4081,7 +4266,7 @@ export class WorkLoopService {
         this.pause(run, dispatch, "invalid_report", problems.join("; "), []);
         return "stop";
       }
-      return this.requestRepair(run, dispatch, "invalid_report", problems.join("; "));
+      return this.requestRepair(run, dispatch, "invalid_report", problems.join("; "), [], { rejectedBody: body });
     }
     if (this.faults.failNextReportCommit === true) {
       // The host was asked to fail its own write: the output stays in the
@@ -4210,6 +4395,10 @@ export class WorkLoopService {
         prior_reports: this.reportHistory(run, report),
         required_reports: this.requiredReports(run, report),
         reports: contents,
+        // A control message carries no note: the shape of the answer
+        // travels in the contract message and in the first message of
+        // every dispatch, and the note of a control message is reserved
+        // for the words of the owner.
         role_profile: this.profileFor(
           run,
           "orchestrator",
@@ -4308,6 +4497,9 @@ export class WorkLoopService {
               handed,
             ),
             reports: handed,
+            // The first message of the role carries the shape of its answer;
+            // see the other dispatch of an assignment.
+            note: this.shapeNoteOf(run, target, { dispatchId }),
             role_profile: this.profileFor(
               run,
               target,

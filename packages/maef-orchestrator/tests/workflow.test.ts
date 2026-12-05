@@ -14,7 +14,7 @@ import {
   type FakeScript,
   type FakeTurn,
 } from "../src/fakes/scripts";
-import { decodeEnvelope, MAX_ENVELOPE_LENGTH, MAX_RUN_ENVELOPE_LENGTH, type AssignmentEnvelope, type HostEnvelope } from "../src/protocol";
+import { decodeEnvelope, MAX_ENVELOPE_LENGTH, MAX_NOTE_LENGTH, MAX_RUN_ENVELOPE_LENGTH, type AssignmentEnvelope, type HostEnvelope } from "../src/protocol";
 import { WorkLoopError } from "../src/errors";
 import { SchemaRegistry, resolveSchemaDir, validateAgainstSchema, type JsonSchema } from "../src/schema";
 import { WorkLoopService, contentOfReport } from "../src/service";
@@ -753,7 +753,7 @@ describe("the work loop with the synthetic stand-in", () => {
       expect(note).toContain("prior_reports");
       // The note fits in the length the contract of the message allows,
       // so that nothing of it is cut away.
-      expect(note.length).toBeLessThanOrEqual(2000);
+      expect(note.length).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
       expect(note.endsWith("请回答一个 JSON 对象，不要用 YAML，不要在对象之外加解释段落。")).toBe(
         true,
       );
@@ -966,12 +966,15 @@ describe("the work loop with the synthetic stand-in", () => {
       expect(status.run.state).toBe("paused");
       expect(status.pauses[0]?.reason).toBe("invalid_intent");
       expect(status.pauses[0]?.evidence.join(" ")).toContain("human_approval");
-      // The host asked the Orchestrator for the decision twice before it
-      // gave up: two repairs, each one a message of its own.
+      // The answer carries a field that no contract has, and that is a
+      // mistake of the **shape** of the answer. The shape has an
+      // allowance of its own: one repair. The host asked the Orchestrator
+      // for the decision once more and then paused the round.
       const repairs = status.events.filter((event) => event.kind === "answer.repair_requested");
-      expect(repairs).toHaveLength(2);
+      expect(repairs).toHaveLength(1);
+      expect(repairs[0]?.detail["repair_kind"]).toBe("shape");
       const sendsAfterTheRefusal = port.sendCount;
-      expect(sendsAfterTheRefusal).toBe(5);
+      expect(sendsAfterTheRefusal).toBe(4);
 
       // A second pass sends nothing: the run is paused.
       const again = await service.advance(started.run.runId);
@@ -1956,21 +1959,23 @@ describe("the rework of a round and the correction of a first answer", () => {
       expect(status.run.state).toBe("paused");
       expect(status.pauses[0]?.reason).toBe("invalid_intent");
 
-      // The host asked twice for the answer again and not a third time.
+      // The host asked once for the answer again and not a second time:
+      // the shape of an answer has an allowance of one repair, and a
+      // second answer of the same shape pauses the round.
       const repairs = status.events.filter((event) => event.kind === "answer.repair_requested");
-      expect(repairs).toHaveLength(2);
+      expect(repairs).toHaveLength(1);
 
-      // Three contracts went to the Orchestrator: the first one and the
-      // two corrections.
+      // Two contracts went to the Orchestrator: the first one and the
+      // one correction.
       const contracts = envelopesOf(port).filter((envelope) => envelope.kind === "contract");
-      expect(contracts).toHaveLength(3);
-      // Two of them ask for the answer again; the first one carries the
+      expect(contracts).toHaveLength(2);
+      // One of them asks for the answer again; the first one carries the
       // reading of the stage.
       const refusals = contracts
         .map((envelope) => noteOf(envelope))
         .filter((note): note is string => typeof note === "string")
         .filter((note) => note.includes("请只重新给出你的回答"));
-      expect(refusals).toHaveLength(2);
+      expect(refusals).toHaveLength(1);
     } finally {
       close();
     }
@@ -2858,7 +2863,7 @@ describe("the stage of a run is read by the host and told to the Orchestrator", 
       expect(note).not.toContain("fixture-decision-superseded");
 
       // The note of a message is bounded: the reading fits into it.
-      expect(note!.length).toBeLessThanOrEqual(2000);
+      expect(note!.length).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
     } finally {
       close();
     }
@@ -2903,7 +2908,7 @@ describe("the stage of a run is read by the host and told to the Orchestrator", 
       // The note of the repair is still there: the reading is added to it
       // and does not replace it.
       expect(note).toContain("请只重新给出你的回答");
-      expect(note!.length).toBeLessThanOrEqual(2000);
+      expect(note!.length).toBeLessThanOrEqual(MAX_NOTE_LENGTH);
     } finally {
       close();
     }

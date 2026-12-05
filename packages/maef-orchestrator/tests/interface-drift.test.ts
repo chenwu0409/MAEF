@@ -75,6 +75,8 @@ const PROMPT_SOURCES: readonly string[] = [
   "packages/maef-orchestrator/src/dispatch-scope.ts",
   "packages/maef-orchestrator/src/contracts.ts",
   "packages/maef-orchestrator/src/baseline.ts",
+  "packages/maef-orchestrator/src/answer-shape.ts",
+  "packages/maef-orchestrator/src/authorization-files.ts",
 ];
 
 /** The string literals of a source file, without the comments. */

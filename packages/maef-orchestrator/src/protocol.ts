@@ -68,6 +68,14 @@ import type { ProjectRuleView } from "./project-rules.js";
 /**
  * The version of the contract of the envelopes of the host.
  *
+ * The version `0.7.0` gives the projection of the scope the form of a
+ * request: it says how a command request has to be written (a whole
+ * command with its own arguments, never the wildcard of a grant), how a
+ * read reference has to be written (inside the read face of the role that
+ * is dispatched) and which files no role may write (the files of the
+ * boundary of the round). It also lets the note of a message carry the
+ * shape of the answer and the checklist of the scope.
+ *
  * The version `0.6.0` gives the report that a handover carries the
  * structured findings of the version 0.3.0: a finding of that version is
  * an object that names the version it reviewed, the criteria it belongs
@@ -77,7 +85,17 @@ import type { ProjectRuleView } from "./project-rules.js";
  * handover carries the structured artifacts of the version 0.2.0, and the
  * version `0.4.0` carried the artifacts as paths only.
  */
-export const ENVELOPE_SCHEMA_VERSION = "0.6.0";
+export const ENVELOPE_SCHEMA_VERSION = "0.7.0";
+
+/**
+ * The length of the note of a message of the host.
+ *
+ * The note carries the shape of the answer and, when a role asked for
+ * something outside its scope, the checklist of the scope it may copy. The
+ * limit is the one of the contract of the messages, and it is written down
+ * there: this constant only names it.
+ */
+export const MAX_NOTE_LENGTH = 4000;
 
 /**
  * The contract of the answer that a role has to give.
