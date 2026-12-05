@@ -343,6 +343,80 @@ describe("the rules of the roles", () => {
   });
 });
 
+/**
+ * The files that write down the boundary of a round (P3).
+ *
+ * A grant of a role may name a whole directory, and the boundary of the
+ * round is inside it. The runtime denies the write of the files of the
+ * boundary **after** the grants, because the runtime takes the last rule
+ * that matches: a grant that covers one of these files does not carry it.
+ */
+describe("the files of the boundary are denied to every role that may write", () => {
+  const CEILING_WITH_BOUNDARY = {
+    ...CEILING,
+    files: [...CEILING.files, "templates/**", "schemas/**", ".sop/**"],
+  };
+
+  it("denies the write of every file of the boundary after the grants", () => {
+    const built = buildRolePermissions(
+      { builder: grant({ write: ["templates/**", "schemas/**"] }) },
+      CEILING_WITH_BOUNDARY,
+    );
+    expect(built.problems).toEqual([]);
+    const rules = built.rules.builder;
+    for (const path of [
+      "templates/rounds/standing-grants.json",
+      "templates/rounds/standing-grants-maef.json",
+      ".sop/tasks.json",
+      ".sop/real-round-registry.json",
+      "schemas",
+      "policies",
+      "docs/approvals",
+    ]) {
+      const deny = rules.findIndex(
+        (rule) => rule.action === "edit" && rule.effect === "deny" && rule.resource === path,
+      );
+      const allow = rules.findIndex(
+        (rule) => rule.action === "edit" && rule.effect === "allow" && rule.resource === "templates/*",
+      );
+      expect(deny).toBeGreaterThanOrEqual(0);
+      // The denial comes after the allow: the runtime takes the last rule
+      // that matches, so the write of the file of the boundary is denied.
+      expect(deny).toBeGreaterThan(allow);
+    }
+  });
+
+  it("denies the write of a directory of the boundary and of every file below it", () => {
+    const built = buildRolePermissions(
+      { builder: grant({ write: ["schemas/**"] }) },
+      CEILING_WITH_BOUNDARY,
+    );
+    expect(built.problems).toEqual([]);
+    const rules = built.rules.builder;
+    expect(
+      rules.some(
+        (rule) => rule.action === "edit" && rule.effect === "deny" && rule.resource === "schemas",
+      ),
+    ).toBe(true);
+    expect(
+      rules.some(
+        (rule) => rule.action === "edit" && rule.effect === "deny" && rule.resource === "schemas/*",
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps the complete deny alone for a role that may not write at all", () => {
+    const built = buildRolePermissions(
+      { guardian: grant({ read: ["docs/**"], commands: ["pnpm exec vitest run"] }) },
+      CEILING_WITH_BOUNDARY,
+    );
+    expect(built.problems).toEqual([]);
+    // The role cannot write the files of the boundary, and the complete
+    // deny already says so: a rule of its own would only repeat it.
+    expect(built.rules.guardian.some((rule) => rule.action === "edit")).toBe(false);
+  });
+});
+
 describe("the reader of a command pattern", () => {
   it("accepts a pattern of a program that only reads", () => {
     const check = checkCommandPattern("rg*");

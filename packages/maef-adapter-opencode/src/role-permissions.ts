@@ -85,6 +85,7 @@ import {
   type PermissionRule,
   type WorkLoopRole,
 } from "@maef/orchestrator";
+import { authorizationFileDenyResources } from "@maef/orchestrator";
 import { resolve } from "node:path";
 import { DEFAULT_DENY_POLICY } from "./team-gateway.js";
 import {
@@ -531,6 +532,24 @@ export function buildRolePermissions(
           effect: "deny" as const,
         }))
       : [];
+    // The files that write down the boundary of the round are denied to
+    // every role that may write at all, and the denial comes **after**
+    // the grants: the runtime takes the last rule that matches, so a grant
+    // that covers one of these files does not carry it. The grant of a role
+    // may name a whole directory, and the boundary of the round is inside
+    // it.
+    //
+    // A role that may not write at all keeps the complete deny alone: it
+    // cannot write the files of the boundary either, and a rule that says
+    // so would only repeat the complete deny in another form.
+    const mayWrite = collected.some((rule) => rule.action === "edit");
+    const authorizationDenials: PermissionRule[] = mayWrite
+      ? authorizationFileDenyResources().map((resource) => ({
+          action: "edit" as const,
+          resource,
+          effect: "deny" as const,
+        }))
+      : [];
     rules[role] = Object.freeze(
       refused.length > 0
         ? [...DEFAULT_DENY_POLICY]
@@ -539,6 +558,7 @@ export function buildRolePermissions(
             ...patterns,
             ...shapeDenials,
             ...collected,
+            ...authorizationDenials,
             ...chainDenials,
           ],
     );

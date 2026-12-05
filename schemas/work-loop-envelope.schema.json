@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://maef.invalid/schemas/0.6.0/work-loop-envelope.schema.json",
+  "$id": "https://maef.invalid/schemas/0.7.0/work-loop-envelope.schema.json",
   "title": "MAEF work-loop host envelope",
   "description": "One message the host writes to a role of a work-loop run. The host writes three kinds of messages and nothing else: the contract (the task input of a human), the control message (the reports that came before, with their content) and the assignment (the instruction the Orchestrator decided). Every envelope carries the version of this contract, the run and the task it belongs to, and the profile of the role it is written to: the identity of the normative asset that the rules come from (its id, its version and its digest), the common rules of the team, the text of that role, the material of the project rules that apply and the authoritative contract of the answer that role has to give. The rule that every kind carries its own required fields is checked by the host, which refuses an envelope whose kind does not match its fields; the fields themselves are the ones of this contract.",
   "type": "object",
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.6.0"
+      "const": "0.7.0"
     },
     "kind": {
       "type": "string",
@@ -113,7 +113,7 @@
     "note": {
       "description": "A note of the host. It never contains the judgment of a role.",
       "type": "string",
-      "maxLength": 2000
+      "maxLength": 4000
     },
     "role_profile": {
       "description": "The rules of the role that this message is written to, as the one normative asset `policies/coding-team.json` states them. The host writes them into every message, so that a role does not have to know its own output format from anywhere else and does not depend on what it remembered from an earlier message.",
@@ -419,6 +419,12 @@
         "instruction_target",
         "instruction_max",
         "network_meaning",
+        "command_request_meaning",
+        "command_request_rule",
+        "read_reference_meaning",
+        "read_reference_rule",
+        "authorization_files_meaning",
+        "authorization_files",
         "roles"
       ],
       "properties": {
@@ -438,6 +444,37 @@
           "description": "空数组表示本轮未授予任何主机；角色据此区分「未授予」与「未写」。",
           "const": "granted_hosts_only"
         },
+        "command_request_meaning": {
+          "description": "申请的形态：一条命令的具体整串（基线加自己的参数）。授权档里的通配形态是授权的形态，不是申请的形态。",
+          "const": "whole_command_with_its_own_arguments"
+        },
+        "command_request_rule": {
+          "description": "宿主写给编排者的申请规则原文。",
+          "type": "string",
+          "maxLength": 500
+        },
+        "read_reference_meaning": {
+          "description": "读引用的形态：必须落在被派角色自己的读面清单里。",
+          "const": "inside_the_read_list_of_the_role_that_is_dispatched"
+        },
+        "read_reference_rule": {
+          "description": "宿主写给编排者的读引用规则原文。",
+          "type": "string",
+          "maxLength": 500
+        },
+        "authorization_files_meaning": {
+          "description": "授权文件的口径：它们是轮次边界本身，任何角色都不可写。",
+          "const": "no_role_may_write_them"
+        },
+        "authorization_files": {
+          "description": "任何角色都不可写的文件（授权档、契约 schema、批准件、任务账本、轮次台账）。",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
         "roles": {
           "type": "object",
           "additionalProperties": false,
@@ -453,6 +490,7 @@
                 "read",
                 "write",
                 "commands",
+                "command_baselines",
                 "network"
               ],
               "properties": {
@@ -473,6 +511,15 @@
                   }
                 },
                 "commands": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "command_baselines": {
+                  "description": "该角色每条命令的基线（去掉参数标记的命令本体）；申请写基线加自己的参数，写成具体整串。",
                   "type": "array",
                   "maxItems": 128,
                   "items": {
@@ -498,6 +545,7 @@
                 "read",
                 "write",
                 "commands",
+                "command_baselines",
                 "network"
               ],
               "properties": {
@@ -518,6 +566,15 @@
                   }
                 },
                 "commands": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "command_baselines": {
+                  "description": "该角色每条命令的基线（去掉参数标记的命令本体）；申请写基线加自己的参数，写成具体整串。",
                   "type": "array",
                   "maxItems": 128,
                   "items": {

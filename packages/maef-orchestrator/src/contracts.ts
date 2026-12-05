@@ -303,76 +303,193 @@ export const INTENT_SCHEMA_NAME = "work-loop-intent";
 export const REPORT_SCHEMA_NAME = "work-loop-report";
 
 /**
+ * The candidates of the JSON object of a body.
+ *
+ * A role may wrap its answer in a code fence, in a short sentence, or in a
+ * sentence that carries an object of its own before the answer. The reader
+ * of the host used to take the **first** `{` and the **last** `}` of the
+ * body, so a body that carried a second object was read as one broken
+ * object and the run spent one of its repairs on a form of the answer.
+ *
+ * The candidates are the forms a body may take, in the order in which they
+ * are read:
+ *
+ * 1. the content of a code fence;
+ * 2. every **balanced** object of the body, in the order of the body;
+ * 3. the whole body.
+ *
+ * The caller reads the candidates one after the other and keeps the first
+ * one that satisfies the contract of the role.
+ */
+export function extractJsonCandidates(text: string): readonly string[] {
+  const trimmed = text.trim();
+  if (trimmed === "") return [];
+  const candidates: string[] = [];
+  const push = (value: string): void => {
+    const candidate = value.trim();
+    if (candidate === "") return;
+    if (!candidates.includes(candidate)) candidates.push(candidate);
+  };
+  for (const match of trimmed.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)) {
+    push(match[1] ?? "");
+  }
+  for (const balanced of balancedObjectsOf(trimmed)) push(balanced);
+  push(trimmed);
+  return candidates;
+}
+
+/**
+ * The balanced objects of a text, from the first one to the last one.
+ *
+ * The reader counts the braces and it reads the strings of the object, so
+ * that a brace inside a string is not a brace.
+ */
+function balancedObjectsOf(text: string): readonly string[] {
+  const found: string[] = [];
+  let index = 0;
+  while (index < text.length && found.length < 8) {
+    const start = text.indexOf("{", index);
+    if (start < 0) break;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    let end = -1;
+    for (let position = start; position < text.length; position += 1) {
+      const character = text[position];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (character === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (character === '"') {
+        inString = !inString;
+        continue;
+      }
+      if (inString) continue;
+      if (character === "{") depth += 1;
+      else if (character === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = position;
+          break;
+        }
+      }
+    }
+    if (end < 0) break;
+    found.push(text.slice(start, end + 1));
+    index = end + 1;
+  }
+  return found;
+}
+
+/**
  * Read the JSON object of a body.
  *
  * A role may wrap its answer in a code fence or in a short sentence. Only
  * the object inside is read; a body without an object is not a decision.
+ * The first candidate that is an object is the object of the body.
  */
 export function extractJsonObject(text: string): unknown | null {
-  const trimmed = text.trim();
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/.exec(trimmed);
-  const candidate = fenced ? (fenced[1] ?? "").trim() : trimmed;
-  const start = candidate.indexOf("{");
-  const end = candidate.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
+  for (const candidate of extractJsonCandidates(text)) {
+    const parsed = parseJsonObject(candidate);
+    if (parsed !== null) return parsed;
+  }
+  return null;
+}
+
+/** The object of a text, when the text is one object of JSON. */
+function parseJsonObject(candidate: string): unknown | null {
   try {
-    return JSON.parse(candidate.slice(start, end + 1));
+    const parsed: unknown = JSON.parse(candidate);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
 export function parseIntent(text: string, registry: SchemaRegistry): ParseResult<IntentDocument> {
-  const parsed = extractJsonObject(text);
-  if (parsed === null) {
-    return { ok: false, violations: [{ path: "$", message: "the body is not a JSON object" }] };
-  }
   const schema = registry.load(INTENT_SCHEMA_NAME);
-  // The version of the intent decides whether the decision carries the plan
-  // of the round, and that is decided **before** the shape of the intent is
-  // checked against the schema: the host has to say what is missing instead
-  // of saying that a type does not fit.
-  const versioned = checkVersionedIntent(parsed);
-  if (versioned.length > 0) return { ok: false, violations: versioned };
-  // The intent is read as it is written. A field that the contract of the
-  // Orchestrator does not have is not a field the host may drop and read
-  // past: the decision stays unreadable, and the Orchestrator is asked for
-  // the decision again.
-  const violations = validateAgainstSchema(parsed, schema, { registry, root: schema });
-  const dropped = dropUnknownFields(parsed, schema).dropped;
-  if (violations.length > 0) return { ok: false, violations, dropped };
-  return { ok: true, value: parsed as unknown as IntentDocument };
+  // The candidates are read one after the other, and the first one that
+  // satisfies the contract is the answer of the role. A body that carries
+  // an object of its own before its answer is therefore read as its answer
+  // and not as a broken answer.
+  let failure: ParseResult<IntentDocument> | null = null;
+  for (const candidate of extractJsonCandidates(text)) {
+    const parsed = parseJsonObject(candidate);
+    if (parsed === null) continue;
+    // The version of the intent decides whether the decision carries the plan
+    // of the round, and that is decided **before** the shape of the intent is
+    // checked against the schema: the host has to say what is missing instead
+    // of saying that a type does not fit.
+    const versioned = checkVersionedIntent(parsed);
+    if (versioned.length > 0) {
+      failure ??= { ok: false, violations: versioned };
+      continue;
+    }
+    // The intent is read as it is written. A field that the contract of the
+    // Orchestrator does not have is not a field the host may drop and read
+    // past: the decision stays unreadable, and the Orchestrator is asked for
+    // the decision again.
+    const violations = validateAgainstSchema(parsed, schema, { registry, root: schema });
+    const dropped = dropUnknownFields(parsed, schema).dropped;
+    if (violations.length > 0) {
+      failure ??= { ok: false, violations, dropped };
+      continue;
+    }
+    return { ok: true, value: parsed as unknown as IntentDocument };
+  }
+  return failure ?? {
+    ok: false,
+    violations: [{ path: "$", message: "the body is not a JSON object" }],
+  };
 }
 
 export function parseReport(text: string, registry: SchemaRegistry): ParseResult<ReportDocument> {
-  const parsed = extractJsonObject(text);
-  if (parsed === null) {
-    return { ok: false, violations: [{ path: "$", message: "the body is not a JSON object" }] };
-  }
   const schema = registry.load(REPORT_SCHEMA_NAME);
-  // A report that is only off in its shape is normalized before it is
-  // checked, and not refused: the role that spent a round of work on a
-  // verdict of the review does not lose it because one entry of its
-  // evidence carries a field of its own, or because it named a kind of
-  // artifact the contract does not know. What the host changed is
-  // recorded, and the run says so.
-  const lenient = lenientReport(parsed, schema);
-  // The version of the report decides which fields it has to carry, and
-  // that is decided **before** the shape of the report is checked against
-  // the schema: the schema of the version 0.1.0 refuses the artifacts of
-  // the version 0.2.0 with a message about a type, and the host has to
-  // say what is missing instead.
-  const versioned = checkVersionedReport(lenient.value);
-  if (versioned.length > 0) return { ok: false, violations: versioned, dropped: lenient.dropped };
-  const trimmed = dropUnknownFields(lenient.value, schema);
-  const violations = validateAgainstSchema(trimmed.value, schema, { registry, root: schema });
-  if (violations.length > 0) {
-    return { ok: false, violations, dropped: [...lenient.dropped, ...trimmed.dropped] };
+  let failure: ParseResult<ReportDocument> | null = null;
+  for (const candidate of extractJsonCandidates(text)) {
+    const parsed = parseJsonObject(candidate);
+    if (parsed === null) continue;
+    // A report that is only off in its shape is normalized before it is
+    // checked, and not refused: the role that spent a round of work on a
+    // verdict of the review does not lose it because one entry of its
+    // evidence carries a field of its own, or because it named a kind of
+    // artifact the contract does not know. What the host changed is
+    // recorded, and the run says so.
+    const lenient = lenientReport(parsed, schema);
+    // The version of the report decides which fields it has to carry, and
+    // that is decided **before** the shape of the report is checked against
+    // the schema: the schema of the version 0.1.0 refuses the artifacts of
+    // the version 0.2.0 with a message about a type, and the host has to
+    // say what is missing instead.
+    const versioned = checkVersionedReport(lenient.value);
+    if (versioned.length > 0) {
+      failure ??= { ok: false, violations: versioned, dropped: lenient.dropped };
+      continue;
+    }
+    const pruned = dropUnknownFields(lenient.value, schema);
+    const violations = validateAgainstSchema(pruned.value, schema, { registry, root: schema });
+    if (violations.length > 0) {
+      failure ??= {
+        ok: false,
+        violations,
+        dropped: [...lenient.dropped, ...pruned.dropped],
+      };
+      continue;
+    }
+    return {
+      ok: true,
+      value: pruned.value as unknown as ReportDocument,
+      dropped: [...lenient.dropped, ...pruned.dropped],
+    };
   }
-  return {
-    ok: true,
-    value: trimmed.value as unknown as ReportDocument,
-    dropped: [...lenient.dropped, ...trimmed.dropped],
+  return failure ?? {
+    ok: false,
+    violations: [{ path: "$", message: "the body is not a JSON object" }],
   };
 }
 
