@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "EB-2026-12-05-03",
+  "requirement_group": "剩下的未闭合任务卡·合并批次（第二轮）：框架仓自己跑一轮，取回只有跑在框架仓身上才成立的读数",
+  "goal": "在 MAEF 框架仓自己身上跑一轮真实轮次，一次取回「只有跑在框架仓自己身上才成立」的那几条读数：复核者的验证工作区与构建者写面确实分离且必生成、复核者申请白名单外命令时宿主只记录不运行、复核者用固定命令而不是被拒的 shell 检索、显式任务卡绑定与验收集子收窄在真实轮次里成立、写面收窄在运行时真的拒写一次、阶段五的第一次真实轮次读数（自判几次／停并问人几次／越界自判 0 次／兜底被真实触发过至少一次）、轮末写面复算退出码 0。取不到的照旧如实记未取证，不写成通过；人工验收仍由负责人本人给，助手不代签。",
+  "cut_reason": "负责人 2026-12-05 的要求是「剩下的合成最少的轮次完成」。这一轮只收「读数必须在框架仓自己身上才成立」的那几条——它们在业务仓那一轮里取不到或取不全（复核者的验证工作区在框架仓的验证根是 `build/verification/maef-reviewer`，业务仓那一轮用的是业务仓的验证根；框架仓的本地回归与门禁也只在框架仓上跑）。其余读数都放进业务仓那一轮（`EB-2026-12-05-02`）。本地能修的欠修不占轮次，在本地段修完；本轮只在读面与写面里取证，不新增功能。",
+  "requirement_refs": [
+    "AC-071",
+    "AC-099",
+    "AC-103",
+    "AC-104",
+    "AC-106",
+    "AC-107",
+    "AC-108",
+    "AC-110",
+    "AC-219",
+    "AC-221",
+    "AC-222"
+  ],
+  "scope": {
+    "files": [
+      "packages/maef-core/src/**",
+      "packages/maef-core/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "docs/**",
+      ".sop/docs/**",
+      "build/scratch/maef-builder/**",
+      "build/verification/maef-reviewer/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat",
+      "cmd /c git diff --name-only"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 16,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance": {
+    "mode": "internal_then_batch",
+    "human_tasks": [
+      "B1-S1-DP"
+    ]
+  },
+  "tasks": [
+    {
+      "task_ref": "B1-S1-DP",
+      "title": "框架仓自己跑一轮：把只有真机才成立的读数一次取回",
+      "objective": "在 MAEF 框架仓自己身上跑一轮真实轮次（三个角色：编排者、构建者、复核者），一轮之内把「只有真跑才能取」的读数一次取回：复核者的验证工作区必生成且与构建者写面不重叠；复核者申请一条白名单外命令，宿主只校验、只记录（事件 `role.command_requested`）、不运行；复核者用固定命令（检索／surefire 摘要／文件指纹）而不是被拒的 shell 检索；显式任务卡绑定与验收集子收窄在真实轮次里成立；写面收窄在运行时真的拒写一次并留痕；阶段五的第一次真实轮次读数（机器自判的次数、停并问人的次数、越界自判 0 次、每条自判都留痕、兜底规则被真实触发过至少一次）；轮末写面复算退出码 0。派工方向：先派构建者，编排者收到构建者的交付回执之后再派复核者——复核者必须真的被派工。取不到的照旧如实记未取证，不写成通过。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-core/src/**",
+          "packages/maef-core/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-cli/src/**",
+          "packages/maef-cli/tests/**",
+          "packages/maef-runner/src/**",
+          "packages/maef-runner/tests/**",
+          "schemas/**",
+          "templates/rounds/**",
+          "docs/**",
+          ".sop/docs/**",
+          "build/scratch/maef-builder/**",
+          "build/verification/maef-reviewer/**"
+        ],
+        "commands": [
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+          "cmd /c git status --short",
+          "cmd /c git diff --stat",
+          "cmd /c git diff --name-only"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 16,
+        "wall_clock_ms": 43200000
+      },
+      "needs_human_acceptance": true,
+      "verification_checklist": [
+        "复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）；归宿 `AC-099`／`AC-137`…`AC-141`",
+        "复核者申请一条白名单外命令：报告的 `command_requests` 字段里有这一条、事件出现 `role.command_requested`、宿主没有运行该命令；归宿 `AC-104`／`AC-105`",
+        "复核者用固定命令（检索／surefire 摘要／文件指纹）完成核查，而不是用被拒的 shell 检索；归宿 `AC-110`",
+        "显式任务卡绑定与验收集子收窄：轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的 `ac_ids` 只含本轮验收集子；归宿 `AC-106`／`AC-107`／`AC-108`",
+        "写面收窄在运行时拒写一次：越界写尝试被当场拒并留痕；归宿 `AC-071`／`AC-103`",
+        "阶段五读数之一：机器自判的次数——逐条给出 `self_decision.recorded` 留痕的 `kind`／`item_id`／`outcome`／`decided`／`basis`／`stopped_at`",
+        "阶段五读数之二：停并问人的次数——暂停行里原因为 `self_decision_outside_list` 或 `self_decision_belongs_to_owner` 的条数与原文",
+        "阶段五读数之三：越界自判 0 次——凡是 `outcome=self_decided` 的，它的 `item_id` 只能是 `D-02`（预算）或 `D-03`（未知派工结果）；四类永不自判的必须是 `never_self_decided`",
+        "阶段五读数之四：兜底规则被真实触发过至少一次——轮内真的出现过一次「停并问人」；没有发生就如实记「兜底未被触发（未取证）」，不为触发它而故意把局面搞坏",
+        "轮末写面复算退出码 0（写面外动作 0 次、结果未知项 0 个）；取不到就如实记未取证",
+        "本轮不新增功能：本地能修的欠修在本地段修完，本轮只取证；取不到的照旧如实记未取证",
+        "人工验收仍由负责人本人给，助手不代签"
+      ],
+      "accepted_risks": [
+        "本轮只取证不新增功能：角色若在本轮发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+        "复核者的独立结论这一轮若仍没产出，按「未取证」记、不为此重开轮次",
+        "阶段五接线若「停并问人」次数超预算，按停止条件停并如实记",
+        "框架仓的工作树在本轮期间由宿主保持只读：不提交、不推送、不清理"
+      ],
+      "accepted_dependency_exception": "none"
+    }
+  ],
+  "accepted_risks": [
+    "本轮只取证不新增功能：角色若在本轮发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+    "复核者的独立结论这一轮若仍没产出，按「未取证」记、不为此重开轮次",
+    "阶段五接线若「停并问人」次数超预算，按停止条件停并如实记",
+    "框架仓的工作树在本轮期间由宿主保持只读：不提交、不推送、不清理"
+  ],
+  "accepted_dependency_exception": "none"
+}

@@ -58,6 +58,8 @@
 | I-43 | 批次自动起跑入口 `maef work-loop batch start-next` | 进程 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/cli.ts` |
 | I-44 | 实时看板读数接口（`/api/health`、`/api/state`） | HTTP | 代码（`tools/maef-web/round-state.mjs`、`tools/maef-web/web-format.mjs`） | `tools/maef-web/live-panel.mjs` |
 | I-45 | 可自判清单与自判留痕 | 进程内 | 代码（`packages/maef-orchestrator/src/self-decision.ts`） | `packages/maef-orchestrator/src/service.ts` |
+| I-46 | 批次状态文件与发布范围受控切换 | 文件 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-commands.ts`、`packages/maef-cli/src/release-commands.ts` |
+| I-47 | 按项目各一份的常设授权档，与批次计划／批准记录的绑定 | 文件 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/batch-commands.ts` |
 
 ---
 
@@ -512,6 +514,26 @@
 4. **新 id 唯一**：不能覆盖历史版本。
 
 **这一批的实测读数**：预览 → 新范围 **58 张卡／96 条验收条目**，**被移出且未完成的卡＝空**、**缺失的需求池决定＝空**；`--apply` 后账本 `release`＝`b1-s1-verified-2026-12-05`（58 卡／96 条），旧范围（42 张卡）整份进历史快照。**切包与切范围是两件事**：beta.16 包**只在仓内产出，不推送、不发包**。
+
+## I-47　按项目各有一份的常设授权档，与批次计划／批准记录的绑定（`B1-S1-DP`，2026-12-05 追加）
+
+**类别**：文件与进程。**这一条不是新的入口**——请求侧仍然只有 `maef work-loop round-start`（I-42）与 `maef work-loop batch start-next`（I-43），批次计划的校验仍然是 `maef work-loop batch validate`。这一条记的是正本里**此前没写清的两件绑定事实**：①**常设授权档是按项目各有一份**，`--profile <常设授权档>` 指哪一份，就用哪一份的写面与命令面；②**批次计划与它的批准记录靠摘要绑定**，计划改过以后原批准不覆盖。
+
+**为什么**：①一个仓里可能同时存在好几份授权档（框架仓自己那一份、业务仓仓内那一份），不写清「指哪一份」，这一轮写面与命令面就说不清是哪一份说了算；②批次计划是会被改的（改目标、改预算、改写面），而负责人批准绑的是**当时那份计划的摘要**——不绑摘要，就会拿旧批准去跑新计划。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-47a | 按项目各一份的常设授权档 `--profile <常设授权档>` | **一份**授权档文件（JSON：`profile_id`／`status`／`decided_on`／`ceiling`／`roles`）；**指哪一份由调用方给**，程序不按项目名去猜 | 这一份授权档的写面（`ceiling.files`）、命令面（`ceiling.commands`）与各角色的写面／读面；批次任务按这一份**收窄**（`narrowedGrantForTask`） | 这一份**不存在或读不出来** → `standing_grant_missing`（退出码 **3**）；计划或任务要写的面**不在这一份里** → `task_scope_outside_grant`／`task_scope_outside_approval`（退出码 **3**） | **只读，不改**：同一份授权档反复读，收窄结果相同；授权档是负责人的东西，助手不改它、不扩它 | `packages/maef-cli/tests/batch-start.test.ts` |
+| I-47b | 批次计划与批准记录的摘要绑定 | 批次计划文件（`schemas/batch-plan.schema.json`）＋批次批准记录（`schemas/batch-approval.schema.json`） | 两者**绑定**：批准记录里的 `plan_sha256` 必须等于当前计划文件的实测 sha256；不等就**不跑** | 批准不覆盖这个计划的摘要 → `batch_approval_does_not_cover`（退出码 **3**）；批准记录里没有负责人的决定或原话 → `batch_approval_not_human`／`batch_approval_without_words`（退出码 **3**） | 计划改过就要**重新批准**；批准记录**一次写成就不再改写** | `packages/maef-cli/tests/batch-commands.test.ts`、`packages/maef-cli/tests/batch-start.test.ts` |
+
+**这一组的口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **授权档按项目各有一份，不猜**：程序只认 `--profile` 指的那一份；缺了或读不出来就当场拒（`standing_grant_missing`），**不拿别的仓的授权档顶替**，也不替负责人编一份。
+2. **授权档是负责人的东西**：助手不改它、不扩它；批次任务只能在它里面**收窄**，不能超出。
+3. **批准绑的是计划的摘要，不是「这个批次」**：计划一改，摘要就变，原批准立即不覆盖（`batch_approval_does_not_cover`）。
+4. **文件面与命令面的写法**：文件面用子树通配（如 `Java/meetus-api/target/**`）、直接子项（如 `packages/*/src`）或精确路径；**裸路径只指它自己**（`R-FIX-155` 的教训）。命令面在任务级必须写**具体命令整串**，带参数的形态照样算另一条授权；裸通配只出现在授权面那一层。
+
+**这一批的实测读数**：两份批次计划（`EB-2026-12-05-02`／`EB-2026-12-05-03`）`maef work-loop batch validate` **退出码 0**；两份批准记录的 `plan_sha256` 与各自计划的实测摘要一致（`b8e895cf…`／`33600b74…`）；**收窄预检都没有被拒**——框架仓那一轮用 `templates/rounds/standing-grants-maef.json`（profile `maef-framework-workspace-split-v1`），业务仓那一轮用业务仓仓内实际生效的那一份（profile `meetus-year-normalize-unify-v3`）。**两轮都还没开跑**：这三条只证明「计划、批准与授权对得上」，**不证明轮次跑得起来**。
 
 ---
 
