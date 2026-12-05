@@ -5681,3 +5681,56 @@ node scripts/pack/verify-release.mjs --zip build\release\maef-0.1.0-f28-beta.15-
 3. **旧轮次 `maef-20261205-2` 那一次派工的未知效果**仍需负责人明确释放；助手不代签、不重发。
 4. **阶段五那 4 条读数**仍缺，归业务仓那一轮。
 5. **复核者自己提的开放项**（O-01…O-09，含「轮次运行数据根与轮次台账不在任何角色读写面」「授权档白名单命令是参数形态、交接件写的是逐字照用」「需求正文写的授权档文件名与本仓生效的那份不是同一个」）仍等负责人裁定。
+## 2026-12-05 追加（第七十五节）：自我修复回路的八件一次做完——**本地定向用例 16 条全绿**，但**真实轮次读数仍然一条都还没取到**
+
+### 一、这一节记什么
+
+这一节记**第十八批**（自我修复回路：预防四件＋自环四件）的读数。底稿是 `docs/reviews/2026-12-05-self-repair-loop-proposal.md`（**建议方案**，不代裁）；负责人 2026-12-05 指令「一次性做完」，八件一次做完。
+
+这一节的读数**全是本地读数**：八件各有定向用例，六道门禁各跑一次。**「这八件在一次真实轮次里真的挡住了那两种拒答」还没有读数**——这一批之后没有再开一轮。八张新卡因此**不写 done**（仍是「进行中／部分」），**人工验收仍只能由负责人本人给**，助手不代签。
+
+### 二、八件各自的读数（本地定向用例，实测）
+
+| 件 | 业务口径 | 读数（实测） |
+|---|---|---|
+| 预防一·回答形状 | 角色**第一次**收到的消息就写明它这次要交的东西的形状 | **取到**：`self-repair-loop.test.ts` 的「tells the Orchestrator the shape of its answer in the first message of the run」与「tells a dispatched role the shape of its answer in its first message」两条**都通过**——首条消息里带形状句与字段清单；便条里形状句在**头尾各一句**（便条超长时截中间，形状句仍活下来） |
+| 预防二·命令申请的形态 | 授权面投影说清**申请要写具体整串**，并给出每条命令的基线 | **取到**：「names the form of a command request and the base of every granted command」通过——投影里 `command_request_meaning`／`command_request_rule`／每角色 `command_baselines` 都在，**授权面本身逐字未改** |
+| 预防三·授权文件不可写 | **规定边界的那张纸本身谁都不许改** | **取到**：请求层「refuses a request that writes a file of the boundary and dispatches nothing」通过（**一个角色都没被派出去**），「names every file of the boundary in the projection of the scope」通过；工具层 `role-permissions.test.ts` 的「denies the write of every file of the boundary after the grants」「denies the write of a directory of the boundary and of every file below it」「keeps the complete deny alone for a role that may not write at all」三条**都通过**——写拒绝排在授予之后，**授予也盖不住它** |
+| 预防四·读引用的形态 | 读引用必须逐条落在**被派角色**的读面清单里 | **取到**：「names the form of a read reference」通过 |
+| 自环一·语义类回修附可抄清单 | 越权类回修的便条直接给出**能照抄的**读面／写面／命令形态 | **取到**：「hands the copyable scope back to the Orchestrator when a request left the grant」通过 |
+| 自环二·一条回答带多个对象 | 按候选顺序（围栏 → 平衡对象 → 整段）取**第一个合契约的** | **取到**：「reads the candidates in their order」「takes the first candidate that satisfies the contract of the role」「still refuses a body that carries no object at all」三条**都通过**——**纯格式问题不再白花一次派工** |
+| 自环三·形状类回修单独计额度 | 形状类 1 次、语义类 2 次，分别计数；形状类便条不带授权清单 | **取到**：「asks once for the shape of the answer and pauses on the second one」通过——形状不对时**只回修一次就暂停本轮** |
+| 自环四·被拒回答原文留痕 | 定位一次拒答不必再去实例库捞原文 | **取到**：「keeps the refused answer in the event of the repair」与「masks a value that looks like a credential and cuts a long answer」两条**都通过**——事件 `answer.repair_requested` 的 `rejected_body` 带着**截断脱敏**后的原文 |
+
+**合计：本地定向用例 16 条（`self-repair-loop.test.ts` 13 条＋`role-permissions.test.ts` 新增 3 条）全部通过。**
+
+### 三、门禁读数（本批实测）
+
+| 门禁 | 退出码 | 读数 |
+|---|---|---|
+| `npx tsc -b tsconfig.build.json --force` | **0** | 类型检查通过 |
+| `npx vitest run packages` | **0** | **145** 个文件、**1653** 通过、**1** 跳过 |
+| `npx vitest run tests/project` | **0** | **11** 个文件、**76** 条全通过（账本／正本对账、轮次台账、入口指纹、入口文档、批次计划、负责人待裁定包） |
+| `python scripts/validate-kit.py` | **0** | `task_cards`＝**132**、`risk_triage_rows`＝**151**、`required_acs`＝**96**、依赖无环、**196** 条负例全被拒 |
+| `python .sop/runtime/sop.py sync` | **0** | 状态同步完成（阶段 L0）——**最后跑**的一步（同步记录本身在 `.sop/state.json`，指纹随改动变化，故此处不写死指纹） |
+| `python .sop/runtime/sop.py check` | **0** | `L0 检查通过` |
+| `python .sop/runtime/sop.py audit` | **0** | `L0 audit 通过` |
+
+### 四、规模与分流（实算）
+
+- **验收条目 230** 条（有效 **224** 条——`AC-032`…`AC-037` 那六条仍按原文作废）；本批新增 **8** 条（`AC-223`…`AC-230`）。
+- **任务账本 132** 张卡（已完结 **58**／进行中 **60**／受阻 **9**／计划中 **5**）；本批新增 **8** 张（`B1-S1-DQ`…`B1-S1-DX`），**全部是「进行中／部分」——一张都不写 done**。
+- **分流台账 151** 行＝已闭合 **138**／待修 **12**／等负责人裁定 **1**；本批新增 **8** 行（`R-FIX-281`…`R-FIX-288`，全部 `rule_closed`）；等负责人裁定仍只有 `R-FIX-273` 一条。
+
+### 五、**哪些读数仍然没有取到**（这一节最重要的一段）
+
+1. **真实轮次读数：一条都还没取到。** 本批没有再开一轮；「这八件在一次真实轮次里真的挡住了那两种拒答」是**空白**，不是通过。
+2. **人工验收：仍然只有负责人本人能给。** 八张新卡的人工验收签字一个字未写；助手不代签。
+3. **业务仓那一轮（`EB-2026-12-05-02`）还没跑**——那 14 条读数与阶段五的真实读数仍然没有取到；**助手不代跑那一轮**。
+4. **旧轮次 `maef-20261205-2` 那一次派发的未知效果**仍需负责人明确释放——助手不代签、不重发、不重放。
+5. **阶段五那 4 条读数**（机器自判次数／停并问人次数／越界自判 0 次／兜底被真实触发过至少一次）仍未取证——归业务仓那一轮。
+6. **复核者开放项 O-01…O-09** 仍等负责人裁定；助手不代裁。
+
+### 六、这一节明确没有做的事
+
+没有把本地读数写成真实轮次读数；没有把未取到的读数写成通过；没有把「本地用例全绿」写成「这八件在真实轮次里成立」；没有改常设授权档、没有改角色基线、**没有放宽任何角色的权限**（`AC-225` 是**收紧**）；没有代签人工验收；没有代跑业务仓那一轮；没有改业务仓任何文件；没有借新编号掩盖任何已知缺口；没有推送、没有发包。

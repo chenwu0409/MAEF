@@ -7667,3 +7667,36 @@ Build 数字分身审批只提供待确认草案，未启用授权；固定 repo
 ### 七、这一节明确没有做的事
 
 没有把未取到的读数写成通过；没有为角色放宽任何权限或扩大读面；没有用新编号掩盖一个已知缺口；没有改判任何既有分流；没有代签人工验收；没有代跑业务仓那一轮；没有改业务仓任何文件；没有推送、没有发包。
+## 2026-12-05 追加（第七十四次）：自我修复回路的八件一次做完——**新登记 8 条**（`R-FIX-281`…`R-FIX-288`），八条**已由程序里的规则闭合**
+
+### 一、这一节记什么
+
+这一节记框架仓自己那一轮（`maef-20261205-3`）的**两次拒答**引出的八件修复的风险面。两次拒答是：**编排者的派工申请越出授权范围**（`policy_violation`）与**复核者首答不是规定格式**（`invalid_report`／`the body is not a JSON object`）——两次都各用 **1** 次回修就过了，**框架在这一刻的行为是对的**（当场拒、要求修复、不替角色编答案）；**真正缺的是「第一句话就说清」与「回修时把能直接抄的清单贴上」**。负责人 2026-12-05 指令「一次性做完」，本节登记这八件各自的**风险、影响与闭合它的规则**，并**新登记 8 条编号**；其余条目**分类不变、编号不新增**。
+
+### 二、新登记：8 条（预防四件与自环四件）
+
+| 编号 | 风险/资产 | 触发场景 | 影响/信任边界 | 控制措施 | 责任人 | 状态 |
+|---|---|---|---|---|---|---|
+| `R-FIX-281` | **形状约束只写在回修便条里，没写在角色的首条消息里** | 角色第一次收到的消息里没有「这次要交的东西的形状」——首条契约消息 34,595 字符、首条复核者派工 47,045 字符里「JSON」出现 **0** 次、「本次回答的字段」出现 **0** 次，而回修便条里各有 **1** 次 | 角色把「文档里的样子」当成「要交的东西」：复核者交了人读 Markdown 总结（`invalid_report`／`the body is not a JSON object`），本轮**白花一次派发**才把它掰回 JSON 对象；同型失败在 run-44（`R-FIX-110`）、run-33／run-38 也出现过，`R-FIX-113` 记过三次回修未通过——**是复发型问题，不是偶然** | 形状句由**同一份生成器** `packages/maef-orchestrator/src/answer-shape.ts` 写进角色的**首条消息**与**回修便条**（两处逐字相同，不会有两套口径）；形状句在便条的**头尾各一句**（便条超长时截中间，形状句必须活下来） | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的「tells the Orchestrator the shape of its answer in the first message of the run」与「tells a dispatched role the shape of its answer in its first message」；读数见 `.sop/docs/validation.md` 第七十五节。**真实轮次读数仍缺**（这一批之后没有再开一轮） |
+| `R-FIX-282` | **授权面的通配形态被照抄成申请**——申请形态与授权形态被混为一谈 | 编排者看到的授权面是带参数标记的形态（`…/maef-test.cmd *`），它照抄进了申请；宿主把那个标记读作「授权可以带任意参数」，**不是**一条可以照抄的申请 | 框架仓自己那一轮（`maef-20261205-3`）的第一次派工因此被当场拒（`policy_violation`，9 项违规：读引用 1 条＋命令 8 条）；**成因有一半在宿主这边**——投影没有告诉编排者申请要写什么形态 | 投影多两栏：`command_request_meaning`（一条命令的具体整串＝基线＋自己的参数）与 `command_request_rule`（规则原文）；每个角色多一栏 `command_baselines`（去掉参数标记的整串，供照抄）。**授权面本身不被改写** | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的「names the form of a command request and the base of every granted command」；唯一来源 `packages/maef-orchestrator/src/dispatch-scope.ts` |
+| `R-FIX-283` | **规定边界的那张纸本身可以被角色改写**——授权文件落在角色的可写面之内 | 本仓常设授权档 `templates/rounds/standing-grants-maef.json` 落在构建者的可写面 `templates/rounds/**` 之内 | 一个角色能改写规定边界的文件 ⇒ **边界由被约束的一方书写**；这是信任边界上的实质漏洞，不是措辞问题 | 授权文件名单**只写一次**（`packages/maef-orchestrator/src/authorization-files.ts`：两份常设授权档、`schemas`、`docs/approvals`、`policies`、`.sop/tasks.json`、`.sop/real-round-registry.json`）；请求层**当场拒**（文案写明「这是授权文件，任何角色不可写」并点名文件），工具层在授权之后**末尾**追加写拒绝（运行时取最后一条匹配规则） | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的两条与 `packages/maef-adapter-opencode/tests/role-permissions.test.ts` 的三条。**这是收紧不是放宽**：没有改常设授权档、没有改角色基线、没有放宽任何角色的权限 |
+| `R-FIX-284` | **读引用落在编排者自己的读面，而不是被派角色的读面** | 编排者在一条派工里带了 19 条读引用，其中 `templates/rounds/standing-grants-maef.json` 不在**复核者**的读面里（复核者读面只到 `templates/rounds/helpers/*.cmd`） | 整条派工被当场拒（`policy_violation`），**一次派发与一轮预算作废**；规则在起作用，但规则与「哪个读面」之间少了一句说明 | 投影多两栏：`read_reference_meaning`（逐条落在被派角色自己的读面清单里）与 `read_reference_rule`（规则原文，点明 `read_files` 与「被派角色」）；投影同时列出每个角色的读面清单 | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的「names the form of a read reference」；唯一来源 `packages/maef-orchestrator/src/dispatch-scope.ts` |
+| `R-FIX-285` | **语义类回修没有可抄清单**——角色要自己回授权档判断该写什么形态 | 一次越权被拒之后，回修便条只说「请只重新给出你的回答」，**不给**目标角色的读面、写面与可用命令的具体整串 | 「越权」类回修从「照抄」变成「模型自己摸索」；框架仓自己那一轮里编排者第二次把授权面原样抄进申请，就是这一段的直接后果 | 语义类回修（越权／越界／口径错）的便条附**可抄清单**：目标角色的读面清单、写面清单、可用命令的具体整串形态（基线＋` <参数>`）；便条顺序**模板在前、清单在后**（便条超长时截中间，清单与形状句在尾部得以保留） | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的「hands the copyable scope back to the Orchestrator when a request left the grant」 |
+| `R-FIX-286` | **一条回答里出现多个 JSON 对象时，好答案可能被读坏** | 解析只取「首个 `{` 到末个 `}`」；一条消息里若出现第二个 JSON 对象、或围栏外有大段文字（角色爱先说一句「我先说明一下」），好答案可能被读成非法 JSON | **纯格式问题白花一次派发与一次回修额度**；这不是越权，却和越权共用同一份额度 | 解析侧改成**多候选**（`packages/maef-orchestrator/src/contracts.ts` 的 `extractJsonCandidates`）：围栏内容 → 平衡的 `{...}` → 整段，逐个候选试，**取第一个满足该角色契约的**（`parseIntent`／`parseReport` 逐候选解析）；全部不满足才判不合格 | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的三条（候选顺序／取第一个合契约的／仍然拒一个根本没有对象的回答） |
+| `R-FIX-287` | **形状类与语义类回修共用同一份额度**——一个纯格式小错能顶掉一次真越权 | 格式不对与越权共用 2 次额度、同一份便条 | 一个纯格式小错可能把「真越权」的一次机会顶掉；额度到顶就是**暂停本轮等人**，代价是整轮 | 回修**分两类额度**：形状类 **1** 次、语义类 **2** 次，分别计数；**分类在拒绝发生的地方判定**（同一个理由名可能同时盖住两类拒绝，不能按名字猜）；**形状类便条不带可抄清单**，语义类才带 | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的「asks once for the shape of the answer and pauses on the second one」；既有断言按新口径改（形状类由 2 改 1、契约由 3 改 2） |
+| `R-FIX-288` | **被拒回答的原文不留痕**——定位一次拒答要去实例库捞原文 | 证据里只留判词，不留被拒回答的原文；框架仓自己那一轮为了定位复核者首答为什么不是 JSON 对象，只能去 `instance/opencode.db` 里捞 | 一次拒答的成因要靠**人工翻实例库**才能定位；成因不明就修不对，同型失败只能复发 | 宿主在拒答时把**原文（截断、脱敏）**写进 `answer.repair_requested` 事件的 `rejected_body` 与暂停证据（`packages/maef-orchestrator/src/service.ts` 的 `redactedExcerpt`）：凭据形态的值一律打码，长文**截中间**并保留头尾 | 团队（宿主侧） | 已闭合：定向用例 `packages/maef-orchestrator/tests/self-repair-loop.test.ts` 的两条（事件里带着被拒原文／打码与截断） |
+
+### 三、这 8 条为什么是 `rule_closed`
+
+- 分类词表只有三个，`rule_closed` 的口径是「**已由程序里的一条规则闭合**（有规则位置或有真实轮次读数）」。这八条**每一条都有规则位置**（唯一来源已写进上表的「控制措施」一栏），**每一条都有定向用例**，用例的读数在 `.sop/docs/validation.md` 第七十五节。
+- **一条都不等负责人裁定**：这八件里没有一件需要新的授权语义或口径裁定——**授权文件不可写（`R-FIX-283`）是收紧不是放宽**，其余七件都只改宿主侧的消息与解析行为。负责人 2026-12-05 已在方案（`docs/reviews/2026-12-05-self-repair-loop-proposal.md` 第七节）上把三处口径定死：形状类回修单独计 1 次额度、授权文件名单按建议那五类、派工授权面投影给具体形态。
+- **如实登记**：这八条的读数是**本地定向用例**，**不是一轮真实轮次的读数**——「这八件在一次真实轮次里真的挡住了那两种拒答」**还没有读数**（这一批之后没有再开一轮）。因此八张新卡**不写 done**（仍是「进行中／部分」），**人工验收仍只能由负责人本人给**，助手不代签。
+
+### 四、规模与分流
+
+- **分流台账**：**151 行＝已闭合 138／待修 12／等负责人裁定 1**（本节**新增 8 行**＝`R-FIX-281`…`R-FIX-288`（`rule_closed`）；其余条目**不改判**；等负责人裁定仍只有 `R-FIX-273` 一条——桌面面板插件那一条，负责人 2026-12-04／2026-12-05 两次回话「暂时不动」，助手不加载、不代批）。
+- **验收条目 230** 条（有效 **224** 条——`AC-032`…`AC-037` 那六条仍按原文作废）；**任务账本 132** 张卡（已完结 **58**／进行中 **60**／受阻 **9**／计划中 **5**——八张新卡全部是「进行中／部分」，**不写 done**）。
+
+### 五、这一节明确没有做的事
+
+没有把本地读数写成真实轮次读数；没有把未取到的读数写成通过；没有改常设授权档、没有改角色基线、没有放宽任何角色的权限（`R-FIX-283` 是**收紧**）；没有借新编号掩盖任何已知缺口；没有改判任何既有分流；没有代签人工验收；没有代跑业务仓那一轮；没有改业务仓任何文件；没有推送、没有发包。

@@ -242,7 +242,7 @@
 
 | 编号 | 名称 | 谁发 | 谁收 | 字段唯一来源 | 版本 |
 |---|---|---|---|---|---|
-| I-15 | 宿主信封 `work-loop-envelope` | 宿主 | 角色 | `schemas/work-loop-envelope.schema.json` | 0.6.0 |
+| I-15 | 宿主信封 `work-loop-envelope` | 宿主 | 角色 | `schemas/work-loop-envelope.schema.json` | 0.7.0 |
 | I-16 | 编排者的回答 `work-loop-intent` | 编排者 | 宿主 | `schemas/work-loop-intent.schema.json` | 0.2.0 |
 | I-17 | 角色报告 `work-loop-report` | 构建者／复核者 | 宿主 | `schemas/work-loop-report.schema.json` | 0.4.0 |
 
@@ -250,6 +250,8 @@
 - **I-16**：编排者的决定。`decision` 取值与 `plan` 的结构以契约文件为准；`instruction` 的长度上限是 **5200**（目标 4000，允许 30% 余量），`files` 只表示**申请写入**，`read_files` 只引用**既有读面**。
 - **I-17**：构建者与复核者的交付。版本 0.1.0 的字段是四个（`outcome`／`summary`／`artifacts`／`findings`），0.2.0 加了五个可核验字段，0.3.0 把发现写成**对象**并给复核者加了验证计划，0.4.0 加了**「本轮无需交付」的说明形态**。**版本不同、字段不同**，宿主按角色被派的**那一版**校验。
 - **I-17 的 0.4.0 说明形态**：`outcome` 的取值里多一个 `no_delivery_required`——**本轮确实不需要交付**（不是「交付了但没改动」）。写这个取值时必须同时写 `no_delivery` 这个对象，它有三个必填字段：`reason`（为什么本轮不需要交付）、`review_target`（请谁／评审什么）、`acceptance_basis`（凭什么认为不需要交付）；此时 `artifacts` 必须为空。**复核者的报告仍须至少一件 artifact**——「无需交付」是**构建者一侧**的形态。旧版本 0.1.0–0.3.0 的取值集合与必填性**逐字不变**（用 schema 的条件式分别固定），所以按旧版本被派的角色不受影响。
+
+**I-15 的 0.7.0（2026-12-05）**：信封的投影与便条各多写清一件事——**投影**多四类字段：`command_request_meaning`／`command_request_rule`（命令申请要写具体整串，不是授权档里的通配形态）、`read_reference_meaning`／`read_reference_rule`（读引用要逐条落在被派角色的读面清单里）、`authorization_files_meaning`／`authorization_files`（**授权文件任何角色不可写**：两份常设授权档、`schemas`、`docs/approvals`、`policies`、`.sop/tasks.json`、`.sop/real-round-registry.json`），每个角色多一栏 `command_baselines`（去掉参数标记的整串，供编排者照抄）；**便条**多一段「回答形状」（本次回答的字段与「请回答一个 JSON 对象」），它由同一份生成器对着同一份契约生成，在角色的**首条消息**与**回修便条**里逐字相同，形状句在便条的头尾各一句（便条超长时截中间，形状句必须活下来）。**唯一来源**：`packages/maef-orchestrator/src/answer-shape.ts`、`packages/maef-orchestrator/src/authorization-files.ts`、`packages/maef-orchestrator/src/dispatch-scope.ts`。**覆盖测试**：`packages/maef-orchestrator/tests/self-repair-loop.test.ts`（13 条）。
 
 **失败与拒收码**：`INVALID_INTENT`、`INVALID_REPORT`、`SCHEMA_ERROR`；被拒时宿主发**一次**补正，补正说明里点名字段、值与限制，**不重做业务成果**。
 
