@@ -12166,6 +12166,623 @@
       },
       "status_note": "2026-12-05（2026-12-05·合并批次）**新建**。这一张是「剩下的未闭合任务卡合成最少的轮次」这个要求的**第 ② 轮**：按「读数只能在哪种环境里取到」分轮——读数必须在业务仓身上才成立的进第 ① 轮（`EB-2026-12-05-02`，卡 `MEETUS-004`，给业务仓的合并 prompt 是 `docs/reviews/2026-12-05-meetus-004-r11-run-prompt.md`），读数必须在框架仓自己身上才成立的进本卡这一轮（`EB-2026-12-05-03`）。**本轮只取证、不新增功能**：本地能修的欠修在本地段修完，角色若在本轮发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面。**边界**：厂商调用本轮为 0；不改业务仓的任何文件；不提交、不推送、不清理；框架仓的工作树在本轮期间由宿主保持只读。**本卡自己现在还没有任何读数**：`maef work-loop batch start-next` 这一步尚未执行，12 条要验读数一条都还没取；计划与批准记录已备好并通过机器校验（`batch validate` 退出码 0），收窄预检也通过。**人工验收仍只能由负责人本人给**，助手不代签、不代跑业务仓那一轮。。**2026-12-05 追加（第七十三节落账）**：本卡这一轮**已经开跑**（轮次 `maef-20261205-2`），但**第一次派工就被上游打断**——终态 `lost`（可续跑，`resumable: true`，原因码 `MAEFRUN-WKL-001`，退出码 1），**报告 0 份、12 条要验读数一条都没取到**，本卡的状态由「计划中」改为「进行中」（读数一条未取，**不写 done**）。**定性**：与 2026-11-20 的 run-38 同一签名（`R-FIX-98` 适配器丢弃故障原因字段、`R-FIX-99` 传输层瞬时失败没有可重试窗口），框架「标 unknown／不重发／停轮」的行为是对的；用产品自身的适配器复现（同一份 34,323 字符合同正文、同一 provider／凭据／模型／隔离 home）返回 200、约 5 秒、模型真的作答 ⇒ **材料、凭据、路线、端点都没问题**。**另有一条独立事实**：START 套餐额度已触顶（厂商 429），继续跑会再取 0 条读数 ⇒ **先落账、不续跑**，两件裁定（补额度或授权换 GO 套餐；续跑需要负责人原话作 note）交负责人。**人工验收仍只能由负责人本人给**，助手不代签。**2026-12-05 追加（第七十四节落账）**：负责人 2026-12-05 裁定「框架改为 GO 套餐，续跑」之后，为本卡起了**新的一轮** `maef-20261205-3`（同一轮次不能就地换模型，框架会当场拒；**不是重放上一轮的消息**）——**这一轮真跑完了**：7 次派发（完成 5／被拒 2）、3 条编排决定、2 份报告（构建者 `delivered`、复核者 `delivered`）、3,741 条事件、预算 7/16；终态 **`paused`**（`closure_incomplete`，恢复方式 `owner_decision`，退出码 1）。**12 条要验读数取到 8 条**（验证工作区与写面分离、申请通道三条同时成立、固定命令、任务卡绑定与验收集子收窄、越界写当场拒、轮末复算退出码 0、零实现改动、人工验收未被代签），**阶段五那 4 条仍未取证**（未接线、未触发）。**本卡仍不写 done**：阶段五那 4 条与两处人工验收签字都还缺。",
       "next_action": "**等负责人三件裁定，不自行继续**：①**复核者那一条命令申请**（`role.command_requested` seq 3671）——要么改常设授权档把它纳入白名单，要么明确不批；②**这一轮的终态**——轮次停在 `closure_incomplete`，续跑走 `maef work-loop resume --spec <本轮冻结件> --approval <本轮批准记录> --note \"<负责人原话>\"`（同一个轮次、不重发原消息、不新建会话）；③**旧轮次 `maef-20261205-2` 那一次派工的未知效果**——需要负责人明确释放，助手不代签、不重发。**另外仍由业务仓那一轮去取**：阶段五那 4 条读数（自判几次／停并问人几次／越界自判 0 次／兜底被真实触发至少一次）与真跑那一轮的人工验收——**助手不代跑那一轮、不代签验收**"
+    },
+    {
+      "id": "B1-S1-DQ",
+      "title": "预防·回答形状：角色的首条消息就写明它这次要交的东西的形状",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-223"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/answer-shape.ts",
+        "packages/maef-orchestrator/src/service.ts",
+        "packages/maef-orchestrator/src/index.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "编排者的首条消息带形状句与字段清单，且形状句在便条头尾各一句",
+          "被派角色的首条消息带形状句与字段清单",
+          "便条长度不超契约上限（`MAX_NOTE_LENGTH`）"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；不把本地读数写成真实轮次读数",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "形状句由**同一份生成器**（`packages/maef-orchestrator/src/answer-shape.ts`）对着同一份契约生成，写进契约消息与每一条派工消息的首条：便条里带「本次回答的字段（值照抄）」「允许的顶层字段只有……」「请回答一个 JSON 对象，不要用 YAML，不要在对象之外加解释段落」",
+          "status": "completed"
+        },
+        {
+          "item": "形状句在便条的**头尾各一句**（便条超长时截中间，形状句必须活下来）；契约消息的便条把形状句**单独前置在头部**一次",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：编排者的首条消息与被派角色的首条消息都带形状句，且便条长度不超契约上限（`packages/maef-orchestrator/tests/self-repair-loop.test.ts`，2 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，但「这八件在一次真实轮次里真的挡住了那两种拒答」**还没有读数**——本批之后没有再开一轮；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是「自我修复回路」八件里的**预防一件**。它治的是复发型失败——同一形状的失败（复核者首答不是 JSON 对象）在 run-44（`R-FIX-110`）、run-33／run-38 都出现过，`R-FIX-113` 记过三次回修未通过；根因是**形状约束只写在回修便条里，没写在首条消息里**（框架仓自己那一轮的首条消息里「JSON」出现 0 次、「本次回答的字段」出现 0 次，而回修便条里各有 1 次）。修法：**同一份生成器**（`answer-shape.ts`）把那份内容提到首条消息，两处口径不可能打架；便条超长会截中间，所以形状句放头尾各一句。定向用例 2 条已通过；门禁读数见 `.sop/docs/validation.md` 第七十五节。"
+    },
+    {
+      "id": "B1-S1-DR",
+      "title": "预防·命令申请的形态：授权面投影给出可申请的具体整串与每条命令的基线",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-224"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/dispatch-scope.ts",
+        "packages/maef-orchestrator/src/answer-shape.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "投影里 `command_request_meaning` 与 `command_request_rule` 都在",
+          "每个角色的 `command_baselines` 是去掉参数标记的整串",
+          "投影里的 `commands` 与负责人的授权原样一致"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；不改写负责人的授权",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "投影多两栏：`command_request_meaning`＝「一条命令的具体整串（基线＋自己的参数）」，`command_request_rule`＝申请规则的原文（写着「具体整串」四个字）",
+          "status": "completed"
+        },
+        {
+          "item": "每个角色多一栏 `command_baselines`＝该角色每条已授权命令的**基线**（去掉参数标记的整串），使编排者照抄即可",
+          "status": "completed"
+        },
+        {
+          "item": "**授权面本身不被改写**：投影里 `commands` 仍是负责人给的那份原样（带参数标记的形态）",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：投影说清申请的形态、给出每个角色的基线、授权原样保留（1 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**预防二**。它治的是框架仓自己那一轮拒答一的**宿主侧那一半成因**：编排者看到的授权面是带参数标记的形态，它照抄了，而**申请不接受这个形态**——申请必须写具体命令整串。修法在投影处：**不改授权语义、不放宽任何边界**，只多告诉编排者「申请要写什么形态」并给出每条命令的基线。定向用例 1 条已通过。"
+    },
+    {
+      "id": "B1-S1-DS",
+      "title": "预防·授权文件不可写：请求层当场拒，工具层末尾拒写",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-225"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/authorization-files.ts",
+        "packages/maef-orchestrator/src/service.ts",
+        "packages/maef-adapter-opencode/src/role-permissions.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+        "packages/maef-adapter-opencode/tests/role-permissions.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "请求层当场拒授权文件的申请，且一个角色都没被派出去",
+          "拒答文案点名「授权文件」与具体文件",
+          "工具层的写拒绝排在授予之后，且覆盖授权文件与其目录下的每个文件",
+          "没有写权限的角色保持纯拒绝"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；不放宽任何角色的权限",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "授权文件名单**只写一次**（`packages/maef-orchestrator/src/authorization-files.ts`）：两份常设授权档、`schemas`、`docs/approvals`、`policies`、`.sop/tasks.json`、`.sop/real-round-registry.json`",
+          "status": "completed"
+        },
+        {
+          "item": "请求层**当场拒**：编排者申请写这些文件时整条申请被拒（**一个角色都没被派出去**），拒答文案写明「这是授权文件，任何角色不可写」并点名是哪一个文件；该拒答归**语义类**（占语义额度，不占形状额度）",
+          "status": "completed"
+        },
+        {
+          "item": "工具层**末尾拒写**：运行时取最后一条匹配规则，所以授权之后的写拒绝覆盖住任何授予；**没有写权限的角色保持纯拒绝**（不重复加一条自己的规则）",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：请求层拒（且不派工）＋投影点名名单（2 条）、工具层末尾拒写与无写权角色的纯拒绝（3 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；**名单口径已按负责人 2026-12-05 的建议定稿**（授权档、契约 schema、批准/审批件、任务账本、轮次台账），若负责人另有口径，改名单一处即可；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**预防三**。它治的是一条**边界事实**：本仓的常设授权档落在构建者的可写面之内——**规定边界的那张纸本身当前可以被角色改写**。修法是**收紧**：宿主在生成每个角色的可写面时无条件剔除授权文件名单，任何角色申请写这些文件一律当场拒；工具层在授权之后末尾追加写拒绝，运行时取最后一条匹配规则，所以**授予也盖不住它**。定向用例 5 条已通过。**这是收紧不是放宽**，没有改常设授权档、没有改角色基线、没有放宽任何角色的权限。"
+    },
+    {
+      "id": "B1-S1-DT",
+      "title": "预防·读引用的形态：读引用必须落在被派角色的读面清单里",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-226"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/dispatch-scope.ts",
+        "packages/maef-orchestrator/src/answer-shape.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "投影里 `read_reference_meaning` 与 `read_reference_rule` 都在",
+          "规则原文点明读引用字段与「被派角色」"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；不为角色放宽读面",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "投影多两栏：`read_reference_meaning`＝「逐条落在被派角色自己的读面清单里」，`read_reference_rule`＝规则的原文（点明 `read_files` 与「被派角色」）",
+          "status": "completed"
+        },
+        {
+          "item": "投影同时列出**每个角色**的读面清单，使编排者不必自己判断哪一条落在谁的读面里",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：投影说清读引用的形态与规则原文（1 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**预防四**。它治的是框架仓自己那一轮拒答一的另一半：编排者在一条派工里带了 19 条读引用，其中一条不在**复核者**的读面里（复核者的读面只到 `templates/rounds/helpers/*.cmd`），于是整条派工被拒。修法在投影处：把「被派角色的读面」与「编排者自己的读面」分开列，并写明读引用必须**逐条落在被派角色的读面清单里**。定向用例 1 条已通过。"
+    },
+    {
+      "id": "B1-S1-DU",
+      "title": "自环·语义类回修附可抄清单",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-227"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/answer-shape.ts",
+        "packages/maef-orchestrator/src/service.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "语义类回修的便条里有可抄清单，且清单写着可抄的命令形态",
+          "便条超长被截中间时，清单与形状句仍在尾部"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "语义类回修（越权／越界／口径错）的便条附**可抄清单**：目标角色的读面清单、写面清单、可用命令的具体整串形态（基线＋` <参数>`）",
+          "status": "completed"
+        },
+        {
+          "item": "便条顺序：**模板在前、清单在后**（便条超长时截中间，清单与形状句在尾部得以保留）",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：越界申请被回修时，便条里带着可抄清单与可抄的命令形态（1 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**自环一**。它治的是「越权类回修要靠模型自己摸索形态」：回修便条现在直接附上**能照抄的清单**（读面、写面、命令的具体整串），角色不必自己回授权档判断该写什么形态。定向用例 1 条已通过。"
+    },
+    {
+      "id": "B1-S1-DV",
+      "title": "自环·一条回答带多个对象时，按候选顺序取第一个合契约的",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-228"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/contracts.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "候选按围栏 → 平衡对象 → 整段的顺序给出",
+          "取第一个满足角色契约的候选",
+          "一个对象都没有的回答仍被拒"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "解析侧改成**多候选**：围栏内容 → 平衡的 `{...}` → 整段，按候选顺序逐个试",
+          "status": "completed"
+        },
+        {
+          "item": "取**第一个满足该角色契约**的候选；全部不满足才判不合格（`parseIntent`／`parseReport` 逐候选解析）",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：候选顺序（1 条）、取第一个合契约的候选（1 条）、**仍然拒**一个根本没有对象的回答（1 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**自环二**。它治的是「纯格式问题白花一次派工」：现在的解析只取「首个 `{` 到末个 `}`」，一条消息里若出现第二个 JSON 对象、或围栏外有大段文字，好答案可能被读坏成非法 JSON，然后白花一次回修额度。修法：**多候选 + 契约校验**。定向用例 3 条已通过。"
+    },
+    {
+      "id": "B1-S1-DW",
+      "title": "自环·形状类回修单独计一次额度，且便条不带授权清单",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-229"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/service.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "形状不对时只回修一次，第二次即暂停本轮",
+          "形状类回修的便条里没有可抄清单，仍有形状字段清单"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "回修**分两类额度**：形状类 **1** 次、语义类 **2** 次，分别计数（分类在**拒绝发生的地方**判定，不按理由名字猜）",
+          "status": "completed"
+        },
+        {
+          "item": "**形状类便条不带可抄清单**（形状不对不需要授权面），语义类才带",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：形状不对时只回修一次就暂停，且那一次回修的便条里**没有**可抄清单、**有**形状字段清单（1 条）",
+          "status": "completed"
+        },
+        {
+          "item": "既有断言按新口径改：形状类回修由 2 次改 1 次、契约回修由 3 改 2",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**自环三**。它治的是「一个纯格式小错把一次真越权的机会顶掉」：形状不对与越权原先共用同一份 2 次额度与同一份便条。修法：**分类在拒绝发生的地方判定**（同一个理由名可能同时盖住两类拒绝，所以不能按名字猜），形状类单独 1 次、语义类 2 次，便条也分开写。定向用例 1 条已通过。"
+    },
+    {
+      "id": "B1-S1-DX",
+      "title": "自环·被拒回答的原文（截断脱敏）留痕",
+      "phase": 1,
+      "status": "in_progress",
+      "verification": "partial",
+      "ac_ids": [
+        "AC-230"
+      ],
+      "depends_on": [
+        "B1-S1-DP"
+      ],
+      "owner": "OpenCode（宿主侧实现与记账）。依据是负责人 2026-12-05 的指令「一次性做完」（预防四件与自环四件一次做完）；不代裁、不代签、不扩权。",
+      "implementation": [
+        "packages/maef-orchestrator/src/service.ts"
+      ],
+      "tests": [
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "evidence": [
+        "docs/reviews/2026-12-05-self-repair-loop-proposal.md",
+        ".sop/docs/requirements.md",
+        ".sop/docs/validation.md",
+        ".sop/docs/risk.md",
+        ".sop/docs/risk-triage.md",
+        "docs/interfaces.md",
+        "packages/maef-orchestrator/tests/self-repair-loop.test.ts"
+      ],
+      "implementation_scope": {
+        "allowed": [
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "schemas/**",
+          "docs/**",
+          ".sop/docs/**"
+        ],
+        "excluded": [
+          "业务仓 meet-us：那个仓库的文件一个字不动",
+          "常设授权档与角色基线：授权语义与名单口径不动",
+          "Git 写入、推送、发布、部署、生产访问",
+          "代签人工验收",
+          "读凭据值、把凭据值写进任何文件"
+        ]
+      },
+      "verification_plan": {
+        "expected": [
+          "被拒事件的 `rejected_body` 带着被拒原文",
+          "凭据形态的值被打码，长文被截断且保留头尾"
+        ],
+        "failure_behavior": "一条不成立就如实记不成立；脱敏不生效就如实记不生效",
+        "evidence_required": [
+          "定向用例的文件与用例名",
+          "门禁退出码"
+        ]
+      },
+      "checklist": [
+        {
+          "item": "被拒回答的原文**截断脱敏**后写进 `answer.repair_requested` 事件的 `rejected_body`，并写进暂停证据",
+          "status": "completed"
+        },
+        {
+          "item": "脱敏口径：凭据形态的值一律打码（如 `API_KEY=***`）；长文**截中间**并保留头尾",
+          "status": "completed"
+        },
+        {
+          "item": "定向用例：事件里带着被拒原文（1 条）、打码与截断（1 条）",
+          "status": "completed"
+        }
+      ],
+      "next_action": "**本卡不写 done**：本地实现与定向用例已落地，真实轮次读数仍缺；人工验收仍只能由负责人本人给，助手不代签。",
+      "status_note": "2026-12-05 立项（第十八批）：本卡是**自环四**。它治的是「定位一次拒答要去实例库捞原文」：框架仓自己那一轮为了定位复核者首答为什么不是 JSON 对象，只能去 `instance/opencode.db` 里捞原文。修法：宿主在拒答时把**原文（截断、脱敏）**写进事件与证据。定向用例 2 条已通过。"
     }
   ],
   "release_history": [

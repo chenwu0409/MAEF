@@ -1102,6 +1102,62 @@
           "id": "R-FIX-280",
           "kind": "local_test_pending",
           "note": "**本轮新登记**：轮次运行数据根对三个角色一律 `Permission denied: external_directory`；轮次台账 `.sop/real-round-registry.json` 不在任何角色的读面里，三个角色读它都被拒（`Permission denied: read`）⇒ 机器侧 12 条要验条目的归宿全部 `not_taken`，台账只能由宿主在轮后补记。**关闭路径**＝给角色一条能读到本轮契约关键字段、能登记归宿的固定通道（把台账与契约字段投影进角色视图，或给一条固定的登记命令），并用一条本地用例守住它；**写面仍按角色分、命令仍走白名单与申请通道**，助手不自行放宽任何角色的权限。"
+        },
+        {
+          "id": "R-FIX-281",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "tells the Orchestrator the shape of its answer in the first message of the run",
+          "note": "**这一轮的两次拒答之一（复核者首答不是 JSON 对象）引出的修复已落地**：形状句由同一份生成器写进角色的**首条消息**与回修便条（便条里头尾各一句），定向用例守着首条消息这一面。**真实轮次读数仍缺**——这一批之后没有再开一轮，本地用例不等于「在真实轮次里挡住了那一次」。"
+        },
+        {
+          "id": "R-FIX-282",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a command request and the base of every granted command",
+          "note": "**编排者越出授权面那一次拒答的宿主侧成因已修**：投影说清申请要写具体整串，并给出每角色每条命令的基线；**授权面本身逐字未改**。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-283",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "refuses a request that writes a file of the boundary and dispatches nothing",
+          "note": "**授权文件不可写已落地**：请求层当场拒（一个角色都没被派出去），工具层末尾拒写由 `packages/maef-adapter-opencode/tests/role-permissions.test.ts` 的三条用例守着（写拒绝排在授予之后、无写权角色保持纯拒绝）。**这是收紧不是放宽**：常设授权档与角色基线一个字节未改。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-284",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a read reference",
+          "note": "**读引用形态已落地**：投影说清读引用必须逐条落在被派角色的读面清单里。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-285",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "hands the copyable scope back to the Orchestrator when a request left the grant",
+          "note": "**语义类回修附可抄清单已落地**：越权被拒后，便条直接给出目标角色的读面、写面与命令的具体整串。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-286",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "takes the first candidate that satisfies the contract of the role",
+          "note": "**多候选解析已落地**：一条回答带多个 JSON 对象时按围栏 → 平衡对象 → 整段的顺序取第一个合契约的；一个对象都没有的回答仍然被拒。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-287",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "asks once for the shape of the answer and pauses on the second one",
+          "note": "**回修额度分类已落地**：形状类 1 次、语义类 2 次，分别计数，形状类便条不带授权清单。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-288",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "keeps the refused answer in the event of the repair",
+          "note": "**被拒原文留痕已落地**：事件 `answer.repair_requested` 的 `rejected_body` 带着截断脱敏后的原文，定位不必再去实例库捞。真实轮次读数仍缺。"
         }
       ]
     }
