@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "approval_id": "apr-batch-2026-12-05-03",
+  "project_id": "MAEF",
+  "batch_id": "EB-2026-12-05-03",
+  "plan_path": "docs/plans/batches/EB-2026-12-05-03.json",
+  "plan_sha256": "33600b7400fd6cbba3dcda6385ef12932c47f8b923be7b986c2b752614b1ff7e",
+  "created_at": "2026-12-05T00:00:00Z",
+  "expires_at": "2026-12-31T00:00:00Z",
+  "scope": {
+    "files": [
+      "packages/maef-core/src/**",
+      "packages/maef-core/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "docs/**",
+      ".sop/docs/**",
+      "build/scratch/maef-builder/**",
+      "build/verification/maef-reviewer/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat",
+      "cmd /c git diff --name-only"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 16,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance_mode": "internal_then_batch",
+  "state": "approved",
+  "decision": {
+    "actor_type": "human",
+    "actor_id": "用户（MAEF 项目负责人）",
+    "decided_at": "2026-12-05T00:00:00Z",
+    "reason": "全部按建议\n我要休息了，没有特殊的事情不要找我，在你权限范围内执行即可，如需要我审批的，你可以先按你的建议来做，完成后通知我即可。\n（本批次：合并剩下的未闭合任务卡，第二轮＝框架仓自己跑一轮，取回只有跑在框架仓身上才成立的读数））",
+    "verification_record": "docs/approvals/2026-12-05-owner-replies-batch-approval.json（负责人 2026-12-05 原话逐字转录，self_signed=false；本记录按该常设授权先行，不是负责人本人逐字回「批准」；人工验收签字仍留给负责人本人）"
+  }
+}
