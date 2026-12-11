@@ -45,6 +45,7 @@ maef harness contract
 | `docs/interfaces.md` | **正本** | 每个接口的名字、输入、输出、失败码、幂等与重试语义 | **动接口前必读** |
 | `docs/PROJECT_STATUS.md` | 日志 | 按日期记的进展流水：每一天做了什么、为什么、读数 | 想知道最近发生过什么 |
 | `docs/EXECUTION_SOP.md` | 规程 | 环境准备与研发推进流程 | 要起新环境／新项目 |
+| `docs/ci.md` | 规程 | CI / CD 的步骤、本地与 GitHub 两个跑法、SAST / DAST 门禁、已知失败账本 | 要跑门禁或改 CI |
 | `docs/real-round-protocol.md` | 规程 | 真实业务轮什么时候开、每轮要带什么、真跑发现的问题怎么固定下来 | 要开真实业务轮或看真跑发现怎么办 |
 | `docs/host-operations.md` | 规程 | 宿主侧跑轮次、写材料、落台账的纪律 | 要跑轮次或写材料 |
 | `docs/development-safety.md` | 规程 | 开发与试用时的风险控制、允许范围 | 要动代码或授权范围 |

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -70,7 +70,7 @@ describe("the credential of a round", () => {
     writeRoundCredential(file, "secret-value");
     // A file that holds something else is a file that grants nothing.
     const broken = join(dir, "broken.json");
-    require("node:fs").writeFileSync(broken, "{not json", "utf8");
+    writeFileSync(broken, "{not json", "utf8");
     expect(readRoundCredential(broken)).toBeNull();
   });
 });

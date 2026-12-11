@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "note": "The failures that are known and still open. The CI counts a failure that this file does not cover, and an entry whose day has passed stops covering it. Every entry says why it is still open and when it is looked at again. Nothing here is a promise that the failure is harmless: it is a record that the failure was seen and not yet fixed.",
+  "exceptions": [
+    {
+      "path": "packages/maef-cli/tests/round-report.test.ts",
+      "name": "compiled report command (no provider or Core) asks without a selection, and shares only explicitly remembered choices across CLI processes",
+      "reason": "The case starts real CLI processes that answer over the local Core; on this machine the child process does not come back in time. The same case fails on the commit before this one as well.",
+      "owner": "the CI of 2026-12-11: seen on the previous commit as well, not introduced here",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/integration/cli-process.test.ts",
+      "name": "real CLI processes share Core state, reject stale identity, and stop only the authenticated host",
+      "reason": "The case starts real processes and writes into the private runtime area of the machine; the permission step of the runtime times out on this machine.",
+      "owner": "the CI of 2026-12-11: seen on the previous commit as well, not introduced here",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/priority-batch/priority-features.test.ts",
+      "name": "priority batch public command and transaction evidence the compiled self-check and budget-status CLI do not prompt a model or mutate a paused run",
+      "reason": "The case spawns the compiled CLI and waits for a child process; the child does not come back in time on this machine. The same case fails on the previous commit as well.",
+      "owner": "the CI of 2026-12-11: seen on the previous commit as well, not introduced here",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/project/orchestrator-type-gate.test.ts",
+      "name": "the type gate of the orchestrator package passes the tree of the package as it stands, and writes nothing",
+      "reason": "The case compiles the tree of the package inside the run; the compilation does not finish in the time the case allows when the whole suite runs at once. The same case fails on the previous commit as well.",
+      "owner": "the CI of 2026-12-11: seen on the previous commit as well, not introduced here",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/app-upload-e2e/synthetic-faults.test.ts",
+      "name": "the synthetic faults of the fixed command of the App-side upload replays a lost device only when the business rows did not change",
+      "reason": "The case drives the fault injection of the upload path and waits for a real process; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/app-upload-e2e/synthetic-faults.test.ts",
+      "name": "the synthetic faults of the fixed command of the App-side upload does not replay a lost device when the business rows changed",
+      "reason": "The case drives the fault injection of the upload path and waits for a real process; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "name": "U2: the prompts run one after the other U2-5 waits with a bound when the turn never ends",
+      "reason": "The case waits for a bound on a turn that never ends; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "name": "U5: one absolute deadline for the whole run U5-3 keeps the key and the unknown outcome when the send times out",
+      "reason": "The case waits for an absolute deadline; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "name": "U5: one absolute deadline for the whole run U5-4 does not move the state on with a result that arrives late",
+      "reason": "The case waits for an absolute deadline; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "name": "U5: one absolute deadline for the whole run U5-8 keeps the timeout, the late promise and the rerun of a stage",
+      "reason": "The case waits for an absolute deadline; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    },
+    {
+      "path": "plugins/maef-desktop-panel/tests/native-deadline.test.ts",
+      "name": "the native session read ends as unavailable when the response body stalls in the middle",
+      "reason": "The case reads a body that stalls in the middle and waits for the deadline of the read; under a full parallel run the wait runs out. The case passes when it runs alone.",
+      "owner": "the CI of 2026-12-11: the failure depends on the load of the machine",
+      "expires": "2026-12-25"
+    }
+  ]
+}

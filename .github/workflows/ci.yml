@@ -1,0 +1,80 @@
+name: MAEF CI
+
+# The same steps that run on a machine of the owner run here.
+# The switch is `--target github`: the steps do not change, only the place
+# and the way the result is reported.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maef-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: build and cases
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: the source of this pull request
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: the package manager of the repository
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - name: the runtime of the repository
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: pnpm
+
+      - name: the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: the steps of the CI
+        run: node scripts/ci/run.mjs --target github --only environment,typecheck,lint,test,package
+
+      - name: the release package of this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maef-release
+          path: build/release
+          if-no-files-found: ignore
+
+  security:
+    name: static and dynamic gate
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: the source of this pull request
+        uses: actions/checkout@v4
+
+      - name: the package manager of the repository
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - name: the runtime of the repository
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: pnpm
+
+      - name: the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: the static gate and the dynamic gate
+        run: node scripts/ci/run.mjs --target github --only sast,dast

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -65,7 +65,7 @@ describe("the terminal row of a round", () => {
   it("refuses to read a row that is not a row", () => {
     const dir = roundDir();
     const file = terminalRowPath(dir);
-    require("node:fs").writeFileSync(file, JSON.stringify({ state: "unknown" }), "utf8");
+    writeFileSync(file, JSON.stringify({ state: "unknown" }), "utf8");
     expect(readTerminalRow(file)).toBeNull();
   });
 

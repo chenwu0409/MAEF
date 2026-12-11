@@ -15,6 +15,7 @@
  * | F-4 the file that the facts of the project come from was changed | the whole round was stopped by `baseline_version_mismatch` | `R-NW-31` |
  */
 
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -132,7 +133,6 @@ describe("F-2 the digest of a knowledge source did not match the version it decl
     mkdirSync(join(project, "docs"), { recursive: true });
     const content = "the decision of the project\n";
     writeFileSync(join(project, "docs", "decision.md"), content, "utf8");
-    const { createHash } = require("node:crypto") as typeof import("node:crypto");
     writeFileSync(
       join(project, "docs", "facts.json"),
       JSON.stringify({
