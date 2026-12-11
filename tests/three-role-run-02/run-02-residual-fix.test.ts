@@ -246,6 +246,14 @@ function writeApproval(overrides: Record<string, unknown> = {}, now = Date.now()
  * the processes: a process that the stand-in killed is not alive any more,
  * so that the cleanup of the runner does not wait for an exit that the
  * stand-in never reports.
+ *
+ * The installation of the runtime is stood in for as well: the runner reads
+ * its bytes before the first write and before the first process, and a
+ * machine that does not have that installation (a build machine, a runner)
+ * cannot show it. The stand-in says that the installation is there and that
+ * its bytes have the digest that the contract fixes. The cases that
+ * exercise a missing, an unreadable or a different installation replace
+ * this stand-in themselves.
  */
 function standInDeps(
   fake: { spawnImpl: unknown; aliveImpl?: unknown; killImpl?: unknown; birthTimeImpl?: unknown },
@@ -256,6 +264,8 @@ function standInDeps(
     aliveImpl: (fake.aliveImpl ?? (() => {})) as never,
     killImpl: (fake.killImpl ?? (() => {})) as never,
     birthTimeImpl: (fake.birthTimeImpl ?? (() => "2026-11-18T00:00:00.000Z")) as never,
+    statImpl: (() => ({ isFile: () => true })) as never,
+    digestImpl: (() => NATIVE_BINARY_SHA256) as never,
     fetchImpl: (async () => ({
       status: 200,
       json: async () => ({ data: [{ providerID: PROVIDER_ID, id: MODEL_ID, status: "active", enabled: true }] }),

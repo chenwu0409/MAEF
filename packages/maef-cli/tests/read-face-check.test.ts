@@ -235,8 +235,27 @@ describe("the standing grant of the owner against the self check", () => {
     const projectDir = variablesOfHelper(helper).get("MEETUS_PROJECT_ROOT") ?? "";
     expect(projectDir).not.toBe("");
 
+    // The grant names the standing helpers by the place where the
+    // framework lived on the machine of the owner. The helper of this
+    // checkout is the same file, so the check is done against the place
+    // where this checkout is: otherwise the helper would not be read at
+    // all on a machine whose framework lives somewhere else, and the
+    // check would silently pass over nothing.
+    const frameworkRoot = root.replace(/\\/g, "/").replace(/\/$/, "");
+    const roles = Object.fromEntries(
+      Object.entries(grant.roles).map(([role, face]) => [
+        role,
+        {
+          ...face,
+          commands: face.commands.map((command) =>
+            command.replaceAll("F:/projects/MAEF", frameworkRoot),
+          ),
+        },
+      ]),
+    );
+
     const check = checkReadFaces({
-      roles: grant.roles,
+      roles,
       ceilingFiles: grant.ceiling.files,
       projectDir,
     });

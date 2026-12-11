@@ -20,6 +20,7 @@ import {
   ATTEMPT_LEDGER_NAME,
   CORE_PORT,
   MODEL_ID,
+  NATIVE_BINARY_SHA256,
   PROVIDER_ID,
   REQUIRED_ACCEPTED_RISKS,
   REQUIRED_DEPENDENCY_EXCEPTION,
@@ -173,13 +174,26 @@ function writeApproval(overrides: Record<string, unknown> = {}, now = Date.now()
   return file;
 }
 
-/** The dependencies of a run with stand-ins. */
+/**
+ * The dependencies of a run with stand-ins.
+ *
+ * The installation of the runtime is stood in for as well: the runner
+ * reads the bytes of the binary before the first write and before the
+ * first process, and a machine that does not have that binary (a build
+ * machine, a runner) cannot show it. The stand-in says that the
+ * installation is there and that its bytes have the digest that the
+ * contract fixes, which is what the runner verifies. The cases that
+ * exercise a missing, an unreadable or a different installation replace
+ * this stand-in themselves.
+ */
 function standInDeps(fake: ReturnType<typeof fakeSpawnPlan>, extra: Record<string, unknown> = {}) {
   return {
     spawnImpl: fake.spawnImpl as never,
     aliveImpl: fake.aliveImpl,
     killImpl: fake.killImpl,
     birthTimeImpl: fake.birthTimeImpl,
+    statImpl: (() => ({ isFile: () => true })) as never,
+    digestImpl: (() => NATIVE_BINARY_SHA256) as never,
     fetchImpl: (async () => ({
       status: 200,
       json: async () => ({ data: [{ providerID: PROVIDER_ID, id: MODEL_ID, status: "active", enabled: true }] }),
