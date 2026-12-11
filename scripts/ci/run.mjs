@@ -142,7 +142,11 @@ const STEPS = [
         const relative = absolute.startsWith(`${root}/`) ? absolute.slice(root.length + 1) : absolute;
         for (const assertion of file.assertionResults ?? []) {
           if (assertion.status === "failed") {
-            failures.push({ file: relative, name: assertion.fullName ?? assertion.title ?? "" });
+            failures.push({
+              file: relative,
+              name: assertion.fullName ?? assertion.title ?? "",
+              message: firstLines(assertion.failureMessages, 12),
+            });
           }
         }
       }
@@ -154,6 +158,9 @@ const STEPS = [
           annotate(context.target, "notice", `known failure (still open): ${line}`);
         } else {
           annotate(context.target, "error", `new failure: ${line}`);
+          // The name of a case says what it wanted; the message says what it
+          // got. Without the message a reader of the report has to guess.
+          if (failure.message !== "") log(`  ${failure.message}`);
         }
       }
       const total = parsed.numTotalTests ?? 0;
@@ -197,6 +204,14 @@ const STEPS = [
     },
   },
 ];
+
+/** The first lines of a message of a failing case, as one line of text. */
+function firstLines(messages, count) {
+  const list = Array.isArray(messages) ? messages : [];
+  if (list.length === 0) return "";
+  const text = list.join(" ").split(/\r?\n/).slice(0, count).join(" | ");
+  return text.replace(/\s+/g, " ").trim();
+}
 
 /** The failures that are known and still open. */
 function readKnownFailures() {

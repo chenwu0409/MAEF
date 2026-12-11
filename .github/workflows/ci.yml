@@ -65,6 +65,14 @@ jobs:
           path: build/release
           if-no-files-found: ignore
 
+      - name: the report of the cases of this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maef-case-report
+          path: build/ci
+          if-no-files-found: ignore
+
   security:
     name: static and dynamic gate
     runs-on: windows-latest
