@@ -37,6 +37,7 @@
  */
 import { buildBusinessOverview, readBusinessLedgers, renderBusinessOverview } from "./business-view.mjs";
 import { judgeRound, judgeSentence, pickDataRoot } from "./round-state.mjs";
+import { readLatestTerminalRow } from "./round-terminal.mjs";
 import { escapeHtml, formatDuration, formatStamp } from "./web-format.mjs";
 import { materialize, roleRuntime as roleRuntimeOf, safeParse, splitRuntime } from "./runtime-duration.mjs";
 import { createRequire } from "node:module";
@@ -290,6 +291,28 @@ function listRounds() {
   }
   rounds.sort((a, b) => b.touched - a.touched);
   return rounds;
+}
+
+/**
+ * The terminal row of a round, when the round wrote one.
+ *
+ * The rows live in the directory of the round, one file each, and the
+ * last one is the state of the round. They are read apart from the
+ * ledger, because the ledger has no column for the end of a round: a
+ * round that ended with its process lost kept the state `active` there,
+ * and the panel called such a round suspected stuck while it had ended
+ * long ago.
+ */
+function terminalRowOf(round) {
+  const row = readLatestTerminalRow(round.root);
+  if (row === null) return null;
+  return {
+    state: row.state,
+    endedAt: row.ended_at,
+    resumable: row.resumable,
+    reason: row.reason,
+    detail: row.detail,
+  };
 }
 
 // ------------------------------------------------------------ disk and life
@@ -626,6 +649,7 @@ async function stateOf(roundKey) {
     const ledger = ledgerOf(round);
     const info = judgeRound({
       state: ledger?.run?.state ?? null,
+      terminalRow: terminalRowOf(round),
       startedAt: ledger?.run?.started_at ?? null,
       deadlineAt: ledger?.run?.deadline_at ?? null,
       lastEventAt: ledger?.lastEventAt ?? null,
@@ -696,6 +720,7 @@ async function stateOf(roundKey) {
   const judgement = judgeRound(
     {
       state: run?.state ?? null,
+      terminalRow: terminalRowOf(chosen),
       startedAt: run?.started_at ?? null,
       deadlineAt: run?.deadline_at ?? null,
       lastEventAt: ledger?.lastEventAt ?? null,
@@ -765,6 +790,10 @@ async function stateOf(roundKey) {
       sentence: judgeSentence(judgement),
       reasons: judgement.reasons,
       terminal: judgement.terminal,
+      terminalState: judgement.terminalState,
+      resumable: judgement.resumable,
+      terminalReason: judgement.terminalReason,
+      terminalDetail: judgement.terminalDetail,
       budget: {
         consumed: run?.budget_consumed ?? null,
         reserved: run?.budget_reserved ?? null,
@@ -872,6 +901,10 @@ const PAGE = `<!doctype html>
   .s-failed    { background: #6d2020; color: #ffbcbc; }
   .s-idle      { background: #333a43; color: #c8d2dc; }
   .s-stuck     { background: #6b4a12; color: #ffe0a3; }
+  .s-lost      { background: #6b4a12; color: #ffe0a3; }
+  .s-refused   { background: #6d2020; color: #ffbcbc; }
+  .s-aborted   { background: #333a43; color: #c8d2dc; }
+  .s-cancelled { background: #333a43; color: #c8d2dc; }
   .muted { color: #8d9bab; }
   .tiny  { font-size: 12px; }
   .card { background: #161b21; border: 1px solid #232b34; border-radius: 8px;
@@ -1035,7 +1068,7 @@ async function refresh() {
   // ---- 这张表是什么
   html += '<div class="card legend"><b>这张表怎么读：</b>'
     + '<div>· <b>下拉框</b>＝每一轮带工具的真实运行。每一项写着这一轮的状态和它最后活动的时间，选中哪一项，下面的数据就是哪一轮的。</div>'
-    + '<div>· <b>状态</b>：<code>进行中</code>＝还在跑；<code>已完成</code>＝三角色闭环走完；<code>已暂停</code>＝宿主按契约停下；<code>疑似卡住</code>＝账本还写着在跑，但进程没了、期限过了，或者很久没有新记录。</div>'
+    + '<div>· <b>状态</b>：<code>进行中</code>＝还在跑；<code>已完成</code>＝三角色闭环走完；<code>已暂停</code>＝宿主按契约停下；<code>已中断（可续）</code>＝这一轮已经结束（进程丢了），而且还能接着跑同一轮次；<code>已拒绝</code>＝这一轮被契约拒绝；<code>疑似卡住</code>＝账本还写着在跑，但进程没了、期限过了，或者很久没有新记录。</div>'
     + '<div>· <b>用时</b>＝这一轮从开始到最后一条记录之间的时长。一轮跑完了，用时就停在那里，不会再走。</div>'
     + '<div>· <b>派发</b>＝宿主和角色之间的一次问答，不是人数。同一个角色会被多次派发：Morgan 先派工单，收完 Leo 的回执再派下一单，收完 Claire 的回执再收口，所以"Morgan"会出现 3 次。</div>'
     + '<div>· <b>intent</b>＝Morgan 交回的<b>派工单</b>（下一步派给谁、为什么、已核实的事实）。<b>report</b>＝Leo / Claire 交回的<b>回执</b>（做了什么、结论、有没有缺陷）。一去一回就是一轮。</div>'

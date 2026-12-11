@@ -297,5 +297,11 @@ describe("the real rounds are opened per batch and their findings stay behind", 
       expect(existsSync(path), `${path} does not exist`).toBe(true);
       expect(readText(path), `${path} does not carry the list of what the round has to prove`).toContain("要验清单");
     }
+    // The evidence of a report has to name the item of the list it covers,
+    // otherwise the machine cannot tell that the round took the reading.
+    expect(
+      readText(INSTRUCTIONS),
+      "the instructions do not tell the role to name the acceptance entry in its evidence",
+    ).toContain("归宿编号");
   });
 });

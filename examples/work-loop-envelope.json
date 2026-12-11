@@ -1,5 +1,12 @@
 {
-  "schema_version": "0.7.0",
+  "schema_version": "0.8.0",
+  "contract_read_channel": {
+    "reviewer_workspace": null,
+    "acceptance_checklist": null,
+    "task_card": ".sop/tasks.json",
+    "round_registry": ".sop/real-round-registry.json",
+    "reading_register": null
+  },
   "kind": "control",
   "run_id": "run_example",
   "task_ref": "task_example",

@@ -12,7 +12,8 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc -b tsconfig.json --force"
+    "typecheck": "tsc -b tsconfig.json --force",
+    "typecheck:tests": "tsc -p tsconfig.tests.json --noEmit"
   },
   "dependencies": {
     "@maef/core": "workspace:*",

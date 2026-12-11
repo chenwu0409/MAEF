@@ -190,3 +190,126 @@ describe("the state of a round, as the panel tells it", () => {
     expect(pickDataRoot("F:/maef-runtime/", true).root).toBe("F:/maef-runtime/projects");
   });
 });
+
+/**
+ * The round that ended, and the ledger that did not know it.
+ *
+ * The real round `maef-20261206-1` of the 6th of December 2026 ended
+ * with its process lost: the round wrote a terminal row of its own
+ * (`lost`, resumable, `continue_the_same_round`), while the ledger of
+ * the run kept the state `active` until the end. The panel read only
+ * the ledger, so it counted the round as running, found no process and
+ * no new record, and told the owner the round was **suspected stuck** —
+ * a round that had ended two hours before and could go on.
+ *
+ * These cases hold the terminal row above the ledger, and keep a row
+ * that belongs to an earlier attempt of the round from speaking about
+ * the round now.
+ */
+describe("a round that wrote a terminal row of its own", () => {
+  const LOST_ROW = {
+    state: "lost",
+    endedAt: "2026-12-06T03:39:55Z",
+    resumable: true,
+    reason: "MAEFRUN-WKL-001",
+    detail: "the run of the round was still active when the round ended",
+  };
+
+  it("is over, whatever the ledger says", () => {
+    const judgement = judgeRound(
+      {
+        state: "active",
+        terminalRow: LOST_ROW,
+        startedAt: "2026-12-06T03:09:54Z",
+        deadlineAt: "2026-12-06T06:09:54Z",
+        lastEventAt: "2026-12-06T03:39:49Z",
+        alive: false,
+      },
+      { now: AT("2026-12-06T12:00:00Z") },
+    );
+
+    expect(judgement.status).toBe("lost");
+    expect(judgement.label).toBe("已中断（可续）");
+    expect(judgement.terminal).toBe(true);
+    expect(judgement.state).toBe("lost");
+    // The ledger still says the round runs; the row says it ended.
+    expect(judgement.ledgerState).toBe("active");
+    expect(judgement.resumable).toBe(true);
+    expect(judgement.terminalReason).toBe("MAEFRUN-WKL-001");
+    expect(judgement.reasons).toEqual([]);
+    // The clock stops at the moment the round wrote its row.
+    expect(judgement.elapsedMs).toBe(AT("2026-12-06T03:39:55Z") - AT("2026-12-06T03:09:54Z"));
+  });
+
+  it("says in one sentence that the round ended and that it may go on", () => {
+    const judgement = judgeRound(
+      {
+        state: "active",
+        terminalRow: LOST_ROW,
+        startedAt: "2026-12-06T03:09:54Z",
+        deadlineAt: "2026-12-06T06:09:54Z",
+        lastEventAt: "2026-12-06T03:39:49Z",
+        alive: false,
+      },
+      { now: AT("2026-12-06T12:00:00Z") },
+    );
+
+    const sentence = judgeSentence(judgement);
+    expect(sentence).not.toContain("疑似卡住");
+    expect(sentence).toContain("进程丢了");
+    expect(sentence).toContain("它可以接着跑。");
+  });
+
+  it("says that a round that may not go on may not go on", () => {
+    const judgement = judgeRound(
+      {
+        state: "active",
+        terminalRow: { ...LOST_ROW, resumable: false },
+        startedAt: "2026-12-06T03:09:54Z",
+        deadlineAt: "2026-12-06T06:09:54Z",
+        lastEventAt: "2026-12-06T03:39:49Z",
+        alive: false,
+      },
+      { now: AT("2026-12-06T12:00:00Z") },
+    );
+
+    expect(judgeSentence(judgement)).toContain("它不能接着跑。");
+  });
+
+  it("does not let a row of an earlier attempt speak about the round now", () => {
+    // The row is older than the last record of the round: the round was
+    // resumed and went on after that row.
+    const judgement = judgeRound(
+      {
+        state: "active",
+        terminalRow: { ...LOST_ROW, endedAt: "2026-12-06T02:00:00Z" },
+        startedAt: "2026-12-06T03:09:54Z",
+        deadlineAt: "2026-12-06T06:09:54Z",
+        lastEventAt: "2026-12-06T03:39:49Z",
+        alive: false,
+      },
+      { now: AT("2026-12-06T12:00:00Z") },
+    );
+
+    expect(judgement.terminal).toBe(false);
+    expect(judgement.terminalState).toBeNull();
+    expect(judgement.status).toBe("stuck");
+  });
+
+  it("keeps reading the ledger when the round wrote no row", () => {
+    const judgement = judgeRound(
+      {
+        state: "completed",
+        startedAt: "2026-12-06T03:09:54Z",
+        deadlineAt: "2026-12-06T06:09:54Z",
+        lastEventAt: "2026-12-06T03:39:49Z",
+        alive: false,
+      },
+      { now: AT("2026-12-06T12:00:00Z") },
+    );
+
+    expect(judgement.status).toBe("completed");
+    expect(judgement.terminal).toBe(true);
+    expect(judgement.terminalState).toBeNull();
+  });
+});

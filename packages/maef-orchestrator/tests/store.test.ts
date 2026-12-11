@@ -38,7 +38,13 @@ function run(overrides: Partial<RunRecord> = {}): RunRecord {
   return {
     runId: "run_store",
     taskRef: "task_store",
+    baselineId: "baseline_store",
+    baselineVersion: "0.2.0",
+    baselineSha256: "sha256_store",
+    taskInput: "Deliver the agreed change inside the granted scope and review it.",
+    stateDir: "state_store",
     projectRef: "project_store",
+    projectDir: "/tmp/project_store",
     coreStoreId: "store_test",
     coreEpoch: "epoch_core",
     policy: POLICY,
@@ -46,6 +52,8 @@ function run(overrides: Partial<RunRecord> = {}): RunRecord {
     budgetTotal: POLICY.budget,
     budgetReserved: 0,
     budgetConsumed: 0,
+    startedAt: "2026-11-16T10:00:00.000Z",
+    deadlineAt: "2026-11-16T10:15:00.000Z",
     createdAt: "2026-11-16T10:00:00.000Z",
     updatedAt: "2026-11-16T10:00:00.000Z",
     ...overrides,
@@ -330,6 +338,8 @@ describe("the budget of a run", () => {
         store.startRun({
           run: run({ runId: "run_zero", projectRef: "project_zero", budgetTotal: 0 }),
           roles: [{ sessionId: "session_o", role: "orchestrator" }],
+          roleViews: [],
+          factViews: [],
           initialDispatch: {
             dispatchId: "dsp_zero",
             source: "contract",

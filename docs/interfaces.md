@@ -60,6 +60,16 @@
 | I-45 | 可自判清单与自判留痕 | 进程内 | 代码（`packages/maef-orchestrator/src/self-decision.ts`） | `packages/maef-orchestrator/src/service.ts` |
 | I-46 | 批次状态文件与发布范围受控切换 | 文件 | `schemas/batch-plan.schema.json` | `packages/maef-cli/src/batch-commands.ts`、`packages/maef-cli/src/release-commands.ts` |
 | I-47 | 按项目各一份的常设授权档，与批次计划／批准记录的绑定 | 文件 | `schemas/batch-plan.schema.json`、`schemas/batch-approval.schema.json` | `packages/maef-cli/src/batch-start.ts`、`packages/maef-cli/src/batch-commands.ts` |
+| I-48 | 开跑前闸门（甲） | 进程 | 代码（`packages/maef-cli/src/pre-run-gate.ts`） | `packages/maef-cli/src/round-commands.ts` |
+| I-49 | 角色读面通道（乙） | 消息 | `schemas/work-loop-envelope.schema.json` | `packages/maef-orchestrator/src/dispatch-scope.ts`、`packages/maef-orchestrator/src/service.ts` |
+| I-50 | 默认续跑同一轮次（丙） | 进程与文件 | 代码（`packages/maef-runner/src/resume-policy.ts`） | `packages/maef-runner/src/run.ts`、`packages/maef-cli/src/round-continuation.ts` |
+| I-51 | 三桶判定与已知边界（丁） | 进程 | 代码（`packages/maef-cli/src/closeout.ts`） | `packages/maef-cli/src/closeout.ts` |
+| I-52 | 逐卡三桶收口（封版第 ③ 轮，判词写回账本） | 进程 | 代码（`packages/maef-cli/src/closeout.ts`） | `packages/maef-cli/src/closeout.ts` |
+| I-53 | 要验清单的路径与随件投递（`R-FIX-293`） | 文件与消息 | 代码（`packages/maef-runner/src/prepare.ts`、`packages/maef-cli/src/work-loop-commands.ts`） | `packages/maef-orchestrator/src/service.ts` |
+| I-54 | 机器读数的投影（`R-FIX-294`） | 消息 | 代码（`packages/maef-orchestrator/src/self-decision-reading.ts`） | `packages/maef-orchestrator/src/task-contract.ts`、`packages/maef-orchestrator/src/service.ts` |
+| I-55 | 一次性随件与指针行（`R-FIX-295`） | 消息 | 代码（`packages/maef-orchestrator/src/service.ts`、`packages/maef-orchestrator/src/read-position-ledger.ts`） | 同上 |
+| I-56 | 轮内写入的分层自证（`R-FIX-296`） | 文件与证据 | 代码（`packages/maef-runner/src/lib/write-face.ts`、`packages/maef-runner/src/run.ts`） | 同上 |
+| I-57 | 命令授权的受限通配位（脚本通配位） | 进程内与消息 | 代码（`packages/maef-orchestrator/src/policy.ts`、`packages/maef-adapter-opencode/src/role-permissions.ts`） | 同上 |
 
 ---
 
@@ -242,7 +252,7 @@
 
 | 编号 | 名称 | 谁发 | 谁收 | 字段唯一来源 | 版本 |
 |---|---|---|---|---|---|
-| I-15 | 宿主信封 `work-loop-envelope` | 宿主 | 角色 | `schemas/work-loop-envelope.schema.json` | 0.7.0 |
+| I-15 | 宿主信封 `work-loop-envelope` | 宿主 | 角色 | `schemas/work-loop-envelope.schema.json` | 0.8.0 |
 | I-16 | 编排者的回答 `work-loop-intent` | 编排者 | 宿主 | `schemas/work-loop-intent.schema.json` | 0.2.0 |
 | I-17 | 角色报告 `work-loop-report` | 构建者／复核者 | 宿主 | `schemas/work-loop-report.schema.json` | 0.4.0 |
 
@@ -252,6 +262,8 @@
 - **I-17 的 0.4.0 说明形态**：`outcome` 的取值里多一个 `no_delivery_required`——**本轮确实不需要交付**（不是「交付了但没改动」）。写这个取值时必须同时写 `no_delivery` 这个对象，它有三个必填字段：`reason`（为什么本轮不需要交付）、`review_target`（请谁／评审什么）、`acceptance_basis`（凭什么认为不需要交付）；此时 `artifacts` 必须为空。**复核者的报告仍须至少一件 artifact**——「无需交付」是**构建者一侧**的形态。旧版本 0.1.0–0.3.0 的取值集合与必填性**逐字不变**（用 schema 的条件式分别固定），所以按旧版本被派的角色不受影响。
 
 **I-15 的 0.7.0（2026-12-05）**：信封的投影与便条各多写清一件事——**投影**多四类字段：`command_request_meaning`／`command_request_rule`（命令申请要写具体整串，不是授权档里的通配形态）、`read_reference_meaning`／`read_reference_rule`（读引用要逐条落在被派角色的读面清单里）、`authorization_files_meaning`／`authorization_files`（**授权文件任何角色不可写**：两份常设授权档、`schemas`、`docs/approvals`、`policies`、`.sop/tasks.json`、`.sop/real-round-registry.json`），每个角色多一栏 `command_baselines`（去掉参数标记的整串，供编排者照抄）；**便条**多一段「回答形状」（本次回答的字段与「请回答一个 JSON 对象」），它由同一份生成器对着同一份契约生成，在角色的**首条消息**与**回修便条**里逐字相同，形状句在便条的头尾各一句（便条超长时截中间，形状句必须活下来）。**唯一来源**：`packages/maef-orchestrator/src/answer-shape.ts`、`packages/maef-orchestrator/src/authorization-files.ts`、`packages/maef-orchestrator/src/dispatch-scope.ts`。**覆盖测试**：`packages/maef-orchestrator/tests/self-repair-loop.test.ts`（13 条）。
+
+**I-15 的 0.8.0（2026-12-05）**：信封**顶层**多一个必填字段 `contract_read_channel`——**角色读面通道**（见 I-49）。它**每条消息都带**（不再只随首条下发），`dispatch_scope` 内**不再**有这个字段（`dispatch_scope` 仍只在首条下发，薄宿主原语义不变）。通道里四个字段各自说明「这一轮的哪一份材料在哪里」：复核者工作区／要验清单／任务卡／轮次台账；每一项的值是一句话，**不在读面之内的材料把内容随消息送到**，在读面之内的材料给路径。**唯一来源**：`schemas/work-loop-envelope.schema.json`、`packages/maef-orchestrator/src/dispatch-scope.ts`（`ContractReadPathMap`／`CONTRACT_READ_FIELDS`／`ContractReadChannel`）、`packages/maef-orchestrator/src/service.ts`（`contractReadPathMapOf`／`roleReadChannelOf`／`contractReadBodiesOf`／`recordReadingDestinations`）。**覆盖测试**：`packages/maef-orchestrator/tests/role-read-channel.test.ts`（12 条）。
 
 **失败与拒收码**：`INVALID_INTENT`、`INVALID_REPORT`、`SCHEMA_ERROR`；被拒时宿主发**一次**补正，补正说明里点名字段、值与限制，**不重做业务成果**。
 
@@ -340,7 +352,7 @@
 |---|---|---|---|---|---|---|
 | I-32 | 备料读面自检（`checkReadFaces`） | 每个角色的读面清单、该角色的命令白名单、常设授权档的天花板（`ceiling.files`） | 缺口清单；无缺口时为空 | **不拒收**：缺口以**首条 reason** 一次性上交，备料不靠角色试探被拒读取来发现缺口 | 纯读，不写文件；同一份输入给同一份结论 | `packages/maef-cli/tests/read-face-check.test.ts`（8 条，含对真实常设授权档的回归：实测 0 缺口） |
 | I-33 | 轮次交接说明 | 轮次的目标、已改文件与版本、验证结果、阻塞、下一步、需负责人裁定项 | 轮次目录下的 `handover.md`（六段、约 1,200 字） | 没有失败码；没有可交接的内容就照实写「本轮无可交接内容」 | 随轮覆盖写；同一轮重跑以最后一次为准 | `packages/maef-orchestrator/tests/handover.test.ts` |
-| I-34 | 轮次终态行 | 轮次的结果、停轮的人或进程、原因码 | 轮次目录下的终态行：`terminal-state.json`（**第一次尝试那一行**）与 `terminal-state.<stamp>.json`（**后续每次尝试各一行**），每行写着 `completed`／`failed`／`refused`／`lost`、谁停的、这一轮还能不能续、原因码、行来自哪一次尝试（`run`／`resume`） | 没有失败码；轮结束而账本里的 `run` 仍是 `active` 记为 `lost`；**同一份负责人决定第二次提交当场被拒**，退出码 3、原因码 `MAEFRUN-RSM-008`，并留一行终态；**守卫当场拒绝**也是 `refused`／不可续（退出码 3、原因码 `MAEFRUN-WKL-002`），**终态行与暂停行不许打架** | 一行一终态，**不覆盖**：同一轮跑两次就有两行，后一次**不得覆盖**先前行，最后一行是这一轮最后一次尝试的终态 | `packages/maef-runner/tests/round-terminal.test.ts`、`packages/maef-runner/tests/release-decision.test.ts`、`packages/maef-runner/tests/guard-refusal.test.ts`（两条：拒绝按 3 记、终态行写「被拒、不可续」；失败仍按 1 记、终态行写「失败、可续」）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条：终态行与暂停行是同一句） |
+| I-34 | 轮次终态行 | 轮次的结果、停轮的人或进程、原因码 | 轮次目录下的终态行：`terminal-state.json`（**第一次尝试那一行**）与 `terminal-state.<stamp>.json`（**后续每次尝试各一行**），每行写着 `completed`／`failed`／`refused`／`lost`、谁停的、这一轮还能不能续、原因码、行来自哪一次尝试（`run`／`resume`） | 没有失败码；轮结束而账本里的 `run` 仍是 `active` 记为 `lost`；**同一份负责人决定第二次提交当场被拒**，退出码 3、原因码 `MAEFRUN-RSM-008`，并留一行终态；**守卫当场拒绝**也是 `refused`／不可续（退出码 3、原因码 `MAEFRUN-WKL-002`），**终态行与暂停行不许打架** | 一行一终态，**不覆盖**：同一轮跑两次就有两行，后一次**不得覆盖**先前行，最后一行是这一轮最后一次尝试的终态 | `packages/maef-runner/tests/round-terminal.test.ts`、`tools/maef-web/round-terminal.mjs`（看板侧读同一套终态词的读取器；`tests/maef-web/round-terminal.test.ts` 4 条）、`packages/maef-runner/tests/release-decision.test.ts`、`packages/maef-runner/tests/guard-refusal.test.ts`（两条：拒绝按 3 记、终态行写「被拒、不可续」；失败仍按 1 记、终态行写「失败、可续」）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条：终态行与暂停行是同一句） |
 | I-35 | 轮次内受限凭据 | 实例口令、轮次目录 | 轮次目录下的 `instance-credential.json`（权限 0600） | 口令进 secrets，并从证据里脱敏；不落进日志 | 随轮一起过期；续跑读回**同一份**凭据 | `packages/maef-runner/tests/round-credential.test.ts` |
 | I-36 | 上下文水位降级阶梯与工具返回上限 | 当前水位、工具返回的载荷 | 降级计划（切片／列举去噪／交接／只收尾）与切片后的载荷 | 单次工具返回上限 **8,000 token**（`MAX_TOOL_RETURN_CHARS`／`MAX_TOOL_RETURN_TOKENS`）；超限就切片，不静默截断 | 纯函数，同一输入同一输出 | `packages/maef-orchestrator/tests/context-ladder-degradation.test.ts` |
 | I-37 | 压缩保留区／压缩五问自检／来源索引 | 本会话的改动、已读位置台账、压缩前的事实 | 保留区（**只保本会话的改动**；硬约束作零压缩区只留引用）、压缩五问自检结论、顶层 `sources` 索引（条目只留引用） | 保留区以「比整份文件便宜」为准（保住整份文件贵 1.252 倍，只保改动的代价 2.6%） | 纯函数，同一输入同一输出 | `packages/maef-orchestrator/tests/compaction-keep-set.test.ts`、`compaction-self-check.test.ts`、`source-index.test.ts`、`read-position-lines.test.ts` |
@@ -460,7 +472,7 @@
 
 | 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
 |---|---|---|---|---|---|---|
-| I-44 | 实时看板读数接口 | 端口号（命令行参数）、环境变量 `MAEF_PANEL_ROOT`（数据根）、`MAEF_PANEL_TEMP_ROOT`、`MAEF_PANEL_INSTANCE`；路径 `GET /api/health`、`GET /api/state?round=<项目>/<轮次>` | `/api/health`：面板、实例、进程号、端口、当前数据根、配置的数据根、是否自动下一层；`/api/state`：**当前选中轮次**的判词与理由、用时与上限、是否超时、三张角色卡片、需求表与任务表（各带「轮次」列）、时间轴（时刻带日期） | **HTTP 404**：轮次不存在，正文写明「该轮不存在：…」（不静默落到别的轮次）；**HTTP 200**：轮次存在 | 纯读：只读账本与实例库，**一个字都不写**；同一份输入给同一份结果 | `tests/maef-web/live-panel.test.ts`（1 条，真起面板跑端到端）、`tests/maef-web/round-state.test.ts`（10 条）、`tests/maef-web/web-format.test.ts`（3 条）、`tests/maef-web/runtime-duration.test.ts`（8 条）、`tests/web-business/business-view.test.ts`（17 条） |
+| I-44 | 实时看板读数接口 | 端口号（命令行参数）、环境变量 `MAEF_PANEL_ROOT`（数据根）、`MAEF_PANEL_TEMP_ROOT`、`MAEF_PANEL_INSTANCE`；路径 `GET /api/health`、`GET /api/state?round=<项目>/<轮次>` | `/api/health`：面板、实例、进程号、端口、当前数据根、配置的数据根、是否自动下一层；`/api/state`：**当前选中轮次**的判词与理由、用时与上限、是否超时、三张角色卡片、需求表与任务表（各带「轮次」列）、时间轴（时刻带日期） | **HTTP 404**：轮次不存在，正文写明「该轮不存在：…」（不静默落到别的轮次）；**HTTP 200**：轮次存在 | 纯读：只读账本与实例库，**一个字都不写**；同一份输入给同一份结果 | `tests/maef-web/live-panel.test.ts`（1 条，真起面板跑端到端）、`tests/maef-web/round-state.test.ts`（15 条）、`tests/maef-web/round-terminal.test.ts`（4 条：读终态行、取最后一行、坏文件不算行、**面板与运行器接受的终态词一一对照**）、`tests/maef-web/web-format.test.ts`（3 条）、`tests/maef-web/runtime-duration.test.ts`（8 条）、`tests/web-business/business-view.test.ts`（17 条） |
 
 **这一组的口径规则（规则只写在这里，代码里是唯一实现）**
 
@@ -539,6 +551,129 @@
 
 ---
 
+
+## I-48 ～ I-51　封版的四项机制改动（`B6-001`…`B6-004`，2026-12-05 追加）
+
+**类别**：进程、消息与文件。这一组治的是**「跑一轮→中途断→再开一轮」的循环**与**「没取到的读数永远占着待修」**：①开跑之前缺什么当场说清，缺一样就不开跑；②给角色一条**只读**的通道读本轮契约的关键字段；③一轮因为上游网络故障或额度触顶停下来时，下一轮**默认续同一轮次**；④每一轮收口时每条读数判进**三桶**，判为「明确不可取」的当场转成**已知边界**。
+
+**这一组都还没有真实轮次读数**——读数只来自本地定向用例与门禁；真实轮读数由封版第 ① 轮（`B6-005`，框架仓）与第 ② 轮（`B6-006`，业务仓）取（未取证不写成已取）。**这四项都不放宽任何权限**：写面仍按角色分、命令仍走白名单与申请通道、机器的账只写在自己的数据根里。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-48 | 开跑前闸门（甲） | 冻结的 spec、机器的环境变量、额度探测的传输（可注入） | **七项**逐项读数（机器自检／上游额度／项目知识／角色读面／指令来源／复核者写面／阶段五自决清单），每项一条「过／不过」与缺什么；`ok` 与挡路时的 `code` | 七项**全绿**才许开跑；任一项不过**当场拒**并说清缺的是哪一样：一般缺件退出码 **3**（`MAEFGATE-001`），**额度真的触顶**退出码 **4**（`MAEFGATE-QUOTA-001`）；**额度读不出**（网络故障／认证问题／限速／探测本身出错）**不拦**——那不是「套餐没了」，那是可续跑的事 | **闸门本身不启动进程、不写文件、不读凭据值**；被闸门挡下的轮次**一次尝试都没有消费**；同一份输入给同一份读数 | `packages/maef-cli/tests/pre-run-gate.test.ts`（7 条） |
+| I-49 | 角色读面通道（乙） | 本轮契约材料的五个路径（复核者工作区／要验清单／任务卡／轮次台账／读数登记册），缺的就是 `null` | 信封**顶层**的 `contract_read_channel`（每条消息必带）：四个字段各一句「材料在哪里」＋通道的规则；读数归宿写进事件 `role.contract_read` | **没有失败码**：材料不在角色读面之内时**内容随消息送到**（与任务书随件送达同一个办法），在读面之内时给路径；正文超长按「总长上限减去水位／读位行预留，再按正文条数均分」裁切；台账类 JSON **只随件送属于本轮的那一条** | **只读通道**：写面／命令面／网络面一个字不改；机器的读数登记册在机器的数据根里，**只告知位置、不抄送正文、一个字节也不写进任何项目的 `.sop/`**；同一轮反复读，通道给的是同一份 | `packages/maef-orchestrator/tests/role-read-channel.test.ts`（12 条） |
+| I-50 | 默认续跑同一轮次（丙） | 终态行（`state`／`resumable`／`reason`／`default_action`）；机器侧另知道上游故障的分类 | 终态行多写 `resumable`／`reason`／`default_action`；宿主读出**这一轮停了怎么办**：续同一轮次（**同一个轮次号、同一本账、不重发原消息**）还是新开一轮 | **没有失败码**：上游网络故障与上游额度触顶一律是**可续跑**，不是终态失败；**只有三种情况允许新开一轮**——①负责人明说重开；②这一轮绑着的东西真变了（模型路线／冻结摘要／规格书）；③终态确实不可续 | **规则只写一份**（`packages/maef-runner/src/resume-policy.ts` 的 `NEW_ROUND_ALLOWED_SITUATIONS` 与 `decideResume`），`continuation.ts` 只做转发，**机器与宿主读的是同一份**；终态行自己写了 `default_action` 时宿主照抄，没有才按规则算（负责人明说重开／绑定真变一律按「没有」算） | `packages/maef-runner/tests/default-resume.test.ts`（7 条）、`packages/maef-orchestrator/tests/upstream-fault-resume.test.ts`（4 条）、`packages/maef-cli/tests/round-continuation.test.ts`（6 条） |
+| I-51 | 三桶判定与已知边界（丁） | 本轮的要验清单与这一轮真给出的读数 | 每条要验读数一个**桶**：`obtained`（取到，通过或没通过都算取到）／`locally_provable`（本地可证，写明是哪个本地用例）／`not_obtainable`（明确不可取，写明为什么这台机器上没有）；第三桶转成**已知边界**（`known_boundaries`） | **没有失败码**：**不许编**——没写本地用例就不许写本地用例，没写理由就不许说不可取；未取证照旧如实记**未取证**，**不写成通过** | 纯读：读账本、实例库与冻结的 spec，**一个字都不写**；同一份输入给同一份结论 | `packages/maef-cli/tests/closeout-buckets.test.ts`（8 条） |
+
+**这一组的口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **闸门只拦「真的缺」**：额度探测的读数分三档，**只有真的触顶**才拦（退出码 **4**）；读不出、限速、认证问题**一律不拦**——那属于「可续跑」，不属于「开不了跑」。
+2. **通道是引用，不是授权**：路径在该角色的读面之内才给路径，在读面之外**只把内容随件送达**；**读面本身一个字不改**。
+3. **默认续同一轮次**：一轮停了不等于这一轮没了；**新开一轮**只有那三种情况，且这三种情况**只写在一处**。
+4. **三桶不许编**：判「本地可证」必须写明是哪个本地用例，判「明确不可取」必须写明为什么这台机器上没有；**未取证不写成通过**。
+
+**这一批的实测读数**：本批四项机制改动的**本地定向用例 42 条全通过**（闸门 7 条、读面通道 12 条、默认续跑 7＋4 条、宿主侧判定 6 条、三桶 6 条）；`npx tsc -b tsconfig.build.json --force` 退出码 **0**；`npx vitest run packages` 退出码 **0**（**151** 个文件、**1695** 通过、**1** 跳过）。**真实轮次读数仍然一条都没取到**——封版第 ①／② 轮跑完才有。
+
+**2026-12-06 追加（封版第 ① 轮与第 ③ 轮之后的读数）**：真实轮次读数**已经取到一部分**——旧轮 `round-20261206-1` 的机器收口判**取到 11／本地可证 2／明确不可取 2**（这一轮的报告逐条点了归宿编号），新轮 `maef-20261206-1` 判**取到 0／本地可证 13／明确不可取 2**（这一轮的报告没有逐条点名，收口判不出「取到」——口径缺口已登记为 `R-FIX-298`，收口侧与角色侧两处修法已落地，定向用例由 6 条增到 **8 条**）；两轮的已知边界都是 2 条。第 ③ 轮的**逐卡收口**已做完：**81 张**未完结的卡逐张判完三桶（取到 **11**／本地可证 **10**／明确不可取 **60**），账本里**不再有「进行中」**（判词正本 `docs/reviews/2026-12-06-B6-007-card-bucket-closure.md`）。
+
+## I-52　逐卡三桶收口（封版第 ③ 轮，`B6-007`，2026-12-06 追加）
+
+**类别**：账本。这一条治的是「**没取到的读数永远占着待修**」在**卡**这一层的表现：`AC-234` 的三桶判的是**一条读数**，`AC-235` 要的是**每一张未完结的卡**都有一个桶。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-52 | 逐卡三桶收口 | 任务账本 `.sop/tasks.json`（每张卡的验收条目、卡面判词、实现与证据位置）＋这一轮机器三桶读数（`maef work-loop closeout`） | 每张未完结的卡**一条判词**：`取到`（读数出处）／`本地可证`（**是哪个本地用例**）／`明确不可取`（**为什么这台机器上没有**）；并把该卡的状态写成 `done`／`passed`、`planned`／`partial` 或 `blocked`／`blocked` | **没有失败码**：**不许编**——没写本地用例就不许写本地用例，没写理由就不许说不可取；未取证照旧如实记未取证，**不写成通过**；**不代签人工验收** | 纯读账本与读数，**判词写回账本**；同一份账本与同一份读数给同一批判词；判为「明确不可取」的当场转成**已知边界**，**不再占着「待修」** | `tests/project/canonical-sync.test.ts`（账本与正本同代：卡数、四种状态、验收条目数、分流行数与三类分流逐字对上）、`scripts/validate-kit.py`（卡字段与分流台账的门禁） |
+
+**口径规则（规则只写在这里）**
+
+1. **机器判词与宿主侧判词分开登记**：机器判「取到」只说明这一轮给到了读数；宿主判「取到」要这条读数**覆盖的是这张卡的验收条目**。两套判词不合并成一句「通过」。
+2. **三桶与状态的对应只有一个**：取到→`done`／`passed`；本地可证→`planned`／`partial`；明确不可取→`blocked`／`blocked`。**「进行中」不是收口后的状态**——封版之后账本里不该有它。
+3. **明确不可取 ＝ 已知边界**，不是「闭合」：事实不变，只是本代不再追；它写明**下一次谁能取**（一次真实轮次，或负责人本人一句话／一次目视）。
+
+**这一条的实测读数**：81 张未完结的卡逐张判完——**取到 11／本地可证 10／明确不可取 60**；判词正本 `docs/reviews/2026-12-06-B6-007-card-bucket-closure.md`；`python scripts/validate-kit.py` 与 `npx vitest run tests/project/canonical-sync.test.ts` 均退出码 **0**。
+
+## I-53　要验清单的路径与随件投递（`R-FIX-293`，2026-12-06 追加）
+
+**类别**：文件与消息。这一条治的是「读面通道那一格在真实轮次里是空的」：通道**有**「要验清单」这一格，但它要的那份清单**从来没有被写成一个文件**，宿主装配通道时也就没有东西可填。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-53 | 要验清单的路径与随件投递 | 轮次请求稿里「要验清单」一节（每行一条） | 轮次目录下的文件 `acceptance-checklist.md` ＋轮次配置里的 `acceptance_checklist_path`；宿主装配通道时把它填进 `contractReadPaths.acceptance_checklist` | 清单缺失或全是占位符 → 备料当场拒（`verification_checklist_missing`）；`acceptance_checklist_path` 不是路径 → 读配置当场拒 | 同一份请求稿备料一次写一个文件（独占写）；重跑备料得到同一份内容 | `packages/maef-cli/tests/acceptance-checklist-channel.test.ts`（3 条）、`packages/maef-runner/tests/prepare.test.ts`（18 条） |
+
+**口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **读面之内的给路径，读面之外的随件送达**——同一份清单对不同角色给的东西不同，**内容是同一份**。
+2. **通道仍然只读**：填进去的是一份清单的**读法**，不是一项授权；**没有为任何角色放宽读面**。
+
+**这一条的实测读数**：定向用例 **3 条**（另加备料用例 **18 条**）全过；**真实轮次读数仍缺**——它要第 ② 轮（业务仓）给出。
+
+## I-54　机器读数的投影（`R-FIX-294`，2026-12-06 追加）
+
+**类别**：消息。这一条治的是「角色读不到那四个计数」：四个计数是**机器账本里的计数**，账本在运行数据根，角色读它被宿主权限层拒——于是「读到 0 条」与「根本读不到」在角色这一侧分不开。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-54 | 机器读数的投影 | 宿主账本里的 `self_decision.recorded` 事件 | 随消息投影的一段「**机器读数（宿主自有读数）**」：机器自判次数／停并问人次数／越界自判次数／兜底触发次数 | 账本里没有这类事件 → 四个计数都是 **0**，**不报错**（这一侧从此分得开「读到 0 条」与「读不到」） | 纯读**宿主自己的**账；同一份账本给同一段读数；**不放宽任何角色的读面** | `packages/maef-orchestrator/tests/self-decision-reading.test.ts`（5 条） |
+
+**口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **投影的是宿主自己的读数，不是角色对账本的读权限**——角色仍然读不到机器账本本身。
+2. **读数段是读数，不是判词**：它说机器做了什么、停在哪里，不替角色下结论。
+
+**这一条的实测读数**：定向用例 **5 条**全过；**真实轮次读数仍缺**（第 ② 轮）。
+
+## I-55　一次性随件与指针行（`R-FIX-295`，2026-12-06 追加）
+
+**类别**：消息。这一条治的是「一轮 15 条清单的随件正文把消息总量顶到上限」：单条上限没到，**总量上限先到**，一次派发就把一轮的余量吃掉大半。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-55 | 一次性随件与指针行 | 任务书正文、要验清单正文 | 第一条消息**随件送达全文**；后续消息只带**索引与指针行**（这份正文在第几条消息里、正文多长） | 没有失败码 | **随件一次**：正文**只随一次**，重复随件被读面位置台账挡住；已随过的正文后续只给指针 | `packages/maef-orchestrator/tests/role-read-channel.test.ts`（14 条，其中「the bodies that travel once」两条） |
+
+**口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **协议里的消息总量上限常量没有改**——它在 `packages/maef-orchestrator/src/protocol.ts` 里，**改它要负责人决定**；这一条治的是**装配瘦身**，不是放宽上限。
+2. **额度那条老路仍在**：轮次处于 `paused` 或墙钟耗尽时，由负责人授权 `budget grant` 的 `additional_characters`，参数须精确匹配当轮 `budget_total`／`deadline_at`。
+
+**这一条的实测读数**：定向用例 **14 条**全过；**真实轮次读数仍缺**（第 ② 轮）。
+
+## I-56　轮内写入的分层自证（`R-FIX-296`，2026-12-06 追加）
+
+**类别**：文件与证据。这一条治的是「轮末『零新增功能』只对照 HEAD」：对照 HEAD **分不出前几轮遗留与本轮新写**，那句话就没有可分层的证据。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-56 | 轮内写入的分层自证 | 轮次窗口起点（`window_started_at`）＋被改与新增文件的写入时刻 | 轮末证据里的 `write_face.time_layers`（按时刻分层的写入）与 `in_round_writes`（落在窗口内的写入**逐个**：路径＋时刻＋写者） | 写者查不到 → 写「**写者不可归因、内容未被角色核验**」，**不猜** | 纯读文件系统时刻；**不改授权面**；同一份工作区给同一份分层结果 | `packages/maef-runner/tests/write-face-layers.test.ts`（4 条） |
+
+**口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **关闭规则**＝下一轮交付里同时给出①分层自证的前后轮时刻对比、②在轮写入文件的逐个清单，**两项齐备即闭合**——**机制这一半本地可证**（定向用例 4 条全过），**「下一轮交付」那一半要一次真实轮次**。
+2. **授权面与协议常量一个字不动**：分层自证只读文件时刻，不改任何角色的写面。
+
+**这一条的实测读数**：定向用例 **4 条**全过；**真实轮次读数仍缺**——这一条**没有**写成已闭合。
+
+
+---
+
+## I-57　命令授权的受限通配位（脚本通配位，`B1-S1-AH`，2026-12-06 追加）
+
+**类别**：进程内与消息。这一条治的是「角色在轮内自己写一个交付脚本、把它跑起来」这件事**在授权面上无处安放**：命令白名单只认三种形态（整串命令／整串命令带参数标记／模式授权），角色自己起的文件名既不是授权档里的整串，也不在任何一条模式里 ⇒ **脚本写得出来、跑不掉**。
+
+| 编号 | 名称 | 输入 | 输出 | 失败与拒收码 | 幂等与重试语义 | 覆盖测试 |
+|---|---|---|---|---|---|---|
+| I-57 | 命令授权的受限通配位（脚本通配位） | 任务的 `commands` 授权条目（一条形如 `<解释器> <相对目录>/<文件名通配>.<固定扩展名>` 的授权）＋角色申请的一条**具体**命令 | 宿主侧：这条申请**是否落在**那条授权之内（是／否，不合规则给出**具体**理由）；运行期：一条允许规则（原样写这一条通配位），运行时按它匹配 | 不合规则时**当场拒**，理由说清**破了哪一条**（不是解释器的形状／不是两段／不是目录字面／不是扩展名／不是文件名字符集），并给出**该写成什么形式**；**没有失败码要编** | 纯读与纯比对：同一份授权与同一条申请给同一个结论；授权在运行期**不被宿主侧静默收窄** | `packages/maef-orchestrator/tests/script-wildcard.test.ts`（**23 条**）、`packages/maef-adapter-opencode/tests/script-wildcard.test.ts`（**9 条**，含运行时匹配镜像） |
+
+**口径规则（规则只写在这里，代码里是唯一实现）**
+
+1. **形式**：`<解释器> <相对目录前缀>/<文件名通配>.<固定扩展名>`——**只有两段**（程序 ＋ 一个路径参数）；解释器限 `bash`／`cmd`／`node`／`powershell`／`pwsh`／`python`／`sh`。
+2. **路径**：相对项目，**无盘符、无绝对路径、无 `..`**；**目录段必须字面**——通配只许出现在最后一段。
+3. **必须写出目录**：没有目录的写法等于授权项目里**每一个**同名脚本 ⇒ 一律拒。
+4. **扩展名固定**：`.bat`／`.cmd`／`.exe`／`.js`／`.mjs`／`.ps1`／`.py`／`.sh`；文件名部分只许 `[A-Za-z0-9_-]` 与 `*`（**`?` 不许**）。
+5. **逐字写在任务的 ceiling 里**：授权档必须**逐字**写出这一条，宿主才把它写成运行期规则；角色要写进请求的是**自己脚本的具体文件名**，不是通配位——通配位**不进**可抄的命令基线清单，另有「命令通配位」一行告诉角色**该写成什么形态**。
+6. **披露（写进正本，也写进代码注释）**：运行时的 `*` **跨目录** ⇒ 这一条授权覆盖的是**该目录及其子目录**下的同名脚本，**不是**只覆盖直接子项；**宿主与运行时读同一个通配位**，宿主**不在宿主侧静默收窄**。
+
+**这一条的实测读数**：定向用例 **23 ＋ 9 条**全过；`npx vitest run` 全量 **204 文件／2516 条通过／1 跳过**（退出码 **0**）；`npx tsc -p packages/maef-orchestrator/tsconfig.tests.json --noEmit` 退出码 **0**。**真实轮次读数仍缺**——这一条**没有**写成已闭合。**这一批没有改任何常设授权档**：是否采用是负责人以后的一句话，助手不代裁。
+
 ## 提示词只引用，不重述
 
 **规则**：接口规则**只在两个地方**写——`schemas/`（字段）与其余代码（语义、词表、上限）。**提示词、角色规范正文、任务书模板都只引用契约编号与路径，不复述规则。**
@@ -574,3 +709,6 @@
 | `meetus-004-r9` | beta.15 | **整合轮·真跑侧那一轮（业务仓侧跑的）**：轮次号 `meet-us-20261204-5`（内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`）、卡 `MEETUS-004`、预算 12 次派发**已用 7**（预留 1）、派工 **8** 次（完成 3／失败 2／被拒 2／未收敛 1）、**报告 1 份**（构建者交付，4 个产物）、暂停行 **5** 条、轮次停在 `active`（最后一条派工——构建者→编排者的交付回执——停在 `sent` 未收敛，**复核者从未被派工**）；12 条要验读数＝**取到 7／部分取到 1／未通过 1／未取证 3**（取到＝继续同一轮（报告计数 0→1）、状态变更后与跨轮次两次拒绝、网络故障分类、可信终态暂停、暂停行原状可读、计数包装命令（一次真实调用＋一次被拒，分属两次派工）、会话水位；部分取到＝轮次终态可判（终态行现版写「可续」，同一轮的暂停行写「不可续」，且最后一次取数尝试连退出码与自己的终态行都没留下）；未通过＝同一个决定第二次**没有被拒**（退出码 1 而非 3）；未取证＝写面拒写（**写尝试有、越界写被拒没有**，整轮唯一一次越界拒绝是**命令**越界）、复核者定向读数与三态结论（复核者从未被派工））；**机器判词一个字未改**（收口程序判 12 条全 `not_taken`、人工验收 `not_verified`）——它与宿主侧可核读数**分开登记**，不合并成「通过」；**人工验收仍由负责人给，助手不代签**；逐条判词与证据出处见 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`；这一轮带出的三处框架缺陷：`R-FIX-274`（终态行被覆盖）已修、`R-FIX-275`（同一决定第二次没有被拒）已修、`R-FIX-276`（守卫的拒绝被记成「失败、可续」）**本轮只登记，未修** |
 | `maef-20261205-2` | — | **合并批次第 ② 轮（框架仓自己那一轮，批次 `EB-2026-12-05-03`，卡 `B1-S1-DP`）**：这一轮**真的开跑了**，但**第一次派工就被上游打断**——派发 **1** 次（编排者 → 构建者，合同正文 34,323 字符）、报告 **0** 份、预算 16 次派发**已用 1**、事件流水 **7** 条（seq5 `model.failure` 分类 `network_error` → seq7 `dispatch.unknown` 原因 `model_network_error`，从「已认领」到「未知」只隔 37 毫秒），轮次终态 **`lost`**（`resumable: true`、原因码 `MAEFRUN-WKL-001`、退出码 **1**）；**12 条要验读数一条都没取到**（照旧按未取证登记，机器判词一个字未改）；**定性**：与 2026-11-20 的 run-38 **同一签名**（`R-FIX-98`／`R-FIX-99`，编号与分类不变）——用产品自身的适配器复现（同一份合同正文、同一 provider／凭据／模型／隔离 home）返回 **200**、约 **5 秒**、模型真的作答 ⇒ **材料、凭据、路线、端点都没问题**，问题在客户端 socket 那一瞬；**另有一条独立事实**：START 套餐额度触顶（厂商原话「已达 Token Plan 用量上限」，HTTP 429），GO 套餐探针回「可用」；**这一轮可续跑**（同一轮次、不重发原消息、不新建会话，续跑需负责人原话作 note）；读数正本见 `.sop/docs/validation.md` 第七十三节，风险面见 `.sop/docs/risk.md` 第七十二次追加 |
 | `maef-20261205-3` | — | **合并批次第 ② 轮（框架仓自己那一轮·重跑，批次 `EB-2026-12-05-03`，卡 `B1-S1-DP`）**：**换 GO 套餐后真实跑完**（轮次 `maef-20261205-3`，运行号 `run_b1ed39b37dc44fd099b22816352b5eb8`；同一轮次不能就地换模型，框架按轮次绑定的原模型校验会当场拒 ⇒ 这是**新的一轮**，**不是重放上一轮的消息**）——**派发 7 次**（完成 5／被拒 2）、**编排决定 3 条**、**报告 2 份**（构建者 `rpt_477fffb…` `delivered`、复核者 `rpt_5f0b04…` `delivered`）、**事件 3,741 条**、预算 **7/16**；轮次终态 **`paused`**（`closure_incomplete`，恢复方式 `owner_decision`，退出码 **1**）；**12 条要验读数＝取到 8／未取证 3／未触发 1**（取到＝复核者验证工作区与构建者写面不相交、申请通道三条同时成立（报告里 1 条申请＋事件 `role.command_requested`＋宿主没运行）、复核者用固定命令完成核查、任务卡绑定与验收集子收窄（其中一条**平凡成立**，如实标注）、越界写当场被拒并留痕、轮末写面复算退出码 0、零实现改动、人工验收未被代签；未取证＝阶段五那 3 条；未触发＝兜底规则本轮未触发）——**机器判词一个字未改**（收口程序判 12 条全 `not_taken`、`owner_acceptance`＝`not_verified`），宿主侧读数与机器判词**分开登记、不合并成「通过」**；**新登记一条欠修** `R-FIX-280`；读数正本 `.sop/docs/validation.md` 第七十四节，风险面 `.sop/docs/risk.md` 第七十三次追加 |
+| `round-20261206-1` | — | **封版第 ① 轮·框架仓自己那一轮（批次 `EB-2026-12-05-04`，卡 `B6-005`，**START 套餐**；运行号 `run_f71abf04a6c343dd9395a737a6c253e4`）**：**真的跑过 12 次派发**（完成 7／失败 1／被拒 3／停在 `sent` 未收敛 1）、报告 3 份、预算 16 次派发**已用 11**；12 条消息正文合计 **484 776** 字符；**第 13 条若发出则总量 549 598 > 上限 508 009，机器当场拒发**（`the messages of the run ... would hold 549598 characters and do not fit into the limit of 508009 characters`），轮以退出码 **1** 收场，终态 **`lost`**（`resumable: true`、`MAEFRUN-WKL-001`、`default_action: continue_the_same_round`）；**15 条要验读数＝取到 1／部分取到 1／未取证 11／人工验收未给 1／已守 1**（取到＝预防一·回答形状，首条消息就带形状句；部分取到＝乙·读面通道 3/4 字段，**「要验清单」那一格是 `null`**；未取到的 11 条＝预防二三四、自环一二三四、甲闸门、丙、丁、阶段五四条计数）；**机器判词一个字未改**（人工验收 `not_verified`），宿主侧读数与机器判词**分开登记**；**新登记 2 条欠修** `R-FIX-293`（通道的「要验清单」在真实轮次里是空的）／`R-FIX-295`（一轮 15 条清单的随件正文把消息总量顶到上限），上一节另登记 `R-FIX-294`（阶段五四条计数落在角色读不到的地方）；本轮**零新增功能**、**厂商调用 0**、**未提交未推送**；读数正本 `docs/reviews/2026-12-06-B6-005-builder-readings.md`，落账 `.sop/docs/validation.md` 第七十七节，风险面 `.sop/docs/risk.md` 第七十六／七十七次追加 |
+| `maef-20261206-1` | — | **封版第 ① 轮·框架仓自己那一轮（批次 `EB-2026-12-05-04`，卡 `B6-005`，**GO 套餐**；运行号 `run_48b12061986b404c96effe14bc27f829`）**：**真的跑完了**——派发 **8** 次（完成 6／被拒 1／停在 `sent` 未收敛 1）、报告 **3** 份（构建者交付 1 份、复核者判 `defect_found` 1 份、构建者返工后交付 1 份）、预算 16 次派发**已用 7**、事件 **2 602** 条；8 条消息正文合计 **489 313** 字符（**没有**撞上 508 009 的总量上限，也没有触到 101 880 的单条上限）；终态 **`lost`**（`resumable: true`、`MAEFRUN-WKL-001`、`default_action: continue_the_same_round`、退出码 1），批次侧 `B6-005`＝`paused`、`dispatches_used` 8、`human_accepted` false；**15 条要验读数＝未取证 10／部分取到 4／人工验收未给 1／已守 0**（部分取到 4 条＝预防一·形状句随首条消息送达、预防三·**只有宿主沙箱层**的一次写拒绝（产品规则层未取证）、乙·读面通道四格逐格取值已留痕但「读数归宿有登记」仍读不到、零新增功能·按写入时刻分层后 `packages/**` 与 `schemas/**` 本轮零改动成立）；**复核者 5 条跨项发现**（`F-G16`／`F-G17` major open、`F-G10` minor open、`F-G18` info open、`F-G03` info accepted）；**新登记 2 条欠修** `R-FIX-296`（轮末「零新增功能」的自证只对照 HEAD，分不出前几轮遗留与本轮新写）／`R-FIX-297`（终态写 `lost` 而机器账本仍写 `active`，看板只读账本 ⇒ **已结束的轮次被显示成「疑似卡住」**）；**机器判词一个字未改**（人工验收 `not_verified`），宿主侧读数与机器判词**分开登记**；读数正本 `docs/reviews/2026-12-06-B6-005-maef-20261206-1-readings.md`（版本 1.1.0），独立复核 `build/verification/maef-reviewer/guardian/B6-005-maef-20261206-1/guardian-readings.md`，落账 `.sop/docs/validation.md` 第七十八节，风险面 `.sop/docs/risk.md` 第七十八／七十九／八十次追加节 |
+| `meet-us-20261206-1` | beta.17 | **封版第 ② 轮·业务仓（meet-us 仓）**：**真跑跑完了**（运行号 `run_8fcb7395f59e4087a804614692cd0464`，任务卡 `MEETUS-004`，验收条目 `MEETUS-AC-009`；包 `maef-0.1.0-f28-beta.17-win-x64`，sha256 `340124fd…57e0d`）——派工 **7** 次（完成 5／被拒 2／失败 0）、角色报告 **2** 份（构建者交付 `rpt_310aa66ea7dd44e7a428c4d473d3d278`／复核者通过 `rpt_71169607b8f44673976c1e08ee1749c9`）、预算 **7/16**、编排决定 3 条、**厂商业务调用 0 次**；终态 **`completed`**、**本轮不可再续**（`resumable=false`、`default_action=open_a_new_round`）；**12 条要验读数＝取到 6／未取证 6**（机器三桶＝取到 6／本地可证 6／明确不可取 0），**人工验收未给**（`owner_acceptance=not_verified`——只有负责人本人能给，助手不代签）。**取到的六条**＝写面拒写一次（越界写当场被拒、探针未落盘）、复核者定向读数（8 个类名／65 例／`mvn-exit=0`）、复核者三态结论（**通过**；全量 665 例／0 失败／`green=true`）、复核者写面与构建者写面不重叠、复核者用三条固定命令完成核查、轮末写面复算退出码 0（`conclusion=clean`／写面外动作 0）。**未取到的六条**＝同一个决定第二次被拒、轮次终态可判、申请通道、任务卡绑定与验收集子收窄、乙·角色读面通道、人工验收；**其中四条的事实要件其实齐**（终态行在收口 JSON、申请在报告字段与事件流里、契约 `ac_ids` 与任务书声明在位、人工验收恒为未验证），**只是没有任何角色把编号写进 `covers`** ⇒ 机器只按编号取读数，判 `not_taken`——**这是本轮最实在的一处机制缺口**；另有两处工具侧欠修由两个角色各自复现（定向清单在运行中被回退、运行前清空 surefire 报告使全量报告不可再取证）。读数正本 `docs/reviews/2026-12-06-meet-us-20261206-1-readings.md`，落账 `.sop/docs/validation.md` 第八十六节，风险面 `.sop/docs/risk.md` 第八十八次追加节；**负责人 2026-12-07 的两项决定已并进账**：①**对已取到的那 6 条确认验收签字**（原话「1、已取到数的，我确认验收签字，通过。」）——**人工验收与机器判词分开登记**，机器判词（12 条取到 6／未取证 6、`owner_acceptance=not_verified`）**一个字未改**，未取证的 6 条**不因签字变成通过**；②**放行复核者的一条白名单外命令申请**（原话「2、放行。」）——`cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd *`，落业务仓常设授权档 `maef/standing-grants.json` 的 `amendment_2026_12_07`（`roles.guardian.commands`／`roles.guardian.verification_commands`／`ceiling.commands` 三处同形行），**下一轮生效**，已收口轮不重开不重跑；`search.cmd` 带参数族**未放行**。逐字转录 `docs/approvals/2026-12-07-owner-replies-meet-us-acceptance-and-release.json`，读数正本 `docs/reviews/2026-12-06-meet-us-20261206-1-readings.md` |

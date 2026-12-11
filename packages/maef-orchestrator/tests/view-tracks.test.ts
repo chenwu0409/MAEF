@@ -428,9 +428,9 @@ describe("the two tracks of the view of a role", () => {
       for (const row of rows) {
         expect(row["rule_sha256"]).toMatch(/^[0-9a-f]{64}$/);
         expect(row["derived_sha256"]).toMatch(/^[0-9a-f]{64}$/);
-        const rule = JSON.parse(row["rule_json"]) as { rule_views: { id: string }[] };
+        const rule = JSON.parse(row["rule_json"] ?? "{}") as { rule_views: { id: string }[] };
         expect(rule.rule_views.map((view) => view.id)).toContain("maef-project-constitution");
-        const derived = JSON.parse(row["derived_json"]) as {
+        const derived = JSON.parse(row["derived_json"] ?? "{}") as {
           fact_views: { id: string }[];
           required_fields: string[];
         };

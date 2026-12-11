@@ -1,4 +1,14 @@
-import { dispatchScopeOf, readReferenceProblems } from "./dispatch-scope.js";
+import {
+  CONTRACT_READ_FIELDS,
+  contractReadChannelOf,
+  dispatchScopeOf,
+  emptyContractReadPathMap,
+  readReferenceProblems,
+  renderContractReadChannel,
+  type ContractReadChannel,
+  type ContractReadField,
+  type ContractReadPathMap,
+} from "./dispatch-scope.js";
 import {
   guardianCommandGrantOf,
   guardianCommandGuidance,
@@ -13,6 +23,11 @@ import {
   type SelfDecisionRequest,
   type SelfDecisionVerdict,
 } from "./self-decision.js";
+import {
+  readSelfDecisionCounts,
+  renderSelfDecisionReading,
+  type SelfDecisionReading,
+} from "./self-decision-reading.js";
 /**
  * The work loop service.
  *
@@ -54,7 +69,7 @@ import {
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { CoreInstanceLock, newId } from "@maef/core";
 import { attributeOutput, progressNotificationsOf } from "./attribution.js";
@@ -73,13 +88,11 @@ import {
   checkReport,
   COMMAND_REQUEST_FIELD,
   COMMAND_REQUEST_RULE,
-  intentVersionRules,
   NO_DELIVERY_OUTCOME,
   normalizeIntent,
   normalizeReport,
   parseIntent,
   parseReport,
-  reportVersionRules,
   REPORT_SCHEMA_NAME,
   INTENT_SCHEMA_NAME,
   type ChangedField,
@@ -89,6 +102,7 @@ import {
   type ReportDocument,
   type ReportFinding,
   type ReportNoDelivery,
+  type ReportReadingDestination,
   type ReportTestEvidence,
   type ReportVerificationPlan,
 } from "./contracts.js";
@@ -126,6 +140,7 @@ import {
   validateTaskContract,
   writeTaskBody,
   MAX_TASK_SENTENCE_LENGTH,
+  MAX_TASK_INPUT_LENGTH,
   type TaskContractInputEntry,
 } from "./task-contract.js";
 import {
@@ -151,8 +166,6 @@ import {
   type AnswerShapeContext,
 } from "./answer-shape.js";
 import {
-  AUTHORIZATION_FILE_REFUSAL,
-  authorizationFileOf,
   authorizationFileProblems,
 } from "./authorization-files.js";
 import type { PortMessage, WorkLoopPort } from "./port.js";
@@ -176,12 +189,14 @@ import {
   readPositionLedgerPath,
   renderReadPositionSection,
   writeReadPositionLedger,
+  type ReadPositionLedger,
 } from "./read-position-ledger.js";
 import {
   WORK_LOOP_ROLES,
   type Checkpoint,
   type CheckpointRecord,
   type CheckpointTrigger,
+  type ContractReadPaths,
   type DispatchRecord,
   type FactViewRecord,
   type HandoffAck,
@@ -310,6 +325,17 @@ const DELIVERED_DISPATCH_STATUSES: readonly string[] = [
   "completed",
   "rejected",
 ];
+
+/**
+ * The room that is kept aside for the parts of the task input that are
+ * written after the material of the channel is cut.
+ *
+ * The task input of a message has a limit, and the water level and the
+ * read positions are written into it after the material of the channel.
+ * The room of the two is kept aside before the cut, so that a message
+ * with a long channel never grows past the limit of the task input.
+ */
+const RESERVED_ROOM = 2_000;
 
 export interface WorkLoopServiceOptions {
   /**
@@ -549,6 +575,167 @@ function truncateMiddle(text: string, limit: number): string {
 }
 
 /**
+ * Cut a text to the room that is left, and say that it was cut.
+ *
+ * A body of the read channel may be a document that is longer than the
+ * message that carries it. The cut keeps the beginning of the document,
+ * and it says how long the document is and where the whole of it is, so
+ * that a reader does not mistake the part for the whole.
+ */
+function headOf(text: string, limit: number): string {
+  if (limit <= 0) return "";
+  if (text.length <= limit) return text;
+  const marker = `\n…（此处截断：原文共 ${text.length} 字符，完整原文在上面的路径上。）`;
+  const room = Math.max(0, limit - marker.length);
+  return `${text.slice(0, room)}${marker}`;
+}
+
+/**
+ * The line that says that a body is already in the hands of the role.
+ *
+ * A body that travels once does not travel twice: the second message that
+ * would have carried it carries this line instead, and the index of the
+ * message still names the body with its size and its digest, so that the
+ * reader may check the two against each other. The line says where the
+ * body is and in which round it came, so that a role that lost it may say
+ * so instead of guessing.
+ */
+function alreadyDeliveredText(path: string, chars: number, _round: number): string {
+  return (
+    `（这份正文已经在本轮之前的消息里随件送达过一次（${path}，${chars} 字符）；` +
+    `本条不再重复抄送它，大小与指纹见上面的索引。若你手上没有这份正文，` +
+    `按索引里的指纹向宿主核对，不要凭记忆往下做。）`
+  );
+}
+
+/**
+ * The bodies of the channel, cut to the room that is left.
+ *
+ * The room of the message is shared by the bodies: every body of the
+ * channel gets the same share of it, and a body that is longer than its
+ * share is cut at its head. The labels of the bodies are paid for first:
+ * a body without its label says nothing.
+ */
+function boundChannelBodies(
+  bodies: readonly ContractReadBody[],
+  budget: number,
+): readonly { readonly label: string; readonly content: string }[] {
+  if (bodies.length === 0) return [];
+  const overhead = bodies.reduce((sum, body) => sum + body.label.length + 8, 0);
+  const room = Math.max(0, budget - overhead);
+  const share = Math.floor(room / bodies.length);
+  return bodies.map((body) => ({
+    label: body.label,
+    content: headOf(body.delivered, share),
+  }));
+}
+
+/**
+ * The entry of one task inside a document of the project.
+ *
+ * The ledger of the tasks holds the card of this task among the cards of
+ * the project, and the ledger of the rounds holds this round among the
+ * rounds of the project. The entry that belongs to this run is the part
+ * that the role needs, and it is a part that fits into a message.
+ *
+ * The function is pure: it reads a text and it writes nothing.
+ */
+function narrowToEntryOfTask(
+  content: string,
+  taskRef: string,
+): { readonly note: string; readonly json: string } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return null;
+  }
+  const entry = entryWithIdOf(parsed, taskRef);
+  if (entry === null) return null;
+  const json = JSON.stringify(entry, null, 2);
+  return {
+    note: `（下面是这份台账里属于本轮（${taskRef}）的那一条；原文共 ${content.length} 字符。）`,
+    json,
+  };
+}
+
+/**
+ * The entry of a document whose id is the given one.
+ *
+ * The walk reads the document as it is: an array of entries is searched
+ * first, and the entries of an object are searched after it. The first
+ * entry that carries the id is the entry of the run.
+ */
+function entryWithIdOf(value: unknown, id: string): unknown | null {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (isRecordOf(item) && item["id"] === id) return item;
+    }
+    for (const item of value) {
+      const found = entryWithIdOf(item, id);
+      if (found !== null) return found;
+    }
+    return null;
+  }
+  if (isRecordOf(value)) {
+    for (const nested of Object.values(value)) {
+      const found = entryWithIdOf(nested, id);
+      if (found !== null) return found;
+    }
+  }
+  return null;
+}
+
+/** Whether a value is an object and not an array. */
+function isRecordOf(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * The listing of a directory, as the host reads it.
+ *
+ * The workspace of the reviewer is a directory and not a file, and a
+ * directory has no text of its own. The host writes the names of the
+ * entries of the directory into the message instead, so that the role
+ * knows what the workspace holds.
+ *
+ * The function is pure: it reads the disk and it writes nothing. It is
+ * `null` when the path is not a directory at all.
+ */
+function listingOfDirectory(path: string): string | null {
+  let entries: string[];
+  try {
+    entries = readdirSync(path).sort();
+  } catch {
+    return null;
+  }
+  if (entries.length === 0) return "（这个目录是空的。）";
+  return `（这是一个目录，下面是它的内容：${entries.join("、")}）`;
+}
+
+/**
+ * The field of the channel that a reading belongs to.
+ *
+ * The role writes down where its reading landed. The host reads the
+ * destination as it is and finds the field of the channel that it names:
+ * the name of the field, or the path of the field.
+ */
+function fieldOfDestination(
+  channel: ContractReadPathMap,
+  destination: string,
+): ContractReadField | null {
+  for (const field of CONTRACT_READ_FIELDS) {
+    if (destination.includes(field)) return field;
+  }
+  for (const field of CONTRACT_READ_FIELDS) {
+    const path = channel[field];
+    if (path === null) continue;
+    if (destination.includes(path)) return field;
+  }
+  return null;
+}
+
+/**
  * The class of a repair.
  *
  * The **shape** of an answer is its form: it is not an object, it does not
@@ -630,6 +817,80 @@ interface IndexedBody {
   /** Which part of the body the role has to read. */
   readonly section: string;
 }
+
+/**
+ * One body of the read channel of the round.
+ *
+ * The body is a file of the material of the contract of the round: the
+ * index of the task input names it with its size and its digest, and the
+ * text that travels with the message is the part of it that fits into the
+ * room of the message.
+ */
+/**
+ * Whether a field of the channel is a ledger of the project.
+ *
+ * A ledger holds the cards and the rounds of **many** rounds, and it is
+ * large. The host hands over the entry of this round and nothing else.
+ */
+function isLedgerOfTheRound(field: ContractReadField): boolean {
+  return field === "task_card" || field === "round_registry";
+}
+
+interface ContractReadBody {
+  /** The field of the channel that this body is. */
+  readonly field: ContractReadField;
+  /** The path of the file on the disk. */
+  readonly path: string;
+  /** The path as the channel names it. */
+  readonly displayPath: string;
+  /** The whole file, as the host read it. */
+  readonly content: string;
+  /** The text that travels with the message. */
+  readonly delivered: string;
+  /**
+   * Whether the index of the task input names this body.
+   *
+   * The register of the readings is not named by the index: the ledger of
+   * the machine is not handed out, and an entry of the index names a file
+   * with its size and its digest.
+   */
+  readonly indexed: boolean;
+  /** One line that says what the body is. */
+  readonly summary: string;
+  /** Which part of the body the role has to read. */
+  readonly section: string;
+  /** The label of the body in the message, and why it is there. */
+  readonly label: string;
+}
+
+/**
+ * The label of every field of the channel.
+ *
+ * The label says why the material travels with the message: the path of
+ * the material is outside the read face of the role, and the read face
+ * only knows the relative paths inside the project.
+ */
+const CONTRACT_READ_LABELS: Readonly<Record<ContractReadField, string>> = {
+  reviewer_workspace:
+    "复核者工作区（reviewer_workspace；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+  acceptance_checklist:
+    "要验清单（acceptance_checklist；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+  task_card:
+    "任务卡所在的任务台账（task_card；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+  round_registry:
+    "轮次台账（round_registry；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+  reading_register:
+    "读面落地登记册（reading_register；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+};
+
+/** The one line of the index that says what every field of the channel is. */
+const CONTRACT_READ_SUMMARIES: Readonly<Record<ContractReadField, string>> = {
+  reviewer_workspace: "本轮的复核者工作区：随件送达，因为读面之外",
+  acceptance_checklist: "本轮的要验清单：随件送达，因为读面之外",
+  task_card: "本轮任务卡所在的任务台账：随件送达，因为读面之外",
+  round_registry: "本轮的轮次台账：随件送达，因为读面之外",
+  reading_register: "读面落地登记册：宿主自己的账本，角色不可写",
+};
 
 /**
  * One extra index body that a human named for the run.
@@ -894,6 +1155,10 @@ export class WorkLoopService {
       coreStoreId: input.coreStoreId,
       coreEpoch: input.coreEpoch,
       policy: input.policy,
+      // The paths of the contract material of the round: the channel of the
+      // run is written from them, and a host that restarts finds them
+      // again in the row of the run.
+      contractReadPaths: input.contractReadPaths ?? {},
       state: "active",
       budgetTotal: input.policy.budget,
       budgetReserved: 0,
@@ -1187,7 +1452,15 @@ export class WorkLoopService {
         }
         if (dispatch.status !== "unknown" && dispatch.status !== "sent") continue;
         const attribution = await this.attribute(run, dispatch);
-        if (attribution.kind === "blocked" && attribution.terminalFailure) {
+        // A fault of the world outside the round is not a terminal
+        // failure: the round may go on where it stopped. The dispatch is
+        // still closed — the host saw the whole answer of the role — and
+        // the run is still paused, so that the next round continues THIS
+        // round instead of opening a new one.
+        if (
+          attribution.kind === "blocked" &&
+          (attribution.terminalFailure === true || attribution.resumable === true)
+        ) {
           this.store.commitPause(this.pauseRecord(run, dispatch, attribution.reason, attribution.detail, attribution.evidence), this.guard(run), dispatch.dispatchId);
           converged = true;
           continue;
@@ -1546,8 +1819,22 @@ export class WorkLoopService {
         required_reports: this.requiredReports(run),
         reports: this.reportContents(run),
         note: resumeNote,
-        ...(scopeCorrection ? { dispatch_scope: dispatchScopeOf(run.policy,
-          Number((this.registry.load("work-loop-intent").properties as Record<string, {maxLength?: number}>)["instruction"]?.maxLength)) } : {}),
+        // The correction of a scope travels with the scope: a message
+        // that asks the Orchestrator to correct a dispatch has to tell it
+        // what the scope of the run is.
+        ...(scopeCorrection
+          ? {
+              dispatch_scope: dispatchScopeOf(
+                run.policy,
+                Number(
+                  (this.registry.load("work-loop-intent").properties as Record<
+                    string,
+                    { maxLength?: number }
+                  >)["instruction"]?.maxLength,
+                ),
+              ),
+            }
+          : {}),
         role_profile: this.profileFor(
           run,
           "orchestrator",
@@ -2542,6 +2829,23 @@ export class WorkLoopService {
     );
     const round = this.roundOf(run, role);
 
+    // The ledger of the read positions is read **before** the bodies are
+    // assembled: it says which bodies the role already has in this run, and
+    // a body that the role already has is not sent again. The ledger is
+    // read once here and written once at the end of this method.
+    const ledgerFile = readPositionLedgerPath(this.runDir);
+    const stored = readPositionLedgerOf(ledgerFile);
+
+    // The channel of the read face of the role travels with every message
+    // of the round: the role reads where the material of the contract of
+    // the round may be found, and it reads the rule of the channel with
+    // it. The channel names the material and it grants nothing.
+    const readChannel = this.roleReadChannelOf(run, role);
+    const channelBlock = {
+      label: "读面通道（只读）：这一轮契约的关键字段（复核者工作区、要验清单、任务卡、轮次台账）",
+      content: renderContractReadChannel(readChannel),
+    };
+
     // The book of the round lives in the run directory of the round, and
     // the run directory is outside the project of the round, while the
     // read face of a role is a set of paths inside the project. A book
@@ -2549,27 +2853,94 @@ export class WorkLoopService {
     // to open, so the host carries the book in the message itself and
     // keeps the index entry, so that the reader may check the two
     // against each other.
-    const inline = this.bookIsReadable(run, role, bookPath)
-      ? []
-      : [
-          {
-            label: "任务书全文（本轮的人写的任务书；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
-            content: bookContent,
-          },
-        ];
+    //
+    // The book travels **once**. The second message of a role would
+    // otherwise carry the whole book again, and a round of a dozen
+    // messages would carry it a dozen times: the text of the round would
+    // grow with the number of the messages, and the budget of the round
+    // would be spent on a text that never changes. After the first
+    // delivery the message names the book, gives its size and its digest
+    // in the index, and says in one line that the text is already there.
+    const bookWasDelivered = this.bodyWasDelivered(
+      stored.ledger,
+      role,
+      this.displayPathOf(run, bookPath),
+      bookContent,
+    );
+    const inline = [
+      channelBlock,
+      ...(this.bookIsReadable(run, role, bookPath)
+        ? []
+        : [
+            {
+              label: "任务书全文（本轮的人写的任务书；随件送达，因为它的路径在你的读面之外，读面只认项目内的相对路径）",
+              content: bookWasDelivered
+                ? alreadyDeliveredText(this.displayPathOf(run, bookPath), bookContent.length, round)
+                : bookContent,
+            },
+          ]),
+    ];
+
+    // The read channel of the round: the material of the contract of the
+    // round that the role may not open itself travels with the message, in
+    // the same way as the book of the round. The index names every one of
+    // them with its size and its digest, so that the reader may check the
+    // file against the entry of the index.
+    const channel = this.contractReadPathMapOf(run);
+    const channelBodies = this.contractReadBodiesOf(run, role, channel).map((body) => {
+      // The checklist of the round travels **once** as well. It is the
+      // body that the round is judged by, and it is the body that a round
+      // of a dozen messages would carry a dozen times: the messages of a
+      // round would grow with the number of the messages until the budget
+      // of the round is spent on a text that never changes.
+      if (body.field !== "acceptance_checklist") return body;
+      if (!this.bodyWasDelivered(stored.ledger, role, body.displayPath, body.content)) return body;
+      return {
+        ...body,
+        delivered: alreadyDeliveredText(body.displayPath, body.content.length, round),
+      };
+    });
+    const channelEntries = channelBodies
+      .filter((body) => body.indexed)
+      .map((body) =>
+        indexEntryOf(body.displayPath, body.content, body.summary, body.section),
+      );
+    const allEntries = [...entries, ...channelEntries];
 
     // The reading of the ladder: the characters that the host has already
     // delivered to this role in this run, plus the task input of this
     // round. The reading is a lower bound of the occupancy of the session
     // — the tool returns of the role and its own reasoning are not in it.
     const deliveredChars = this.deliveredPayloadCharsOf(run, role);
-    const withoutReading = renderTaskInput({
-      sentence: this.sentenceOf(run, role, objective),
-      entries,
+    const sentence = this.sentenceOf(run, role, objective);
+    const increment = this.incrementOf(run, role, round, reports, objective);
+    // The four counts of the machine's own decisions: the host projects
+    // them into the message, because the ledger that holds them lives in
+    // the data root of the machine and a role may not open it.
+    const machineReading = renderSelfDecisionReading(this.selfDecisionReadingOf(run));
+    // The room that is left for the material of the channel: the message
+    // has a limit, and the material of the channel is cut to what is left
+    // of it. The room of the water level and of the read positions is
+    // kept aside before the cut, so that the message never grows past the
+    // limit of the task input.
+    const base = renderTaskInput({
+      sentence,
+      entries: allEntries,
       inline,
       round,
-      increment: this.incrementOf(run, role, round, reports, objective),
+      increment,
+      machineReading,
+    });
+    const room = Math.max(0, MAX_TASK_INPUT_LENGTH - base.length - RESERVED_ROOM);
+    const bounded = boundChannelBodies(channelBodies, room);
+    const withoutReading = renderTaskInput({
+      sentence,
+      entries: allEntries,
+      inline: [...inline, ...bounded],
+      round,
+      increment,
       stageReading,
+      machineReading,
     });
     const payloadChars = deliveredChars + withoutReading.length;
     const waterLevel = waterLevelOf(occupancyPctOfPayload(payloadChars));
@@ -2577,12 +2948,10 @@ export class WorkLoopService {
     // The reading of the positions: which bodies the role already has, and
     // which ones changed since it read them. A body whose digest did not
     // move is not opened again.
-    const ledgerFile = readPositionLedgerPath(this.runDir);
-    const stored = readPositionLedgerOf(ledgerFile);
     const delta = mergeReadPositions(
       role,
       stored.ledger.roles[role] ?? [],
-      entries.map((entry) => ({
+      allEntries.map((entry) => ({
         path: entry.path,
         sha256: entry.sha256,
         chars: entry.chars,
@@ -2593,15 +2962,49 @@ export class WorkLoopService {
     writeReadPositionLedger(ledgerFile, delta.ledger);
 
     return renderTaskInput({
-      sentence: this.sentenceOf(run, role, objective),
-      entries,
-      inline,
+      sentence,
+      entries: allEntries,
+      inline: [...inline, ...bounded],
       round,
-      increment: this.incrementOf(run, role, round, reports, objective),
+      increment,
       waterLevel: renderWaterLevelLine(waterLevel, payloadChars),
       readPosition: renderReadPositionSection(delta, stored.readable),
       stageReading,
+      machineReading,
     });
+  }
+
+  /**
+   * The four counts of the decisions of the machine, as the host reads them.
+   *
+   * The counts come out of the ledger of the run, which is the ledger of
+   * the machine: a role may not open it, so the host projects the numbers
+   * into the message. The reading is a reading of the host and never a
+   * judgment of a role.
+   */
+  private selfDecisionReadingOf(run: RunRecord): SelfDecisionReading {
+    return readSelfDecisionCounts(this.store.listEvents(run.runId));
+  }
+
+  /**
+   * Whether the role already has this body in this run.
+   *
+   * The ledger of the read positions says what the host delivered: a body
+   * whose path and whose digest are in the ledger is a body the role
+   * already has in this shape, and sending it again would only make the
+   * message bigger. The ledger records the **delivery** and not the
+   * reading: the host may not claim that the role read it.
+   */
+  private bodyWasDelivered(
+    ledger: ReadPositionLedger,
+    role: WorkLoopRole,
+    path: string,
+    content: string,
+  ): boolean {
+    const digest = createHash("sha256").update(content, "utf8").digest("hex");
+    return (ledger.roles[role] ?? []).some(
+      (position) => position.path === path && position.sha256 === digest,
+    );
   }
 
   /**
@@ -2620,6 +3023,268 @@ export class WorkLoopService {
     if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return false;
     const normalised = normalisePath(inside);
     return rules.some((rule) => isInsideScope("files", normalised, rule));
+  }
+
+  /**
+   * The map of the paths of the contract material of the round.
+   *
+   * The map names the paths of the material that this round has: the
+   * workspace of the reviewer, the checklist that the round has to verify,
+   * the ledger of the tasks that holds the card of the task, the ledger of
+   * the real rounds and the register of the readings.
+   *
+   * A path inside the project is written relative to the project, because
+   * that is the form in which a role may open it; a path outside the
+   * project is written as it is, because a relative path of another root
+   * opens nothing. A path that is not there is a field that does not exist
+   * for this round, and the map writes `null` for it.
+   */
+  private contractReadPathMapOf(run: RunRecord): ContractReadPathMap {
+    const paths: ContractReadPaths = run.contractReadPaths ?? {};
+    const channel: Record<ContractReadField, string | null> = { ...emptyContractReadPathMap() };
+    for (const field of CONTRACT_READ_FIELDS) {
+      if (field === "reading_register") continue;
+      const given = paths[field];
+      if (given === undefined || given.trim() === "") {
+        // Two fields of the round are the ledgers of the project, and the
+        // project directory of the run says where they are: the ledger of
+        // the tasks holds the card of the task, and the ledger of the real
+        // rounds holds the rounds of the project. The host names them when
+        // they are there, and it says nothing when they are not.
+        const derived = this.derivedContractReadPathOf(run, field);
+        if (derived !== null) channel[field] = derived;
+        continue;
+      }
+      const absolute = this.absolutePathOf(run, given);
+      if (!existsSync(absolute)) continue;
+      channel[field] = this.displayPathOf(run, absolute);
+    }
+    // The register of the readings is the ledger of the host itself: it
+    // lives in the data root of the machine and never in the `.sop/` of a
+    // project. The host names it and hands out nothing of it.
+    channel.reading_register =
+      this.store.file === ":memory:" ? this.store.file : resolve(this.store.file).split(sep).join("/");
+    return channel;
+  }
+
+  /**
+   * The path of a field of the round that the project directory knows.
+   *
+   * The ledgers of the project are the same in every project of the
+   * framework, and the host names them without being told: the ledger of
+   * the tasks (`.sop/tasks.json`) holds the card of the task, and the
+   * ledger of the real rounds (`.sop/real-round-registry.json`) holds the
+   * rounds of the project. A project that has no such ledger gets no path:
+   * the host does not name a file that is not there.
+   */
+  private derivedContractReadPathOf(run: RunRecord, field: ContractReadField): string | null {
+    const relativePath =
+      field === "task_card"
+        ? join(".sop", "tasks.json")
+        : field === "round_registry"
+          ? join(".sop", "real-round-registry.json")
+          : null;
+    if (relativePath === null) return null;
+    const absolute = resolve(run.projectDir, relativePath);
+    if (!existsSync(absolute)) return null;
+    return this.displayPathOf(run, absolute);
+  }
+
+  /**
+   * The path of one field of the channel, as it is on the disk.
+   *
+   * A path of the channel is relative to the project when it is inside the
+   * project, and absolute otherwise. The host reads the file of the
+   * material of the round itself, and it reads it at the place the path
+   * names.
+   */
+  private absolutePathOf(run: RunRecord, path: string): string {
+    return isAbsolute(path) ? resolve(path) : resolve(run.projectDir, path);
+  }
+
+  /**
+   * Whether the role may open the path of one field of the channel.
+   *
+   * The read face of a role is a set of paths **inside the project**, and a
+   * path outside the project is outside the face of every role. A path
+   * inside the project is read by the rules of the face of the role, and by
+   * nothing else: a channel is a reference and it is not a grant.
+   */
+  private channelFieldIsReadable(run: RunRecord, role: WorkLoopRole, field: ContractReadField): boolean {
+    const path = this.contractReadPathMapOf(run)[field];
+    if (path === null) return false;
+    const rules = run.policy.read?.[role] ?? [];
+    if (rules.length === 0) return false;
+    const inside = relative(resolve(run.projectDir), resolve(this.absolutePathOf(run, path)));
+    if (inside === "" || inside.startsWith("..") || isAbsolute(inside)) return false;
+    const normalised = normalisePath(inside);
+    return rules.some((rule) => isInsideScope("files", normalised, rule));
+  }
+
+  /**
+   * The channel of the read face of the role.
+   *
+   * The channel says, for every field of the contract of the round, where
+   * the material may be found. The description depends on the role: a
+   * material that the role may open is named by its path and the role
+   * opens it itself, and a material that lies outside the read face of the
+   * role is carried in the message, so the description says that.
+   *
+   * A round that has no such material says so in the text of the field.
+   * The channel never leaves a role to guess whether a material is missing
+   * or merely unnamed.
+   */
+  private roleReadChannelOf(run: RunRecord, role: WorkLoopRole): ContractReadChannel {
+    const map = this.contractReadPathMapOf(run);
+    const describe = (field: ContractReadField, missing: string): string => {
+      const path = map[field];
+      if (path === null) return missing;
+      if (this.channelFieldIsReadable(run, role, field)) {
+        return `在 ${path}（在你的读面之内，你自己打开它）`;
+      }
+      return `在 ${path}（不在你的读面之内，原文随本条消息送到）`;
+    };
+    return contractReadChannelOf({
+      reviewer_workspace: describe(
+        "reviewer_workspace",
+        "本轮没有复核者工作区。",
+      ),
+      verification_checklist: describe(
+        "acceptance_checklist",
+        "本轮没有单独的要验清单文件；要验清单写在本轮任务书的『要验清单』一节里，任务书随本条消息送达或由索引指名。",
+      ),
+      task_card: describe(
+        "task_card",
+        "本轮没有任务卡。",
+      ),
+      round_ledger: describe(
+        "round_registry",
+        "本轮没有轮次台账。",
+      ),
+    });
+  }
+
+  /**
+   * The material of the channel that travels with the message.
+   *
+   * A field whose path the role may open is named by its path and by
+   * nothing else: the role opens it itself. A field whose path lies
+   * outside the read face of the role is carried in the message, with a
+   * label that says why it is there.
+   */
+  private contractReadBodiesOf(
+    run: RunRecord,
+    role: WorkLoopRole,
+    channel: ContractReadPathMap,
+  ): readonly ContractReadBody[] {
+    const bodies: ContractReadBody[] = [];
+    for (const field of CONTRACT_READ_FIELDS) {
+      const path = channel[field];
+      if (path === null) continue;
+      if (this.channelFieldIsReadable(run, role, field)) continue;
+      const body = this.contractReadBodyOf(run, field, path);
+      if (body !== null) bodies.push(body);
+    }
+    return bodies;
+  }
+
+  /**
+   * One body of the channel of the round.
+   *
+   * The body holds the whole file, so that the index of the task input may
+   * name the file with its size and its digest, and the text that travels
+   * with the message, which is the part of the file that this round needs
+   * and that fits into the room of the message.
+   *
+   * The body is `null` when the host may not read the file: an entry of
+   * the index names a real file, and a body that names a file that is not
+   * there is an index of nothing.
+   */
+  private contractReadBodyOf(
+    run: RunRecord,
+    field: ContractReadField,
+    path: string,
+  ): ContractReadBody | null {
+    const label = CONTRACT_READ_LABELS[field];
+    if (field === "reading_register") {
+      // The ledger of the machine is never handed out: the register says
+      // where a reading is written down, and the bytes of the ledger stay
+      // in the data root of the machine.
+      const notice =
+        `读面落地登记册在机器自己的数据根目录里（${path}）。` +
+        "你的读面落地由宿主登记到这个账本；宿主不会把它写进项目的 .sop/，这里也不随件抄送账本正文。";
+      return {
+        field,
+        path,
+        displayPath: path,
+        content: notice,
+        delivered: notice,
+        indexed: false,
+        summary: "读面落地登记册：宿主自己的账本，角色不可写",
+        section: "读与本轮读面落地有关的段落",
+        label,
+      };
+    }
+    const absolute = this.absolutePathOf(run, path);
+    let content: string;
+    try {
+      content = readFileSync(absolute, "utf8");
+    } catch {
+      // A workspace of the reviewer is a directory and not a file: the
+      // host may not read a directory as a text, and it does not pretend
+      // that it does. The listing of the directory travels with the
+      // message instead, so that the role knows what the workspace holds
+      // and does not have to ask a question to find out.
+      const listing = listingOfDirectory(absolute);
+      if (listing === null) return null;
+      return {
+        field,
+        path: absolute,
+        displayPath: path,
+        content: listing,
+        delivered: listing,
+        indexed: false,
+        summary: CONTRACT_READ_SUMMARIES[field],
+        section: "读与本轮契约有关的段落",
+        label,
+      };
+    }
+    // The entry of this run inside the document is the part that the role
+    // needs: the ledger of the tasks holds the card of this task among the
+    // cards of the project, and the ledger of the rounds holds this round
+    // among the rounds of the project.
+    const narrowed = narrowToEntryOfTask(content, run.taskRef);
+    if (narrowed === null && isLedgerOfTheRound(field)) {
+      // A ledger of the project holds the rounds and the cards of many
+      // rounds, and it is large. The host hands over the entry of this
+      // round and nothing else: a ledger that does not hold this round
+      // yet is not a ledger that travels with the message.
+      const notice =
+        `（这份台账里还没有本轮（${run.taskRef}）的那一条；台账原文在 ${path} 上，` +
+        "本轮不随件抄送整份台账。）";
+      return {
+        field,
+        path: absolute,
+        displayPath: path,
+        content: notice,
+        delivered: notice,
+        indexed: false,
+        summary: CONTRACT_READ_SUMMARIES[field],
+        section: "读与本轮契约有关的段落",
+        label,
+      };
+    }
+    return {
+      field,
+      path: absolute,
+      displayPath: path,
+      content,
+      delivered: narrowed === null ? content : `${narrowed.note}\n${narrowed.json}`,
+      indexed: true,
+      summary: CONTRACT_READ_SUMMARIES[field],
+      section: "读与本轮契约有关的段落",
+      label,
+    };
   }
 
   /**
@@ -2913,7 +3578,11 @@ export class WorkLoopService {
    * does not send it anyway.
    */
   private envelopeBody(envelope: HostEnvelope, run: RunRecord): string {
-    // Deliver exact per-role capabilities once; repairs retain the same scope.
+    // The role ceilings are delivered once: the first message of the run
+    // carries the whole projection of the grant, and a later message does
+    // not repeat it. The grant of the run is the grant of the run, and a
+    // role that asks twice for the same thing is a role that did not read
+    // the first message.
     if (envelope.kind !== "assignment" && run.policy.roleWrites && !envelope.dispatch_scope) {
       const delivered = this.store.listDispatches(run.runId).some(d => {
         if (d.targetRole !== "orchestrator" || !DELIVERED_DISPATCH_STATUSES.includes(d.status)) return false;
@@ -2924,6 +3593,18 @@ export class WorkLoopService {
         const max = Number((this.registry.load("work-loop-intent").properties as Record<string, {maxLength?: number}>)["instruction"]?.maxLength);
         envelope = { ...envelope, dispatch_scope: dispatchScopeOf(run.policy, max) };
       }
+    }
+    // The channel of the contract material of the round travels with every
+    // message of the run, and not only with the first one: a role that
+    // reads one message of the run has to know where the checklist of the
+    // round and the workspace of the reviewer are, and it must not have to
+    // ask a question to find out. The channel names a path and it grants
+    // nothing.
+    if (!envelope.contract_read_channel) {
+      envelope = {
+        ...envelope,
+        contract_read_channel: this.contractReadPathMapOf(run),
+      };
     }
     const problems = envelopeProblems(envelope);
     const schema = this.registry.load("work-loop-envelope");
@@ -3007,6 +3688,11 @@ export class WorkLoopService {
       throw new WorkLoopError("NOT_FOUND", `the run ${runId} does not exist`, { runId });
     }
     if (run.state !== "active") return "stop";
+    // The ledger of the reworks is repaired before the run goes on: a host
+    // that crashed in the window between the commit of the intent and the
+    // writing of the event reads the dispatch table and writes the event
+    // that the table proves is missing.
+    this.reconcileReworkDispatched(run);
     const mismatch = this.baselineMismatch(run);
     if (mismatch !== null) {
       // The rules of this run are the rules of the version that the run
@@ -3193,7 +3879,11 @@ export class WorkLoopService {
         dispatch_id: dispatch.dispatchId, message_key: dispatch.messageKey, reason: attribution.reason,
         description: attribution.detail, retry_at: null,
       });
-      if (attribution.terminalFailure) this.store.commitPause(this.pauseRecord(run, dispatch, attribution.reason, attribution.detail, attribution.evidence), this.guard(run), dispatch.dispatchId);
+      // A fault of the world outside the round is not a terminal failure:
+      // the round may go on where it stopped. The dispatch is closed and
+      // the run is paused all the same, so that the next round continues
+      // THIS round instead of opening a new one.
+      if (attribution.terminalFailure === true || attribution.resumable === true) this.store.commitPause(this.pauseRecord(run, dispatch, attribution.reason, attribution.detail, attribution.evidence), this.guard(run), dispatch.dispatchId);
       else this.pause(run, dispatch, attribution.reason, attribution.detail, attribution.evidence);
       return "stop";
     }
@@ -3722,7 +4412,9 @@ export class WorkLoopService {
     }
     try {
       // The intent, the end of the dispatch, the settlement of the budget
-      // and the next step of the run are one transaction.
+      // and the next step of the run are one transaction. The fact that the
+      // run sent the Builder back to its work belongs to the same
+      // transaction: a crash between the two writes may not lose it.
       this.store.commitIntent({
         runId: run.runId,
         dispatchId: dispatch.dispatchId,
@@ -3730,6 +4422,9 @@ export class WorkLoopService {
         intent,
         transition,
         guard: this.guard(run),
+        events: [
+          () => this.reworkEventOf(run, transition, intent.prior_reports ?? []),
+        ],
       });
     } catch (error) {
       if (isWorkLoopError(error) && error.code === "DEADLINE_EXCEEDED") {
@@ -3743,16 +4438,6 @@ export class WorkLoopService {
         return "stop";
       }
       throw error;
-    }
-    // A rework that the run paid for is written down in the ledger: the
-    // run says that it sent the Builder back to its work because a review
-    // asked for it.
-    if (transition.kind === "dispatch" && transition.dispatch.targetRole === "builder") {
-      const dispatchId = transition.dispatch.dispatchId;
-      if (dispatchId !== undefined) {
-        const review = this.reworkReviewOf(run, intent.prior_reports ?? []);
-        if (review !== null) this.recordReworkDispatched(run, dispatchId, review);
-      }
     }
     return "progress";
   }
@@ -4310,6 +4995,7 @@ export class WorkLoopService {
       guard: this.guard(run),
     });
     this.recordCommandRequests(run, dispatch, normalized.value);
+    this.recordReadingDestinations(run, dispatch, normalized.value);
     return "progress";
   }
 
@@ -4353,6 +5039,45 @@ export class WorkLoopService {
       stoppedAt: `the run ${run.runId} waits for the owner on ${requests.length} requested commands`,
       question: "may the commands that the role asked for run outside the approved list?",
     });
+  }
+
+  /**
+   * Register where the readings of a role landed.
+   *
+   * The register is the ledger of the machine itself: the event is written
+   * into the store of the run, and the host writes nothing into the
+   * `.sop/` of a project. The ledger of the machine stays in the data root
+   * of the machine, and a reading that is not written down is a reading
+   * that nobody may check.
+   *
+   * The event says which field of the channel the reading came from, which
+   * path it came from, whether that path was carried in the message, and
+   * where the reading landed.
+   */
+  private recordReadingDestinations(
+    run: RunRecord,
+    dispatch: DispatchRecord,
+    report: ReportDocument,
+  ): void {
+    const destinations = report.reading_destinations ?? [];
+    if (destinations.length === 0) return;
+    const channel = this.contractReadPathMapOf(run);
+    for (const destination of destinations) {
+      const field = fieldOfDestination(channel, destination.destination);
+      this.store.appendEvent(run.runId, "role.contract_read", {
+        dispatch_id: dispatch.dispatchId,
+        role: dispatch.targetRole,
+        field,
+        path: field === null ? null : channel[field],
+        inline:
+          field === null
+            ? false
+            : !this.channelFieldIsReadable(run, dispatch.targetRole, field),
+        destination: destination.destination,
+        ...(destination.finding_id === "" ? {} : { finding_id: destination.finding_id }),
+        ...(destination.note === undefined ? {} : { note: destination.note }),
+      });
+    }
   }
 
   /**
@@ -4793,14 +5518,91 @@ export class WorkLoopService {
           event.detail["review_report_id"] === review.reportId,
       );
     if (known) return;
-    this.store.appendEvent(run.runId, "rework.dispatched", {
+    this.store.appendEvent(run.runId, "rework.dispatched", this.reworkEventDetail(run, dispatchId, review));
+  }
+
+  /**
+   * The event of a rework that the intent of the run brought about.
+   *
+   * The maker is called inside the transaction of the intent, so that the
+   * event and the dispatch it names are written together or not at all.
+   * It returns `null` when the run did not send the Builder back to its
+   * work, or when the event is already on the ledger.
+   */
+  private reworkEventOf(
+    run: RunRecord,
+    transition: RunTransition,
+    priorReports: readonly string[],
+  ): { readonly kind: string; readonly detail: Record<string, unknown> } | null {
+    if (transition.kind !== "dispatch") return null;
+    if (transition.dispatch.targetRole !== "builder") return null;
+    const dispatchId = transition.dispatch.dispatchId;
+    if (dispatchId === undefined) return null;
+    const review = this.reworkReviewOf(run, priorReports);
+    if (review === null) return null;
+    const known = this.store
+      .listEvents(run.runId)
+      .some(
+        (event) =>
+          event.kind === "rework.dispatched" &&
+          event.detail["review_report_id"] === review.reportId,
+      );
+    if (known) return null;
+    return { kind: "rework.dispatched", detail: this.reworkEventDetail(run, dispatchId, review) };
+  }
+
+  /** The detail of the event of a rework. */
+  private reworkEventDetail(
+    run: RunRecord,
+    dispatchId: string,
+    review: ReportRecord,
+  ): Record<string, unknown> {
+    return {
       dispatch_id: dispatchId,
       target_role: "builder",
       review_report_id: review.reportId,
       review_outcome: review.body["outcome"] ?? null,
       rounds_used: this.reworkRoundsOf(run).length,
       max_rounds: MAX_REWORK_ROUNDS,
-    });
+    };
+  }
+
+  /**
+   * The repair of the ledger of the reworks of a run.
+   *
+   * The dispatch table is the truth of what the run did: a Builder that was
+   * sent back to its work after a review that asked for a rework is a
+   * dispatch of the run whose envelope names that review. A host that
+   * crashed in the window between the commit of the intent and the writing
+   * of the event may recompute the missing event from the table, and the
+   * event that is already on the ledger is never written twice.
+   *
+   * The repair writes nothing but the events that the table proves are
+   * missing: it never removes an event and it never changes one.
+   */
+  private reconcileReworkDispatched(run: RunRecord): void {
+    const known = new Set<string>();
+    for (const event of this.store.listEvents(run.runId)) {
+      if (event.kind !== "rework.dispatched") continue;
+      const review = event.detail["review_report_id"];
+      if (typeof review === "string" && review !== "") known.add(review);
+    }
+    for (const dispatch of this.store.listDispatches(run.runId)) {
+      if (dispatch.targetRole !== "builder") continue;
+      if (dispatch.source !== "orchestrator") continue;
+      const body = this.store.getDispatchBody(dispatch.dispatchId);
+      const envelope = body ? decodeEnvelope(body) : null;
+      if (!envelope || envelope.kind !== "assignment") continue;
+      const review = this.reworkReviewOf(run, envelope.prior_reports);
+      if (review === null) continue;
+      if (known.has(review.reportId)) continue;
+      this.store.appendEvent(
+        run.runId,
+        "rework.dispatched",
+        this.reworkEventDetail(run, dispatch.dispatchId, review),
+      );
+      known.add(review.reportId);
+    }
   }
 
   /**
@@ -5325,6 +6127,7 @@ export function contentOfReport(report: ReportRecord): ReportContent {
     ...verificationPlanOf(body),
     ...commandRequestListOf(body["command_requests"]),
     ...noDeliveryOf(body),
+    ...readingDestinationListOf(body["reading_destinations"]),
   };
 }
 
@@ -5469,6 +6272,32 @@ function commandRequestListOf(value: unknown): { readonly command_requests?: rea
         ...(Array.isArray(request["expected_outputs"])
           ? { expected_outputs: request["expected_outputs"].map((item) => String(item)) }
           : {}),
+      };
+    }),
+  };
+}
+
+/**
+ * The readings of the role and where they landed, as the role wrote them.
+ *
+ * The key is written when the report carries the readings: a role that read
+ * nothing of the contract material of the round writes no key at all. The
+ * host hands the readings on as they are and registers them in the ledger
+ * of the machine itself.
+ */
+function readingDestinationListOf(value: unknown): {
+  readonly reading_destinations?: readonly ReportReadingDestination[];
+} {
+  if (!Array.isArray(value)) return {};
+  return {
+    reading_destinations: value.map((entry) => {
+      const record = typeof entry === "object" && entry !== null && !Array.isArray(entry)
+        ? (entry as Record<string, unknown>)
+        : {};
+      return {
+        finding_id: String(record["finding_id"] ?? ""),
+        destination: String(record["destination"] ?? ""),
+        ...(typeof record["note"] === "string" ? { note: record["note"] } : {}),
       };
     }),
   };

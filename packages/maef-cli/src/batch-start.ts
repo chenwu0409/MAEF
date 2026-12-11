@@ -44,6 +44,7 @@ import {
   type BatchTaskState,
 } from "@maef/orchestrator";
 import {
+  CONTINUE_THIS_ROUND,
   readRoundReport,
   readRoundSpec,
   readTaskBinding,
@@ -53,6 +54,7 @@ import {
 import { readLatestTerminalRow } from "../../maef-runner/dist/round-terminal.js";
 import { approvalCoversPlan, readBatchApproval, readBatchPlan, readBatchState } from "./batch-commands.js";
 import { approvalRecord } from "./round-materials.js";
+import { continuationOfTerminalRow, type RoundContinuation } from "./round-continuation.js";
 import { runRoundCommand } from "./round-commands.js";
 import { findStandingGrant, installRootOf, projectRefOf, runtimeRootOf } from "./round-identity.js";
 import { startRound } from "./round-start.js";
@@ -102,6 +104,14 @@ export interface BatchRunReading {
   readonly evidence_file: string | null;
   /** The dispatches this round spent, as the ledger of the round counts them. */
   readonly dispatches_used: number;
+  /**
+   * What follows this round, read out of the terminal row.
+   *
+   * The default is to continue the SAME round: the same round number, the
+   * same ledger, and the original message is not sent again. A new round
+   * is opened only when one of the three situations of the rule holds.
+   */
+  readonly continuation: RoundContinuation;
 }
 
 /** The options of one start of a batch round. */
@@ -443,6 +453,10 @@ export async function startNextBatchRound(options: BatchStartOptions): Promise<B
   });
   const terminal = readLatestTerminalRow(paths.roundRoot);
   const dispatchesUsed = dispatchesOfRound(specFile);
+  // What follows this round, read out of the terminal row of the round.
+  // The default is to continue THIS round: the same round number, the same
+  // ledger, and the original message is not sent again.
+  const continuation = continuationOfTerminalRow(terminal);
   const run: BatchRunReading = {
     exit_code: outcome.exitCode,
     ok: outcome.answer.ok,
@@ -453,6 +467,7 @@ export async function startNextBatchRound(options: BatchStartOptions): Promise<B
     code: outcome.answer.code,
     evidence_file: outcome.answer.evidence_file,
     dispatches_used: dispatchesUsed,
+    continuation,
   };
 
   // 10. The state of the batch after this round.
@@ -466,9 +481,16 @@ export async function startNextBatchRound(options: BatchStartOptions): Promise<B
     reason: run.ok ? null : (run.reason ?? "这一轮没有跑完"),
     run,
     batch_state: after,
+    // The next step follows the rule of the round that comes next: the
+    // default is to continue THIS round — the same round number, the same
+    // ledger, the original message is not sent again. A round whose
+    // terminal state really cannot be continued is the one case in which
+    // the next round is a new one, and it needs a decision of a human.
     next_step: run.ok
       ? null
-      : `maef work-loop resume --spec "${specFile}" --approval "${approvalOut}" --note "<负责人的决定>"`,
+      : continuation.action === CONTINUE_THIS_ROUND
+        ? `maef work-loop resume --spec "${specFile}" --approval "${approvalOut}" --note "<负责人的原话>"`
+        : null,
   };
 }
 
@@ -793,6 +815,8 @@ export function renderBatchStart(reading: BatchStartResult): string {
     );
     lines.push(`派发 ${reading.run.dispatches_used} 次；退出码 ${reading.run.exit_code}`);
     if (reading.run.reason !== null) lines.push(`读数：${reading.run.reason}`);
+    // What follows this round: the default is to continue THIS round.
+    lines.push(`接下来：${reading.run.continuation.wording}`);
   } else if (reading.next_step !== null) {
     lines.push(`下一步：${reading.next_step}`);
   }

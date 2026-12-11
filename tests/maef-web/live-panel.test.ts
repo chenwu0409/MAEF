@@ -62,6 +62,7 @@ function writeRound(root: string, name: string, options: {
   deadlineAt: number;
   lastEventAt: number;
   baseUrl?: string;
+  terminal?: { state: string; endedAt: number; resumable?: boolean };
 }) {
   const round = join(root, "projects", "proj", "runs", name);
   mkdirSync(join(round, "run"), { recursive: true });
@@ -91,6 +92,30 @@ function writeRound(root: string, name: string, options: {
     iso(options.lastEventAt),
   );
   db.close();
+  if (options.terminal) {
+    // The row the round writes when it ends: the state it ended in,
+    // whether it may go on, and the reason.
+    writeFileSync(
+      join(round, "terminal-state.json"),
+      JSON.stringify(
+        {
+          schema: "maef.round-terminal/0.1.0",
+          run_id: `run-${name}`,
+          state: options.terminal.state,
+          who_stopped: "the process of the round was lost",
+          resumable: options.terminal.resumable !== false,
+          reason: "MAEFRUN-WKL-001",
+          detail: "the run of the round was still active when the round ended",
+          ended_at: iso(options.terminal.endedAt),
+          source: "run",
+          default_action: "continue_the_same_round",
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+  }
   if (options.baseUrl) {
     mkdirSync(join(round, "materials", "config"), { recursive: true });
     writeFileSync(
@@ -155,6 +180,16 @@ describe("the live panel, read through its own answers", () => {
       lastEventAt: now - 5 * 3_600_000,
       baseUrl: `http://127.0.0.1:${deadPort}`,
     });
+    // A round that ended with its process lost: the ledger still says
+    // `active`, and the round wrote a terminal row of its own.
+    writeRound(root, "run-lost", {
+      state: "active",
+      startedAt: now - 6 * 3_600_000,
+      deadlineAt: now - 3_600_000,
+      lastEventAt: now - 5 * 3_600_000,
+      baseUrl: `http://127.0.0.1:${deadPort}`,
+      terminal: { state: "lost", endedAt: now - 5 * 3_600_000 + 6_000 },
+    });
 
     // The listener of the live round: the panel asks its port whether the
     // process of the round is still there.
@@ -175,7 +210,7 @@ describe("the live panel, read through its own answers", () => {
       expect(health.root.replace(/\\/g, "/")).toContain("/projects");
 
       const list = await (await fetch(`http://127.0.0.1:${panelPort}/api/state`)).json();
-      expect(list.roundCount).toBe(3);
+      expect(list.roundCount).toBe(4);
 
       const done = await (
         await fetch(`http://127.0.0.1:${panelPort}/api/state?round=proj/run-done`)
@@ -204,6 +239,18 @@ describe("the live panel, read through its own answers", () => {
       // The clock of a stuck round stops at its last record.
       expect(stuck.round.elapsedMs).toBeLessThanOrEqual(3 * 3_600_000);
       expect(stuck.round.sentence).toContain("疑似卡住");
+
+      // A round that ended with its process lost is not suspected stuck:
+      // the row it wrote says so, and it says the round may go on.
+      const lost = await (
+        await fetch(`http://127.0.0.1:${panelPort}/api/state?round=proj/run-lost`)
+      ).json();
+      expect(lost.round.status).toBe("lost");
+      expect(lost.round.label).toBe("已中断（可续）");
+      expect(lost.round.terminal).toBe(true);
+      expect(lost.round.resumable).toBe(true);
+      expect(lost.round.sentence).not.toContain("疑似卡住");
+      expect(lost.round.sentence).toContain("它可以接着跑。");
 
       // The two tables are the round that is selected, and only it.
       expect(stuck.businessOverview.requirements).toHaveLength(1);

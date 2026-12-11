@@ -1518,7 +1518,7 @@ function d2Envelope(views: readonly ProjectRuleView[], taskInput: string): HostE
  * seven views holds 18 339 characters before and after the padding.
  */
 function d2PaddedViews(views: readonly ProjectRuleView[], extra: number): ProjectRuleView[] {
-  if (extra <= 0) return views;
+  if (extra <= 0) return [...views];
   let rest = extra;
   const out = [...views];
   for (let index = out.length - 1; index >= 0 && rest > 0; index -= 1) {

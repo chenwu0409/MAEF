@@ -31,6 +31,7 @@ import type {
   BindingRecord,
   BindingState,
   CheckpointRecord,
+  ContractReadPaths,
   DispatchRecord,
   DispatchSource,
   DispatchStatus,
@@ -287,6 +288,7 @@ function asRun(row: Record<string, unknown>): RunRecord {
     coreStoreId: String(row["core_store_id"]),
     coreEpoch: String(row["core_epoch"]),
     policy,
+    contractReadPaths: contractReadPathsOf(row["contract_read_paths"]),
     state: String(row["state"]) as RunState,
     budgetTotal: Number(row["budget_total"]),
     budgetReserved: Number(row["budget_reserved"]),
@@ -296,6 +298,29 @@ function asRun(row: Record<string, unknown>): RunRecord {
     createdAt,
     updatedAt: String(row["updated_at"]),
   };
+}
+
+/**
+ * The paths of the contract material of the run, as the row holds them.
+ *
+ * A run of an older file holds no paths, and a row that names no paths is
+ * a run whose channel is empty: the host writes `null` for every field of
+ * it.
+ */
+function contractReadPathsOf(value: unknown): ContractReadPaths {
+  if (typeof value !== "string" || value.trim() === "") return {};
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return {};
+    const record = parsed as Record<string, unknown>;
+    const paths: Record<string, string> = {};
+    for (const [field, entry] of Object.entries(record)) {
+      if (typeof entry === "string" && entry.trim() !== "") paths[field] = entry;
+    }
+    return paths as ContractReadPaths;
+  } catch {
+    return {};
+  }
 }
 
 function asDispatch(row: Record<string, unknown>): DispatchRecord {
@@ -382,6 +407,10 @@ export class WorkLoopStore {
     // the progress snapshot and the file of the work loop live in it. A
     // run of an older version keeps the state in the project directory.
     this.addColumnIfMissing("work_loop_runs", "state_dir", "TEXT NOT NULL DEFAULT ''");
+    // The paths of the contract material of the round: the channel of the
+    // run is written from them, and a host that restarts writes the same
+    // channel as the host that started the run.
+    this.addColumnIfMissing("work_loop_runs", "contract_read_paths", "TEXT NOT NULL DEFAULT ''");
     // The two tracks of the view of a role: the rules that the run was
     // bound to and the material that the implementation derives from
     // them. A file of an older version holds no track: the run of such a
@@ -511,11 +540,11 @@ export class WorkLoopStore {
           .prepare(
             `INSERT INTO work_loop_runs
                (run_id, task_ref, task_input, project_ref, project_dir, state_dir, core_store_id, core_epoch, policy, state,
-                baseline_id, baseline_version, baseline_sha256,
+                baseline_id, baseline_version, baseline_sha256, contract_read_paths,
                 budget_total, budget_reserved, budget_consumed, started_at, deadline_at,
                 created_at, updated_at)
              VALUES (@runId, @taskRef, @taskInput, @projectRef, @projectDir, @stateDir, @coreStoreId, @coreEpoch, @policy, @state,
-                     @baselineId, @baselineVersion, @baselineSha256,
+                     @baselineId, @baselineVersion, @baselineSha256, @contractReadPaths,
                      @budgetTotal, 0, 0, @startedAt, @deadlineAt, @createdAt, @updatedAt)`,
           )
           .run({
@@ -538,6 +567,7 @@ export class WorkLoopStore {
             baselineId: run.baselineId ?? "",
             baselineVersion: run.baselineVersion ?? "",
             baselineSha256: run.baselineSha256 ?? "",
+            contractReadPaths: stableStringify(run.contractReadPaths ?? {}),
             budgetTotal: run.budgetTotal,
             startedAt: run.startedAt,
             deadlineAt: run.deadlineAt,
@@ -1021,6 +1051,21 @@ export class WorkLoopStore {
     readonly intent: unknown;
     readonly transition: RunTransition;
     readonly guard?: TransitionGuard;
+    /**
+     * The events that belong to this intent and are written with it.
+     *
+     * A fact of the run that is written **after** the transaction has closed
+     * may be lost by a crash in the narrow window between the two writes.
+     * The host therefore hands the events of the intent to the transaction
+     * itself: the maker is called inside the transaction, after the next
+     * step of the run is on disk, so that the event reads the same ledger
+     * that the transaction is writing. A maker that returns `null` writes
+     * nothing.
+     */
+    readonly events?: readonly (() => {
+      readonly kind: string;
+      readonly detail: Record<string, unknown>;
+    } | null)[];
   }): void {
     const write = this.db.transaction(() => {
       this.assertOwner();
@@ -1041,6 +1086,11 @@ export class WorkLoopStore {
         target_role: (input.intent as { target_role?: unknown } | null)?.target_role ?? null,
       });
       this.applyTransition(run, dispatch, input.transition);
+      for (const make of input.events ?? []) {
+        const event = make();
+        if (event === null) continue;
+        this.appendEvent(input.runId, event.kind, event.detail);
+      }
     });
     write();
   }

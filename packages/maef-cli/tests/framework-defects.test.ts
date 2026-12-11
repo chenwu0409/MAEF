@@ -190,9 +190,10 @@ describe("F-3 the upstream plan had no room left", () => {
       expect(readFileSync(result.snapshot!, "utf8")).toContain("exhausted");
       // The value of the credential is in none of it.
       expect(JSON.stringify(result)).not.toContain("synthetic-value");
-      // The line that the host sees says that the reading is not a gate.
+      // The line that the host sees says that only an exhausted plan
+      // stops the round.
       const line = renderPreRunQuota(result);
-      expect(line).toContain("不作为开跑闸门");
+      expect(line).toContain("额度触顶才挡开跑");
       expect(line).toContain("exhausted");
     } finally {
       fixture.cleanup();
@@ -210,7 +211,7 @@ describe("F-3 the upstream plan had no room left", () => {
       // reading is not a refusal.
       expect(result.taken).toBe(false);
       expect(result.reason).toBeTruthy();
-      expect(renderPreRunQuota(result)).toContain("读数缺失不是开跑闸门");
+      expect(renderPreRunQuota(result)).toContain("读数缺失不挡这一轮");
     } finally {
       fixture.cleanup();
     }

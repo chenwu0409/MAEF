@@ -13,14 +13,13 @@ import {
   handoffAcksOf,
   handoffPackOf,
   isSha256,
-  type Checkpoint,
   type CheckpointInput,
 } from "../src/checkpoint";
 import { FakeWorkLoopPort, roleMapOf } from "../src/fakes/fake-port";
 import { writeFixtureProject } from "../src/fakes/project-fixture";
 import { directPassScript, type FakeScript } from "../src/fakes/scripts";
 import { WorkLoopService, type WorkLoopFaults } from "../src/service";
-import type { RoleBinding, WorkLoopStartInput } from "../src/types";
+import type { Checkpoint, RoleBinding, WorkLoopStartInput } from "../src/types";
 
 /**
  * The checkpoint of a run and the handover of a checkpoint.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://maef.invalid/schemas/0.7.0/work-loop-envelope.schema.json",
+  "$id": "https://maef.invalid/schemas/0.8.0/work-loop-envelope.schema.json",
   "title": "MAEF work-loop host envelope",
   "description": "One message the host writes to a role of a work-loop run. The host writes three kinds of messages and nothing else: the contract (the task input of a human), the control message (the reports that came before, with their content) and the assignment (the instruction the Orchestrator decided). Every envelope carries the version of this contract, the run and the task it belongs to, and the profile of the role it is written to: the identity of the normative asset that the rules come from (its id, its version and its digest), the common rules of the team, the text of that role, the material of the project rules that apply and the authoritative contract of the answer that role has to give. The rule that every kind carries its own required fields is checked by the host, which refuses an envelope whose kind does not match its fields; the fields themselves are the ones of this contract.",
   "type": "object",
@@ -10,11 +10,12 @@
     "kind",
     "run_id",
     "task_ref",
-    "role_profile"
+    "role_profile",
+    "contract_read_channel"
   ],
   "properties": {
     "schema_version": {
-      "const": "0.7.0"
+      "const": "0.8.0"
     },
     "kind": {
       "type": "string",
@@ -596,6 +597,60 @@
           }
         }
       }
+    },
+    "contract_read_channel": {
+      "description": "本轮契约材料在哪里：复核者工作区、要验清单、任务卡所在台账、轮次台账、读面落地登记册。路径在读面之内时角色自己打开；路径在读面之外时正文随件送达。通道只是引用，不扩大任何权限。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_workspace",
+        "acceptance_checklist",
+        "task_card",
+        "round_registry",
+        "reading_register"
+      ],
+      "properties": {
+        "reviewer_workspace": {
+          "description": "复核者工作区的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "acceptance_checklist": {
+          "description": "要验清单的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "task_card": {
+          "description": "任务卡所在台账的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "round_registry": {
+          "description": "轮次台账的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "reading_register": {
+          "description": "读面落地登记册的路径；它在机器自己的数据根目录里，角色不可写，正文不随件送达。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
     }
   },
   "$defs": {
@@ -869,6 +924,38 @@
                   "minLength": 1,
                   "maxLength": 512
                 }
+              }
+            }
+          }
+        },
+        "reading_destinations": {
+          "description": "Where the readings of the role landed, as the role wrote them: the finding that the reading belongs to, the place where the reading landed, and a note of the role. The host registers every entry in the ledger of the machine itself and writes nothing into the `.sop/` of a project.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding_id",
+              "destination"
+            ],
+            "properties": {
+              "finding_id": {
+                "description": "The finding that the reading belongs to.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "description": "Where the reading landed.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "note": {
+                "description": "What the reading was, in the words of the role.",
+                "type": "string",
+                "maxLength": 1000
               }
             }
           }

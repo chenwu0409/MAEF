@@ -17,6 +17,10 @@
  *   of the run, the owner or a missing process;
  * - **whether the round may go on**: `resumable` says it, and it is the
  *   answer to the question a reader asks first;
+ * - **what follows by default**: `default_action` names it, and it is
+ *   there when the machine has a claim — the round that may go on says
+ *   so, and a reader does not have to guess whether the round that
+ *   stopped is the round that goes on;
  * - the **reason**: a fixed code when there is one, and the detail in the
  *   words of the host.
  *
@@ -43,6 +47,17 @@ export const ROUND_TERMINAL_FILE = "terminal-state.json";
 /** The prefix of the name of every file of a terminal row. */
 export const ROUND_TERMINAL_PREFIX = "terminal-state";
 
+/**
+ * The fixed code of the reason of a round that stopped on an upstream fault.
+ *
+ * A network fault of the machine and an exhausted quota of the plan are
+ * faults of the world outside the round: the round is not gone, it may go
+ * on where it stopped, and the next round continues it. The code is
+ * written here, once, so that the place that writes it and the place that
+ * reads it never drift apart.
+ */
+export const ROUND_TERMINAL_UPSTREAM_FAULT_REASON = "upstream_fault";
+
 /** The state a round may end in. */
 export type RoundTerminalState = "completed" | "failed" | "refused" | "lost";
 
@@ -56,7 +71,15 @@ export interface RoundTerminalRow {
   readonly state: RoundTerminalState;
   /** Who stopped the round. */
   readonly who_stopped: string;
-  /** Whether the round may be resumed. */
+  /**
+   * Whether the round may be resumed.
+   *
+   * A round that stopped on an upstream fault — a network fault of the
+   * machine, an exhausted quota of the plan — may go on where it stopped:
+   * the row says `true` and its reason is `upstream_fault`. A round that
+   * ended in `completed` or in `refused` may not go on: the row says
+   * `false`.
+   */
   readonly resumable: boolean;
   /** The fixed code of the reason, when there is one. */
   readonly reason: string | null;
@@ -72,6 +95,15 @@ export interface RoundTerminalRow {
    * that ran twice needs it to tell the two attempts apart.
    */
   readonly source?: string;
+  /**
+   * The action that follows by default.
+   *
+   * It is the named action of the machine: `continue_the_same_round`
+   * when the round may go on where it stopped, `open_a_new_round` when
+   * one of the three situations allows a new round. A row without this
+   * field says nothing about what follows — the machine has no claim.
+   */
+  readonly default_action?: string;
 }
 
 /** The path of the terminal row inside a round directory. */
@@ -152,6 +184,7 @@ export function readTerminalRow(file: string): RoundTerminalRow | null {
     detail: typeof record["detail"] === "string" ? record["detail"] : "",
     ended_at: typeof record["ended_at"] === "string" ? record["ended_at"] : "",
     ...(typeof record["source"] === "string" ? { source: record["source"] } : {}),
+    ...(typeof record["default_action"] === "string" ? { default_action: record["default_action"] } : {}),
   };
 }
 

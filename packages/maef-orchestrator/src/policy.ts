@@ -147,6 +147,231 @@ export function parseCommandRule(rule: string): ParsedCommandRule | null {
 }
 
 /**
+ * The interpreters a **script wildcard** may name.
+ *
+ * A script wildcard is the one form of a grant that carries a wildcard and
+ * is still a grant: it says "the scripts of this directory that carry this
+ * name", and the program that runs them has to be one of these. The list is
+ * the one that the adapter uses for a grant that carries the marker of the
+ * arguments, so that a helper and a script of a name are read the same way.
+ */
+export const SCRIPT_WILDCARD_INTERPRETERS: readonly string[] = Object.freeze([
+  "bash",
+  "cmd",
+  "node",
+  "powershell",
+  "pwsh",
+  "python",
+  "sh",
+]);
+
+/**
+ * The extensions a script wildcard may name.
+ *
+ * The extension is **fixed**: the wildcard is in the name of the file and
+ * not in the extension, so that the grant names one kind of script and not
+ * every file of the directory.
+ */
+export const SCRIPT_WILDCARD_EXTENSIONS: readonly string[] = Object.freeze([
+  ".bat",
+  ".cmd",
+  ".exe",
+  ".js",
+  ".mjs",
+  ".ps1",
+  ".py",
+  ".sh",
+]);
+
+/**
+ * The name of the file of a script wildcard.
+ *
+ * The name carries at least one `*` and nothing but the characters that a
+ * file name may carry. The `?` is not one of them: the wildcard of the
+ * runtime crosses the separators, and a `?` that crosses a separator is a
+ * file that lies deeper than the directory of the grant.
+ */
+const SCRIPT_WILDCARD_NAME = /^[A-Za-z0-9_-]*(?:\*[A-Za-z0-9_-]*)+$/;
+
+/** One granted script wildcard, read. */
+export interface ParsedScriptWildcard {
+  readonly kind: "script_wildcard";
+  /** The program that runs the script. */
+  readonly interpreter: string;
+  /** The directory of the script, relative to the project and literal. */
+  readonly directory: string;
+  /** The pattern of the name of the script, without its extension. */
+  readonly name: string;
+  /** The fixed extension of the script. */
+  readonly extension: string;
+}
+
+/**
+ * Parse one granted script wildcard.
+ *
+ * The form is `<interpreter> <directory>/<name>.<extension>`, in two parts
+ * and no more: the program that runs the script, and one path. The rules
+ * are the narrow ones, because a grant that carries a wildcard is a grant
+ * of a family:
+ *
+ * 1. the program is one of the interpreters, and there is no other
+ *    argument: a grant that names more than the program and the script is
+ *    a grant of a command line and not of a script;
+ * 2. the path is relative to the project: no drive, no absolute path, no
+ *    `..`, and every directory of it is literal;
+ * 3. the wildcard is in the name of the file and in no directory of it, and
+ *    the directory is named: a grant without a directory would be a grant
+ *    of every script of the project;
+ * 4. the extension is fixed and is one of the extensions of a script.
+ *
+ * The rule covers **the scripts of the directory and of the directories
+ * below it**: the wildcard of the runtime crosses the separators, so
+ * `node build/scripts/*.mjs` is a grant of every `.mjs` file whose name
+ * matches below `build/scripts`, and not only of the files that lie
+ * directly in it. The host does not narrow that: the grant and the runtime
+ * read the same wildcard, and a grant that the runtime reads wider than the
+ * host reads is a grant that is written down wrongly.
+ */
+export function parseScriptWildcard(rule: string): ParsedScriptWildcard | null {
+  return readScriptWildcard(rule).parsed;
+}
+
+/**
+ * Why one grant is not a script wildcard, when it tries to be one.
+ *
+ * The function answers the question of the host: a grant that names a
+ * script of an interpreter and is not written in the form of the script
+ * wildcard is refused, and the reason says which of the rules of the form
+ * it breaks. A grant that does not try to be a script wildcard has no
+ * problem here, and the reason is empty.
+ */
+export function scriptWildcardProblem(rule: string): string | null {
+  const trimmed = typeof rule === "string" ? rule.trim() : "";
+  if (trimmed === "") return null;
+  if (trimmed.endsWith(COMMAND_ARGUMENTS_MARKER)) return null;
+  if (!trimmed.includes("*")) return null;
+  const program = trimmed.split(/\s+/)[0] ?? "";
+  if (!SCRIPT_WILDCARD_INTERPRETERS.includes(program)) return null;
+  return readScriptWildcard(trimmed).reason;
+}
+
+/** What one reading of a grant says. */
+interface ScriptWildcardReading {
+  /** The grant, when it is a script wildcard. */
+  readonly parsed: ParsedScriptWildcard | null;
+  /** Why the grant is not a script wildcard. */
+  readonly reason: string | null;
+}
+
+/** Read one grant once, and say what it is. */
+function readScriptWildcard(rule: string): ScriptWildcardReading {
+  const refuse = (reason: string): ScriptWildcardReading => ({ parsed: null, reason });
+  const trimmed = typeof rule === "string" ? rule.trim() : "";
+  if (trimmed === "") return refuse("the grant is empty");
+  const tokens = trimmed.split(/\s+/);
+  const program = tokens[0] ?? "";
+  if (!SCRIPT_WILDCARD_INTERPRETERS.includes(program)) {
+    return refuse(`the program ${program} is not one of the interpreters that may run a script`);
+  }
+  if (!trimmed.includes("*")) {
+    return refuse("the grant names no script of a pattern");
+  }
+  if (tokens.length !== 2) {
+    return refuse(
+      `the grant has ${tokens.length} parts, and a script wildcard has two: the interpreter and the path of the script`,
+    );
+  }
+  const path = (tokens[1] ?? "").replaceAll("\\", "/");
+  if (path === "") return refuse("the grant names no path");
+  if (path.includes(":")) return refuse("the path of the script names a drive");
+  if (path.startsWith("/")) return refuse("the path of the script is absolute");
+  const parts = path.split("/");
+  if (parts.some((part) => part === "" || part === "." || part === "..")) {
+    return refuse("the path of the script is not a plain relative path");
+  }
+  const directory = parts.slice(0, -1);
+  if (directory.length === 0) {
+    return refuse("the grant names no directory, so it would be a grant of every script of the project");
+  }
+  if (directory.some((part) => part.includes("*"))) {
+    return refuse("the wildcard may only be in the name of the file and not in a directory");
+  }
+  const name = parts[parts.length - 1] ?? "";
+  const dot = name.lastIndexOf(".");
+  if (dot <= 0) return refuse("the name of the script carries no extension");
+  const extension = name.slice(dot);
+  if (!SCRIPT_WILDCARD_EXTENSIONS.includes(extension.toLowerCase())) {
+    return refuse(`the extension ${extension} is not one of the extensions of a script`);
+  }
+  const stem = name.slice(0, dot);
+  if (!SCRIPT_WILDCARD_NAME.test(stem)) {
+    return refuse("the name of the script carries a wildcard of a shape that is not allowed");
+  }
+  return {
+    parsed: {
+      kind: "script_wildcard",
+      interpreter: program,
+      directory: directory.join("/"),
+      name: stem,
+      extension,
+    },
+    reason: null,
+  };
+}
+
+/**
+ * Whether one concrete command lies inside one script wildcard.
+ *
+ * The comparison is the comparison of the runtime: the wildcard of the
+ * runtime crosses the separators, so the wildcard of the grant does too.
+ * The command has to be the interpreter and one path, the path has to lie
+ * below the directory of the grant, and the name of the file has to match
+ * the name of the grant and carry its extension.
+ */
+export function isInsideScriptWildcard(value: string, rule: ParsedScriptWildcard): boolean {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  if (trimmed === "") return false;
+  const own = parseScriptWildcard(trimmed);
+  if (own !== null) {
+    // A grant that is a script wildcard is inside itself and inside
+    // nothing else: the ceiling names the family, word for word.
+    return (
+      own.interpreter === rule.interpreter &&
+      own.directory === rule.directory &&
+      own.name === rule.name &&
+      own.extension.toLowerCase() === rule.extension.toLowerCase()
+    );
+  }
+  const tokens = trimmed.split(/\s+/);
+  if (tokens.length !== 2) return false;
+  if (tokens[0] !== rule.interpreter) return false;
+  const path = (tokens[1] ?? "").replaceAll("\\", "/");
+  if (path === "" || path.includes(":") || path.startsWith("/")) return false;
+  const parts = path.split("/");
+  if (parts.some((part) => part === "" || part === "." || part === "..")) return false;
+  const prefix = `${rule.directory}/`;
+  if (!path.toLowerCase().startsWith(prefix.toLowerCase())) return false;
+  const rest = path.slice(prefix.length);
+  if (!rest.toLowerCase().endsWith(rule.extension.toLowerCase())) return false;
+  const stem = rest.slice(0, rest.length - rule.extension.length);
+  return scriptNameMatches(stem, rule.name);
+}
+
+/**
+ * Whether one name of a file matches the name of a script wildcard.
+ *
+ * The wildcard of the name crosses the separators, because the wildcard of
+ * the runtime does: the grant covers the scripts of the directories below
+ * the directory of the grant as well.
+ */
+function scriptNameMatches(name: string, pattern: string): boolean {
+  const escaped = pattern
+    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*");
+  return new RegExp(`^${escaped}$`, "i").test(name);
+}
+
+/**
  * The characters that a quoted argument may not carry.
  *
  * A quoted argument is a literal: it may hold spaces and punctuation, but
@@ -369,11 +594,18 @@ export function validateTaskPolicy(policy: TaskPolicy): PolicyViolation[] {
       violations.push({ field: "commands", value: command, reason: "the command chains other commands" });
       continue;
     }
+    // The script wildcard is a grant of its own: it names the scripts of a
+    // directory, and it is read by the rules of its own form.
+    if (parseScriptWildcard(command) !== null) continue;
     if (parseCommandRule(command) === null) {
+      const problem = scriptWildcardProblem(command);
       violations.push({
         field: "commands",
         value: command,
-        reason: "the command is not a command: a wildcard other than the marker of the arguments is a pattern",
+        reason:
+          problem === null
+            ? "the command is not a command: a wildcard other than the marker of the arguments is a pattern"
+            : `the command is not a command: ${problem}`,
       });
     }
   }
@@ -481,7 +713,9 @@ export function ownShapeProblem(
  * A command is inside a granted command when it is exactly that command:
  * an extra argument has to be granted in full, unless the grant carries
  * the marker of the arguments, and then the arguments are read as the
- * arguments of that one command. A host is inside a granted
+ * arguments of that one command. A command is inside a granted **script
+ * wildcard** when it is one of the scripts of the directory that the
+ * wildcard names. A host is inside a granted
  * host when it is exactly that host, or when the granted host was written
  * with the explicit wildcard prefix. A path is inside a granted rule when
  * the rule covers it.
@@ -501,6 +735,11 @@ export function isInsideScope(field: "files" | "commands" | "network", value: st
     return startsWithComponents(parts, rule.base);
   }
   if (field === "commands") {
+    // A script wildcard is a family of commands: the request is one script
+    // of the directory, and the comparison is the comparison of the
+    // runtime.
+    const script = parseScriptWildcard(allowed);
+    if (script !== null) return isInsideScriptWildcard(value, script);
     const rule = parseCommandRule(allowed);
     if (rule === null) return false;
     if (rule.kind === "exact") return value === rule.base;

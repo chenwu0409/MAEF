@@ -120,6 +120,21 @@ export function readVerificationChecklist(request: string): string[] {
   return items;
 }
 
+/**
+ * The text of the checklist file of the round.
+ *
+ * The file holds the items of the list, one per line, under a heading that
+ * says what the file is. The items are the items of the request: the file
+ * is a copy of them and not a second list, so that a reader may check the
+ * two against each other.
+ */
+export function checklistTextOf(items: readonly string[]): string {
+  const lines: string[] = ["# 本轮要验清单", ""];
+  for (const item of items) lines.push(`- ${item}`);
+  lines.push("");
+  return lines.join("\n");
+}
+
 export interface PreparedRound {
   ok: boolean;
   problem:
@@ -203,11 +218,32 @@ export function prepareRound({ specFile, requestFile, ownerChoice, ownerRoles }:
     const configFile = join(dir, "work-loop.config.json");
     const preparedSpecFile = join(dir, "round-spec.json");
     const instanceConfigFile = join(dir, "opencode.json");
+    // The checklist of the round gets a file of its own.
+    //
+    // The checklist used to live in one place only: inside the task book of
+    // the round. A role that read the read channel of the round was told
+    // that there is no checklist file, and the truth was that the host had
+    // never written one. The channel has a cell for the checklist, and a
+    // cell that is empty because the host wrote nothing is a cell that
+    // says nothing to the role that reads it.
+    //
+    // The file is written from the **request** of the round, which is the
+    // same text that the task book carries, so that the two may be checked
+    // against each other. It is written outside the project, next to the
+    // other materials of the round: a role that may not open it finds its
+    // text in the message itself.
+    const checklistFile = join(dir, "acceptance-checklist.md");
+    const checklistItems = readVerificationChecklist(request);
     const modelSelection = { provider_id: choice.providerId, model_id: choice.modelId, source: choice.source, reused: ownerChoice === undefined && ownerRoles === undefined, reuse: choice.reuse, roles: roleChoice.roles };
     writeFileSync(taskFile, task, { flag: "wx", encoding: "utf8", mode: 0o600 });
+    writeFileSync(checklistFile, checklistTextOf(checklistItems), { flag: "wx", encoding: "utf8", mode: 0o600 });
     writeFileSync(configFile, JSON.stringify({ ...config, task_input: task,
       provider_id: choice.providerId, model_id: choice.modelId, provider_config_path: instanceConfigFile,
       scope, role_models: roleChoice.roles, model_selection: modelSelection,
+      // The path of the checklist of the round: the channel of the read
+      // face names it, and the role reads it itself or finds its text in
+      // the message.
+      acceptance_checklist_path: checklistFile,
       // The binding of the round, written down: the card of the ledger and
       // the acceptance entries the round is judged by.
       task_ref: bound.binding.id,

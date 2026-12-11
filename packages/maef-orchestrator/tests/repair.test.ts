@@ -204,6 +204,7 @@ describe("the counter-examples of the review", () => {
             taskInput: "Deliver the agreed change inside the granted scope and review it.",
             projectRef: "project_two",
             projectDir,
+            stateDir: join(workspace, "state"),
             coreStoreId: "store_test",
             coreEpoch: "epoch_core",
             policy: POLICY,
@@ -218,6 +219,7 @@ describe("the counter-examples of the review", () => {
           },
           roles: [{ sessionId: "synthetic-session-builder", role: "builder" }],
           roleViews: [],
+          factViews: [],
           initialDispatch: {
             dispatchId: "dsp_second",
             source: "contract",

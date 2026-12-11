@@ -81,6 +81,8 @@ import {
   comparePathRelation,
   parseCommandRule,
   parsePathRule,
+  parseScriptWildcard,
+  scriptWildcardProblem,
   WORK_LOOP_ROLES,
   type PermissionRule,
   type WorkLoopRole,
@@ -376,6 +378,44 @@ export function checkCommandArgumentsGrant(base: string): CommandPatternCheck {
 }
 
 /**
+ * The form of a script wildcard, in the words of the host.
+ *
+ * A script wildcard is the one grant that carries a wildcard and is still
+ * a grant: it names the scripts of a directory by the pattern of their
+ * name.
+ */
+export const SCRIPT_WILDCARD_FORM = "<interpreter> <directory>/<name>.<extension>";
+
+/**
+ * Read one grant that names the scripts of a directory by a pattern.
+ *
+ * The grant is the **script wildcard**: `<interpreter> <directory>/<name>.<extension>`.
+ * The rules of the form live in the orchestrator (`parseScriptWildcard`),
+ * so that the host and the runtime read one form and not two: the
+ * interpreter is one of the interpreters, the path is relative to the
+ * project, the wildcard is in the name of the file and in no directory of
+ * it, and the extension is fixed.
+ *
+ * The function refuses a grant that tries to be a script wildcard and is
+ * not one, and it says which of the rules of the form it breaks.
+ */
+export function checkScriptWildcardGrant(rule: string): CommandPatternCheck {
+  const parsed = parseScriptWildcard(rule);
+  if (parsed !== null) {
+    return { accepted: true, program: parsed.interpreter, reason: null };
+  }
+  const problem = scriptWildcardProblem(rule);
+  return {
+    accepted: false,
+    program: null,
+    reason:
+      problem === null
+        ? "the grant is not a script wildcard"
+        : `${problem}, so it has to be written as the script wildcard: ${SCRIPT_WILDCARD_FORM}`,
+  };
+}
+
+/**
  * Build the rules of the three roles out of the grants and the ceiling.
  *
  * The rules of a role are the complete deny of the runtime followed by the
@@ -437,6 +477,26 @@ export function buildRolePermissions(
     }
 
     for (const command of grant.commands) {
+      const script = checkScriptWildcardGrant(command);
+      if (script.accepted) {
+        // A script wildcard is a grant of a family of commands, and it is
+        // a pattern for the runtime: the ceiling has to carry it word for
+        // word, and the rule that is written is the wildcard itself. The
+        // wildcard of the runtime crosses the separators, so the grant
+        // covers the scripts of the directories below the directory of the
+        // grant as well.
+        if (!scriptWildcardCovered(ceiling.commands, command)) {
+          refused.push({
+            role,
+            field: "commands",
+            value: command,
+            reason: "the script wildcard is not one of the commands that the human approved for the task",
+          });
+          continue;
+        }
+        patterns.push({ action: "shell", resource: command.trim(), effect: "allow" });
+        continue;
+      }
       const tier = commandTier(command);
       if (tier === "pattern") {
         // A pattern is read by MAEF before any rule is written: the
@@ -445,11 +505,19 @@ export function buildRolePermissions(
         // more than one command.
         const check = checkCommandPattern(command);
         if (!check.accepted) {
+          // A grant that names a script of an interpreter and is not
+          // written in the form of the script wildcard is refused with the
+          // form it has to take, so that the role does not have to guess
+          // it.
+          const problem = scriptWildcardProblem(command);
           refused.push({
             role,
             field: "commands",
             value: command,
-            reason: `a command that carries a wildcard is a pattern for the runtime: ${check.reason}`,
+            reason:
+              problem === null
+                ? `a command that carries a wildcard is a pattern for the runtime: ${check.reason}`
+                : `a command that carries a wildcard is a pattern for the runtime: ${problem}, so it has to be written as the script wildcard: ${SCRIPT_WILDCARD_FORM}`,
           });
           continue;
         }
@@ -707,6 +775,23 @@ function patternRuleCovered(ceiling: readonly string[], granted: string): boolea
     const entry = allowed.trim();
     if (entry !== want) return false;
     return entry.includes("*") || entry.includes("?");
+  });
+}
+
+/**
+ * Whether the rule of the ceiling covers the granted script wildcard.
+ *
+ * A script wildcard is covered only by the same script wildcard, word for
+ * word: the ceiling names the family of the scripts, and a grant is never
+ * widened to make it fit. A ceiling that carries the wildcard of another
+ * family covers nothing.
+ */
+function scriptWildcardCovered(ceiling: readonly string[], granted: string): boolean {
+  const want = granted.trim();
+  return ceiling.some((allowed) => {
+    const entry = allowed.trim();
+    if (entry !== want) return false;
+    return parseScriptWildcard(entry) !== null;
   });
 }
 

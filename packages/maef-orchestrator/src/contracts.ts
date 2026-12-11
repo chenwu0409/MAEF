@@ -151,6 +151,36 @@ export interface ReportCommandRequest {
 }
 
 /**
+ * One reading of a role and the place where it landed.
+ *
+ * The material of the contract of the round is read by the roles of the
+ * round, and a reading that is not written down is a reading that nobody
+ * may check. The role writes down where its reading landed: the finding
+ * that the reading belongs to, the place where the reading is, and a note
+ * of its own.
+ *
+ * The host registers every entry in the ledger of the machine itself. It
+ * writes nothing into the `.sop/` of a project: the ledger of the machine
+ * stays in the data root of the machine.
+ */
+export interface ReportReadingDestination {
+  /** The finding that the reading belongs to. */
+  readonly finding_id: string;
+  /** Where the reading landed. */
+  readonly destination: string;
+  /** What the reading was, in the words of the role. */
+  readonly note?: string;
+}
+
+/**
+ * The field of the report that carries the readings of the role.
+ *
+ * The name is one fact and it is written down here, because the contract
+ * of the answer and the contract of the envelopes both name it.
+ */
+export const READING_DESTINATION_FIELD = "reading_destinations";
+
+/**
  * The field of the report that carries the requests of the reviewer.
  *
  * The name is one fact and it is written down here, because three places
@@ -262,6 +292,14 @@ export interface ReportDocument {
   readonly limitations?: readonly string[];
   /** The things that are still open. */
   readonly open_items?: readonly string[];
+  /**
+   * Where the readings of the role landed.
+   *
+   * The field is optional, and it is optional in every version of the
+   * report: a report of a version that does not name it still holds, and
+   * the host reads the field when the report carries it.
+   */
+  readonly reading_destinations?: readonly ReportReadingDestination[];
 }
 
 /**

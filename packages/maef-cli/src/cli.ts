@@ -56,7 +56,7 @@ import { startRound } from "./round-start.js";
 import { harnessContract, renderHarnessContract } from "./harness-contract.js";
 import { refuseLowLevelEntry } from "./low-level-entry.js";
 import { quotaRouteOf, quotaRouteOfCredentialEnv } from "./quota-endpoints.js";
-import { probeQuotaBeforeRound, renderPreRunQuota } from "./pre-run-quota.js";
+import type { PreRunGateResult } from "./pre-run-gate.js";
 
 const USAGE = `maef - MAEF local control CLI
 
@@ -1131,15 +1131,14 @@ async function main(): Promise<number> {
           return result.exitCode;
         }
         if (sub === "run") {
-          // The reading of the upstream quota is taken once before the
-          // round starts. It is a reading and not a gate: the round goes
-          // on whatever it says, and the reading is written into the
-          // ledger of the quota, not into the answer of the command.
-          await probeQuotaBeforeRun(specFile);
+          // The gate of the round runs inside the command: it takes the
+          // reading of the upstream quota once, and it refuses the round
+          // before the runner spends an attempt of it.
           // The credential of the round is read by the runner out of the
           // environment of this process; it is never written down and
           // never printed.
           const result = await runRoundCommand({ specFile, approvalFile, env: process.env });
+          printPreRunGateLine(result.answer.pre_run_gate);
           process.stdout.write(`${JSON.stringify(result.answer, null, 2)}\n`);
           return result.exitCode;
         }
@@ -1154,6 +1153,7 @@ async function main(): Promise<number> {
           budgetGrantFile: line.budgetGrantFile,
           releaseDispatchId: line.releaseDispatchId,
         });
+        printPreRunGateLine(result.answer.pre_run_gate);
         process.stdout.write(`${JSON.stringify(result.answer, null, 2)}\n`);
         return result.exitCode;
       }
@@ -1187,19 +1187,17 @@ function readBudgetGrantFile(file: string): unknown {
 }
 
 /**
- * The reading of the upstream quota, taken once before a round starts.
+ * The one line of the gate that the host sees.
  *
- * The reading is a reading: it does not gate the round, and the round
- * goes on whatever it says. It is taken because a round that starts into a
- * plan that has no room left used to spend its whole budget on the first
- * dispatch and come back with nothing at all.
- *
- * The reading is written into the ledger of the quota **and** into the
- * evidence of the round, so that a round that ran into an exhausted plan
- * still carries a reading of what the plan said. A reading that could
- * not be taken is a missing reading, and it never stops the round.
+ * The gate runs inside the command, so the host does not read a second
+ * probe: the line is a reading of the gate that the command already
+ * took. A gate that is green says so in one line; a gate that refuses
+ * says what is missing.
  */
-async function probeQuotaBeforeRun(specFile: string): Promise<void> {
-  const result = await probeQuotaBeforeRound({ specFile, env: process.env });
-  process.stderr.write(`${renderPreRunQuota(result)}\n`);
+function printPreRunGateLine(gate: PreRunGateResult | undefined): void {
+  if (gate === undefined) return;
+  const line = gate.ok
+    ? "开跑前闸门：七项全绿，这一轮可以开跑。"
+    : `开跑前闸门：缺 ${gate.problems.length} 项，这一轮不开跑（${gate.code ?? "MAEFGATE-001"}）：${gate.problems.join("；")}`;
+  process.stderr.write(`${line}\n`);
 }

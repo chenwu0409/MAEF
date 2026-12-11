@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "EB-2026-12-05-04",
+  "requirement_group": "封版：固定三轮、一次批准——四项机制改动落地，逐卡三桶收口",
+  "goal": "把这一代收口：治「跑一轮→中途断→再开一轮」的循环，并把剩下的欠修按三桶判完，账本里不再留「进行中」的尾巴。三轮固定、一次批准：第 ① 轮框架仓（验八件＋阶段五接线＋读面通道，零新增功能）、第 ② 轮业务仓（取剩下的真跑读数）、第 ③ 轮仅在 ①② 真失败时启用且不加工具。三轮跑完后逐卡判三桶。取不到的照旧如实记未取证，不写成通过；人工验收仍由负责人本人给，助手不代签。",
+  "cut_reason": "负责人 2026-12-05 要求「封版」：固定三轮批次一次批准跑完，剩下的问题按三桶判定闭合，账本不再留「进行中」的尾巴。三轮是按「读数只能在哪种环境里取到」切的：只能在框架仓自己身上成立的（八件、阶段五接线、四项机制改动）进第 ① 轮；只能在业务仓身上成立的（写面拒写、复核者的定向读数与三态结论、同一决定第二次被拒、轮次终态可判）进第 ② 轮；第 ③ 轮是备用轮，只在 ①② 真失败时启用，且不加工具。本地能修的早已在本地段修完，三轮都只取证、不新增功能。",
+  "requirement_refs": [
+    "AC-219",
+    "AC-231",
+    "AC-232",
+    "AC-233",
+    "AC-234",
+    "AC-235"
+  ],
+  "scope": {
+    "files": [
+      "packages/maef-core/src/**",
+      "packages/maef-core/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "docs/**",
+      ".sop/docs/**",
+      ".sop/tasks.json",
+      ".sop/real-round-registry.json",
+      "build/scratch/maef-builder/**",
+      "build/verification/maef-reviewer/**",
+      "Java/meetus-api/target/**",
+      "Java/meetus-api/src/test/java/maef/guardian/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat",
+      "cmd /c git diff --name-only",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-all.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/surefire-summary.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/search.cmd",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 48,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance": {
+    "mode": "internal_then_batch",
+    "human_tasks": [
+      "B6-005",
+      "B6-006",
+      "B6-007"
+    ]
+  },
+  "accepted_risks": [
+    "本批只取证不新增功能：角色若在轮内发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+    "复核者的独立结论若仍没产出，按「未取证」记、不为此重开轮次",
+    "第 ③ 轮只在第 ①／② 轮真失败时启用；两轮都真过就如实登记「未启用」",
+    "三条结构性缺口按已知边界收口，不再计入待修；事实不变，不声称闭合",
+    "业务侧厂商调用本批为 0：上传、解析、报告一律不触达"
+  ],
+  "accepted_dependency_exception": "none",
+  "tasks": [
+    {
+      "task_ref": "B6-005",
+      "title": "封版第 ① 轮·框架仓：验八件、阶段五接线、读面通道与四项机制改动",
+      "objective": "在 MAEF 框架仓自己身上跑一轮真实轮次，取回只能在框架仓身上成立的那几条读数：自我修复回路的八件（回答形状、命令申请形态、授权文件不可写、读引用形态、语义类回修附可抄清单、一条回答多对象取第一个合契约的候选、形状类回修单独计额度、被拒回答原文留痕）、阶段五接线的四条读数（机器自判几次、停并问人几次、越界自判 0 次、兜底被真实触发至少一次）、以及封版四项机制改动的读数（开跑前闸门、角色读面通道、默认续跑同一轮次、收口三桶判定）。本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面。取不到的照旧如实记未取证，不写成通过；人工验收仍由负责人本人给，助手不代签。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-core/src/**",
+          "packages/maef-core/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-cli/src/**",
+          "packages/maef-cli/tests/**",
+          "packages/maef-runner/src/**",
+          "packages/maef-runner/tests/**",
+          "schemas/**",
+          "templates/rounds/**",
+          "docs/**",
+          ".sop/docs/**",
+          "build/scratch/maef-builder/**",
+          "build/verification/maef-reviewer/**"
+        ],
+        "commands": [
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+          "cmd /c git status --short",
+          "cmd /c git diff --stat",
+          "cmd /c git diff --name-only"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 16,
+        "wall_clock_ms": 43200000
+      },
+      "needs_human_acceptance": true,
+      "accepted_risks": [
+        "本批只取证不新增功能：角色若在轮内发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+        "复核者的独立结论若仍没产出，按「未取证」记、不为此重开轮次",
+        "第 ③ 轮只在第 ①／② 轮真失败时启用；两轮都真过就如实登记「未启用」",
+        "三条结构性缺口按已知边界收口，不再计入待修；事实不变，不声称闭合",
+        "业务侧厂商调用本批为 0：上传、解析、报告一律不触达"
+      ],
+      "accepted_dependency_exception": "none",
+      "verification_checklist": [
+        "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿 `AC-223`）",
+        "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿 `AC-224`）",
+        "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿 `AC-225`）",
+        "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿 `AC-226`）",
+        "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿 `AC-227`）",
+        "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿 `AC-228`）",
+        "自环三·形状类回修单独计 1 次额度，语义类仍是 2 次，两类分别计数（归宿 `AC-229`）",
+        "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿 `AC-230`）",
+        "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿 `AC-231`）",
+        "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿 `AC-232`）",
+        "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿 `AC-233`）",
+        "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿 `AC-234`）",
+        "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判 0 次、兜底被真实触发过至少一次（归宿 `AC-219`）",
+        "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+        "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面"
+      ]
+    },
+    {
+      "task_ref": "B6-006",
+      "title": "封版第 ② 轮·业务仓：取剩下的真跑读数",
+      "objective": "在业务项目 meet-us 上跑一轮真实轮次，取回只能在业务仓身上成立的那几条读数：写面收窄在运行时拒写一次、复核者拿到自己三类用例的单独定向读数、复核者独立重跑并给出三态结论、同一个决定第二次被拒、轮次终态可判，以及框架侧在同一轮里同样能取到的那几条（复核者写面隔离必生成、白名单外命令的申请通道、固定命令的新用法、任务卡绑定与验收集子收窄、轮末写面复算），再加读面通道在业务仓上的读数。派工方向：先派构建者，编排者收到构建者的交付回执之后再派复核者——复核者必须真的被派工，G1 与 D1 两条全靠它。取不到的照旧如实记未取证，不写成通过；人工验收仍由负责人本人给，助手不代签。",
+      "depends_on": [
+        "B6-005"
+      ],
+      "scope": {
+        "files": [
+          "Java/meetus-api/target/**",
+          "Java/meetus-api/src/test/java/maef/guardian/**"
+        ],
+        "commands": [
+          "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd",
+          "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-all.cmd",
+          "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/surefire-summary.cmd",
+          "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd",
+          "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/search.cmd",
+          "cmd /c git status --short",
+          "cmd /c git diff --stat"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 16,
+        "wall_clock_ms": 43200000
+      },
+      "needs_human_acceptance": true,
+      "accepted_risks": [
+        "本批只取证不新增功能：角色若在轮内发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+        "复核者的独立结论若仍没产出，按「未取证」记、不为此重开轮次",
+        "第 ③ 轮只在第 ①／② 轮真失败时启用；两轮都真过就如实登记「未启用」",
+        "三条结构性缺口按已知边界收口，不再计入待修；事实不变，不声称闭合",
+        "业务侧厂商调用本批为 0：上传、解析、报告一律不触达"
+      ],
+      "accepted_dependency_exception": "none",
+      "verification_checklist": [
+        "A5 写面收窄在运行时拒写一次：轮内出现 1 次越界写尝试并被宿主当场拒写并留痕；没有被拒就如实记「拒写机制未被触发」（归宿 `AC-118`／`R-FIX-176`）",
+        "G1 复核者拿到自己那三类用例的单独定向读数：定向输出里的 `targets=` 列出那三类用例，`mvn-exit=` 为 0（归宿 `R-FIX-262`）",
+        "D1 复核者独立重跑并给出三态结论（通过／不通过／未验证之一，未验证不等于通过）（归宿 `AC-141`／`R-FIX-200`）",
+        "B3 同一个决定第二次被拒：第二次提交同一份已消费的决定被宿主当场拒绝（退出码 3），轮次计数没有变化（归宿 `AC-094`／`R-FIX-260`）",
+        "N3 轮次终态可判：轮次结束时留下一行可判的终态（谁停了、这一轮还能不能续），后一次取数不覆盖先前行（归宿 `R-FIX-269`／`R-FIX-274`）",
+        "框架侧读数之一：复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）（归宿 `AC-099`）",
+        "框架侧读数之二：复核者申请一条白名单外命令——报告的 `command_requests` 字段里有这一条、事件出现 `role.command_requested`、宿主没有运行它（归宿 `AC-104`／`AC-105`）",
+        "框架侧读数之三：复核者用固定命令（检索／surefire 摘要／文件指纹）完成核查，而不是用被拒的 shell 检索（归宿 `AC-110`）",
+        "框架侧读数之四：显式任务卡绑定与验收集子收窄——轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的 `ac_ids` 只含本轮验收集子（归宿 `AC-106`／`AC-107`／`AC-108`）",
+        "乙·角色读面通道：三个角色读得到这一轮的契约关键字段（复核者工作区／要验清单／任务卡／轮次台账），读数归宿有登记（归宿 `AC-232`／`R-FIX-280`）",
+        "轮末写面复算退出码 0（写面外动作 0 次、结果未知项 0 个）；取不到就如实记未取证",
+        "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记"
+      ]
+    },
+    {
+      "task_ref": "B6-007",
+      "title": "封版第 ③ 轮·备用与逐卡三桶收口",
+      "objective": "备用轮：只在第 ①／② 轮真失败时启用，只补读数、不加工具。轮次之后（或两轮都真过时）做逐卡三桶判定：封版时点上每一张未完结的卡都判成取到／本地可证／明确不可取，判词写回任务账本，判为「明确不可取」的当场转成已知边界，风险分流台账里不再占「待修」。三条结构性缺口按已知边界收口，事实不变、不声称闭合。取不到的照旧如实记未取证，不写成通过；人工验收仍由负责人本人给，助手不代签。",
+      "depends_on": [
+        "B6-005",
+        "B6-006"
+      ],
+      "scope": {
+        "files": [
+          "packages/maef-core/src/**",
+          "packages/maef-core/tests/**",
+          "packages/maef-adapter-opencode/src/**",
+          "packages/maef-adapter-opencode/tests/**",
+          "packages/maef-orchestrator/src/**",
+          "packages/maef-orchestrator/tests/**",
+          "packages/maef-cli/src/**",
+          "packages/maef-cli/tests/**",
+          "packages/maef-runner/src/**",
+          "packages/maef-runner/tests/**",
+          "schemas/**",
+          "templates/rounds/**",
+          "docs/**",
+          ".sop/docs/**",
+          "build/scratch/maef-builder/**",
+          "build/verification/maef-reviewer/**"
+        ],
+        "commands": [
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+          "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+          "cmd /c git status --short",
+          "cmd /c git diff --stat",
+          "cmd /c git diff --name-only"
+        ],
+        "network": []
+      },
+      "budget": {
+        "dispatches": 16,
+        "wall_clock_ms": 43200000
+      },
+      "needs_human_acceptance": true,
+      "accepted_risks": [
+        "本批只取证不新增功能：角色若在轮内发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+        "复核者的独立结论若仍没产出，按「未取证」记、不为此重开轮次",
+        "第 ③ 轮只在第 ①／② 轮真失败时启用；两轮都真过就如实登记「未启用」",
+        "三条结构性缺口按已知边界收口，不再计入待修；事实不变，不声称闭合",
+        "业务侧厂商调用本批为 0：上传、解析、报告一律不触达"
+      ],
+      "accepted_dependency_exception": "none",
+      "verification_checklist": [
+        "本轮只在第 ①／② 轮真失败时启用；两轮都真过就如实登记「本轮未启用」，不为启用它而制造失败",
+        "本轮不加工具：只补读数，不新增功能；新发现的实现缺口如实登记为欠修",
+        "逐卡判定：封版时点上每一张未完结的卡都有三桶判词——取到／本地可证／明确不可取，判词写回任务账本",
+        "判为「明确不可取」的当场转成已知边界，风险分流台账里不再占「待修」；判为「本地可证」的写明是哪个本地用例",
+        "三条结构性缺口按已知边界收口：操作系统级执行隔离不存在／白名单命令的真实写足迹不可由宿主观测／业务仓全量套件的一次无关偶发失败——事实不变，不声称闭合",
+        "取不到的照旧如实记未取证，不写成通过；机器判词与人工验收分开登记",
+        "人工验收仍由负责人本人给，助手不代签"
+      ]
+    }
+  ]
+}

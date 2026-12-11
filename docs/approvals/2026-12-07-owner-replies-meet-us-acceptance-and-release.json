@@ -1,0 +1,93 @@
+{
+  "record_kind": "owner_reply_transcription",
+  "scope": "owner-replies-meet-us-acceptance-and-release-2026-12-07",
+  "status": "recorded",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-07",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": false,
+  "human_acceptance_note": "本文件由助手如实转录负责人 2026-12-07 的两句话，助手不代签、不代裁。负责人的验收签字记在 owner_human_acceptance 这一节里，机器判词与人工验收分开登记；未取到的读数一律仍记未取证。",
+  "owner_words_verbatim": "1、已取到数的，我确认验收签字，通过。 2、放行。",
+  "answer_source": "负责人在助手呈报封版第 ② 轮（业务仓 `meet-us-20261206-1`）12 条机器判词之后给出的书面答复，两句原话逐字如上。助手如实转录并绑定实际范围与证据摘要，不代签、不代裁、不自定风险或依赖例外：授权人仍是负责人本人，助手在此只充当记录者。",
+  "how_the_answer_was_asked": "助手在业务仓那一轮真跑跑完、12 条机器判词逐条呈报之后，把两件待定的事一次列清：①那 6 条已取到数的读数，人工验收是否现在确认签字（签字范围＝已取到的那 6 条；未取证的 6 条不因签字变成通过）；②复核者申请的那条白名单外命令（`file-digest.cmd` 带参数形态），是否放行。负责人回了上面那两句。",
+  "decisions": [
+    {
+      "id": "D-2026-12-07-01",
+      "subject": "封版第 ② 轮（业务仓）已取到的那 6 条读数的人工验收",
+      "words_verbatim": "1、已取到数的，我确认验收签字，通过。",
+      "decided": "负责人确认**已取到读数的那 6 条**通过人工验收。这 6 条是：写面收窄在运行时拒写一次（`AC-118`／`R-FIX-176`）、复核者拿到自己那三类用例的单独定向读数（`R-FIX-262`）、复核者独立重跑并给出三态结论（`AC-141`／`R-FIX-200`）、复核者的验证工作区必生成且与构建者的写面不重叠（`AC-099`）、复核者用固定命令完成核查（`AC-110`）、轮末写面复算退出码 0（`AC-222`）。",
+      "not_decided": [
+        "**未取到的那 6 条不因这次签字变成通过**：同一个决定第二次被拒（`AC-094`／`R-FIX-260`）、轮次终态可判（`R-FIX-269`／`R-FIX-274`）、复核者申请白名单外命令（`AC-104`／`AC-105`）、显式任务卡绑定与验收集子收窄（`AC-106`／`AC-107`／`AC-108`）、乙·角色读面通道（`AC-232`／`R-FIX-280`）、人工验收这一条本身（`AC-186`）——**一律仍记未取证**。",
+        "**机器判词一个字未改**：12 条仍是取到 6／未取证 6，机器侧 `owner_acceptance=not_verified`；机器判词与人工验收**分开登记**，两处不合并、不互相覆盖。",
+        "**桌面面板那 20 条真实 Desktop 目视读数不在签字范围内**——负责人 2026-12-06 原话「桌面面板暂时不做」，`R-FIX-273` 仍**待**负责人定。",
+        "**已知边界那三条**（操作系统级的执行隔离不存在、白名单命令的真实写足迹不可由宿主观测、业务仓全量套件的一次无关偶发失败）——事实不变，签字不等于它们被修好。",
+        "**协议常量、授权面、角色权限的改动**——本批一个字未改。",
+        "助手不得据此把「未取证」改写成「通过」。"
+      ],
+      "signed_by": "负责人本人",
+      "transcribed_by": "助手（只转录，未代签）"
+    },
+    {
+      "id": "D-2026-12-07-02",
+      "subject": "复核者申请的一条白名单外命令",
+      "words_verbatim": "2、放行。",
+      "decided": "放行复核者在本轮申请的那条白名单外命令，形式是**整族带参数形态** `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd *`（授权档的既有惯例就是把带参数的用法写成「整串 + 参数标记」的一行，同 `beta14-probe.cmd *` 一族）。复核者要回答的问题是：能否用同一条固定指纹命令、由复核者自己点名单文件，直接取到被审实现与复核者独立测试的 sha256／字节数／行数，而不依赖本轮不在复核者写面的请求文件。**落点是业务仓常设授权档 `F:/projects/meetusmvp/meet-us/maef/standing-grants.json` 的 `amendment_2026_12_07`**，并同时写进三处——`roles.guardian.commands`、`roles.guardian.verification_commands`、`ceiling.commands`（框架要求复核者的每条命令都在核验命令清单上，且带参数标记的一行需要上限清单里同形的一行，**缺一处该条即被拒**）。",
+      "not_decided": [
+        "**只读指纹命令这一族**：不写任何文件、不碰数据库、不做 Git 写入、不调厂商；参数只能是项目内的相对路径（**路径出项目即拒**）；原来的整串形式（参数走复核者自己验证目录里的请求文件）**继续有效**。",
+        "**`search.cmd` 的带参数族没有放行**——源码检索仍需申请；负责人只放了这一条。",
+        "**生效范围是下一轮真实业务轮**：已收口的 `meet-us-20261206-1` **不重开、不重跑**，本轮那一格**仍记未取证**。",
+        "**不放宽**任何角色除这一条以外的读面、写面、命令面或网络面。",
+        "**MAEF 侧的模板一个字未改**——`templates/rounds/standing-grants.json` 本来就有 `file-digest.cmd *`（三处同形行），这次放行只落在业务仓那一档。"
+      ],
+      "signed_by": "负责人本人",
+      "transcribed_by": "助手（只转录，未代裁）"
+    }
+  ],
+  "owner_human_acceptance": {
+    "record_kind": "owner_human_acceptance",
+    "words_verbatim": "1、已取到数的，我确认验收签字，通过。",
+    "given_on": "2026-12-07",
+    "decided_by": "负责人（业务项目所有者）",
+    "scope": "只签「已取到数的」那 6 条。签字覆盖的是这 6 条的验收结论，不是那 6 条未取证的读数；未取证的 6 条不因这次签字变成通过。",
+    "covers": [
+      "写面收窄在运行时拒写一次（`AC-118`／`R-FIX-176`）——机器判词：取到了。",
+      "复核者拿到自己那三类用例的单独定向读数（`R-FIX-262`）——机器判词：取到了。",
+      "复核者独立重跑并给出三态结论（`AC-141`／`R-FIX-200`）——机器判词：取到了。",
+      "复核者的验证工作区必生成，且与构建者的写面不重叠（`AC-099`）——机器判词：取到了。",
+      "复核者用固定命令完成核查，而不是用被拒的 shell 检索（`AC-110`）——机器判词：取到了。",
+      "轮末写面复算退出码 0（`AC-222`）——机器判词：取到了。"
+    ],
+    "does_not_cover": [
+      "同一个决定第二次被拒（`AC-094`／`R-FIX-260`）——机器判词：未取证。",
+      "轮次终态可判（`R-FIX-269`／`R-FIX-274`）——机器判词：未取证。",
+      "复核者申请一条白名单外命令（`AC-104`／`AC-105`）——机器判词：未取证（该条已由负责人 2026-12-07 放行，落点是业务仓常设授权档的 `amendment_2026_12_07`，下一轮生效；本轮宿主没有运行它，故本轮仍记未取证）。",
+      "显式任务卡绑定与验收集子收窄（`AC-106`／`AC-107`／`AC-108`）——机器判词：未取证。",
+      "乙·角色读面通道（`AC-232`／`R-FIX-280`）——机器判词：未取证。",
+      "人工验收这一条本身（`AC-186`）——机器判词：未取证；它就是这一块，不自证。"
+    ],
+    "does_not_cover_reason": "签字的范围是「已取到数的」6 条；那 6 条本轮没有取到读数，事实要件或缺或未被登记到编号上，签字不能替代读数，也不把它们写成通过。",
+    "separation_note": "机器判词与人工验收分开登记：本节不改动 12 条机器判词，也不改收口 JSON。第 12 条的机器判词仍是收口时读到的「未取证」（机器侧 `owner_acceptance=not_verified`、`not_verified=1`，原文理由「the acceptance of the owner is the owner's own signature; the program does not write it down and does not replace it」），那是机器侧的读数，机器不写人工验收；负责人签字只写在本节，两处不合并、不互相覆盖。",
+    "signature_holder": "负责人本人",
+    "assistant_signature": null,
+    "assistant_signature_note": "助手不代签人工验收；本节是负责人原话的逐字转录。",
+    "evidence": "收口 JSON `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/meet-us-20261206-1-closure-624ff5d9-b77e-4268-a407-7545d33b2e9c.json` 的 `readings.owner_acceptance` 与 `checklist`；业务仓那一侧的登记 `F:/projects/meetusmvp/meet-us/.sop/real-round-registry.json` 第 2 条的 `owner_human_acceptance` 块；MAEF 侧的登记 `.sop/real-round-registry.json` 的 `meet-us-20261206-1` 条目的 `owner_human_acceptance` 块。机器读数未被改写。"
+  },
+  "command_release": {
+    "record_kind": "owner_command_release",
+    "words_verbatim": "2、放行。",
+    "given_on": "2026-12-07",
+    "decided_by": "负责人（业务项目所有者）",
+    "subject": "复核者申请的一条白名单外命令（带参数的文件指纹命令）",
+    "granted_command": "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd *",
+    "landing": "业务仓常设授权档 `F:/projects/meetusmvp/meet-us/maef/standing-grants.json` 的 `amendment_2026_12_07`，并同时写进 `roles.guardian.commands`、`roles.guardian.verification_commands`、`ceiling.commands` 三处（缺一处该条即被拒）。",
+    "scope": "只读指纹命令，不写任何文件、不碰数据库、不做 Git 写入、不调厂商；参数只能是项目内的相对路径（路径出项目即拒）；原来的整串形式继续有效。",
+    "effective_from": "下一轮真实业务轮起生效；已收口的 `meet-us-20261206-1` 不重开、不重跑。",
+    "not_granted": "`search.cmd` 的带参数族没有放行——源码检索仍需申请。",
+    "maef_side_note": "MAEF 侧 `templates/rounds/standing-grants.json` 本来就有 `file-digest.cmd *`（`roles.guardian.commands`／`roles.guardian.verification_commands`／`ceiling.commands` 三处同形行），**这一批 MAEF 模板一个字未改**。",
+    "assistant_signature": null,
+    "assistant_signature_note": "助手只转录与登记，不代签、不代裁。",
+    "evidence": "业务仓常设授权档 `F:/projects/meetusmvp/meet-us/maef/standing-grants.json` 的 `amendment_2026_12_07`；业务仓那一侧的登记 `F:/projects/meetusmvp/meet-us/.sop/real-round-registry.json` 第 2 条。"
+  },
+  "transcription_note": "本文件只转录，不新增授权。负责人 2026-12-06 的四句（`docs/approvals/2026-12-06-owner-replies-meetus-round-and-acceptance.json`）与本文件这两句各管各的：前者管那一批的执行稿、验收签字范围、桌面面板暂缓与重试口径；本文件管封版第 ② 轮跑完之后的那两件事——**已取到的那 6 条的人工验收**，与**复核者那一条命令申请的放行**。"
+}

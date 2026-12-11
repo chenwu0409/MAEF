@@ -112,7 +112,7 @@ describe("the interface does not drift", () => {
     const book = readFileSync(BOOK, "utf8");
     const source = readFileSync("packages/maef-core/src/http.ts", "utf8");
     const routes = [...source.matchAll(/this\.fastify\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map(
-      (match) => `${match[1].toUpperCase()} ${match[2].replace(/:([A-Za-z]+)/g, "{$1}")}`,
+      (match) => `${(match[1] ?? "").toUpperCase()} ${(match[2] ?? "").replace(/:([A-Za-z]+)/g, "{$1}")}`,
     );
     expect(routes.length).toBeGreaterThanOrEqual(9);
     const missing = routes.filter((route) => !book.includes(route));
@@ -123,7 +123,7 @@ describe("the interface does not drift", () => {
     const book = readFileSync(BOOK, "utf8");
     const source = readFileSync("packages/maef-core/src/core.ts", "utf8");
     const body = source.slice(source.indexOf("export class Core"));
-    const methods = [...body.matchAll(/^  (?:async )?([a-zA-Z]\w*)\(/gm)].map((match) => match[1]);
+    const methods = [...body.matchAll(/^  (?:async )?([a-zA-Z]\w*)\(/gm)].map((match) => match[1] ?? "");
     expect(methods.length).toBeGreaterThanOrEqual(10);
     const missing = methods.filter((method) => method !== "constructor" && !book.includes(method));
     expect(missing).toEqual([]);
@@ -133,7 +133,7 @@ describe("the interface does not drift", () => {
     const book = readFileSync(BOOK, "utf8");
     const source = readFileSync("packages/maef-orchestrator/src/service.ts", "utf8");
     const body = source.slice(source.indexOf("export class WorkLoopService"));
-    const methods = [...body.matchAll(/^  (?:async )?([a-zA-Z]\w*)\(/gm)].map((match) => match[1]);
+    const methods = [...body.matchAll(/^  (?:async )?([a-zA-Z]\w*)\(/gm)].map((match) => match[1] ?? "");
     expect(methods.length).toBeGreaterThanOrEqual(10);
     const missing = methods.filter((method) => !book.includes(method));
     expect(missing).toEqual([]);
@@ -154,7 +154,7 @@ describe("the interface does not drift", () => {
     );
     expect(adapterMethods.length).toBeGreaterThanOrEqual(4);
     const missing = [...portMethods, ...adapterMethods].filter(
-      (method) => !book.includes(method),
+      (method) => !book.includes(method ?? ""),
     );
     expect(missing).toEqual([]);
   });

@@ -122,6 +122,31 @@ describe("the list of what the round has to prove", () => {
     } finally { f.cleanup(); }
   });
 
+  it("writes the list of the round into a file of its own and names it in the configuration", () => {
+    // The channel of the read face of the roles has a cell for the
+    // checklist of the round. The cell was empty because the host never
+    // wrote the file: the list lived in the task book only.
+    const f = makeRoundFixture();
+    try {
+      const prepared = prepareRound({ specFile: f.specFile, requestFile: f.taskInputFile, ownerChoice: fixtureModelChoice() });
+      expect(prepared.ok).toBe(true);
+      const spec = readRoundSpec(prepared.spec_file!);
+      const config = JSON.parse(readFileSync(spec.materials.config, "utf8")) as Record<string, unknown>;
+      const checklistPath = config["acceptance_checklist_path"];
+      expect(typeof checklistPath).toBe("string");
+      expect(existsSync(checklistPath as string)).toBe(true);
+
+      // The file holds the items of the list of the request and nothing
+      // else, so that a reader may check the two against each other.
+      const checklist = readFileSync(checklistPath as string, "utf8");
+      expect(checklist).toContain("# 本轮要验清单");
+      expect(checklist).toContain("- the fixture takes one small step at a time");
+      const items = readVerificationChecklist(readFileSync(f.taskInputFile, "utf8"));
+      expect(items).toHaveLength(1);
+      expect(checklist).toContain(items[0]!);
+    } finally { f.cleanup(); }
+  });
+
   it("reads the list of the request and not the prose of the injected instructions", () => {
     // The injected instructions talk about the list as well. They are not
     // the list of the round.
