@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-17",
+  "head": "ea65e438f4471e2ed972761e00bb12cb83e0542c",
+  "scope": "coding-team baseline implementation in existing uncommitted worktree",
+  "files": [
+    {
+      "path": "policies/coding-team.json",
+      "sha256": "683fa2d0fc1973e6ef176fa9da244793c5f529c2a1924d88a5b9523a5e6c63c6"
+    },
+    {
+      "path": "schemas/coding-team-baseline.schema.json",
+      "sha256": "7d0db05aebe6fa0ca11dbc0f9ef9dbbc65d0c69d4d5e1c2e2914f1227e7cf589"
+    },
+    {
+      "path": "schemas/work-loop-envelope.schema.json",
+      "sha256": "51bd62f1d0a331c8e53f4c3af8c43571089d30ffb5bba94b169c6814f99d7ed1"
+    },
+    {
+      "path": "schemas/work-loop-run.schema.json",
+      "sha256": "b9dce34b969f355732d2acbfec4818ab6bf776204a419561f27d40e050b95196"
+    },
+    {
+      "path": "schemas/work-loop-intent.schema.json",
+      "sha256": "557e12517be2c19e3344213b37ec1b144aac620e774f71b5cfd85cfa7d9f35b7"
+    },
+    {
+      "path": "schemas/work-loop-report.schema.json",
+      "sha256": "077a1c756b5a63af83c2b91ea533856d196f5a9f886ef9e664f6d7badf29d8dc"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/baseline.ts",
+      "sha256": "b5b1b3c6aaedd59580285378a2b79ee318c40c3592b98ea209b6eac712cbaad3"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/service.ts",
+      "sha256": "84e8d1f07e3a8b3c01211395e336b5dae79a85092fbe6da1f36bbf0a90ed27c7"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/store.ts",
+      "sha256": "029a046350f8bdd73e620aee0d62412ce0713862f4f77736b7006518abaf0bf3"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/protocol.ts",
+      "sha256": "0a8c21129e06a8081c74062b893be2519dcbf53d1d9a094f932870f08f02197f"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/schema.ts",
+      "sha256": "44c4a353260428800cee6c55e822b2d15f660f72254db7aaf6ab1efba2890f47"
+    },
+    {
+      "path": "packages/maef-cli/src/work-loop-commands.ts",
+      "sha256": "c65b362ca5cbf489f3566900695b5209fed77b67bfbd77b77630ccb479fb893f"
+    },
+    {
+      "path": "docs/tasks/MAEF-coding-team-baseline-implementation.md",
+      "sha256": "5f944b4b36fdd79aeb8ac1ebde5c9e47f1693eb5a8d3bec0f1e33e50e4725f78"
+    },
+    {
+      "path": "docs/reviews/MAEF-coding-team-baseline-result.md",
+      "sha256": "aab2893e72a5477165b4e344234cbb980f1130d5f95d8664b36cc5a6b5e8590f"
+    },
+    {
+      "path": "docs/proposals/CODING_TEAM_BASELINE-0.1-review.md",
+      "sha256": "dfb318a1790f5f413083c55f2e11d7373dfe928c22ec62d9e9d4e34b3671143e"
+    }
+  ],
+  "verification": {
+    "tests": 576,
+    "positive": 13,
+    "build_exit": 0,
+    "negative": 96,
+    "schemas": 13,
+    "kit_exit": 0,
+    "test_files": 38,
+    "vitest_exit": 0
+  },
+  "counterexamples": [
+    {
+      "accepted": true,
+      "case": "unknown version 99.0.0",
+      "id": "CTB-01"
+    },
+    {
+      "accepted": true,
+      "case": "same version modified rule",
+      "id": "CTB-01"
+    },
+    {
+      "accepted": true,
+      "case": "orchestrator mapped to existing report schema",
+      "id": "CTB-02"
+    },
+    {
+      "case": "same baseline different referenced schema after reopening",
+      "profile_changed": true,
+      "id": "CTB-02"
+    },
+    {
+      "before": "completed",
+      "after": "paused",
+      "reason": "baseline_version_mismatch",
+      "id": "CTB-04"
+    }
+  ],
+  "native_requests": 0,
+  "limitations": "Synthetic and local only; no real agent compliance, tool permission, billing or release acceptance verified"
+}

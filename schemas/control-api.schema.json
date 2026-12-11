@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://maef.local/schemas/control-api.schema.json",
+  "type": "object",
+  "required": ["api_version"],
+  "properties": { "api_version": { "const": "1.1.0" } },
+  "additionalProperties": false,
+  "definitions": {
+    "registerProject": {
+      "type": "object", "required": ["root"], "additionalProperties": false,
+      "properties": { "root": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 } }
+    },
+    "initialize": {
+      "type": "object", "required": ["mode", "client_request_id"], "additionalProperties": false,
+      "properties": { "mode": { "enum": ["simple", "team"] }, "client_request_id": { "type": "string", "minLength": 1, "maxLength": 200 } }
+    },
+    "empty": { "type": "object", "additionalProperties": false },
+    "stop": {
+      "type": "object", "required": ["store_id", "execution_epoch"], "additionalProperties": false,
+      "properties": { "store_id": { "type": "string", "minLength": 1 }, "execution_epoch": { "type": "string", "minLength": 1 } }
+    },
+    "projectParams": {
+      "type": "object", "required": ["projectId"], "additionalProperties": false,
+      "properties": { "projectId": { "type": "string", "minLength": 1 } }
+    },
+    "project": {
+      "type": "object", "additionalProperties": false, "required": ["projectId", "root", "name", "createdAt"],
+      "properties": { "projectId": { "type": "string" }, "root": { "type": "string" }, "name": { "type": "string" }, "createdAt": { "type": "string" } }
+    },
+    "datastoreIdentity": {
+      "type": "object", "additionalProperties": false, "required": ["status"],
+      "properties": { "status": { "const": "unproven" }, "detail": { "type": "string" } }
+    },
+    "session": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sessionId", "agent", "directory", "bindingStatus"],
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 1 },
+        "agent": { "type": "string" },
+        "directory": { "type": "string" },
+        "parentId": { "type": ["string", "null"] },
+        "nativeProjectId": { "type": ["string", "null"] },
+        "nativeCreatedAt": { "type": ["string", "null"] },
+        "bindingStatus": { "enum": ["verified", "unverified"] }
+      }
+    },
+    "operation": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["operationId", "projectId", "mode", "clientRequestId", "requestDigest", "status", "steps", "executionEpoch", "createdAt", "updatedAt"],
+      "properties": {
+        "operationId": { "type": "string" }, "projectId": { "type": "string" }, "mode": { "enum": ["simple", "team"] },
+        "clientRequestId": { "type": "string" }, "requestDigest": { "type": "string" }, "executionEpoch": { "type": "string" },
+        "createdAt": { "type": "string" }, "updatedAt": { "type": "string" },
+        "status": { "enum": ["pending", "in_progress", "succeeded", "partial", "failed", "reconciliation_required"] },
+        "steps": { "type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["role", "status", "updatedAt"],
+          "properties": {
+            "role": { "enum": ["ordinary_agent", "orchestrator", "builder", "guardian"] },
+            "status": { "enum": ["not_started", "in_progress", "completed", "explicitly_failed", "unknown"] },
+            "nativeSessionId": { "type": ["string", "null"] },
+            "sessionId": { "type": ["string", "null"] },
+            "error": { "type": ["string", "null"] },
+            "updatedAt": { "type": "string" }
+          }
+        } }
+      }
+    },
+    "instance": {
+      "type": ["object", "null"], "additionalProperties": false,
+      "required": ["projectId", "mode", "operationId", "status", "bindings", "bindingDigest", "createdAt", "updatedAt"],
+      "properties": {
+        "projectId": { "type": "string" }, "mode": { "enum": ["simple", "team"] }, "operationId": { "type": "string" },
+        "status": { "enum": ["pending", "in_progress", "succeeded", "partial", "failed", "reconciliation_required"] },
+        "bindings": { "type": "object", "additionalProperties": { "$ref": "#/definitions/session" } },
+        "bindingDigest": { "type": "string" }, "createdAt": { "type": "string" }, "updatedAt": { "type": "string" }
+      }
+    },
+    "registerResponse": {
+      "type": "object", "required": ["api_version", "project"], "additionalProperties": false,
+      "properties": { "api_version": { "const": "1.1.0" }, "project": { "$ref": "#/definitions/project" } }
+    },
+    "queryResponse": {
+      "type": "object", "required": ["api_version", "operation", "binding"], "additionalProperties": false,
+      "properties": { "api_version": { "const": "1.1.0" }, "operation": { "$ref": "#/definitions/operation" }, "binding": { "$ref": "#/definitions/instance" }, "reused": { "type": "boolean" } }
+    },
+    "reconcileResponse": {
+      "type": "object", "required": ["api_version", "instance", "verified", "problems"], "additionalProperties": false,
+      "properties": { "api_version": { "const": "1.1.0" }, "instance": { "$ref": "#/definitions/instance" }, "verified": { "type": "object", "additionalProperties": { "type": "boolean" } }, "problems": { "type": "array", "items": { "type": "string" } } }
+    },
+    "infoResponse": {
+      "type": "object", "required": ["api_version", "storeId", "executionEpoch", "schemaVersion", "adapter"], "additionalProperties": false,
+      "properties": {
+        "api_version": { "const": "1.1.0" }, "storeId": { "type": "string" }, "executionEpoch": { "type": "string" }, "schemaVersion": { "type": "integer" },
+        "adapter": { "type": "object", "required": ["name", "version", "datastoreIdentity"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "version": { "type": "string" }, "datastoreIdentity": { "$ref": "#/definitions/datastoreIdentity" } } }
+      }
+    },
+    "stopResponse": {
+      "type": "object", "required": ["api_version", "stopping"], "additionalProperties": false,
+      "properties": { "api_version": { "const": "1.1.0" }, "stopping": { "const": true } }
+    },
+    "operationParams": {
+      "type": "object", "required": ["projectId", "operationId"], "additionalProperties": false,
+      "properties": { "projectId": { "type": "string", "minLength": 1 }, "operationId": { "type": "string", "minLength": 1 } }
+    }
+  }
+}

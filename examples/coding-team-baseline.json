@@ -1,0 +1,77 @@
+{
+  "schema_version": "0.2.0",
+  "baseline_id": "maef.coding-team.example",
+  "baseline_version": "0.1.0",
+  "title": "MAEF Coding 团队底座（结构样例）",
+  "description": "本文件只是规范资产结构的最小样例，用来证明 schemas/coding-team-baseline.schema.json 成立；它不是规范正文，也不参与运行。运行时唯一权威源是 policies/coding-team.json。",
+  "effective": {
+    "approved_version": "0.1.0",
+    "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "anchor": "coding-team.approval.json"
+  },
+  "source": {
+    "document": "docs/proposals/CODING_TEAM_BASELINE-0.1-review.md",
+    "sha256": "dfb318a1790f5f413083c55f2e11d7373dfe928c22ec62d9e9d4e34b3671143e",
+    "approved_on": "2026-11-17",
+    "approval": "认可该草案，按此落地",
+    "migrated_sections": [
+      "§4 共同底线：建议固定八条（BASE-01…BASE-08）",
+      "§5 三个角色的固定规范（Orchestrator、Builder、Guardian）"
+    ]
+  },
+  "common_rules": [
+    {
+      "id": "BASE-01",
+      "title": "只在已批准范围内工作",
+      "text": "示例文本：遵循目标、文件、工具、网络、数据、预算和期限。"
+    }
+  ],
+  "roles": {
+    "orchestrator": {
+      "title": "Orchestrator：分析、组织与决策",
+      "duty": "示例文本：围绕人类目标组织一张可验证任务。",
+      "must_do": [
+        "示例文本：开始时识别目标、AC、输入、约束和真实缺口。"
+      ],
+      "forbidden": [
+        "示例文本：代替Builder做被派发实现"
+      ],
+      "minimum_delivery": "示例文本：明确的分工决定及依据。"
+    },
+    "builder": {
+      "title": "Builder：按设计实现并自测",
+      "duty": "示例文本：基于目标、设计和编码规范完成限定实现。",
+      "must_do": [
+        "示例文本：先理解现有实现、契约、验收和适用设计。"
+      ],
+      "forbidden": [
+        "示例文本：代签审批"
+      ],
+      "minimum_delivery": "示例文本：按权威 report 契约返回交付内容与证据。"
+    },
+    "guardian": {
+      "title": "Guardian：独立验证与安全左移",
+      "duty": "示例文本：独立检查成果是否满足需求/设计/规范及安全边界。",
+      "must_do": [
+        "示例文本：以原始要求、获准设计和当前真实产物为依据。"
+      ],
+      "forbidden": [
+        "示例文本：代替负责人批准架构/安全例外和发布"
+      ],
+      "minimum_delivery": "示例文本：对被审产物和AC的明确结论、证据、真实缺陷及复核限制。"
+    }
+  },
+  "project_rules": [
+    {
+      "id": "maef-project-constitution",
+      "reference": ".sop/docs/constitution.md",
+      "kind": "document",
+      "note": "示例文本：MAEF 项目宪法的唯一正文。"
+    }
+  ],
+  "output_contracts": {
+    "orchestrator": "work-loop-intent",
+    "builder": "work-loop-report",
+    "guardian": "work-loop-report"
+  }
+}

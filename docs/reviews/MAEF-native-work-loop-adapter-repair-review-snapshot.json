@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-17",
+  "baseline_head": "ea65e438f4471e2ed972761e00bb12cb83e0542c",
+  "scope": "NWL repair and affected paths; no baseline policy implementation",
+  "files": [
+    {
+      "path": "examples/work-loop-envelope.json",
+      "sha256": "4f054ae300b88dd6429c986d99d2577d0b707a880b5af691f048070aa3f22fc9"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/src/index.ts",
+      "sha256": "aa64a8e545c3d7b2cb29d3644113f7d3685549b053a968b2a6f4502db6f1ca2b"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/src/native-url.ts",
+      "sha256": "51fd251daf074b50f2566ff4d6b938bb042da611b84fe8a031820b564dfa6bd0"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/src/team-gateway.ts",
+      "sha256": "9721b0b3da3d6c8b56840f7c9b9d53c08c65dcebcc7d0d7608184172e5130da4"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/src/work-loop-port.ts",
+      "sha256": "8f53e8d21f37dfb589b548b9eb778e53bab8fb19c555e3b7246b373f945542b7"
+    },
+    {
+      "path": "packages/maef-adapter-opencode/tests/work-loop-port.test.ts",
+      "sha256": "558ed60636f7ea37d99249271a610540d24912a88191401800e82ab119cb0491"
+    },
+    {
+      "path": "packages/maef-cli/src/cli.ts",
+      "sha256": "824737e7e46939d605a202ea2a188d5a9a9a1b3bbdf6a501d4fecd8f2f3a3db3"
+    },
+    {
+      "path": "packages/maef-cli/src/work-loop-commands.ts",
+      "sha256": "a7c362e5ad5af3c931e814e1bed05cf0e85b8564a19df0493124ce26e7be2e29"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/attribution.ts",
+      "sha256": "0c43ad7c65715e0af390c1ee215a5c3b5048c332c746bddfbc25002353cf9144"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/port.ts",
+      "sha256": "94294366c247d3de3c7d09b0dd0cc128a0089f3fad6691644fb44c941f3003a2"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/protocol.ts",
+      "sha256": "09366371f1f89c00a7ff6c542e20f8a16dc3262a28a4fcba161cbb8ad5c8c711"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/service.ts",
+      "sha256": "1468f65b335506bab518d8fdb5e880ccc0a7c94c237638d4221517b9cf56261c"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/store.ts",
+      "sha256": "e2cc6d199ddbf8a3db445630e16599b551c4864a022aecba70513e3bdf4833dc"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/team.ts",
+      "sha256": "cae71459d08a94954bbd46b945a07b9f28926898a7006b012d9354405fa0908c"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/types.ts",
+      "sha256": "7272e3611e0c96ed97883d053a5ab8d85178502f9803d54105b6dd4a69d02e3b"
+    },
+    {
+      "path": "packages/maef-orchestrator/tests/team.test.ts",
+      "sha256": "dea42abb9b494a1811ebfc202b8f3ed32f8c7bcb43619d4b7883fc4c3825046d"
+    },
+    {
+      "path": "schemas/work-loop-envelope.schema.json",
+      "sha256": "f8799ca133f12d95841d3ce10355c66cb1b3878e7675a6c7b6f481155a4b62d1"
+    },
+    {
+      "path": "tests/fixtures/lock-holder.ts",
+      "sha256": "908ad476ecf8b44b5bbaa1dadc7709be57436216b4c6d91c2961283754a1bb86"
+    },
+    {
+      "path": "tests/fixtures/native-service.ts",
+      "sha256": "18395350d849786c2e51b2814cd41fbbbb86dfc8fcb070419c8ba3e3db86bba3"
+    },
+    {
+      "path": "tests/integration/work-loop-cli.test.ts",
+      "sha256": "19ac911f64c8903d41e4b1f6c8092a19b68114a42b4a9f8e038cb8ff12b36fe0"
+    },
+    {
+      "path": "tests/integration/work-loop-native.test.ts",
+      "sha256": "bd5c6ecbc517e6879deb6611a40c7a8807d9da78f676f20ba87bf5c7184cfb7f"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.1.0/budget-grant.schema.json",
+  "title": "Explicit bounded owner budget grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "approved_by",
+    "source",
+    "note",
+    "expires_at",
+    "expected_deadline",
+    "expected_total",
+    "additional_dispatches",
+    "extend_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "approved_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expected_deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expected_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "additional_dispatches": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "extend_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "additional_characters": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000000
+    }
+  }
+}

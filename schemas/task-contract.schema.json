@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.3.0/task-contract.schema.json",
+  "title": "MAEF task-contract",
+  "description": "The contract of one assignment of the work loop. The version 0.2.0 added the triggers of the reports: the conditions under which a role reports in the middle of its work, and the fact that a progress notification costs no dispatch and no call of the Orchestrator. The version 0.3.0 added the channel of the requests: a command that is not granted may be asked for, the request is written down and it reaches the owner, and the host grants nothing because of it.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.3.0"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "builder",
+        "guardian"
+      ]
+    },
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "sop_task_file": {
+      "const": ".sop/tasks.json"
+    },
+    "sop_task_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ac_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\x00]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "media_type",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "allowed_write_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\x00]+$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "allowed_commands": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "network": {
+      "type": "string",
+      "enum": [
+        "deny",
+        "approved_endpoints_only"
+      ]
+    },
+    "approval_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!/)(?!.*\\\\)(?!.*:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\x00]+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "verification_commands": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "command_request_channel": {
+      "description": "The channel of the requests: how a role asks for a command that the contract does not grant. The key is written when the channel is open, and it is written for the role that walks a limited list of commands. A request is a request: the host records it for the owner, runs nothing and grants nothing, and only the owner decides.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "report_field",
+        "rule"
+      ],
+      "properties": {
+        "available": {
+          "description": "Whether the channel is open for this role.",
+          "const": true
+        },
+        "report_field": {
+          "description": "The field of the report of the role that carries the request.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "rule": {
+          "description": "The rule of the channel, in the words of the host.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "timeout_seconds",
+        "max_retries"
+      ],
+      "additionalProperties": false
+    },
+    "reporting_triggers": {
+      "description": "The conditions under which the role reports in the middle of its work. The three kinds of message are apart: a progress notification, a request for a pause and a delivery. A progress notification costs no new dispatch and no call of the Orchestrator.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "progress",
+              "pause",
+              "report"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requires_new_dispatch": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "condition",
+          "requires_new_dispatch"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "default_deny": {
+          "const": true
+        },
+        "production_access": {
+          "const": false
+        },
+        "deploy": {
+          "const": false
+        },
+        "publish": {
+          "const": false
+        },
+        "git_push": {
+          "const": false
+        },
+        "secrets_to_model": {
+          "const": false
+        },
+        "data": {
+          "const": "synthetic_only"
+        }
+      },
+      "required": [
+        "default_deny",
+        "production_access",
+        "deploy",
+        "publish",
+        "git_push",
+        "secrets_to_model",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "contract_id",
+    "project_id",
+    "task_id",
+    "created_at",
+    "expires_at",
+    "role",
+    "workspace_id",
+    "sop_task_file",
+    "sop_task_sha256",
+    "objective",
+    "ac_ids",
+    "inputs",
+    "allowed_write_paths",
+    "allowed_commands",
+    "network",
+    "approval_ids",
+    "expected_outputs",
+    "verification_commands",
+    "budget",
+    "security",
+    "reporting_triggers"
+  ],
+  "additionalProperties": false
+}

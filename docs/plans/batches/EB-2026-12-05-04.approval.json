@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "approval_id": "apr-batch-2026-12-05-04",
+  "project_id": "MAEF",
+  "batch_id": "EB-2026-12-05-04",
+  "plan_path": "docs/plans/batches/EB-2026-12-05-04.json",
+  "plan_sha256": "3e2dfd44e21398e4cd1640b1334d6affd4dc79a404e107ecf5d97270d639e046",
+  "created_at": "2026-12-05T00:00:00Z",
+  "expires_at": "2026-12-31T00:00:00Z",
+  "scope": {
+    "files": [
+      "packages/maef-core/src/**",
+      "packages/maef-core/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "docs/**",
+      ".sop/docs/**",
+      ".sop/tasks.json",
+      ".sop/real-round-registry.json",
+      "build/scratch/maef-builder/**",
+      "build/verification/maef-reviewer/**",
+      "Java/meetus-api/target/**",
+      "Java/meetus-api/src/test/java/maef/guardian/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd test packages",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd build",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd typecheck",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd --root packages --pattern dispatch",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd packages/maef-cli/src/cli.ts",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat",
+      "cmd /c git diff --name-only",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-all.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/surefire-summary.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd",
+      "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/search.cmd",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 48,
+    "dispatches_per_task": 16,
+    "wall_clock_ms": 43200000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-31T00:00:00Z"
+  },
+  "acceptance_mode": "internal_then_batch",
+  "state": "approved",
+  "decision": {
+    "actor_type": "human",
+    "actor_id": "用户（MAEF 项目负责人）",
+    "decided_at": "2026-12-05T00:00:00Z",
+    "reason": "同意，同意建议，按你的建议推进……你严格按照你的建议执行即可，不需要我一项一项回复你了。\n（这一批：封版——固定三轮、一次批准；四项机制改动＝开跑前闸门、角色读面通道、默认续跑同一轮次、收口三桶判定；剩下的欠修按三桶判完，账本不再留「进行中」的尾巴。）",
+    "verification_record": "docs/approvals/2026-12-05-owner-replies-freeze-release.json（负责人 2026-12-05 原话逐字转录，self_signed=false；本记录按负责人 2026-12-05 的常设授权先行，不是负责人本人逐字回「批准」；人工验收签字仍留给负责人本人）"
+  }
+}

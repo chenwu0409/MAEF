@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/1.0.0/batch-approval.schema.json",
+  "title": "MAEF batch approval",
+  "description": "The approval of one execution batch. The approval binds the digest of the batch plan, the scope that is the union of the scopes of the tasks, the budget, the stop conditions and the way the batch is accepted. One approval of the batch replaces the approval of every task of it: a task of an approved batch does not need an approval of its own, as long as its scope stays inside the scope of the batch. The decision of a human is the only thing that makes this record approved, and the record is never written by the team.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approval_id",
+    "project_id",
+    "batch_id",
+    "plan_path",
+    "plan_sha256",
+    "created_at",
+    "expires_at",
+    "scope",
+    "budget",
+    "stop_conditions",
+    "acceptance_mode",
+    "state",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "plan_path": {
+      "description": "The path of the batch plan, relative to the root of the project.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "plan_sha256": {
+      "description": "The digest of the batch plan. The approval is of that plan and of no other.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "budget": {
+      "$ref": "#/$defs/budget"
+    },
+    "stop_conditions": {
+      "$ref": "#/$defs/stopConditions"
+    },
+    "acceptance_mode": {
+      "type": "string",
+      "enum": ["internal_then_batch", "human_each_task"]
+    },
+    "state": {
+      "type": "string",
+      "enum": ["pending", "approved", "rejected", "expired", "revoked"]
+    },
+    "decision": {
+      "description": "The decision of the human. It is empty while the record waits, and it names the human, the moment and the reason.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "actor_type",
+        "actor_id",
+        "decided_at",
+        "reason",
+        "verification_record"
+      ],
+      "properties": {
+        "actor_type": {
+          "const": "human"
+        },
+        "actor_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "verification_record": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    }
+  },
+  "$defs": {
+    "scope": {
+      "description": "The scope of the batch, the same shape as the scope of a batch plan.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "commands", "network"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "commands": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "network": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dispatches_total", "dispatches_per_task", "wall_clock_ms"],
+      "properties": {
+        "dispatches_total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "dispatches_per_task": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "wall_clock_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 604800000
+        }
+      }
+    },
+    "stopConditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rework",
+        "budget_warn_percent",
+        "budget_stop_percent",
+        "batch_expires_at"
+      ],
+      "properties": {
+        "max_rework": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "budget_warn_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "budget_stop_percent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "batch_expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      }
+    }
+  }
+}

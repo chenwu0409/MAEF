@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "release": {
+    "id": "<本项目自己的批次编号>",
+    "required_task_ids": [
+      "<必做的那张卡的 id>"
+    ],
+    "required_ac_ids": [
+      "<必做的验收条目编号，必须在 .sop/docs/requirements.md 里出现过>"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "<项目内唯一编号，例如 APP-001>",
+      "title": "<一句话说清这张卡要交付什么；写成能看懂的结果，不写「优化 XX」这种没法核对的话>",
+      "phase": 0,
+      "status": "planned",
+      "ac_ids": [
+        "<验收条目编号，必须在 .sop/docs/requirements.md 里出现过>"
+      ],
+      "depends_on": [],
+      "owner": "<谁负责这张卡：宿主／编排者／构建者／复核者，以及人的决定权归谁>",
+      "implementation": [
+        "<这张卡允许改动的文件路径，必须真实存在；放相对项目根的路径>"
+      ],
+      "tests": [
+        "<验证方式，通常是本项目里真实存在的测试脚本或命令入口>"
+      ],
+      "evidence": [
+        "<产出物落点：交付物、报告、证据文件>"
+      ],
+      "verification": "pending",
+      "checklist": [
+        {
+          "item": "<一条可核对的完成条件；写成「做完什么、怎么核对」>",
+          "status": "pending"
+        }
+      ],
+      "status_note": "<这张卡现在到哪一步了、卡在谁那里；没有就写「未开始」>"
+    }
+  ]
+}

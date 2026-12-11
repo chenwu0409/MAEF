@@ -1,0 +1,70 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-DA",
+  "requirement_id": "MEETUS-AC-009",
+  "run_scope": "meetus-004-r6（合并轮，业务项目 meet-us）＋ meetus-004-r7（复核者独立重跑那一轮）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-02",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": true,
+  "answer_source": "负责人在当前对话中的明确书面答复（原话逐字：「1、我签字」）。该答复是对 `docs/acceptance/2026-12-02-pending-human-acceptance-pack.md` 第二节「需要您做的唯一决定」的正面回答。本文件由助手如实转录并绑定实际范围与证据摘要，不是助手自行批准，也不是助手自签验收人：验收人仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复「我签字」⇒ 业务验收条目 `MEETUS-AC-009`（业务上收口「年份归一化统一」这一项）的人工验收**通过**，范围限于本文件「接受」栏所列；「明确不覆盖」栏所列各项**不因这次签字而变成通过**。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "r6 合并轮里复核者对业务项「年份归一化统一」的**独立**判定：成立（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察）；这不是助手的转述，复核者自己的验证目录与修改者的产物分开计数",
+      "r7 轮里复核者**再次独立重跑**：定向 23 例、全量 653 例（失败 0／错误 0／跳过 3），12 条发现逐条给出成立／非成立／观察，不采信修改者自述",
+      "轮末独立复算 `clean`：写面之外 0 条、只读面变更 0 条、写面内 142 个文件（其中 141 个是构建产物）、厂商调用 0 次",
+      "真实厂商额度读数落在本轮证据目录（`state=available`），额度台账追加一条",
+      "两次真实轮次都不是同一份材料：运行号、材料摘要、端口、尝试账本、批准记录各自不同（r6＝`run_afa2a5bd4581481886ed8a034360503c`／`a3cd69f7…c78b7`；r7＝`run_59fe07fa91b94542a85f89f7ab53cd57`／`9eb9dc8a…f02ca`）",
+      "两轮均：厂商调用 0 次、Git 写入 0 次、写面越界 0 次、角色越界 0 次、暂停 0 次"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不覆盖 r6 的 7 条未取证读数**（A5、B2、B3、B4、C1、C2、C3）——它们仍然是「未取证」，不是「通过」",
+      "**不覆盖 r7 的 4 条未取证读数**（B1、B2、B3、B4：这一轮从头到尾没有发生一次暂停，没有暂停就没有「继续」的对象）",
+      "**不覆盖**「入库前归一化的真实落库效果」——那两轮没有连开发库、没有执行 DDL、没有跑端到端链路",
+      "**不覆盖**业务仓全量套件里那次无关的偶发失败（`AudioToolProcessTest.timeoutCleansParentAndChild`，已单开跟进项 `B1-S1-DB`，归属业务仓 ASR 工具链责任方；缺陷仍未闭合）",
+      "**不覆盖**复核者那条「把 `maef.guardian` 用例加入定向清单」的申请（`R-FIX-262`，仍要动负责人的常设授权档）",
+      "**不覆盖**伞卡 `B1-S1` 的 17 条验收条目（`AC-015`…`AC-031`）——那一件的签字材料不齐（GUI／AC-025、独立复核者重跑、L3／L4 未完成），签字范围另等负责人给一句；助手不代定范围",
+      "**不构成**发布／部署／生产访问授权，**不扩大** release 范围，**不解除**任何既有禁制",
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "`R-FIX-260`（B 段四条、C 段三条读数本机取不到）——**仍未闭合**，需要一轮真的暂停或真的断网的轮次",
+    "`R-FIX-181`（轮内没有任何命令被权限层拒绝）——**仍未闭合**",
+    "`R-FIX-262`（复核者自己的用例要进业务仓定向清单）——**仍未闭合**，等负责人改那份授权档",
+    "`R-FIX-263`（业务仓 ASR 工具链的一次无关偶发失败）——**仍未闭合**，已单开跟进项 `B1-S1-DB`",
+    "F-19 依赖项（复核者的操作系统级隔离执行器）——**不判为缺陷**，归属未定；本机没有 docker／podman／Windows 沙箱，**不能靠签字闭合**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-12-02-meetus-004-r6-round-result.md",
+      "sha256": "f8a0acbabd0a5fe15b434e4d3ee8700dde319e8e8e7fd6e2636a0ff0a05c163b"
+    },
+    {
+      "path": "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+      "sha256": "fb43b00f2d78634dc167a55732dbd857cd6223bc0300609da6d3957358154e7f"
+    },
+    {
+      "path": "docs/reviews/2026-12-02-real-round-merge-evaluation.md",
+      "sha256": "ed5a2bf2d97c6c346934ef06dab841d96bb02e8d919cc2e298dd891f59ee1885"
+    },
+    {
+      "path": "docs/acceptance/2026-12-02-pending-human-acceptance-pack.md",
+      "sha256": "fef551acb39970614697178617278cad902d34bf1f5c44bb9f74165bd9238ce0"
+    },
+    {
+      "path": ".sop/real-round-registry.json",
+      "sha256": "61a2d353a120b761137aae8fbad3f371c372dcfdc24cfa3a2bf41e541dc82c92"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签、未签发风险例外、未扩权",
+    "未做 Git 写入、未推送、未发布、未部署、未生产访问",
+    "未把任何未取证读数写成通过，未把伞卡那 17 条验收条目算作已签",
+    "未改业务仓 `maef/standing-grants.json`（那是负责人的文件）"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

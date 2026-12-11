@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "batch_id": "EB-2026-11-27-01",
+  "requirement_group": "RG-2026-11-27-REAL-PROJECT-READINESS",
+  "goal": "让真实项目开发的六项前置能力在 MAEF 里各有一个固定的落点，并各有一条可复跑的读数。",
+  "cut_reason": "六项之中有三项（命令面、报告交付、额度探测）是角色每轮都要用的底座，先落底座；批次连续推进与负责人的决定入口依赖底座；两条业务终局决定是负责人的决定，不是实现工作。",
+  "requirement_refs": ["F-13", "F-19", "F-34", "F-36", "AC-126", "AC-127", "AC-128", "AC-129", "AC-130", "AC-131"],
+  "scope": {
+    "files": [
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/tests/**",
+      "schemas/**",
+      "examples/**",
+      "scripts/validate-kit.py",
+      "docs/**",
+      ".sop/**"
+    ],
+    "commands": [
+      "pnpm exec vitest run packages",
+      "pnpm exec vitest run packages/maef-orchestrator",
+      "pnpm exec vitest run packages/maef-cli",
+      "python scripts/validate-kit.py"
+    ],
+    "network": []
+  },
+  "budget": {
+    "dispatches_total": 20,
+    "dispatches_per_task": 20,
+    "wall_clock_ms": 10800000
+  },
+  "stop_conditions": {
+    "max_rework": 2,
+    "budget_warn_percent": 70,
+    "budget_stop_percent": 100,
+    "batch_expires_at": "2026-12-27T00:00:00Z"
+  },
+  "acceptance": {
+    "mode": "internal_then_batch",
+    "human_tasks": ["B1-S1-CM", "B1-S1-CP"]
+  },
+  "tasks": [
+    {
+      "task_ref": "B1-S1-CM",
+      "title": "角色命令面：一行授权覆盖一族用法",
+      "objective": "把带参数形态的授权从「只能带开关」放宽到「能带引号字面量和路径通配」，并给出固定读数：maef work-loop command-scope。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-orchestrator/src/policy.ts",
+          "packages/maef-orchestrator/src/role-permissions.ts",
+          "packages/maef-cli/src/command-scope.ts",
+          "packages/maef-orchestrator/tests/command-family-grant.test.ts",
+          "packages/maef-orchestrator/tests/policy.test.ts"
+        ],
+        "commands": ["pnpm exec vitest run packages/maef-orchestrator"],
+        "network": []
+      },
+      "budget": { "dispatches": 8, "wall_clock_ms": 3600000 },
+      "needs_human_acceptance": true
+    },
+    {
+      "task_ref": "B1-S1-CN",
+      "title": "复核者报告：形状偏差由宿主归一，不再整份退回",
+      "objective": "报告里的字段冗余、未知产物类型、漏写的可空字段由宿主归一并留痕；关于工作本身的事实仍然拒收，并给出可执行的拒绝原因。",
+      "depends_on": [],
+      "scope": {
+        "files": [
+          "packages/maef-orchestrator/src/contracts.ts",
+          "packages/maef-orchestrator/src/schema.ts",
+          "packages/maef-orchestrator/src/output-check.ts",
+          "packages/maef-orchestrator/tests/report-shape-leniency.test.ts"
+        ],
+        "commands": ["pnpm exec vitest run packages/maef-orchestrator"],
+        "network": []
+      },
+      "budget": { "dispatches": 8, "wall_clock_ms": 3600000 },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B1-S1-CO",
+      "title": "上游额度探测：一个固定的探测点",
+      "objective": "开跑前用一个固定入口读上游额度：只回答「此刻能不能用」，不给剩余额度的数字；读数进台账。",
+      "depends_on": [],
+      "scope": {
+        "files": ["packages/maef-cli/src/quota-probe.ts", "packages/maef-cli/tests/quota-probe.test.ts"],
+        "commands": ["pnpm exec vitest run packages/maef-cli"],
+        "network": []
+      },
+      "budget": { "dispatches": 6, "wall_clock_ms": 1800000 },
+      "needs_human_acceptance": false
+    },
+    {
+      "task_ref": "B1-S1-CP",
+      "title": "项目级连续推进：批次计划持久对象与可数停止条件",
+      "objective": "批次计划成为持久对象（有摘要、有批准绑定），停止条件可数，批次一次批准；下一张任务从批准里推出来。",
+      "depends_on": ["B1-S1-CM"],
+      "scope": {
+        "files": [
+          "packages/maef-orchestrator/src/batch-plan.ts",
+          "packages/maef-cli/src/batch-commands.ts",
+          "schemas/batch-plan.schema.json",
+          "schemas/batch-approval.schema.json",
+          "examples/batch-plan.json",
+          "examples/batch-approval.json",
+          "packages/maef-orchestrator/tests/batch-plan.test.ts",
+          "packages/maef-cli/tests/batch-commands.test.ts"
+        ],
+        "commands": ["pnpm exec vitest run packages"],
+        "network": []
+      },
+      "budget": { "dispatches": 12, "wall_clock_ms": 5400000 },
+      "needs_human_acceptance": true
+    },
+    {
+      "task_ref": "B1-S1-CQ",
+      "title": "暂停后负责人的决定回到 MAEF 继续执行",
+      "objective": "负责人的决定不再停在会话里：它落成批次批准，批准之后下一张任务由 MAEF 自己推出来。",
+      "depends_on": ["B1-S1-CP"],
+      "scope": {
+        "files": [
+          "packages/maef-cli/src/batch-commands.ts",
+          "packages/maef-cli/src/cli.ts",
+          "packages/maef-orchestrator/src/batch-plan.ts"
+        ],
+        "commands": ["pnpm exec vitest run packages"],
+        "network": []
+      },
+      "budget": { "dispatches": 8, "wall_clock_ms": 3600000 },
+      "needs_human_acceptance": false
+    }
+  ]
+}

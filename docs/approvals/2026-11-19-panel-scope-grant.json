@@ -1,0 +1,41 @@
+{
+  "record_kind": "panel_scope_grant",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-19T01:52:00.000Z",
+  "answer_source": "负责人在本轮对话中的书面答复：①「我看到了，但里面没内容（no running maef core was found），我要怎么看」——据此本轮启动 MAEF Core、注册项目、写入快照；②在随后的书面授权问答中明确选择「授权你代写这一份」——据此由助手代写 ~/.maef/panel-scope.json。reviewer 仍是负责人本人，助手只做记录与执行，未自签。",
+  "grant": {
+    "file": "~/.maef/panel-scope.json",
+    "absolute_path": "C:\\Users\\<user>\\.maef\\panel-scope.json",
+    "sha256": "6a51d9155ce1ebef280822f107f22368a79213904e43626ad007da12a4b15015",
+    "bytes": 67,
+    "content": {
+      "projects": [
+        "prj_cc560b7ba583485f99d895e7a710a9f7"
+      ]
+    },
+    "projects": [
+      "prj_cc560b7ba583485f99d895e7a710a9f7"
+    ],
+    "purpose": "允许 MAEF Desktop 面板读取 MAEF 项目的进度快照（只读 <项目根>/.maef/work/progress.json）"
+  },
+  "written_by": "助手（依负责人书面授权代写；写入前该文件不存在，未覆盖任何既有内容）",
+  "bound_facts": {
+    "core_discovery": "C:\\Users\\<user>\\.maef\\run\\core.json",
+    "core_store_id": "store_1313afdf2d9645cb824d161829ed75c9",
+    "core_execution_epoch": "epoch_mwmw3nx7_y08",
+    "core_port": 51129,
+    "project_id": "prj_cc560b7ba583485f99d895e7a710a9f7",
+    "project_root": "F:\\projects\\MAEF",
+    "progress_snapshot": "F:/projects/MAEF/.maef/work/progress.json",
+    "progress_snapshot_sha256": "1493965dd8c9716816faac4e88031935b223e0323046c0674ca04c46c9f4721c",
+    "progress_snapshot_bytes": 1693,
+    "progress_snapshot_source_run": "run_e9597fd9d68d4c38a5fc9e56aa7f6806",
+    "progress_snapshot_source_ledger": "build/three-role-live/run-04/run/work-loop.db"
+  },
+  "not_claimed": [
+    "不主张「advance() → 写快照 → 面板读快照」这条链已在一次活运行中走通：快照是宿主按同一 writer 在运行之外写入的（内容取自真实 run-04 账本），R-FIX-29 仍然成立",
+    "不主张面板的取数行为已在真实 Desktop 中被观察到：负责人在本轮尚未回看刷新后的面板",
+    "不构成 release 复核、发布、部署或生产访问授权"
+  ]
+}

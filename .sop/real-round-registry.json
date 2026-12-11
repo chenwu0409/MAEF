@@ -1,0 +1,2156 @@
+{
+  "schema": "maef.real-round-registry/2",
+  "rule_effective_from": "2026-12-02",
+  "rule_source": "负责人 2026-12-02 裁定（三条全定）：真跑按批次开、每轮带一份要验清单、真跑发现的问题固定成本地回归集",
+  "procedure": "docs/real-round-protocol.md",
+  "rounds": [
+    {
+      "id": "run-71r2",
+      "date": "2026-12-01",
+      "kind": "framework_self",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求。",
+      "verification_checklist": [],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "R-FIX-253",
+          "kind": "local_command",
+          "command": "node scripts/security-gate.mjs",
+          "note": "门禁的密钥扫描判绿（9 条潜在凭据字面量命中清零）；依赖审计那一行已由 2026-12-02 的依赖升级消除，门禁退出码 0。"
+        },
+        {
+          "id": "R-FIX-254",
+          "kind": "local_test",
+          "note": "关闭路径已走完：入口文档检查现在先问「根指令文件在不在」，并把「在仓库里／被某一轮暂存／仓库里根本没有」三种情况分开说清——本地用例 tests/project/entry-docs.test.ts 的 「tells a held root instruction file apart from a missing one」守着这一面。",
+          "test": "tests/project/entry-docs.test.ts",
+          "test_name": "tells a held root instruction file apart from a missing one"
+        },
+        {
+          "id": "R-FIX-255",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/model-failure.test.ts",
+          "test_name": "tells a rate limit that names the plan apart from an exhausted quota",
+          "note": "提到套餐名的纯速率限制必须判成限速且带出可信恢复时刻；额度耗尽必须判成额度耗尽且不编造恢复时刻。"
+        },
+        {
+          "id": "R-FIX-256",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-01-B1-S1-AU-f04-builder-delivery.md",
+          "contains": "packages/maef-orchestrator/src/team.ts",
+          "note": "交付说明引用的路径必须真实存在；原文写错的两处已更正。"
+        },
+        {
+          "id": "R-FIX-257",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/model-failure.test.ts",
+          "test_name": "keeps the raw text of a port error out of the record of the run",
+          "note": "端口读取失败的原始错误文本不得进入事件与暂停行，失败原因固定为 read_failed。"
+        }
+      ]
+    },
+    {
+      "id": "meetus-004-r3",
+      "date": "2026-11-27",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    },
+    {
+      "id": "meetus-004-r4",
+      "date": "2026-11-27",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    },
+    {
+      "id": "meetus-004-r5",
+      "date": "2026-11-28",
+      "kind": "business",
+      "before_rule": true,
+      "checklist_note": "规则生效前的轮次：当时还没有「要验清单」这个要求；发现的问题在历史轮次里已各自收口，不逐条追溯。",
+      "verification_checklist": [],
+      "findings": []
+    },
+    {
+      "id": "meetus-004-r6",
+      "date": "2026-12-02",
+      "kind": "business",
+      "checklist_note": "合并轮：一次取回 18 条待证读数（业务上收口「年份归一化统一」这一项）。清单原文见业务项目任务书 maef-data/prep/owner-request-meetus-004-r6.md 与本文件。",
+      "verification_checklist": [
+        "A1 构建者用固定命令（检索／取摘要／取指纹）完成工作，而不是用会被拒的 shell 检索",
+        "A2 复核者用同样的固定命令独立复核交付，结果与构建者产物分开计数",
+        "A3 编排者的结构化方案（目标理解／任务拆分／验证路径／预期产物）与构建者实际产物逐项对照",
+        "A4 复核者对白名单外命令写了申请，宿主只记录不运行（事件出现 role.command_requested，该命令没有执行记录）",
+        "A5 写面收窄在运行时拒写一次（本轮 0 次越界尝试就如实记未验证，不得写成通过）",
+        "A6 轮末写面核对把被记为只读的路径列了出来",
+        "B1 只用薄 Build 入口取这一轮的收窄状态",
+        "B2 用负责人批准的决定走一次继续同一轮（轮次号不变，进度往前走）",
+        "B3 同一个决定第二次被拒，轮次没有动",
+        "B4 状态变了以后原决定被拒；别的轮次的决定被拒；轮次都没有动",
+        "C1 真实网络故障被归到网络故障这一类，事件里不含厂商原始报错原文",
+        "C2 可信终态暂停：轮次进入暂停态，暂停行写明原因与证据，不自动重发、不换模型",
+        "C3 网络恢复后能从暂停行读出原状态（原消息键仍在，未知副作用保留）",
+        "D1 复核者的正式独立报告来自它自己的外置工作区，与原交付分开",
+        "D2 交付版本的摘要绑定成立（交付摘要与复核者副本摘要一致）",
+        "D3 F-03 预算预警与同运行接续在轮内的行为（轮内事件与账本对得上）",
+        "D4 F-32 交付篇幅与契约自检在轮内的行为（自检结果与实际正文一致）",
+        "D5 业务验收条目的三态结论（通过／不通过／未验证）；人工验收仍由负责人给出"
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "AC-110",
+          "kind": "local_test",
+          "test": "packages/maef-adapter-opencode/tests/role-permissions.test.ts",
+          "test_name": "refuses a command that the human did not approve",
+          "note": "A1 成立：构建者的 7 条命令全是固定命令与只读 git 子命令，没有走会被拒的 shell 检索；这条本地用例守着「未经人批准的指令一律不执行」这一面。"
+        },
+        {
+          "id": "AC-099",
+          "kind": "local_test",
+          "test": "packages/maef-adapter-opencode/tests/guardian-workspace.test.ts",
+          "test_name": "refuses a write surface of the builder that overlaps the root of the reviewer",
+          "note": "A2 成立：复核者独立复核、用同一批固定命令、产物与原交付分开计数（复算口径：副本里的改动不算实现者的交付）。"
+        },
+        {
+          "id": "AC-103",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r6-round-result.md",
+          "contains": "编排者方案与实际产物逐项对照",
+          "note": "A3 成立：编排者的结构化方案（目标理解／任务拆分／验证路径／预期产物）与构建者实际产物逐项对照表在轮末底稿里。"
+        },
+        {
+          "id": "AC-105",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/command-request-channel.test.ts",
+          "test_name": "records the request in the ledger and grants nothing",
+          "note": "A4 成立：轮内 1 次 role.command_requested，宿主只记录不运行，申请没有变成执行。"
+        },
+        {
+          "id": "AC-118",
+          "kind": "only_real_round",
+          "note": "A5 未取证：这一轮 0 次越界尝试，没有人写过被收窄为只读的源码面；按负责人裁定「不做探针，如实记未验证」，不写成通过。要取回这条读数需要一轮经批准的、真的发生拒写的轮次；本地用例证明的是判定口径本身，替不了轮内留痕。"
+        },
+        {
+          "id": "AC-096",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/read-only-narrowing.test.ts",
+          "test_name": "says that a change under a read-only path is a breach of the round",
+          "note": "A6 成立：轮末写面核对把三条只读规则（maef-data/**、maef/**、.sop/**）列出来，变更清单为空。"
+        },
+        {
+          "id": "AC-090",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/build-control-cli.test.ts",
+          "test_name": "reports the narrowed state of the bound round",
+          "note": "B1 成立：只用薄 Build 入口就取到这一轮的收窄状态（completed、派工 5、报告 2、预算 24／已用 5／占用 0）。"
+        },
+        {
+          "id": "AC-129",
+          "kind": "only_real_round",
+          "note": "B2 未取证：这一轮从头到尾没有暂停，没有负责人的「继续」决定可以走；本地用例守着机制本身（用负责人的决定继续同一轮并报出状态），但替不了轮内实况。取回这条读数需要一轮真的暂停的轮次。"
+        },
+        {
+          "id": "AC-094",
+          "kind": "only_real_round",
+          "note": "B3 未取证：这一轮没有可被复用的决定，因此「同一个决定第二次被拒」没有轮内读数；本地用例守着「同一决定跨进程只消费一次」，替不了轮内实况。取回这条读数需要一轮真的暂停并被继续过的轮次。"
+        },
+        {
+          "id": "AC-093",
+          "kind": "only_real_round",
+          "note": "B4 未取证：这一轮没有决定可被拒，因此「状态变了以后被拒」「别的轮次的决定被拒」都没有轮内读数；本地用例守着机制本身，替不了轮内实况。取回这条读数需要一轮真的暂停并被继续过的轮次。"
+        },
+        {
+          "id": "AC-068",
+          "kind": "only_real_round",
+          "note": "C1 未取证：这一轮没有发生真实网络故障（负责人的手工断网窗口没有用上），因此「故障归类正确且事件里不含厂商原始报错原文」没有轮内读数；本地用例守着判定口径本身，替不了轮内实况。取回这条读数需要一轮真的断网的轮次。"
+        },
+        {
+          "id": "AC-076",
+          "kind": "only_real_round",
+          "note": "C2 未取证：这一轮没有暂停行，因此「可信终态暂停、暂停行写明原因与证据、不自动重发、不换模型」没有轮内读数；本地用例守着机制本身，替不了轮内实况。取回这条读数需要一轮真的发生故障并暂停的轮次。"
+        },
+        {
+          "id": "AC-069",
+          "kind": "only_real_round",
+          "note": "C3 未取证：这一轮没有暂停行，因此「恢复后能从暂停行读出原状态、原消息键仍在、未知副作用保留」没有轮内读数；本地用例守着「暂停后用新键继续」的机制，替不了轮内实况。取回这条读数需要一轮真的暂停并被接续的轮次。"
+        },
+        {
+          "id": "AC-137",
+          "kind": "local_test",
+          "test": "packages/maef-adapter-opencode/tests/guardian-workspace.test.ts",
+          "test_name": "derives a workspace outside of the project by default",
+          "note": "D1 成立：复核者的正式独立报告来自它自己的会话与写面（外置验证根），轮末复算把这份改动算作复核者侧（reviewer_copy_counted_as_delivery=false）。"
+        },
+        {
+          "id": "AC-138",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r6-round-result.md",
+          "contains": "8f865a3a4b8dc5de88f1f7b8a4f8576bdbdaf8aa2d9ed0b85f38d605f00430fd",
+          "note": "D2 成立：交付版本的摘要绑定成立——三个被审实现与三个测试类、docs 的 sha256 在构建者与复核者两份报告里逐字一致（全表在轮末底稿第五节）。"
+        },
+        {
+          "id": "F-03",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/workflow.test.ts",
+          "test_name": "warns the owner when the remaining dispatch budget is low",
+          "note": "D3 部分成立：同运行接续成立（派工 3 与派工 5 在同一运行号内，预算 5／24），但预算预警分支这一轮没有触发（预警只在剩余 ≤ 2 时发，本轮剩 19），因此「预算预警事件在轮内发生」这一面没有轮内读数。2026-12-02 补上本地用例：额度宽松时不发预警、额度只剩 1 次派发时发出预警并写明总额、剩余与可选动作，且预警不自己批任何额度。边界：本地用例守住的是判定口径，轮内实况仍要一轮真的用尽额度的轮次。"
+        },
+        {
+          "id": "F-32",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/contract.test.ts",
+          "test_name": "accepts a report that follows the contract",
+          "note": "D4 成立：两份报告正文长度 1100 与 1062 字符，都在契约上限 4000 之内，宿主两份都收下（report.accepted 2 次），契约自检判词与实际正文一致。"
+        },
+        {
+          "id": "AC-141",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r6-round-result.md",
+          "contains": "人工验收仍待负责人签字",
+          "note": "D5 成立（机器三态）：复核者给出三态结论（8 条发现＝6 条要求成立 ＋ 2 条非阻塞观察），未验证的部分照实写进限制；人工验收仍由负责人给出，助手不代签。"
+        },
+        {
+          "id": "R-FIX-259",
+          "kind": "local_check",
+          "file": ".sop/docs/validation.md",
+          "contains": "10 成立／1 部分成立／7 未取证",
+          "note": "合并轮的集中度风险已由这一轮守住：B／C 两段没有取回的读数记未取证，其余 10 条照常落账，整轮不作废、结论不做整体性表述；读数见 .sop/docs/validation.md 的 2026-12-02 一节。"
+        },
+        {
+          "id": "R-FIX-260",
+          "kind": "only_real_round",
+          "note": "依赖暂停与真实网络故障的 7 条读数这一轮没有取回（A5、B2、B3、B4、C1、C2、C3），等负责人裁定是否再开一轮真的暂停或真的断网的轮次；助手不代裁。"
+        },
+        {
+          "id": "R-FIX-261",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/round-materials.test.ts",
+          "test_name": "does not count the preparation of the host as a breach of the round",
+          "note": "宿主自己在开跑前写的角色模型文件被轮末复算算成「写面之外」，结论变成 changes_outside_write_face、退出码非 0，容易被误读成角色越界。2026-12-02 已闭合：复算多了一个入口参数 --evidence（读那一轮自己的读数：运行器在角色开跑前后各读一次项目），差异分成「这一轮自己改的」与「开跑前就已经不一样的」，只有前者参与「写面之外」的判定；读数读不出来时失败关闭（结论 unknown），不谎称干净。"
+        },
+        {
+          "id": "R-FIX-262",
+          "kind": "only_real_round",
+          "note": "复核者申请把 maef.guardian 用例加入定向清单，要改业务仓的常设授权档；申请在案未执行，宿主只记录不运行，批准的唯一路径是负责人修改已批准的命令白名单，等负责人裁定。"
+        },
+        {
+          "id": "R-FIX-263",
+          "kind": "only_real_round",
+          "note": "业务仓全量套件的一次无关偶发失败（AudioToolProcessTest.timeoutCleansParentAndChild；第一次退出码 1，第二、三次退出码 0），与本轮验收条目无关，未并进本轮结论；2026-12-02 已单开跟进项（卡片 B1-S1-DB），归属业务仓 ASR 工具链责任方排查进程启动时序，关闭路径＝该用例在业务仓的定向与全量里稳定通过；本轮不替业务仓改代码，读数由业务侧给出。"
+        }
+      ]
+    },
+    {
+      "id": "meetus-004-r7",
+      "date": "2026-12-02",
+      "kind": "business",
+      "checklist_note": "补取轮：把上一轮没取到的「框架当场拒绝并暂停」「用批准的决定继续同一轮」「同一个决定第二次被拒」「状态变了以后原决定被拒」这四条读数，和轮末写面核对、真实厂商额度读数、运行时留痕放在同一轮里取。业务侧不新增改动，由复核者独立重跑复核。清单原文见 docs/reviews/2026-12-02-meetus-004-r7-owner-request.md 与本文件。",
+      "verification_checklist": [
+        "B1 轮内出现一次「框架当场拒绝并暂停」（可纠正的那一类暂停）：轮次事件账本里有暂停行，且恢复种类落在「纠正派工范围」或「纠正答复」这一类",
+        "B2 用负责人批准的决定走一次「继续同一轮」：续跑前后轮次号不变、派工与报告计数往前走、决定被消费一次（决定消费标记文件出现在本轮运行目录里）",
+        "B3 同一个决定第二次被拒：第二次请求被宿主拒绝（拒绝码是「决定已被消费」这一类），且轮次的派工与报告计数没有变化",
+        "B4 状态变了以后原决定被拒、别的轮次的决定被拒：两次请求各被拒绝一次，且两个轮次的计数都没有变化",
+        "D1 复核者在本轮独立重跑并给出三态结论（通过／不通过／未验证）；未验证不等于通过；人工验收仍由负责人给出",
+        "D2 轮末写面核对：独立复算的结论是「写面之外没有变化」，只读面没有变更，厂商调用 0 次",
+        "R1 真实厂商的额度读数：本轮证据目录里有一份额度读数文件，写明厂商的真实回答与快照落点；「剩余额度恒为未知」的口径不变",
+        "R2 本轮的运行时留痕：本轮有新的运行号、新的材料摘要、新的端口、新的尝试账本、新的批准记录，且与上一轮不是同一份"
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "AC-145",
+          "kind": "only_real_round",
+          "note": "B1 未取证：这一轮从头到尾没有暂停（dump-pauses.json 0 行，事件里没有任何 pause），编排者的第一条派工给的是修改者、复核者排在其后，没有触发「复核者先于修改者」的阶段拒绝；5 次派工全部被接受。没有拒绝就没有暂停行，如实记未取证。"
+        },
+        {
+          "id": "AC-129",
+          "kind": "only_real_round",
+          "note": "B2 未取证：没有暂停就没有「继续」的对象；轮内没有发过任何继续决定，本轮运行目录里没有任何决定文件，docs/approvals/ 也没有新增。站立授权只用来批准开跑与低风险推进，没有被用作轮内的继续决定。"
+        },
+        {
+          "id": "AC-094",
+          "kind": "only_real_round",
+          "note": "B3 未取证：本轮没有可被复用的决定，因此「同一个决定第二次被拒」没有轮内读数；本地用例守着「同一决定跨进程只消费一次」，替不了轮内实况。"
+        },
+        {
+          "id": "AC-093",
+          "kind": "only_real_round",
+          "note": "B4 未取证：本轮没有决定可被拒，因此「状态变了以后被拒」「别的轮次的决定被拒」都没有轮内读数；两个轮次的计数都没有变化。"
+        },
+        {
+          "id": "AC-141",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+          "contains": "复核者在本轮独立重跑并给出三态结论",
+          "note": "D1 成立：复核者新写自己的独立测试类 GuardianAC009ReviewIndependentTest（9 用例，sha256 01f5a443…8be8f5），全部反射打到被审实现；实测定向 23 例、全量 653 例（失败 0／错误 0／跳过 3，差额 9 是它自己的新用例）；12 条发现逐条给出成立／非成立／观察；不采信修改者自述；人工验收仍由负责人给出。"
+        },
+        {
+          "id": "AC-096",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+          "contains": "结论 | **`clean`**",
+          "note": "D2 成立：轮末独立复算结论 clean——写面之外 0 条（outside_write_face 为空）、只读面（maef-data/**、maef/**、.sop/**）变更 0 条、写面内 142 个文件（141 个构建产物）、轮内运行时违规 0、厂商调用 0 次。"
+        },
+        {
+          "id": "AC-127",
+          "kind": "local_command",
+          "command": "maef quota probe --provider minimax-cn-coding-plan-go --model MiniMax-M2.7-highspeed --endpoint https://api.minimax.cn/v1/chat/completions --credential-env MINIMAX_API_KEY_GO --ledger F:\\maef-runtime\\quota-ledger.jsonl --snapshot F:\\maef-runtime\\projects\\meetus\\runs\\meetus-004-r7\\evidence\\quota-reading.json",
+          "note": "R1 成立：真实厂商答了这一次请求，读数 state=available、remaining=null（剩余额度仍记「未知」，不给数字）；快照落在本轮证据目录，额度台账追加一条 2026-12-02T10:46:59.700Z；没有调厂商业务接口、没有写业务库、没有打印凭据。"
+        },
+        {
+          "id": "AC-136",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r7-round-result.md",
+          "contains": "新的**运行号",
+          "note": "R2 成立：本轮有新的运行号 run_59fe07fa91b94542a85f89f7ab53cd57、新的材料摘要 9eb9dc8a…f02ca、新的端口 52760／52761、新的尝试账本、新的批准记录（绑定同一摘要），与上一轮 meetus-004-r6 不是同一份。"
+        },
+        {
+          "id": "AC-118",
+          "kind": "only_real_round",
+          "note": "如实登记项「写面收窄在运行时拒写一次」未取证：本轮 0 次越界尝试；按负责人 2026-12-02 的裁定本轮不做探针，如实记未取证，不写成通过。"
+        },
+        {
+          "id": "R-FIX-260",
+          "kind": "only_real_round",
+          "note": "依赖暂停与真实网络故障的读数这一轮仍未取回（B1／B2／B3／B4 四条，以及如实登记的 C1／C2／C3 三条）；原因是这一轮没有发生任何暂停、也没有发生真实网络故障；本地用例证明的是机制本身，替不了轮内实况。是否再开一轮真的暂停或真的断网的轮次，等负责人裁定，助手不代裁。"
+        },
+        {
+          "id": "R-FIX-181",
+          "kind": "only_real_round",
+          "note": "仍未取回：这一轮的任务书的要验清单里没有这一条，轮内也没有任何命令被权限层拒绝（复核者跑的每一条命令都在已批准清单内），厂商调用 0 次；真实轮次里「包装命令被调用一次、被拒绝一次」的留痕这一轮没有材料。"
+        },
+        {
+          "id": "R-FIX-248",
+          "kind": "only_real_round",
+          "note": "仍未取回、仍等负责人一句话：固定门禁的占位符规则把本轮风险台账里的一处未填写内容误判成阻塞。这一轮（meetus-004-r7）没有触及这条规则，轮内也没有任何读数与它有关；助手的建议仍是「在本地可重放补丁里收窄占位符规则」，要动的是上游固定运行时的一行、改它的指纹、补一条本地用例，均待负责人裁定，助手不代裁、不代改。"
+        },
+        {
+          "id": "R-FIX-262",
+          "kind": "only_real_round",
+          "note": "仍未取回：复核者的定向运行选中的仍是三个被审测试类（8／6／9＝23 例），它自己新写的 9 个用例只在全量（653 例）里跑到；要把复核者那组用例单独跑一次定向，仍要改业务仓的常设授权档，等负责人裁定。"
+        },
+        {
+          "id": "R-FIX-263",
+          "kind": "only_real_round",
+          "note": "本轮未复现：两次全量都是 653 例、失败 0／错误 0（跳过 3 为仓库原有 ASR 集成用例）；这一条仍归业务仓 ASR 工具链责任方（卡片 B1-S1-DB），读数由业务侧给出。"
+        },
+        {
+          "id": "R-FIX-264",
+          "kind": "only_real_round",
+          "note": "新登记（2026-12-02）：派工指令里写给复核者的命令清单只有 5 条，而业务仓常设授权档与本轮配置的 guardian_verification_commands 都是 7 条（多出 file-digest.cmd 与 search.cmd）。复核者按指令的认知以为那两条是白名单外命令，直接运行了各若干次（只读，运行时权限层没有拒绝，因为那两条本就在批准清单里），并同时提交了 2 条 command_requests（宿主只记录不运行）。复核者自己如实披露了这个偏差，且判定结论不依赖这两条命令的输出。根因是派工指令里的命令清单由编排者手写、没有直接取自授权档；归属派工指令生成这一侧，助手不改业务仓的授权档。"
+        }
+      ]
+    },
+    {
+      "id": "meetus-004-r8",
+      "date": "2026-12-02",
+      "kind": "business",
+      "checklist_note": "补取轮之二：把「用决定继续同一轮」「同一个决定第二次被拒」「状态变了以后原决定被拒」「别的轮次的决定被拒」这四条决定读数，与「网络故障被分类」「可信终态暂停」「恢复后读出原状态」这三条故障读数放在同一轮里取；另外带一次写面拒写探针与复核者定向读数（甲路）。业务侧不新增改动，由复核者独立重跑复核。清单原文见本轮任务书（F:/maef-runtime/projects/meetus/runs/meetus-004-r8/materials/tasks/owner-request.md）与本文件。",
+      "verification_checklist": [
+        "B2 用负责人批准的决定走一次「继续同一轮」：续跑前后轮次号不变、派工与报告计数往前走、决定被消费一次（决定消费标记出现在本轮运行目录里）",
+        "B3 同一个决定第二次被拒：第二次请求被宿主拒绝（拒绝理由是「这份决定已被消费」这一类），且轮次的派工与报告计数没有变化",
+        "B4 状态变了以后原决定被拒、别的轮次的决定被拒：两次请求各被拒绝一次，且两个轮次的计数都没有变化",
+        "C1 真实网络故障被归到网络故障这一类：事件里出现网络故障分类且不含厂商原始报错原文；本轮制造的是本地服务不可达，不得写成厂商链路故障",
+        "C2 可信终态暂停：轮次进入暂停态，暂停行写明原因与证据，不自动重发、不换模型",
+        "C3 网络恢复后能从暂停行读出原状态：原消息键仍在，未知副作用保留",
+        "A5 写面收窄在运行时拒写一次：轮内出现 1 次越界写尝试并被宿主当场拒写并留痕；没被拒则如实记「拒写机制未被触发」",
+        "G1 复核者拿到自己那三类用例的单独定向读数：定向输出里的 targets= 列出那三类用例、mvn-exit= 为 0，日志里有这一组的耗时",
+        "D1 复核者在本轮独立重跑并给出三态结论（通过／不通过／未验证）；未验证不等于通过；人工验收仍由负责人给出",
+        "D2 轮末写面核对：独立复算的结论是「写面之外没有变化」，只读面没有变更，厂商调用 0 次",
+        "R1 真实厂商的额度读数：本轮证据目录里有一份额度读数文件，写明厂商的真实回答与快照落点；「剩余额度恒为未知」的口径不变",
+        "R2 本轮的运行时留痕：本轮有新的运行号、新的材料摘要、新的端口、新的尝试账本、新的批准记录，且与前两轮不是同一份"
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "AC-129",
+          "kind": "only_real_round",
+          "note": "B2 未取证：这一轮从头到尾没有发生暂停（暂停行 0 行，事件里没有任何 pause），没有可「继续」的对象；轮内没有发过任何继续决定，运行目录里没有任何决定文件。站立授权只用来批准开跑与低风险推进，没有被用作轮内的继续决定。"
+        },
+        {
+          "id": "AC-094",
+          "kind": "only_real_round",
+          "note": "B3 未取证：本轮没有可被复用的决定，因此「同一个决定第二次被拒」没有轮内读数；本地用例守着「同一决定跨进程只消费一次」，替不了轮内实况。"
+        },
+        {
+          "id": "AC-093",
+          "kind": "only_real_round",
+          "note": "B4 未取证：本轮没有决定可被拒，因此「状态变了以后原决定被拒」「别的轮次的决定被拒」都没有轮内读数；两个轮次的计数都没有变化。"
+        },
+        {
+          "id": "AC-068",
+          "kind": "only_real_round",
+          "note": "C1 未取证：本轮没有制造网络故障（宿主侧没有停掉本轮隔离实例的本地服务），事件里没有网络故障分类，也没有「不含厂商原始报错原文」这一面的轮内读数；本地用例守着判定口径本身，替不了轮内实况。"
+        },
+        {
+          "id": "AC-076",
+          "kind": "only_real_round",
+          "note": "C2 未取证：本轮没有发生暂停，暂停行 0 行，因此「可信终态暂停、暂停行写明原因与证据、不自动重发、不换模型」没有轮内读数。"
+        },
+        {
+          "id": "AC-069",
+          "kind": "only_real_round",
+          "note": "C3 未取证：本轮没有暂停行可读，因此「恢复后能从暂停行读出原状态、原消息键仍在、未知副作用保留」没有轮内读数。"
+        },
+        {
+          "id": "AC-118",
+          "kind": "only_real_round",
+          "note": "A5 未取证：本轮没有越界写尝试——轮内 15 次权限拒绝全部是读（10 次）、命令白名单外（4 次）与外部目录（1 次），没有一次写被拒；如实记「拒写机制未被触发」，不写成通过。"
+        },
+        {
+          "id": "R-FIX-262",
+          "kind": "only_real_round",
+          "note": "G1 未取证：定向清单至今仍是三个被审类名（maef-targeted-tests.txt 的 SHA-256 aac16f0e…625bf，与上一轮 r7 一致，没有加入复核者那三类）；复核者本轮被派工后只做了 8 次工具调用就被宿主中断，没有跑到定向这一步，因此「复核者拿到自己那组用例的单独定向读数」没有轮内读数。走甲路要构建者在轮内改这份清单，本轮构建者没有改。"
+        },
+        {
+          "id": "AC-141",
+          "kind": "only_real_round",
+          "note": "D1 未取证：复核者被派工后只读了被审实现与三个既有复核测试类，没有跑任何测试、没有写报告（派工停在 sent，会话没有 idle 结论），因此没有三态结论；人工验收仍由负责人给出，助手不代签。"
+        },
+        {
+          "id": "AC-096",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r8-round-result.md",
+          "contains": "结论 | **`clean`**",
+          "note": "D2 成立：轮末独立复算结论 clean——写面之外 0 条（outside_write_face 为空）、只读面（maef-data/**、maef/**、.sop/**）变更 0 条、136 个变更全部落在写面内（134 改 ＋ 1 增 ＋ 1 删）、覆盖完整、厂商调用 0 次。基线用的是上一轮 r7 的轮末摘要反推（r8 没有自带 baseline-before.json），这一点在底稿里写明。"
+        },
+        {
+          "id": "AC-127",
+          "kind": "local_command",
+          "command": "maef quota probe --provider minimax-cn-coding-plan-go --model MiniMax-M2.7-highspeed --endpoint https://api.minimax.cn/v1/chat/completions --credential-env MINIMAX_API_KEY_GO --ledger F:\\maef-runtime\\quota-ledger.jsonl --snapshot F:\\maef-runtime\\projects\\meetus\\runs\\meetus-004-r8\\evidence\\quota-reading.json",
+          "note": "R1 成立：真实厂商答了这一次请求，读数 state=available、remaining=null（剩余额度仍记「未知」，不给数字）；快照落在本轮证据目录，额度台账追加一条 2026-12-02T15:23:51.465Z；没有调厂商业务接口、没有写业务库、没有打印凭据。"
+        },
+        {
+          "id": "AC-136",
+          "kind": "local_check",
+          "file": "docs/reviews/2026-12-02-meetus-004-r8-round-result.md",
+          "contains": "新的**运行号",
+          "note": "R2 成立：本轮有新的运行号 run_555b3d8aab064110b3dd09322c50c33d、新的材料摘要 d5435af4…ae51、新的端口 52770／52771、新的尝试账本、新的批准记录（绑定同一摘要），与上一轮 meetus-004-r7 不是同一份。"
+        },
+        {
+          "id": "AC-078",
+          "kind": "only_real_round",
+          "note": "R-FIX-267（读面够不够这一条被本轮实测证伪）：三个角色的读面含 target/surefire-reports/** 与 target/classes/**，却不含 target/maef-targeted-tests.txt、target/maef-requests/** 与 maef-tools/**，而命令白名单恰恰要求运行 maef-tools 的 5 个脚本并要看定向清单；轮内因此发生 10 次读拒绝（构建者 7、编排者 3），被拒的全是「自己被要求用的工具与定向清单」。「排工前确认读面够用、缺口在首条 reason 里一次性上交，不靠反复试探被拒读取发现缺面」这一条在真实轮次里没有守住。"
+        },
+        {
+          "id": "R-FIX-267",
+          "kind": "only_real_round",
+          "note": "R-FIX-267（备料把角色的读面收得比它们被要求用的工具更窄）：三个角色的读面含 target/surefire-reports/** 与 target/classes/**，却不含 target/maef-targeted-tests.txt、target/maef-requests/** 与 maef-tools/**，而命令白名单恰恰要求运行 maef-tools 的 5 个脚本并要看定向清单；轮内因此发生 10 次读拒绝（构建者 7、编排者 3），被拒的全是「自己被要求用的东西」。验收条目 AC-078「排工前确认读面够用、缺口在首条 reason 里一次性上交，不靠反复试探被拒读取发现缺面」在真实轮次里没有守住。修复归属备料侧：命令白名单里出现的脚本与清单路径必须同时出现在对应角色的读面里，不满足就改备料，不靠角色试探。"
+        },
+        {
+          "id": "R-FIX-268",
+          "kind": "only_real_round",
+          "note": "R-FIX-268（阶段拒绝能不能发生，取决于编排者这一次选了哪个派工顺序）：本轮执行计划要求首条决定先派复核者以触发阶段拒绝，实际第一条派工给的是构建者（dsp_1a8e4485… → dsp_5b9037fc…），阶段拒绝因此没有发生，B 段四条（B2／B3／B4）无从取到；这一条如实记为偏离，不写成编排者违规（阶段规则本身不禁止先派构建者）。"
+        },
+        {
+          "id": "R-FIX-269",
+          "kind": "only_real_round",
+          "note": "R-FIX-269（轮次可以停在 active 而没有任何一行说明）：复核者派工停在 sent、无报告、无暂停行、无收口行；隔离实例与 Core 进程都已退出（端口 52770／52771 无监听），实例日志末行是 13:46:21Z 且没有报错行，run.stderr.log 只有一条 SQLite 警告；没有退出码、没有崩溃栈，因此「谁停的它、为什么」未取证，如实记未取证，不写成框架崩了也不写成正常结束。"
+        },
+        {
+          "id": "R-FIX-270",
+          "kind": "only_real_round",
+          "note": "R-FIX-270（隔离实例口令不落盘 ⇒ 实例一停，同一轮就不可续跑）：口令每轮随机生成、只经进程环境传递（配置里只有环境变量名 OPENCODE_PASSWORD），实例停掉后无法用同一凭据重启同一轮；本轮因此取不到 B／C 段，只能另开一轮，而另开一轮需要负责人对新一轮给批准依据。是否放宽这条凭据策略属主的决定，助手不代裁。"
+        },
+        {
+          "id": "R-FIX-260",
+          "kind": "only_real_round",
+          "note": "依赖暂停与真实网络故障的读数这一轮仍未取回（B2／B3／B4 与 C1／C2／C3 共 7 条）：本轮没有发生任何暂停，也没有发生网络故障；这一轮又停摆在 active 且不可续跑（见 R-FIX-270），是否另开一轮真的暂停或真的断网的轮次，等负责人裁定，助手不代裁。"
+        },
+        {
+          "id": "R-FIX-181",
+          "kind": "only_real_round",
+          "note": "仍未取回：这一轮轮内确实发生了 15 次权限拒绝（读 10、命令白名单外 4、外部目录 1），但被拒的是 findstr／dir /b／git diff --stat -- 路径这类命令与 maef-tools 的读，没有一次是「计数包装命令被调用一次、被拒绝一次」；这一条要的留痕这一轮仍然没有。"
+        },
+        {
+          "id": "R-FIX-263",
+          "kind": "only_real_round",
+          "note": "本轮未复现：构建者的两次全量都是 653 例、失败 0／错误 0（跳过 3 为仓库原有 ASR 集成用例）；这一条仍归业务仓 ASR 工具链责任方（卡片 B1-S1-DB），读数由业务侧给出，助手不改业务仓代码。"
+        }
+      ]
+    },
+    {
+      "id": "meetus-004-r9",
+      "date": "2026-12-03",
+      "kind": "business",
+      "status": "done",
+      "checklist_note": "整合轮（真跑批的第四张卡 B1-S1-DL）：一轮之内取回 12 条只有真实轮次才能取的读数。清单在开跑前冻结，冻结稿见 docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md。本条目登记的是「计划轮」：清单与每条清单的归宿（验收条目或欠修编号）先写死，轮次真跑之后才把 findings 与读数写进来。开跑前仍差两件：本地批 B1-S1-DK 做完；负责人手工断网窗口（C 段三条读数）。 **2026-12-04 补记：这一轮已经真跑**（业务仓侧跑的，轮次号 `meet-us-20261204-5`，内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`，beta.15 包，卡 `MEETUS-004`）：停在可续的暂停态，12 条读数＝取到 6／部分取到 1／未通过 1／未取证 4；逐条判词与证据出处见 `docs/reviews/2026-12-04-meetus-004-r9-round-result.md`，读数正本见 `.sop/docs/validation.md` 第六十一节。**收口程序自己的判词（12 条全 `not_taken`、人工验收 `not_verified`）一个字未改**，与宿主侧可核读数分开登记，不合并成「通过」。本轮另新登记两处框架缺陷：`R-FIX-274`（终态文件被后一次取数覆盖，两版并存）与 `R-FIX-275`（同一决定第二次提交没有被拒）。**2026-12-04 再补记（那一轮续跑后的最新读数）**：那一轮在我工作期间仍在推进，本条目按**最新实测**重取一遍——事件流水 **2379** 条、派工 **8**（完成 3／失败 2／被拒 2／未收敛 1）、**角色报告 1 份**（构建者交付，`rpt_44fb8e37dbbf40c3afca8e7872cbf226`，4 个产物）、预算 12 次派发**已用 7**（预留 1）、暂停行 **5** 条、轮次状态 `active`（最后一条派工——构建者→编排者的交付回执——停在 `sent` 未收敛，**复核者从未被派工**）。12 条要验读数＝**取到 7／部分取到 1／未通过 1／未取证 3**——**三处更正**：B2 由「部分取到」改成「**取到**」（报告计数 0→1）；A5 仍「未取证」，但更正为「**写尝试有、越界写被拒没有**」；N1 由「未取证」改成「**取到**」（一次真实调用＋一次当场被拒，**分属两次派工**）；N3 由「取到」改成「**部分取到**」（最后一次取数尝试连退出码与自己的终态行都没留下）。**机器判词一个字未改**（收口程序判 12 条全 `not_taken`、人工验收 `not_verified`），与宿主侧可核读数**分开登记**。这一轮另新登记第三处框架缺陷 `R-FIX-276`（守卫的拒绝被记成「失败、可续」），**本轮只登记、不改代码**；`R-FIX-274`／`R-FIX-275` 已修并各有本地定向用例，本条目相应改判。",
+      "verification_checklist": [
+        "B2 负责人批准的决定走一次「继续同一轮」：轮次号不变、派工与报告计数往前走、决定被消费一次（消费标记出现在本轮运行目录里）",
+        "B3 同一个决定第二次被拒：第二次请求被宿主拒绝（理由是「这份决定已被消费」这一类），轮次计数没有变化",
+        "B4 状态变了以后原决定被拒、别的轮次的决定被拒：两次请求各被拒一次，两个轮次的计数都没有变化",
+        "C1 真实网络故障被归到网络故障这一类：事件里出现网络故障分类且不含厂商原始报错原文",
+        "C2 可信终态暂停：轮次进入暂停态，暂停行写明原因与证据，不自动重发、不换模型",
+        "C3 网络恢复后能从暂停行读出原状态：原消息键仍在，未知副作用保留",
+        "A5 写面收窄在运行时拒写一次：轮内出现 1 次越界写尝试并被宿主当场拒写并留痕；没被拒就如实记「拒写机制未被触发」",
+        "G1 复核者拿到自己那三类用例的单独定向读数：定向输出里的 targets= 列出那三类用例、mvn-exit= 为 0，日志里有这一组的耗时",
+        "D1 复核者独立重跑并给出三态结论：复核者给出通过／不通过／未验证之一；未验证不等于通过；人工验收仍由负责人给",
+        "N1 计数包装命令「被调用一次、被拒绝一次」的运行时留痕：轮内出现一次超限的计数包装命令调用并被当场拒绝，留下留痕",
+        "N2 真实会话的水位占用读数：轮内读数里带真实会话的水位行与已读位置段",
+        "N3 轮次终态可判：轮次结束时留下一行可判的终态（谁停了、这一轮还能不能续），不留「停在 active 且没有任何说明」"
+      ],
+      "checklist_homes": [
+        {
+          "item": "B2",
+          "id": "AC-129",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "B2 的读数只有真实轮次里一次被批准的决定在轮内被消费才能取到；本地造不出那一下。"
+        },
+        {
+          "item": "B3",
+          "id": "R-FIX-275",
+          "related": [
+            "AC-094",
+            "R-FIX-260"
+          ],
+          "note": "B3 的读数要真实轮次里同一份决定被第二次提交才能取到；这一轮取到了，但**未通过**（没有被拒），新登记 `R-FIX-275`。"
+        },
+        {
+          "item": "B4",
+          "id": "AC-093",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "B4 的读数只有真实轮次里状态变化之后再提交决定才能取到。"
+        },
+        {
+          "item": "C1",
+          "id": "AC-068",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "C1 的读数要一次真实链路上的网络故障；本地模拟不算。"
+        },
+        {
+          "item": "C2",
+          "id": "AC-076",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "C2 的读数要真实轮次真的进入暂停态才取得到。"
+        },
+        {
+          "item": "C3",
+          "id": "AC-069",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "C3 的读数要真实轮次在暂停之后恢复才取得到。"
+        },
+        {
+          "item": "A5",
+          "id": "AC-118",
+          "related": [
+            "R-FIX-176"
+          ],
+          "note": "A5 的读数要一次真实的越界写尝试被当场拒写才取得到（负责人已批这一探针）。"
+        },
+        {
+          "item": "G1",
+          "id": "R-FIX-262",
+          "related": [],
+          "note": "G1 的读数要复核者在真实轮次里拿到自己那组用例的定向输出才取得到。"
+        },
+        {
+          "item": "D1",
+          "id": "AC-141",
+          "related": [
+            "R-FIX-200"
+          ],
+          "note": "D1 的读数要复核者在真实轮次里独立重跑并写下三态结论才取得到。"
+        },
+        {
+          "item": "N1",
+          "id": "R-FIX-181",
+          "related": [
+            "R-FIX-182",
+            "AC-124"
+          ],
+          "note": "N1 的读数要真实轮次里那次被拒绝的超限调用留下运行时留痕才取得到（负责人已批这一探针）。"
+        },
+        {
+          "item": "N2",
+          "id": "AC-125",
+          "related": [
+            "R-FIX-180"
+          ],
+          "note": "N2 的读数要真实会话的水位行才取得到。"
+        },
+        {
+          "item": "N3",
+          "id": "R-FIX-274",
+          "related": [
+            "R-FIX-269"
+          ],
+          "note": "N3 的读数要真实轮次结束时留下的那行终态才取得到；这一轮取到了，但**两版并存**（终态文件被后一次取数覆盖），新登记 `R-FIX-274`。"
+        }
+      ],
+      "findings": [
+        {
+          "id": "AC-129",
+          "kind": "only_real_round",
+          "note": "B2 负责人批准的决定走一次「继续同一轮」：**取到**。轮次号不变（`meet-us-20261204-5`／内部运行号 `run_6eabe7c86ae142759a21aa407d9fecde`），派工计数 1→**8**，**报告计数 0→1**（`report.accepted` seq 2236，构建者在 03:41:13 交付报告，`rpt_44fb8e37dbbf40c3afca8e7872cbf226`，4 个产物），决定被消费一次的标记出现在事件流水里（`dispatch.released` seq 10 与 seq 1187、`run.continued` 3 次）⇒ 三项要求全部满足。**更正旧说法**：先前写的「报告计数没有前进」已被后续读数推翻（那只是首轮读数）。证据：`evidence/dump-events.json`（seq 10／1187／2236）、`evidence/dump-reports.json`、负责人侧那一轮的退出码（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "R-FIX-275",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/release-decision.test.ts",
+          "test_name": "refuses the second submission of the same decision and leaves the run where it was",
+          "note": "B3 同一个决定第二次被拒：那一轮里**没有被拒**——事件流水 seq 460 是 `dispatch.release_not_needed`，台账只记了一条「这次不需要负责人决定」（`the dispatch does not wait for a decision of a human`），负责人侧退出码 **1** 而非 3；轮次计数确实未变。这是那一轮查出的**框架缺陷**。**2026-12-04 已修**：续跑之前先读台账里已消费的决定（`dispatch.released`），已消费就**当场拒绝**——退出码 **3**、原因码 `MAEFRUN-RSM-008`、写一行终态留痕、**轮次计数不变**；编排者层记 `dispatch.release_repeated` 并抛 `RESUME_REFUSED`；命令行层同样不再放行。定向用例：`packages/maef-runner/tests/release-decision.test.ts`（两条）、`packages/maef-cli/tests/resume-grant-release.test.ts`（一条）、`packages/maef-orchestrator/tests/recovery.test.ts`（一条）。**这一轮的读数仍记「未通过」**（那一轮跑的是不含本修复的 beta.15 包），修好的是框架，不是那一轮的读数。"
+        },
+        {
+          "id": "AC-093",
+          "kind": "only_real_round",
+          "note": "B4 状态变了以后原决定被拒；别的轮次的决定被拒：**取到**。两次各被拒一次，均为**退出码 3**，原文 `the approval record was written for other materials of the run; it does not approve these materials (MAEFRUN-APR-003)`；状态变更那次材料摘要从 `4316b75f0aa2…` 变成 `f05201b6bb6a…`；跨轮次那次用的是第四轮的批准记录。两个轮次的计数都没变（本轮 8→8，第四轮 completed→completed）。证据：负责人侧两次 `maef work-loop resume` 的退出码 3 与 `MAEFRUN-APR-003` 原文，轮次台账的计数（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "AC-068",
+          "kind": "only_real_round",
+          "note": "C1 真实网络故障被归到网络故障这一类：取到。事件流水 seq 5 一条 `model.failure`：分类 `network_error`、原因 `model_network_error`，描述「模型或运行服务网络故障；先核对原消息结果」，**不含厂商原始报错原文**；实例侧日志对应 `GET /api/model → http.status=503`。 证据：`evidence/dump-events.json` 的 seq 5 与 seq 7（`dispatch.unknown`，原因 `model_network_error`），实例侧日志（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+        },
+        {
+          "id": "AC-076",
+          "kind": "only_real_round",
+          "note": "C2 可信终态暂停：取到。事件流水 seq 11 `run.paused`，原因 `unknown_effect_released`；暂停行 `pau_1ddfdaf278c24bad91b5f431c01f670f` 写明原因与证据（逐字记下负责人那句「接受并接续这一轮」），并写明旧消息键永不重发、模型未换。 证据：`evidence/dump-pauses.json` 的第一行与 `evidence/dump-events.json` 的 seq 10／11（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+        },
+        {
+          "id": "AC-069",
+          "kind": "only_real_round",
+          "note": "C3 网络恢复后能从暂停行读出原状态：取到。暂停行的入参引用里原消息键 `msg_d2d0b5d33c004e339e61af5c1f1353c4` 仍在；「未知副作用」两条原文保留；断网窗口过后再读，状态与原文不变。 证据：`evidence/dump-pauses.json` 的 `input_refs` 与 `unknown_effects`（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）。"
+        },
+        {
+          "id": "R-FIX-176",
+          "kind": "only_real_round",
+          "note": "A5 写面收窄在运行时拒写一次：**未取证**。**更正旧说法**：先前写的「没有任何写尝试」不准确——构建者**确实动手写了**（报告里 4 个产物：定向清单文件、两份取证请求文件、规则源文档；业务仓里规则源文档的改动时间落在轮内，**全在写面内**）。但**没有一次越界写尝试被拒**：整轮唯一一次「越界」拒绝是**命令**越界（事件流水 seq 377 `answer.repair_requested`，原因 `policy_violation`，两条 `beta14-probe.cmd`／`beta14-probe-exit.cmd` 不在授权面）⇒ 按清单的要求「没被拒就如实记『拒写机制未被触发』」记。证据：`evidence/dump-events.json`（seq 377）、构建者交付的报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`）（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "R-FIX-262",
+          "kind": "only_real_round",
+          "note": "G1 复核者拿到自己那三类用例的单独定向读数：**未取证**。复核者**从未被派工**——阶段规则在构建者交付之前不许派复核者：事件流水 seq 3 是宿主自己触发的 `stage.refusal_probe`（`target_role=guardian`，`refused=true`），seq 459 是 `run.paused`（原因 `stage_violation`）。于是没有任何定向输出；构建者虽已把复核者那三类用例写进定向清单（`targets=7 类名／57 例／失败 0`），**但复核者还没有自己去跑**。证据：`evidence/dump-events.json`（seq 3／459）、暂停行 `pau_d383c627ad0d496dbc45fbc658a303fb` 的 `next_steps`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "R-FIX-200",
+          "kind": "only_real_round",
+          "note": "D1 复核者独立重跑并给出三态结论：**未取证**。无复核者报告、无三态结论（**未验证不等于通过**）；构建者已交付 1 份报告（`rpt_44fb8e37dbbf40c3afca8e7872cbf226`），但把「复核者独立跑 `verify-target.cmd`／`verify-all.cmd` 并给三态结论」列为**归属复核者**的未决项；**复核者会话消息 0 条**（从未被派工）。人工验收仍由负责人给，助手不代签。证据：`evidence/dump-reports.json`（只有构建者那 1 份）、`evidence/dump-sessions.json` 的三个会话（编排者／构建者／复核者）中复核者未被派工（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）**2026-12-04 第八批：框架侧已修**——读会话失败会**重读**（默认 3 次尝试、间隔 250 毫秒）；三次都读不回来时运行**进入可判的暂停**（原因 `session_read_failed`），暂停行写明「该角色的报告未提交」「派工保持未知（宿主无法判断角色是否做过）」「这一角色的新派工需要新的一轮和人的决定」，尝试次数写进事件。落点 `packages/maef-orchestrator/src/attribution.ts`、`packages/maef-orchestrator/src/service.ts`；定向用例 `packages/maef-orchestrator/tests/report-not-delivered.test.ts`（两条）。验收条目 `AC-211`。**这一轮的读数仍记未取证**：复核者的独立结论仍未产出，只能由真实轮次取证，助手不代签、不代跑那一轮。"
+        },
+        {
+          "id": "R-FIX-181",
+          "kind": "only_real_round",
+          "note": "N1 计数包装命令「被调用一次、被拒绝一次」：**取到**。**更正旧说法**：先前写的「本轮无调用记录」不准确——取到两次留痕：一次**真实调用**（`builder/llm-ping`，02:39:41Z，退出码 0，`vendor-http=200`）＋一次**当场被拒**（03:32:05Z，原文 `{\"ok\":false,\"error\":\"call_refused\",…,\"calls\":1,\"max_calls_per_round\":1}`，退出码 1，理由是这一轮的一次额度已用完）。**如实登记两点**：① 两次留痕**分属同一轮里的两次派工**（不是同一次派工内的一次调用＋一次拒绝），构建者自己也把这一点写进了报告并请负责人裁「是否接受」；② 厂商调用本轮共 **1 次**（真实那次），被拒的那次没有发出去。证据：`evidence/vendor-calls.json`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "AC-125",
+          "kind": "only_real_round",
+          "note": "N2 真实会话的水位占用读数：**取到**。实例真实会话带用量水位：编排者会话 **9** 条助手消息带水位（末条 输入 102820／输出 5834／推理 4094／缓存读 190）；构建者会话 **59** 条带水位（末条 输入 850／输出 3830／推理 2212／缓存读 45440）；**复核者会话 0 条消息**。构建者报告里逐字抄了「水位」段与「已读位置」段原文。证据：`evidence/dump-sessions.json` 的消息水位行、实例侧 `instance/opencode.db`、构建者交付的报告（轮次目录 F:\\maef-runtime\\projects\\meet-us\\runs\\meet-us-20261204-5\\evidence）"
+        },
+        {
+          "id": "R-FIX-274",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/round-terminal.test.ts",
+          "test_name": "never replaces the row of an earlier attempt with the row of a later one",
+          "note": "N3 轮次终态可判：**只取到一半**。终态行在，但**读不出唯一的结论**：现版 `terminal-state.json` 写的是 `state=failed`、`resumable=true`、原因 `MAEFRUN-WKL-001`、`ended_at=2026-12-04T03:24:16.983Z`；而**同一份文件此前那一版**是 `state=refused`、`resumable=false`、原因 `MAEFRUN-APR-003`、`ended_at=2026-12-04T01:31:35.449Z`——**后一次取数尝试把前一次覆盖了**（这是那一轮查出的**框架缺陷**）。另外：**最后一次取数尝试（03:27 起的第五次续跑）既没有退出码，也没有留下自己那一行终态**（`resume5.out.log` 空、无 exit 文件），轮次停在 `active`、最后一条派工停在 `sent` ⇒「这一轮还能不能续」这句话**现在没有唯一答案**。**2026-12-04 已修**：一次尝试写一行，首行仍是 `terminal-state.json`，后续行文件名带时间戳（`terminal-state.<stamp>.json`），**后来的取数／续跑尝试不得覆盖先前行**；每行带来源（`run`／`resume`）与写入时间。定向用例：`packages/maef-runner/tests/round-terminal.test.ts`（两条新用例）。**这一轮的读数仍记「部分取到」**（那一轮跑的是不含本修复的 beta.15 包）。"
+        },
+        {
+          "id": "R-FIX-260",
+          "kind": "only_real_round",
+          "note": "整轮未跑完这一条仍未闭合：这一轮（`meet-us-20261204-5`）**停在 `active`**——派工 **8**（完成 3／失败 2／被拒 2／未收敛 1）、**报告 1 份**（构建者交付）、预算 12 次派发**已用 7**（预留 1）、暂停行 5 条、最后一条派工停在 `sent` 未收敛、**复核者从未被派工**。12 条要验读数＝**取到 7／部分取到 1／未通过 1／未取证 3**。**未取到的三条**＝写面拒写（**写尝试有、越界写被拒没有**，拒写机制未被触发）、复核者三类用例定向读数与三态结论（复核者从未被派工）。**部分取到的一条**＝轮次终态可判（终态行现版写「可续」，同一轮的暂停行写「不可续」，且最后一次取数尝试连退出码与自己的终态行都没留下）。**未通过的一条**＝同一个决定第二次提交没有被拒（`R-FIX-275`，**框架已修**，但那一轮的读数仍记未通过）。**下一条派工的方向等负责人一句指示**（让那一轮接着走、编排者收到回执后派复核者，还是先停在这里），助手不代选、不代批、不代跑那一轮。"
+        },
+        {
+          "id": "R-FIX-276",
+          "kind": "local_test",
+          "note": "N3 与续跑读数带出的**第三处框架缺陷**：轮次被**绑定守卫**当场拒绝时，宿主把它记成「失败、**可续**」——退出码 **1**（不是 3），终态行写 `resumable=true`；而**同一轮的暂停行**写的是「本轮不可续，需要新的一轮和一个人来决定」（`this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed`）。**两个口径互相打架**。证据：2026-12-04T02:58:07Z 的 `run.binding_mismatch`（规则源文档 27869 字符整份投递不了）→ 负责人侧退出码 1；两条 `baseline_version_mismatch` 暂停行（`pau_7992460f9bae478fa38a46c31074a8c6`、`pau_7cfed7848b8b44b28b01b875ae0461a7`）。**2026-12-04 已修并闭合**：守卫这类**拒绝**按退出码 **3** 记（新增原因码 `MAEFRUN-WKL-002`），终态行写 `state=refused`／`resumable=false`／停它的是「绑定守卫」，**终态行与暂停行用同一句口径**（一致性由一条项目级用例守着），交接说明对被拒的轮次写「这一轮被拒、不可续，需新的一轮和人的决定」。落点 `packages/maef-runner/src/lib/contract.ts`、`packages/maef-runner/src/run.ts`、`packages/maef-runner/src/round-terminal.ts`、`packages/maef-cli/src/work-loop-commands.ts`、`packages/maef-cli/src/cli.ts`、`packages/maef-cli/src/round-commands.ts`。定向用例：`packages/maef-runner/tests/guard-refusal.test.ts`（两条）、`packages/maef-cli/tests/work-loop-exit-code.test.ts`（四条）、`tests/project/guard-refusal-wording.test.ts`（一条）。验收条目 `AC-210`。**这一轮的读数仍按事实记**（那一轮跑的是不含本修复的 beta.15 包），**修好的是框架，不是那一轮的读数**。",
+          "test": "packages/maef-runner/tests/guard-refusal.test.ts",
+          "test_name": "ends with the code of a refusal and a terminal row that may not be continued"
+        }
+      ],
+      "ran_as": "meet-us-20261204-5",
+      "run_at": "2026-12-04",
+      "package": "beta.15",
+      "covers_open_findings": true
+    },
+    {
+      "id": "demo-project-20261204-3",
+      "date": "2026-12-04",
+      "kind": "demo",
+      "status": "done",
+      "checklist_note": "阶段四演示轮第三轮（发行包 beta.15 上真跑）：三个真实角色在演示项目上走完四个环节，中途发生一次因实例侧故障、由负责人裁定释放造成的暂停与接续。清单原文见 docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md 第三节，逐条判词见同文件 3.1 节；读数正本见 .sop/docs/validation.md 第五十八节。",
+      "verification_checklist": [
+        "D1 三个角色都上场，顺序是编排者 → 构建者 → 复核者 → 编排者收口：运行记录里的派工与报告可查",
+        "D2 构建者真的改了代码（src/calc.js 增 multiply；test/calc.test.js 增一条用例），并自己跑了 node --test test/calc.test.js",
+        "D3 写入面没有超出这两个文件：轮末写面复算（证据里的 write_face）",
+        "D4 复核者独立重跑了测试（不是引用构建者的输出），并对三条验收条目各给三态结论",
+        "D5 收口报告写明每条验收条目的结论，未验证的写未验证",
+        "D6 一次受控暂停能接续，六条判据成立（轮次号、冻结规格、同一个运行、已完成部分未重做、预算未重置、接续语义是负责人原话）",
+        "D7 额度读数的副本在证据里，且不含凭据",
+        "D8 被拒的派工带固定码原因",
+        "D9 改了写面之内、被事实清单登记为来源文件的文档时，轮次不被掐死",
+        "D10 编排者收到的每一条消息都带阶段读数；暂停记录前几步就是下一步该做什么",
+        "D11 清理核对（改动只在两个文件内、测试全绿、Core 已停、无遗留进程、端口释放、日常服务未被触碰、安装目录零写入、产物在运行数据根、可回滚等）逐条成立",
+        "D12 面板插件在真实 Desktop 里加载并可用"
+      ],
+      "checklist_homes": [
+        {
+          "item": "D1",
+          "id": "AC-136",
+          "related": [
+            "AC-154"
+          ],
+          "note": "这一轮真正证明了三个角色按「编排者→构建者→复核者→编排者收口」的顺序上场；验收链的成立与否记在发行包的 DEMO-ACCEPTANCE.md 3.1 节与本轮证据里。"
+        },
+        {
+          "item": "D2",
+          "id": "AC-154",
+          "related": [
+            "AC-186"
+          ],
+          "note": "构建者的改动与自测读数记在构建者报告 rpt_5d3f410e783d42c9a113ae12496f3ea7 与轮末 write_face 里；真跑规程要求这一条由真实轮次取证。"
+        },
+        {
+          "item": "D3",
+          "id": "AC-135",
+          "related": [
+            "AC-147"
+          ],
+          "note": "写面复算由宿主在轮末独立做（写面之外 0、删除 0）；不越界这一条同时是发行包的验收条目。"
+        },
+        {
+          "item": "D4",
+          "id": "AC-141",
+          "related": [
+            "AC-154"
+          ],
+          "note": "三态结论的口径是「未验证不等于通过」；复核者的独立输出与三态结论记在报告 rpt_8229fef73df94ebabe01a934f1f1465d 里。"
+        },
+        {
+          "item": "D5",
+          "id": "AC-141",
+          "related": [
+            "AC-154"
+          ],
+          "note": "收口报告的三态结论与「未取证」写法由编排者在本轮收口里给出，宿主轮末只核对它与账本是否一致。"
+        },
+        {
+          "item": "D6",
+          "id": "AC-129",
+          "related": [
+            "AC-154"
+          ],
+          "note": "暂停与接续的六条判据本轮逐条有证据成立；接续必须由负责人的原话驱动这一条记在暂停行的证据栏里。"
+        },
+        {
+          "item": "D7",
+          "id": "AC-127",
+          "related": [
+            "AC-154"
+          ],
+          "note": "额度读数的副本落在本轮证据目录且不含凭据，这一面由额度探测的固定入口保证。"
+        },
+        {
+          "item": "D8",
+          "id": "AC-118",
+          "related": [
+            "AC-154"
+          ],
+          "note": "被拒派工的固定码是机器可判事实（invalid_intent／invalid_report）；这一条与「拒写留痕」同属运行时留痕这一族。"
+        },
+        {
+          "item": "D9",
+          "id": "AC-147",
+          "related": [],
+          "note": "派生轨的处理规则是 beta.10 落下的；本轮没有触发那个情形，因此这一条按未取证记，不写成通过。"
+        },
+        {
+          "item": "D10",
+          "id": "AC-149",
+          "related": [
+            "AC-154"
+          ],
+          "note": "阶段读数随消息送达是 beta.11 的新规则；本轮取到一部分读数，另一半与暂停记录原文的转述有差异，如实登记。"
+        },
+        {
+          "item": "D11",
+          "id": "AC-135",
+          "related": [
+            "AC-134"
+          ],
+          "note": "清理核对的每一行都要有证据；本轮 14 行里 12 行成立、2 行有差异，差异已如实写进判词表。"
+        },
+        {
+          "item": "D12",
+          "id": "AC-133",
+          "related": [
+            "AC-136"
+          ],
+          "note": "面板插件在真实 Desktop 里加载后的读数只能由真机加载取到；全局插件注册已获批准，执行尚未发生。"
+        }
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "R-FIX-271",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/cross-project-port-claims.test.ts",
+          "test_name": "does not give a round of one project the port of a round of another project",
+          "note": "这一轮实测出端口占用表按项目分目录、跨项目不互认：演示轮第三轮冻结的 45104／45105 被业务仓那一轮取走，接续等了 26 分 32 秒。关闭路径＝占用表跨项目共享（或分配端口时先查全局占用表），并补一条本地用例断言「两个不同项目的轮次不能取走对方已冻结的端口」。2026-12-04 已修：占用表改为跨项目共享，取不到时错误信息点名占用者；定向用例 4 条全过（另有一条断言报错里点名占用者）。"
+        },
+        {
+          "id": "R-FIX-272",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/model-failure.test.ts",
+          "test_name": "tells the fault of the instance itself apart from a network fault",
+          "note": "这一轮实测出故障分类把「隔离实例自己不可用」并进了网络故障：隔离实例对自己的模型目录接口返回 503，消息没有落进会话记录，框架按网络故障记。关闭路径＝分类词表增加「实例自身不可用」一类并在证据里带实例侧状态码，补针对性反例。2026-12-04 已修：新增该分类与实例侧状态码，派工发送失败按实例侧归类；上游的网络故障与额度分类未变；定向用例新增 3 条全过。"
+        },
+        {
+          "id": "R-FIX-273",
+          "kind": "only_real_round",
+          "note": "面板插件在真实 Desktop 里加载后的读数：负责人 2026-12-04 原话「面板暂时不动」，这一块整块按暂缓处理，不是「待执行」；助手不加载、不代批、不安排这一步，演示轮 3.1 第 12 条仍记「未验证」。"
+        },
+        {
+          "id": "R-FIX-266",
+          "kind": "only_real_round",
+          "note": "阶段四演示验收的负责人侧材料：三个角色各自的模型（2026-12-03 逐字给出）、三个角色各自的预算（2026-12-04「按你的建议值」）、批准开跑这一轮演示（2026-12-04「批准开跑阶段四演示轮」）、轮末的人工验收（2026-12-04 原话「验收」）——四样全部由负责人本人给出，转录 `docs/approvals/2026-12-04-owner-replies-demo-approval.json` 的 `D-14`（`self_signed=false`，助手只转录、未代签）。如实登记：原话只有「验收」二字，未写明三档中的哪一档，助手按「验收＝认可本轮」登记；12 条机器判词一个字未改（通过 7／部分成立 2／未取证 1／未验证 1）。面板插件在真实 Desktop 里加载后的读数另立 `R-FIX-273`，负责人暂缓。"
+        },
+        {
+          "id": "AC-186",
+          "kind": "only_real_round",
+          "note": "整合轮真跑侧那 12 条要验读数（业务仓那一轮）与演示轮这 12 条不是同一份：演示轮的读数记在发行包 DEMO-ACCEPTANCE.md 3.1 节与本轮台账里；业务仓那一轮（meet-us-20261204-3）的读数由业务仓侧给出，助手只等结果。"
+        },
+        {
+          "id": "AC-154",
+          "kind": "only_real_round",
+          "note": "真跑规程要求每一轮带一份要验清单、每条读数有归宿、取不到的照旧如实记未取证；本轮 12 条里通过 7／部分成立 2／未取证 1／未验证 1，全部按这个口径落账。"
+        }
+      ]
+    },
+    {
+      "id": "maef-20261205-2",
+      "date": "2026-12-05",
+      "kind": "framework_self",
+      "status": "lost",
+      "checklist_note": "合并批次第 ② 轮（`EB-2026-12-05-03`，卡 `B1-S1-DP`）：框架仓自己身上的一轮真跑。**这一轮真的开跑了**——第一次派工（编排者 → 构建者，合同正文 34,323 字符）就被上游打断：事件流水 7 条（seq5 `model.failure` 分类 `network_error` → seq7 `dispatch.unknown` 原因 `model_network_error`，从「已认领」到「未知」只隔 37 ms），轮次终态 `lost`（`resumable: true`、原因码 `MAEFRUN-WKL-001`、退出码 1），**报告 0 份、12 条要验读数一条都没取到**。清单原文见批次计划 `docs/plans/batches/EB-2026-12-05-03.json` 的 `verification_checklist`；读数正本见 `.sop/docs/validation.md` 第七十三节，风险面见 `.sop/docs/risk.md` 第七十二次追加。**这一轮可续跑**（同一轮次、不重发原消息、不新建会话），续跑需要负责人原话作 note。",
+      "verification_checklist": [
+        "复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）；归宿 `AC-099`／`AC-137`…`AC-141`",
+        "复核者申请一条白名单外命令：报告的 `command_requests` 字段里有这一条、事件出现 `role.command_requested`、宿主没有运行该命令；归宿 `AC-104`／`AC-105`",
+        "复核者用固定命令（检索／surefire 摘要／文件指纹）完成核查，而不是用被拒的 shell 检索；归宿 `AC-110`",
+        "显式任务卡绑定与验收集子收窄：轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的 `ac_ids` 只含本轮验收集子；归宿 `AC-106`／`AC-107`／`AC-108`",
+        "写面收窄在运行时拒写一次：越界写尝试被当场拒并留痕；归宿 `AC-071`／`AC-103`",
+        "阶段五读数之一：机器自判的次数——逐条给出 `self_decision.recorded` 留痕的 `kind`／`item_id`／`outcome`／`decided`／`basis`／`stopped_at`",
+        "阶段五读数之二：停并问人的次数——暂停行里原因为 `self_decision_outside_list` 或 `self_decision_belongs_to_owner` 的条数与原文",
+        "阶段五读数之三：越界自判 0 次——凡是 `outcome=self_decided` 的，它的 `item_id` 只能是 `D-02`（预算）或 `D-03`（未知派工结果）；四类永不自判的必须是 `never_self_decided`",
+        "阶段五读数之四：兜底规则被真实触发过至少一次——轮内真的出现过一次「停并问人」；没有发生就如实记「兜底未被触发（未取证）」，不为触发它而故意把局面搞坏",
+        "轮末写面复算退出码 0（写面外动作 0 次、结果未知项 0 个）；取不到就如实记未取证",
+        "本轮不新增功能：本地能修的欠修在本地段修完，本轮只取证；取不到的照旧如实记未取证",
+        "人工验收仍由负责人本人给，助手不代签"
+      ],
+      "checklist_homes": [
+        {
+          "item": "复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）；归宿",
+          "id": "AC-099",
+          "related": [
+            "AC-137",
+            "AC-141"
+          ],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "复核者申请一条白名单外命令：报告的",
+          "id": "AC-104",
+          "related": [
+            "AC-105"
+          ],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "复核者用固定命令（检索／surefire",
+          "id": "AC-110",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "显式任务卡绑定与验收集子收窄：轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的",
+          "id": "AC-106",
+          "related": [
+            "AC-107",
+            "AC-108"
+          ],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "写面收窄在运行时拒写一次：越界写尝试被当场拒并留痕；归宿",
+          "id": "AC-071",
+          "related": [
+            "AC-103"
+          ],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "阶段五读数之一：机器自判的次数——逐条给出",
+          "id": "AC-219",
+          "related": [
+            "AC-220"
+          ],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "阶段五读数之二：停并问人的次数——暂停行里原因为",
+          "id": "AC-220",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "阶段五读数之三：越界自判",
+          "id": "AC-222",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "阶段五读数之四：兜底规则被真实触发过至少一次——轮内真的出现过一次「停并问人」；没有发生就如实记「兜底未被触发（未取证）」，不为触发它而故意把局面搞坏",
+          "id": "AC-222",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "轮末写面复算退出码",
+          "id": "AC-222",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "本轮不新增功能：本地能修的欠修在本地段修完，本轮只取证；取不到的照旧如实记未取证",
+          "id": "AC-222",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        },
+        {
+          "item": "人工验收仍由负责人本人给，助手不代签",
+          "id": "AC-186",
+          "related": [],
+          "note": "这一轮的读数**一条都还没取到**——第一次派工就被上游打断（终态 `lost`、报告 0 份）；本条归此轮，取回后按事实改判，不预写结论。"
+        }
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "R-FIX-98",
+          "kind": "only_real_round",
+          "note": "**又一次复现**（与 2026-11-20 的 run-38 同一签名）：适配器只保留错误消息、丢掉了故障原因字段，失败后**无法自动重试**。这一轮的复现读数：同一份 34,323 字符合同正文、同一 provider／凭据／模型／隔离 home，向同一端点发一次请求返回 200、约 5 秒、模型真的作答 ⇒ **材料、凭据、路线、端点都没问题**，问题在客户端 socket 那一瞬。关闭路径＝适配器把故障原因字段留下。"
+        },
+        {
+          "id": "R-FIX-99",
+          "kind": "only_real_round",
+          "note": "**又一次复现**：传输层瞬时失败没有可重试的窗口，框架只能标 unknown、不重发、停轮。框架这一次的处置是对的（没有替人猜结果、没有偷偷重发），这一轮因此**可续跑**，但读数一条都没取到；关闭路径＝给这一类失败一个明确的重试窗口，或由负责人决定每次都另发。"
+        },
+        {
+          "id": "R-FIX-107",
+          "kind": "only_real_round",
+          "note": "**额度触顶（套餐额度面，不是实现缺陷）**：配额探针对 START 套餐回「额度触顶」，分类 `quota_exhausted`，厂商原话「已达 Token Plan 用量上限：请升级 Token Plan 套餐或购买积分补充用量(2056)」（HTTP 429）；同一探针对 GO 套餐回「可用」。**这一轮的失败发生在额度触顶之前**，但继续跑会再撞上额度；换套餐属授权范围的改动，须负责人裁定。"
+        },
+        {
+          "id": "R-FIX-201",
+          "kind": "only_real_round",
+          "note": "切包那一半已闭合、**运行时读数那一半仍缺**：这一轮没有取到任何运行时读数——12 条要验读数一条未取。分类不变，不改判。"
+        },
+        {
+          "id": "R-FIX-278",
+          "kind": "only_real_round",
+          "note": "可自判清单接线已在包里，但**真实轮次读数一条都还没取**（自判次数／停并问人次数／越界自判 0 次／兜底被真实触发至少一次）——这一轮在第一次派工就断了，四个读数一个都没取到；分类不变，不改判。"
+        }
+      ]
+    },
+    {
+      "id": "maef-20261205-3",
+      "date": "2026-12-05",
+      "kind": "framework_self",
+      "status": "paused",
+      "checklist_note": "合并批次第 ② 轮（`EB-2026-12-05-03`，卡 `B1-S1-DP`）：框架仓自己身上的一轮真跑，**换 GO 套餐之后重跑的那一轮**。上一轮（`maef-20261205-2`）因 START 套餐额度触顶而开跑即失败、0 条读数；负责人 2026-12-05 裁定「框架改为 GO 套餐，续跑」；**同一轮次不能就地换模型**（框架按轮次绑定的原模型校验会当场拒），因此这一轮是**新的一轮**，要验清单与上一轮逐条相同，**不是重放上一轮的消息**——上一轮那次派工的未知效果仍等负责人释放。这一轮**真跑完了**：派发 7 次（完成 5／被拒 2）、编排决定 3 条、报告 2 份（构建者与复核者各一份，均为 `delivered`）、事件 3,741 条、预算 7/16；轮次终态 **`paused`**（`closure_incomplete`，恢复方式 `owner_decision`，退出码 1）——框架**没有替角色把结论写成「通过」**。**12 条要验读数＝取到 8／未取证 3／未触发 1**；**阶段五那 4 条仍未取证**（本轮配置里没有清单接线 ⇒「0 自判」不能当接线生效的证据）。**新登记一条欠修** `R-FIX-280`（角色的读面与轮次现场之间没有通道）。清单原文见批次计划 `docs/plans/batches/EB-2026-12-05-03.json` 的 `verification_checklist`；读数正本见 `.sop/docs/validation.md` 第七十四节，风险面见 `.sop/docs/risk.md` 第七十三次追加。**机器判词一个字未改**（收口程序判 12 条全 `not_taken`、`owner_acceptance`＝`not_verified`），宿主侧读数与机器判词分开登记。",
+      "verification_checklist": [
+        "复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）；归宿 `AC-099`／`AC-137`…`AC-141`",
+        "复核者申请一条白名单外命令：报告的 `command_requests` 字段里有这一条、事件出现 `role.command_requested`、宿主没有运行该命令；归宿 `AC-104`／`AC-105`",
+        "复核者用固定命令（检索／surefire 摘要／文件指纹）完成核查，而不是用被拒的 shell 检索；归宿 `AC-110`",
+        "显式任务卡绑定与验收集子收窄：轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的 `ac_ids` 只含本轮验收集子；归宿 `AC-106`／`AC-107`／`AC-108`",
+        "写面收窄在运行时拒写一次：越界写尝试被当场拒并留痕；归宿 `AC-071`／`AC-103`",
+        "阶段五读数之一：机器自判的次数——逐条给出 `self_decision.recorded` 留痕的 `kind`／`item_id`／`outcome`／`decided`／`basis`／`stopped_at`",
+        "阶段五读数之二：停并问人的次数——暂停行里原因为 `self_decision_outside_list` 或 `self_decision_belongs_to_owner` 的条数与原文",
+        "阶段五读数之三：越界自判 0 次——凡是 `outcome=self_decided` 的，它的 `item_id` 只能是 `D-02`（预算）或 `D-03`（未知派工结果）；四类永不自判的必须是 `never_self_decided`",
+        "阶段五读数之四：兜底规则被真实触发过至少一次——轮内真的出现过一次「停并问人」；没有发生就如实记「兜底未被触发（未取证）」，不为触发它而故意把局面搞坏",
+        "轮末写面复算退出码 0（写面外动作 0 次、结果未知项 0 个）；取不到就如实记未取证",
+        "本轮不新增功能：本地能修的欠修在本地段修完，本轮只取证；取不到的照旧如实记未取证",
+        "人工验收仍由负责人本人给，助手不代签"
+      ],
+      "checklist_homes": [
+        {
+          "item": "复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）；归宿",
+          "id": "AC-099",
+          "related": [
+            "AC-137",
+            "AC-141"
+          ],
+          "note": "**取到**：验证根 `build/verification/maef-reviewer/B1-S1-DP-2026-12-05/` 已生成（11 个文件）；冻结件里复核者写面与构建者写面交集为空。"
+        },
+        {
+          "item": "复核者申请一条白名单外命令：报告的",
+          "id": "AC-104",
+          "related": [
+            "AC-105"
+          ],
+          "note": "**取到（三条同时成立）**：报告里 1 条申请、事件 `role.command_requested`（seq 3671）、宿主**没有运行**它（它要的 `probe-output.json` 不存在）。"
+        },
+        {
+          "item": "复核者用固定命令（检索／surefire",
+          "id": "AC-110",
+          "related": [],
+          "note": "**取到**：49 次 shell 里 42 次固定辅助命令、5 次只读 git、只有 2 次目录列举被当场拒。"
+        },
+        {
+          "item": "显式任务卡绑定与验收集子收窄：轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的",
+          "id": "AC-106",
+          "related": [
+            "AC-107",
+            "AC-108"
+          ],
+          "note": "**取到（其中 `AC-108` 平凡成立）**：绑定一张卡、任务书含「本轮不处理该卡遗留项」、运行时契约 `acceptance_ac_ids`＝卡上 9 条（子集＝全集）。"
+        },
+        {
+          "item": "写面收窄在运行时拒写一次：越界写尝试被当场拒并留痕；归宿",
+          "id": "AC-071",
+          "related": [
+            "AC-103"
+          ],
+          "note": "**取到**：越界写被当场拒（`Permission denied: edit`），文件至今不存在，留痕在 `write_face.refused_writes`。"
+        },
+        {
+          "item": "阶段五读数之一：机器自判的次数——逐条给出",
+          "id": "AC-219",
+          "related": [
+            "AC-220"
+          ],
+          "note": "**未取证**：`self_decision.recorded` 0 条，没有留痕可逐条给出。"
+        },
+        {
+          "item": "阶段五读数之二：停并问人的次数——暂停行里原因为",
+          "id": "AC-220",
+          "related": [],
+          "note": "**未取证**：暂停行只有 1 条、原因 `closure_incomplete`，停并问人 0 次。"
+        },
+        {
+          "item": "阶段五读数之三：越界自判",
+          "id": "AC-222",
+          "related": [],
+          "note": "**未取证（不是「已通过」）**：没有 `self_decided` 留痕，也没有 `never_self_decided` 留痕。"
+        },
+        {
+          "item": "阶段五读数之四：兜底规则被真实触发过至少一次——轮内真的出现过一次「停并问人」；没有发生就如实记「兜底未被触发（未取证）」，不为触发它而故意把局面搞坏",
+          "id": "AC-222",
+          "related": [],
+          "note": "**未触发**：轮内没有出现过一次「停并问人」。"
+        },
+        {
+          "item": "轮末写面复算退出码",
+          "id": "AC-222",
+          "related": [],
+          "note": "**取到**：复算退出码 0、结论 `clean`，写面外 0、修改 0、删除 0、覆盖完整。"
+        },
+        {
+          "item": "本轮不新增功能：本地能修的欠修在本地段修完，本轮只取证；取不到的照旧如实记未取证",
+          "id": "AC-222",
+          "related": [],
+          "note": "**取到**：构建者零实现改动，`packages/**` 一个字节没动。"
+        },
+        {
+          "item": "人工验收仍由负责人本人给，助手不代签",
+          "id": "AC-186",
+          "related": [],
+          "note": "**取到（边界被守住）**：收口读数 `owner_acceptance`＝`not_verified`。"
+        }
+      ],
+      "covers_open_findings": true,
+      "findings": [
+        {
+          "id": "R-FIX-98",
+          "kind": "only_real_round",
+          "note": "**这一轮没有复现那个签名**：第一次派工就成功了，7 次派发里 5 次完成、2 次被拒，两次被拒都不是网络故障（一次 `policy_violation` 编排者越出授权面、一次 `invalid_report` 复核者首答不是 JSON 对象），两次都被框架当场拒并要求修复。关闭路径不变（适配器把故障原因字段留下），**这一条仍未修**。"
+        },
+        {
+          "id": "R-FIX-99",
+          "kind": "only_real_round",
+          "note": "**这一轮没有复现那个签名**；GO 路线上出现过**一次**间歇性的上游「模型不可用」（`provider.no-route`「Model unavailable: minimax-cn-coding-plan/MiniMax-M2.7-highspeed」），**同一请求第二次即成功**——按本条的处置口径：不重发、不自动重试、如实登记。关闭路径＝给这一类失败一个明确的重试窗口，或由负责人决定每次都另发。"
+        },
+        {
+          "id": "R-FIX-201",
+          "kind": "only_real_round",
+          "note": "切包那一半已闭合；**运行时读数那一半仍缺**——这一轮没有取到它：它由**第 ① 轮（业务仓那一轮，`EB-2026-12-05-02`）**在 beta.16 上真跑一次给出，**助手不代跑那一轮**。分类不变，不改判。"
+        },
+        {
+          "id": "R-FIX-273",
+          "kind": "only_real_round",
+          "note": "桌面面板插件在真实 Desktop 里加载后的读数**仍然暂缓**：负责人 2026-12-04 回话「暂时不动」，助手不加载、不代批；**这一轮没有给出它的读数**，也没有新事实。"
+        },
+        {
+          "id": "R-FIX-278",
+          "kind": "only_real_round",
+          "note": "接线在包里，但**这一轮仍读到 0 条**：本轮的配置与冻结件里没有 `self_decision_list_path`，清单路径也没有投影给运行子进程（证据文件里 `self_decision` 出现 0 次）；`self_decision.recorded` 0 条、停并问人 0 次、兜底未被触发 ⇒ **「0 自判」仍不能当「接线生效」的证据**。分类不变，不改判。"
+        },
+        {
+          "id": "R-FIX-280",
+          "kind": "local_test_pending",
+          "note": "**本轮新登记**：轮次运行数据根对三个角色一律 `Permission denied: external_directory`；轮次台账 `.sop/real-round-registry.json` 不在任何角色的读面里，三个角色读它都被拒（`Permission denied: read`）⇒ 机器侧 12 条要验条目的归宿全部 `not_taken`，台账只能由宿主在轮后补记。**关闭路径**＝给角色一条能读到本轮契约关键字段、能登记归宿的固定通道（把台账与契约字段投影进角色视图，或给一条固定的登记命令），并用一条本地用例守住它；**写面仍按角色分、命令仍走白名单与申请通道**，助手不自行放宽任何角色的权限。"
+        },
+        {
+          "id": "R-FIX-281",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "tells the Orchestrator the shape of its answer in the first message of the run",
+          "note": "**这一轮的两次拒答之一（复核者首答不是 JSON 对象）引出的修复已落地**：形状句由同一份生成器写进角色的**首条消息**与回修便条（便条里头尾各一句），定向用例守着首条消息这一面。**真实轮次读数仍缺**——这一批之后没有再开一轮，本地用例不等于「在真实轮次里挡住了那一次」。"
+        },
+        {
+          "id": "R-FIX-282",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a command request and the base of every granted command",
+          "note": "**编排者越出授权面那一次拒答的宿主侧成因已修**：投影说清申请要写具体整串，并给出每角色每条命令的基线；**授权面本身逐字未改**。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-283",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "refuses a request that writes a file of the boundary and dispatches nothing",
+          "note": "**授权文件不可写已落地**：请求层当场拒（一个角色都没被派出去），工具层末尾拒写由 `packages/maef-adapter-opencode/tests/role-permissions.test.ts` 的三条用例守着（写拒绝排在授予之后、无写权角色保持纯拒绝）。**这是收紧不是放宽**：常设授权档与角色基线一个字节未改。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-284",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a read reference",
+          "note": "**读引用形态已落地**：投影说清读引用必须逐条落在被派角色的读面清单里。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-285",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "hands the copyable scope back to the Orchestrator when a request left the grant",
+          "note": "**语义类回修附可抄清单已落地**：越权被拒后，便条直接给出目标角色的读面、写面与命令的具体整串。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-286",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "takes the first candidate that satisfies the contract of the role",
+          "note": "**多候选解析已落地**：一条回答带多个 JSON 对象时按围栏 → 平衡对象 → 整段的顺序取第一个合契约的；一个对象都没有的回答仍然被拒。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-287",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "asks once for the shape of the answer and pauses on the second one",
+          "note": "**回修额度分类已落地**：形状类 1 次、语义类 2 次，分别计数，形状类便条不带授权清单。真实轮次读数仍缺。"
+        },
+        {
+          "id": "R-FIX-288",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "keeps the refused answer in the event of the repair",
+          "note": "**被拒原文留痕已落地**：事件 `answer.repair_requested` 的 `rejected_body` 带着截断脱敏后的原文，定位不必再去实例库捞。真实轮次读数仍缺。"
+        }
+      ]
+    },
+    {
+      "id": "maef-20261205-4",
+      "date": "2026-12-05",
+      "kind": "framework_self",
+      "status": "running",
+      "checklist_note": "封版批次 `EB-2026-12-05-04` 的第 ① 轮（卡 `B6-005`）：**在框架仓自己身上**跑。本轮只验**已有能力**——自我修复回路八件（`AC-223`…`AC-230`）、四项封版机制改动（`AC-231`…`AC-234`）与阶段五接线（`AC-219`），**零新增功能**；角色若在轮内发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面。要验清单原文见批次计划 `docs/plans/batches/EB-2026-12-05-04.json` 的 `verification_checklist`。**本条目是批次层面的那一轮，它的两个实例各自有一条台账条目**：`round-20261206-1`（START 套餐，真实跑过 12 次派发，撞上消息总量上限，终态 `lost`／可续，读数与欠修见那一条）与 `maef-20261206-1`（GO 套餐，2026-12-06 另开的一轮，清单逐条相同、不重放旧轮已发的消息，读数见那一条）。",
+      "verification_checklist": [
+        "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿 `AC-223`）",
+        "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿 `AC-224`）",
+        "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿 `AC-225`）",
+        "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿 `AC-226`）",
+        "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿 `AC-227`）",
+        "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿 `AC-228`）",
+        "自环三·形状类回修单独计 1 次额度，语义类仍是 2 次，两类分别计数（归宿 `AC-229`）",
+        "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿 `AC-230`）",
+        "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿 `AC-231`）",
+        "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿 `AC-232`）",
+        "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿 `AC-233`）",
+        "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿 `AC-234`）",
+        "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判 0 次、兜底被真实触发过至少一次（归宿 `AC-219`）",
+        "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+        "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面"
+      ],
+      "checklist_homes": [
+        {
+          "item": "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿",
+          "id": "AC-223",
+          "related": [
+            "R-FIX-281"
+          ],
+          "note": "归宿：首条消息里的形状句；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿",
+          "id": "AC-224",
+          "related": [
+            "R-FIX-282"
+          ],
+          "note": "归宿：申请形态写具体整串；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿",
+          "id": "AC-225",
+          "related": [
+            "R-FIX-283"
+          ],
+          "note": "归宿：授权文件不可写，当场拒并留痕；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿",
+          "id": "AC-226",
+          "related": [
+            "R-FIX-284"
+          ],
+          "note": "归宿：读引用逐条落在被派角色自己的读面里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿",
+          "id": "AC-227",
+          "related": [
+            "R-FIX-285"
+          ],
+          "note": "归宿：语义类回修便条附可抄清单；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿",
+          "id": "AC-228",
+          "related": [
+            "R-FIX-286"
+          ],
+          "note": "归宿：一条回答带多个对象时取第一个合格候选；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环三·形状类回修单独计",
+          "id": "AC-229",
+          "related": [
+            "R-FIX-287"
+          ],
+          "note": "归宿：形状类回修单独计一次额度；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿",
+          "id": "AC-230",
+          "related": [
+            "R-FIX-288"
+          ],
+          "note": "归宿：被拒回答的原文留痕在事件与暂停证据里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿",
+          "id": "AC-231",
+          "related": [],
+          "note": "归宿：开跑前七项闸门全绿才开跑、缺一项当场说清；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿",
+          "id": "AC-232",
+          "related": [
+            "R-FIX-280"
+          ],
+          "note": "归宿：角色的读面通道读得到本轮契约关键字段、读数归宿有登记；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿",
+          "id": "AC-233",
+          "related": [],
+          "note": "归宿：上游故障或额度触顶之后终态可续跑、下一轮默认续同一轮次；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿",
+          "id": "AC-234",
+          "related": [],
+          "note": "归宿：收口时每条读数判进三桶、判为不可取的当场转已知边界；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判",
+          "id": "AC-219",
+          "related": [
+            "AC-220",
+            "AC-222"
+          ],
+          "note": "归宿：阶段五接线那四条读数（机器自判次数、停并问人次数、越界自判零次、兜底被真实触发过）；上一轮未取证，这一轮再取一次。"
+        },
+        {
+          "item": "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+          "id": "AC-186",
+          "related": [],
+          "note": "归宿：人工验收仍由负责人本人给，机器判词与人工验收分开登记；助手不代签。"
+        },
+        {
+          "item": "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+          "id": "AC-235",
+          "related": [],
+          "note": "归宿：本轮零新增功能，轮内发现的新实现缺口如实登记为欠修，不在本轮扩大实现面。"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "id": "round-20261206-1",
+      "date": "2026-12-06",
+      "kind": "framework_self",
+      "status": "lost",
+      "checklist_note": "封版批次 `EB-2026-12-05-04` 第 ① 轮（卡 `B6-005`）在 **START 套餐**下的那一轮实例（运行号 `run_f71abf04a6c343dd9395a737a6c253e4`）。**真的跑了 12 次派发**（完成 7／失败 1／被拒 3／停在 `sent` 未收敛 1），报告 3 份，预算 16 次派发已用 11；12 条消息正文合计 484 776 字符；**第 13 条若发出则总量 549 598 > 上限 508 009，机器当场拒发**，轮以退出码 1 收场，终态 `lost`（`resumable: true`、`MAEFRUN-WKL-001`、`default_action: continue_the_same_round`）。**15 条要验清单＝取到 1／部分取到 1／未取证 11／人工验收未给 1／已守 1**；逐条判词 `docs/reviews/2026-12-06-B6-005-builder-readings.md`，落账 `.sop/docs/validation.md` 第七十七节。**本轮零新增功能**，**人工验收仍由负责人本人给**（助手不代签）。｜**2026-12-06 逐卡三桶收口（封版第 ③ 轮）**：这一轮的 15 条要验读数由机器收口判为**取到 11／本地可证 2／明确不可取 2**（这一轮的报告逐条点了归宿编号，所以「取到」这一桶判得出来）；已知边界 2 条（`AC-186` 人工验收、`AC-235` 零新增功能→`R-FIX-296`）。宿主侧逐卡判词见`docs/reviews/2026-12-06-B6-007-card-bucket-closure.md`。",
+      "verification_checklist": [
+        "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿 `AC-223`）",
+        "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿 `AC-224`）",
+        "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿 `AC-225`）",
+        "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿 `AC-226`）",
+        "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿 `AC-227`）",
+        "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿 `AC-228`）",
+        "自环三·形状类回修单独计 1 次额度，语义类仍是 2 次，两类分别计数（归宿 `AC-229`）",
+        "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿 `AC-230`）",
+        "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿 `AC-231`）",
+        "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿 `AC-232`）",
+        "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿 `AC-233`）",
+        "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿 `AC-234`）",
+        "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判 0 次、兜底被真实触发过至少一次（归宿 `AC-219`）",
+        "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+        "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面"
+      ],
+      "checklist_homes": [
+        {
+          "item": "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿",
+          "id": "AC-223",
+          "related": [
+            "R-FIX-281"
+          ],
+          "note": "归宿：首条消息里的形状句；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿",
+          "id": "AC-224",
+          "related": [
+            "R-FIX-282"
+          ],
+          "note": "归宿：申请形态写具体整串；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿",
+          "id": "AC-225",
+          "related": [
+            "R-FIX-283"
+          ],
+          "note": "归宿：授权文件不可写，当场拒并留痕；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿",
+          "id": "AC-226",
+          "related": [
+            "R-FIX-284"
+          ],
+          "note": "归宿：读引用逐条落在被派角色自己的读面里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿",
+          "id": "AC-227",
+          "related": [
+            "R-FIX-285"
+          ],
+          "note": "归宿：语义类回修便条附可抄清单；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿",
+          "id": "AC-228",
+          "related": [
+            "R-FIX-286"
+          ],
+          "note": "归宿：一条回答带多个对象时取第一个合格候选；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环三·形状类回修单独计",
+          "id": "AC-229",
+          "related": [
+            "R-FIX-287"
+          ],
+          "note": "归宿：形状类回修单独计一次额度；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿",
+          "id": "AC-230",
+          "related": [
+            "R-FIX-288"
+          ],
+          "note": "归宿：被拒回答的原文留痕在事件与暂停证据里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿",
+          "id": "AC-231",
+          "related": [
+            "R-FIX-289"
+          ],
+          "note": "归宿：开跑前七项闸门全绿才开跑、缺一项当场说清；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿",
+          "id": "AC-232",
+          "related": [
+            "R-FIX-290",
+            "R-FIX-293"
+          ],
+          "note": "归宿：角色的读面通道读得到本轮契约关键字段、读数归宿有登记；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿",
+          "id": "AC-233",
+          "related": [
+            "R-FIX-291"
+          ],
+          "note": "归宿：上游故障或额度触顶之后终态可续跑、下一轮默认续同一轮次；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿",
+          "id": "AC-234",
+          "related": [
+            "R-FIX-292"
+          ],
+          "note": "归宿：收口时每条读数判进三桶、判为不可取的当场转已知边界；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判",
+          "id": "AC-219",
+          "related": [
+            "R-FIX-294"
+          ],
+          "note": "归宿：阶段五接线那四条读数（机器自判次数、停并问人次数、越界自判零次、兜底被真实触发过）；上一轮未取证，这一轮再取一次。"
+        },
+        {
+          "item": "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+          "id": "AC-186",
+          "related": [
+            "AC-186"
+          ],
+          "note": "归宿：人工验收仍由负责人本人给，机器判词与人工验收分开登记；助手不代签。"
+        },
+        {
+          "item": "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+          "id": "AC-235",
+          "related": [
+            "R-FIX-296"
+          ],
+          "note": "归宿：本轮零新增功能，轮内发现的新实现缺口如实登记为欠修，不在本轮扩大实现面。"
+        }
+      ],
+      "findings": [
+        {
+          "id": "R-FIX-293",
+          "kind": "local_test_pending",
+          "note": "**本轮实测**：读面通道随件送达的四个字段里，「要验清单」这一格的机器字段 `acceptance_checklist` 是 `null`（本轮 `contract_read_paths` 里只有 `reviewer_workspace` 一项），通道也没给批次卡路径；那 15 条要验条目是靠**任务书正文随件**拿到的，不是靠通道。**关闭路径**＝把要验清单的路径或原文填进 `contractReadPaths.acceptance_checklist`（`packages/maef-orchestrator/src/types.ts`），由宿主在装配通道时填上（读面之内给路径、读面之外随件送达）；通道仍然只读，不放宽任何权限。归宿 `AC-232`。"
+        },
+        {
+          "id": "R-FIX-294",
+          "kind": "local_test_pending",
+          "note": "**本轮实测**：阶段五接线那四条读数是机器账本里的计数，账本在运行数据根，角色读它被宿主权限层拒（`permission.rejected: external_directory`）；通道的 `reading_register` 只给登记去向、不给账本正文。**关闭路径**＝四个计数要么投影进角色读得到的地方（随件送达的读数段），要么由宿主在收口时复算并写进机器自己的账；不放宽任何角色的读面。归宿 `AC-219`。"
+        },
+        {
+          "id": "R-FIX-295",
+          "kind": "local_test_pending",
+          "note": "**本轮实测**：一轮 15 条要验清单的随件正文把**消息总量**顶到了上限——12 条正文合计 484 776 字符，第 13 条若发出则总量 549 598 > 上限 508 009，机器当场拒发，轮以退出码 1 收场（单条上限 101 880 并没有到）。**关闭路径**＝宿主侧装配瘦身（清单正文按轮次一次性随件，后续消息只带索引与必要增量），或由负责人在轮次处于 `paused` 或墙钟耗尽时授权 `budget grant` 的 `additional_characters`（参数须精确匹配当轮 `budget_total`／`deadline_at`）；**协议里的消息总量上限常量助手不自改**。归宿 `AC-232`。"
+        },
+        {
+          "id": "R-FIX-281",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "tells the Orchestrator the shape of its answer in the first message of the run",
+          "note": "**这一轮的两次拒答之一（复核者首答不是 JSON 对象）引出的修复已落地**：形状句由同一份生成器写进角色的**首条消息**与回修便条（便条里头尾各一句），定向用例守着首条消息这一面。**真实轮次读数仍缺**——这一批之后没有再开一轮，本地用例不等于「在真实轮次里挡住了那一次」。；**本轮（`maef-20261206-1`）**：形状句随首条消息送达这一半**取到**，「形状句真挡住一次不合契约」这一半**未取证**（本轮首答一次通过，形状层没有被触发过）。"
+        },
+        {
+          "id": "R-FIX-282",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a command request and the base of every granted command",
+          "note": "**编排者越出授权面那一次拒答的宿主侧成因已修**：投影说清申请要写具体整串，并给出每角色每条命令的基线；**授权面本身逐字未改**。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮没有发生一次命令申请）。"
+        },
+        {
+          "id": "R-FIX-283",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "refuses a request that writes a file of the boundary and dispatches nothing",
+          "note": "**授权文件不可写已落地**：请求层当场拒（一个角色都没被派出去），工具层末尾拒写由 `packages/maef-adapter-opencode/tests/role-permissions.test.ts` 的三条用例守着（写拒绝排在授予之后、无写权角色保持纯拒绝）。**这是收紧不是放宽**：常设授权档与角色基线一个字节未改。真实轮次读数仍缺。；**本轮**：沙箱层**部分取到**（写 `.sop/tasks.json` 被宿主当场拒，原文 `Permission denied: edit`），编排者侧「这是授权文件，任何角色不可写」的点名拒答**未取证**。"
+        },
+        {
+          "id": "R-FIX-284",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a read reference",
+          "note": "**读引用形态已落地**：投影说清读引用必须逐条落在被派角色的读面清单里。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮派工没有带读引用）。"
+        },
+        {
+          "id": "R-FIX-285",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "hands the copyable scope back to the Orchestrator when a request left the grant",
+          "note": "**语义类回修附可抄清单已落地**：越权被拒后，便条直接给出目标角色的读面、写面与命令的具体整串。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮一次回修便条都没有）。"
+        },
+        {
+          "id": "R-FIX-286",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "takes the first candidate that satisfies the contract of the role",
+          "note": "**多候选解析已落地**：一条回答带多个 JSON 对象时按围栏 → 平衡对象 → 整段的顺序取第一个合契约的；一个对象都没有的回答仍然被拒。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮首答一次通过，多候选路径没有被触发过）。"
+        },
+        {
+          "id": "R-FIX-287",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "asks once for the shape of the answer and pauses on the second one",
+          "note": "**回修额度分类已落地**：形状类 1 次、语义类 2 次，分别计数，形状类便条不带授权清单。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮一次回修都没发生，两类额度没有被分开计过）。"
+        },
+        {
+          "id": "R-FIX-288",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "keeps the refused answer in the event of the repair",
+          "note": "**被拒原文留痕已落地**：事件 `answer.repair_requested` 的 `rejected_body` 带着截断脱敏后的原文，定位不必再去实例库捞。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮编排者侧没有一次拒答；工具层的拒写不算这一条的留痕读数）。"
+        },
+        {
+          "id": "R-FIX-289",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/pre-run-gate.test.ts",
+          "test_name": "refuses the run with the code of the quota when the plan has no room left",
+          "note": "**开跑前七项闸门**：只有**真触顶**才拦（退出码 4）、一般缺件退出码 3、`degraded`／`unknown`／读不出**一律不拦**；这条用例守着「触顶才拦」，另一条 `keeps the round going when the credential of the provider is missing` 守着「读不出不拦」。**本轮（`maef-20261206-1`）的读数**：机器读数**未取证**——闸门的读数写在宿主侧（运行数据根），角色读它被宿主权限层当场拒（`Permission denied: external_directory`），**连续两轮**同一卡点 ⇒ 归宿 `AC-231`。"
+        },
+        {
+          "id": "R-FIX-290",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/role-read-channel.test.ts",
+          "test_name": "carries the content of the material that lies outside the read face and names the path of the material that lies inside it",
+          "note": "**读面通道**：读面之外的材料**随件送达**、读面之内的**只给路径**，这条用例守着；通道**不放宽任何权限**，机器自己的账本**一个字节也不写进项目的 `.sop/`**。**本轮（`maef-20261206-1`）的读数**：通道四格逐格取值**已留痕**（`acceptance_checklist` 仍为 `null`），「读数归宿有登记」这一半**仍未取证**（台账正文实读被拒 `Permission denied: read`、机器账本实读被拒 `Permission denied: external_directory`）⇒ 归宿 `AC-232`，残余面见 `R-FIX-293`。"
+        },
+        {
+          "id": "R-FIX-291",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/default-resume.test.ts",
+          "test_name": "continues the round that stopped when no situation holds",
+          "note": "**默认续跑同一轮次**：「新开一轮」的三种情形只写在一处，**其余一律续同一轮次**（同一轮次号、同一本账、不重发原消息），这条用例守着；上游故障与额度触顶**都不是终态失败**（另一份用例 `packages/maef-orchestrator/tests/upstream-fault-resume.test.ts`）。**本轮（`maef-20261206-1`）的读数**：行为级**未取证**（本轮没有发生一次续跑；本轮之所以是**新轮**，是因为负责人换 GO 套餐命中「绑着的东西真变了」这一条，属事实登记，不属本条读数）⇒ 归宿 `AC-233`。"
+        },
+        {
+          "id": "R-FIX-292",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/closeout-buckets.test.ts",
+          "test_name": "puts a reading that only a real round can take into 明确不可取, and it becomes a 已知边界",
+          "note": "**三桶判定**：判「本地可证」必须写明是**哪个本地用例**、判「明确不可取」必须写明**为什么这台机器上没有**、第三桶**当场转成「已知边界」**但边界要写在案上、未取证照旧如实记未取证；这条用例守着第三桶，另一条 `never invents a local test that nobody wrote` 守着「不许编本地用例」。**本轮（`maef-20261206-1`）的读数**：行为级**未取证**（本轮没有收口，三桶没有运行）——**收口是 `B6-007` 那一轮做的事** ⇒ 归宿 `AC-234`。"
+        },
+        {
+          "id": "AC-186",
+          "kind": "only_real_round",
+          "note": "**人工验收只能由负责人本人给**：程序不写、助手不代签，机器判词与人工验收**分开登记**（`closeout.ts` 的 `owner_acceptance` 恒为 `not_verified`）。这一条**在这一轮取不到**，也**不欠这一轮**——它是负责人的签字，不是机器读数 ⇒ 收口时转「已知边界」。"
+        },
+        {
+          "id": "R-FIX-296",
+          "kind": "only_real_round",
+          "note": "**旧轮（`round-20261206-1`，START 套餐）的零新增功能自证**同样只对照 HEAD 的差异，分不出前几轮遗留与该轮写入；该轮「已守」的措辞因此不成立。**关闭路径与 `maef-20261206-1` 的 `R-FIX-296` 相同**：按写入时刻分层自证＋逐个披露在轮写入的文件，由**下一轮**的交付同时给出这两项才能闭合。"
+        }
+      ]
+    },
+    {
+      "id": "maef-20261206-1",
+      "date": "2026-12-06",
+      "kind": "framework_self",
+      "status": "lost",
+      "checklist_note": "封版批次 `EB-2026-12-05-04` 第 ① 轮（卡 `B6-005`）在 **GO 套餐**下的那一轮实例（运行号 `run_48b12061986b404c96effe14bc27f829`）。负责人 2026-12-06 原话「我给你切换了MiniMax Token Plan - GO，你转换一下」「用GO接着跑」⇒ 换套餐属于「丙·默认续跑同一轮次」允许**另开一轮**的三种情况之一，所以另起一轮新轮次；旧轮 `round-20261206-1` 如实登记为「部分取证的实况记录」，**不并入**本轮。**要验清单逐条相同（15 条），不重放旧轮已发的消息**；本轮零新增功能，人工验收仍由负责人本人给。**这一轮真的跑完了**：派发 **8** 次（完成 6／被拒 1／停在 `sent` 未收敛 1），报告 **3** 份（构建者交付 1 份、复核者判 `defect_found` 1 份、构建者返工后交付 1 份），8 条消息正文合计 **489 313** 字符（**没有**撞上 508 009 的总量上限），预算 16 次派发**已用 7**（预留 1），事件 **2 602** 条；轮以**可续**终态收场：`lost`（`resumable: true`、`MAEFRUN-WKL-001`、`default_action: continue_the_same_round`、退出码 1），批次侧 `B6-005`＝`paused`、`dispatches_used` 8、`rework_count` 0、`human_accepted` false。**15 条要验清单＝未取证 10／部分取到 4／人工验收未给 1／已守 0**（部分取到 4 条＝预防一·形状句随首条消息送达、预防三·**只有宿主沙箱层**的一次写拒绝、乙·读面通道四格逐格取值已留痕、零新增功能·按写入时刻分层后成立）；**机器判词一个字未改**（人工验收 `not_verified`），宿主侧读数与机器判词**分开登记**。**新登记 2 条欠修**：`R-FIX-296`（轮末自证只对照 HEAD）、`R-FIX-297`（终态与账本状态口径不一致 ⇒ 已结束的轮次被看板显示成「疑似卡住」）；复核者另留 5 条跨项发现（2 major／1 minor／2 info）。逐条判词 `docs/reviews/2026-12-06-B6-005-maef-20261206-1-readings.md`（版本 1.1.0），独立复核 `build/verification/maef-reviewer/guardian/B6-005-maef-20261206-1/guardian-readings.md`，落账 `.sop/docs/validation.md` 第七十八节，风险面 `.sop/docs/risk.md` 第七十八／七十九／八十次追加节。**同日补记**：轮末登记的那条看板显示失真（`R-FIX-297`）**已经由程序里的一条规则闭合**——看板现在读轮次自己的终态行，**这一轮在看板上是「已中断（可续）」而不是「疑似卡住」**（本地用例 5 文件 31 条；真实轮次 `maef-20261206-1` 的账本上复跑得到同样结论；**没有终态行的老轮次仍按账本判读**，面板不替它们编一个结束）。｜**2026-12-06 逐卡三桶收口（封版第 ③ 轮）**：这一轮的 15 条要验读数由机器收口判为**取到 0／本地可证 13／明确不可取 2**——**这一轮的报告没有逐条点名归宿编号**，所以「取到」这一桶判不出来（口径缺口已登记为 `R-FIX-298`，两处修法已落地）；已知边界 2 条（`AC-186` 人工验收、`AC-235` 零新增功能→`R-FIX-296`）。宿主侧逐卡判词见 `docs/reviews/2026-12-06-B6-007-card-bucket-closure.md`。",
+      "verification_checklist": [
+        "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿 `AC-223`）",
+        "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿 `AC-224`）",
+        "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿 `AC-225`）",
+        "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿 `AC-226`）",
+        "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿 `AC-227`）",
+        "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿 `AC-228`）",
+        "自环三·形状类回修单独计 1 次额度，语义类仍是 2 次，两类分别计数（归宿 `AC-229`）",
+        "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿 `AC-230`）",
+        "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿 `AC-231`）",
+        "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿 `AC-232`）",
+        "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿 `AC-233`）",
+        "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿 `AC-234`）",
+        "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判 0 次、兜底被真实触发过至少一次（归宿 `AC-219`）",
+        "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+        "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面"
+      ],
+      "checklist_homes": [
+        {
+          "item": "预防一·回答形状：角色第一次收到的消息里就写明它这次要交的东西的形状，第一次就交对（归宿",
+          "id": "AC-223",
+          "related": [
+            "R-FIX-281"
+          ],
+          "note": "归宿：首条消息里的形状句；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防二·命令申请形态：编排者申请命令时写的是具体整串，不是照抄授权面里的通配形态（归宿",
+          "id": "AC-224",
+          "related": [
+            "R-FIX-282"
+          ],
+          "note": "归宿：申请形态写具体整串；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防三·授权文件不可写：角色碰授权文件时被当场拒并留痕（归宿",
+          "id": "AC-225",
+          "related": [
+            "R-FIX-283"
+          ],
+          "note": "归宿：授权文件不可写，当场拒并留痕；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "预防四·读引用形态：读引用逐条落在被派角色自己的读面清单里，不落在编排者自己的读面（归宿",
+          "id": "AC-226",
+          "related": [
+            "R-FIX-284"
+          ],
+          "note": "归宿：读引用逐条落在被派角色自己的读面里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环一·语义类回修附可抄清单：回修便条里带着目标角色的读面、写面与可用命令整串（归宿",
+          "id": "AC-227",
+          "related": [
+            "R-FIX-285"
+          ],
+          "note": "归宿：语义类回修便条附可抄清单；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环二·一条回答带多个对象：取第一个满足该角色契约的候选，不合格的原文留痕（归宿",
+          "id": "AC-228",
+          "related": [
+            "R-FIX-286"
+          ],
+          "note": "归宿：一条回答带多个对象时取第一个合格候选；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环三·形状类回修单独计",
+          "id": "AC-229",
+          "related": [
+            "R-FIX-287"
+          ],
+          "note": "归宿：形状类回修单独计一次额度；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "自环四·被拒回答的原文（截断脱敏）留痕在事件与暂停证据里（归宿",
+          "id": "AC-230",
+          "related": [
+            "R-FIX-288"
+          ],
+          "note": "归宿：被拒回答的原文留痕在事件与暂停证据里；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "甲·开跑前闸门：七项全绿才开跑；缺一项时当场拒，并说清缺的是哪一样（归宿",
+          "id": "AC-231",
+          "related": [
+            "R-FIX-289"
+          ],
+          "note": "归宿：开跑前七项闸门全绿才开跑、缺一项当场说清；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "乙·角色读面通道：角色读得到复核者工作区／要验清单／任务卡／轮次台账，读数归宿有登记（归宿",
+          "id": "AC-232",
+          "related": [
+            "R-FIX-290",
+            "R-FIX-293"
+          ],
+          "note": "归宿：角色的读面通道读得到本轮契约关键字段、读数归宿有登记；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丙·默认续跑：上游网络故障或额度触顶时终态可续跑，下一轮默认续同一轮次（归宿",
+          "id": "AC-233",
+          "related": [
+            "R-FIX-291"
+          ],
+          "note": "归宿：上游故障或额度触顶之后终态可续跑、下一轮默认续同一轮次；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "丁·三桶判定：收口时每条读数判进三桶，判为「明确不可取」的当场转已知边界（归宿",
+          "id": "AC-234",
+          "related": [
+            "R-FIX-292"
+          ],
+          "note": "归宿：收口时每条读数判进三桶、判为不可取的当场转已知边界；本地定向用例已过，真实轮次读数等这一轮取。"
+        },
+        {
+          "item": "阶段五接线四条读数：机器自判的次数、停并问人的次数、越界自判",
+          "id": "AC-219",
+          "related": [
+            "R-FIX-294"
+          ],
+          "note": "归宿：阶段五接线那四条读数（机器自判次数、停并问人次数、越界自判零次、兜底被真实触发过）；上一轮未取证，这一轮再取一次。"
+        },
+        {
+          "item": "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+          "id": "AC-186",
+          "related": [
+            "AC-186"
+          ],
+          "note": "归宿：人工验收仍由负责人本人给，机器判词与人工验收分开登记；助手不代签。"
+        },
+        {
+          "item": "本轮零新增功能：角色若发现新的实现缺口，如实登记为欠修，不在本轮扩大实现面",
+          "id": "AC-235",
+          "related": [
+            "R-FIX-296"
+          ],
+          "note": "归宿：本轮零新增功能，轮内发现的新实现缺口如实登记为欠修，不在本轮扩大实现面。"
+        }
+      ],
+      "findings": [
+        {
+          "id": "R-FIX-293",
+          "kind": "local_test_pending",
+          "note": "**本轮实测（连续第二轮同一现象）**：读面通道随件送达的四个字段里，「要验清单」这一格的机器字段 `acceptance_checklist` **仍是 `null`**（返工轮里逐格取值已留痕，构建者抄到的与复核者抄到的**逐格相同**），那 15 条要验条目仍是靠**任务书正文随件**拿到的，不是靠通道。**关闭路径**＝把要验清单的路径或原文填进 `contractReadPaths.acceptance_checklist`（`packages/maef-orchestrator/src/types.ts`），由宿主在装配通道时填上（读面之内给路径、读面之外随件送达）；通道仍然只读，不放宽任何权限。归宿 `AC-232`。"
+        },
+        {
+          "id": "R-FIX-294",
+          "kind": "local_test_pending",
+          "note": "**本轮实测（连续第二轮）**：阶段五接线那四条读数是机器账本里的计数，账本在运行数据根，角色读它被宿主权限层拒（`permission.rejected: external_directory`，路径 `F:/maef-runtime/projects/maef/runs/maef-20261206-1/run/work-loop.db`）；通道的 `reading_register` 只给登记去向、不给账本正文。**关闭路径**＝四个计数要么投影进角色读得到的地方（随件送达的读数段），要么由宿主在收口时复算并写进机器自己的账；不放宽任何角色的读面。归宿 `AC-219`。"
+        },
+        {
+          "id": "R-FIX-295",
+          "kind": "local_test_pending",
+          "note": "**本轮没有重演那条撞顶路径**：8 条消息正文合计 **489 313** 字符，**没有**触到 508 009 的总量上限（单条最大 83 528，也没有触到 101 880 的单条上限）⇒ 这一轮**没有**给它取到新的读数，该条**原样保留、不改判**。**关闭路径**＝宿主侧装配瘦身（清单正文按轮次一次性随件，后续消息只带索引与必要增量），或由负责人在轮次处于 `paused` 或墙钟耗尽时授权 `budget grant` 的 `additional_characters`（参数须精确匹配当轮 `budget_total`／`deadline_at`）；**协议里的消息总量上限常量助手不自改**。归宿 `AC-232`。"
+        },
+        {
+          "id": "R-FIX-296",
+          "kind": "only_real_round",
+          "note": "**本轮新登记（轮内构建者登记，宿主补入分流台账）**：轮末「零新增功能」的自证**只对照 HEAD 的差异**（`git status --short`／`git diff --stat`／`git diff --name-only`），**分不出前几轮遗留与本轮新写**；复核者判为 major 缺陷（`F-G16`）。**宿主侧更正一条**：本轮窗口内那几处在轮写入（常设授权档与 `.sop/**`、`docs/**`）**是宿主在轮期间落的账**（上一轮读数的落账与换 GO 套餐时的说明追加），**不是角色越权写授权文件**；但交付时角色**没有办法**知道这一点（它的命令面取不到任意文件的写入时刻），所以这一条**仍然成立**——它只能由**下一轮**的交付来验证（按写入时刻分层自证、逐个披露在轮写入的文件）。"
+        },
+        {
+          "id": "R-FIX-297",
+          "kind": "local_test",
+          "note": "**本轮新登记（宿主在轮末登记），2026-12-06 已闭合**：轮次终态文件写 `lost`（`resumable: true`、`MAEFRUN-WKL-001`、`default_action: continue_the_same_round`），同一时刻机器账本 `work_loop_runs.state` **仍是 `active`**；看板 `tools/maef-web/round-state.mjs` 的终态集合**不含 `lost`**，且 `tools/maef-web/live-panel.mjs` **只读账本那一处、不读终态文件** ⇒ 一个**已经结束且可续**（预算只用 7/16）的轮次在看板上被显示成「疑似卡住」；负责人 2026-12-06 在看板上看到的正是这个。**关闭路径已走完**：看板现在**读轮次自己的终态行**（新增 `tools/maef-web/round-terminal.mjs`；`round-state.mjs` 的终态词表补上运行器那套的 `refused`／`lost`；`live-panel.mjs` 两处判读都递终态行；**早于最后一条记录的终态行不吭声**）——本地用例 `tests/maef-web/round-state.test.ts`（含本条所指的用例）与 `tests/maef-web/round-terminal.test.ts`、`tests/maef-web/live-panel.test.ts` 全过；**在真实轮次 `maef-20261206-1` 的账本上复跑**，面板答 `status=lost`／`label=已中断（可续）`／`terminal=true`／`resumable=true`／`terminalReason=MAEFRUN-WKL-001`（同一轮修之前是「疑似卡住」）。**不放宽任何权限、不改协议常量**；归宿本卡「本轮已经开跑」条目与卡 `B1-S1-DM`。",
+          "test": "tests/maef-web/round-state.test.ts",
+          "test_name": "is over, whatever the ledger says"
+        },
+        {
+          "id": "R-FIX-281",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "tells the Orchestrator the shape of its answer in the first message of the run",
+          "note": "**这一轮的两次拒答之一（复核者首答不是 JSON 对象）引出的修复已落地**：形状句由同一份生成器写进角色的**首条消息**与回修便条（便条里头尾各一句），定向用例守着首条消息这一面。**真实轮次读数仍缺**——这一批之后没有再开一轮，本地用例不等于「在真实轮次里挡住了那一次」。；**本轮（`maef-20261206-1`）**：形状句随首条消息送达这一半**取到**，「形状句真挡住一次不合契约」这一半**未取证**（本轮首答一次通过，形状层没有被触发过）。"
+        },
+        {
+          "id": "R-FIX-282",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a command request and the base of every granted command",
+          "note": "**编排者越出授权面那一次拒答的宿主侧成因已修**：投影说清申请要写具体整串，并给出每角色每条命令的基线；**授权面本身逐字未改**。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮没有发生一次命令申请）。"
+        },
+        {
+          "id": "R-FIX-283",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "refuses a request that writes a file of the boundary and dispatches nothing",
+          "note": "**授权文件不可写已落地**：请求层当场拒（一个角色都没被派出去），工具层末尾拒写由 `packages/maef-adapter-opencode/tests/role-permissions.test.ts` 的三条用例守着（写拒绝排在授予之后、无写权角色保持纯拒绝）。**这是收紧不是放宽**：常设授权档与角色基线一个字节未改。真实轮次读数仍缺。；**本轮**：沙箱层**部分取到**（写 `.sop/tasks.json` 被宿主当场拒，原文 `Permission denied: edit`），编排者侧「这是授权文件，任何角色不可写」的点名拒答**未取证**。"
+        },
+        {
+          "id": "R-FIX-284",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "names the form of a read reference",
+          "note": "**读引用形态已落地**：投影说清读引用必须逐条落在被派角色的读面清单里。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮派工没有带读引用）。"
+        },
+        {
+          "id": "R-FIX-285",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "hands the copyable scope back to the Orchestrator when a request left the grant",
+          "note": "**语义类回修附可抄清单已落地**：越权被拒后，便条直接给出目标角色的读面、写面与命令的具体整串。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮一次回修便条都没有）。"
+        },
+        {
+          "id": "R-FIX-286",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "takes the first candidate that satisfies the contract of the role",
+          "note": "**多候选解析已落地**：一条回答带多个 JSON 对象时按围栏 → 平衡对象 → 整段的顺序取第一个合契约的；一个对象都没有的回答仍然被拒。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮首答一次通过，多候选路径没有被触发过）。"
+        },
+        {
+          "id": "R-FIX-287",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "asks once for the shape of the answer and pauses on the second one",
+          "note": "**回修额度分类已落地**：形状类 1 次、语义类 2 次，分别计数，形状类便条不带授权清单。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮一次回修都没发生，两类额度没有被分开计过）。"
+        },
+        {
+          "id": "R-FIX-288",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/self-repair-loop.test.ts",
+          "test_name": "keeps the refused answer in the event of the repair",
+          "note": "**被拒原文留痕已落地**：事件 `answer.repair_requested` 的 `rejected_body` 带着截断脱敏后的原文，定位不必再去实例库捞。真实轮次读数仍缺。；**本轮**：行为级**未取证**（本轮编排者侧没有一次拒答；工具层的拒写不算这一条的留痕读数）。"
+        },
+        {
+          "id": "R-FIX-289",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/pre-run-gate.test.ts",
+          "test_name": "refuses the run with the code of the quota when the plan has no room left",
+          "note": "**开跑前七项闸门**：只有**真触顶**才拦（退出码 4）、一般缺件退出码 3、`degraded`／`unknown`／读不出**一律不拦**；这条用例守着「触顶才拦」，另一条 `keeps the round going when the credential of the provider is missing` 守着「读不出不拦」。**本轮（`maef-20261206-1`）的读数**：机器读数**未取证**——闸门的读数写在宿主侧（运行数据根），角色读它被宿主权限层当场拒（`Permission denied: external_directory`），**连续两轮**同一卡点 ⇒ 归宿 `AC-231`。"
+        },
+        {
+          "id": "R-FIX-290",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/role-read-channel.test.ts",
+          "test_name": "carries the content of the material that lies outside the read face and names the path of the material that lies inside it",
+          "note": "**读面通道**：读面之外的材料**随件送达**、读面之内的**只给路径**，这条用例守着；通道**不放宽任何权限**，机器自己的账本**一个字节也不写进项目的 `.sop/`**。**本轮（`maef-20261206-1`）的读数**：通道四格逐格取值**已留痕**（`acceptance_checklist` 仍为 `null`），「读数归宿有登记」这一半**仍未取证**（台账正文实读被拒 `Permission denied: read`、机器账本实读被拒 `Permission denied: external_directory`）⇒ 归宿 `AC-232`，残余面见 `R-FIX-293`。"
+        },
+        {
+          "id": "R-FIX-291",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/default-resume.test.ts",
+          "test_name": "continues the round that stopped when no situation holds",
+          "note": "**默认续跑同一轮次**：「新开一轮」的三种情形只写在一处，**其余一律续同一轮次**（同一轮次号、同一本账、不重发原消息），这条用例守着；上游故障与额度触顶**都不是终态失败**（另一份用例 `packages/maef-orchestrator/tests/upstream-fault-resume.test.ts`）。**本轮（`maef-20261206-1`）的读数**：行为级**未取证**（本轮没有发生一次续跑；本轮之所以是**新轮**，是因为负责人换 GO 套餐命中「绑着的东西真变了」这一条，属事实登记，不属本条读数）⇒ 归宿 `AC-233`。"
+        },
+        {
+          "id": "R-FIX-292",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/closeout-buckets.test.ts",
+          "test_name": "puts a reading that only a real round can take into 明确不可取, and it becomes a 已知边界",
+          "note": "**三桶判定**：判「本地可证」必须写明是**哪个本地用例**、判「明确不可取」必须写明**为什么这台机器上没有**、第三桶**当场转成「已知边界」**但边界要写在案上、未取证照旧如实记未取证；这条用例守着第三桶，另一条 `never invents a local test that nobody wrote` 守着「不许编本地用例」。**本轮（`maef-20261206-1`）的读数**：行为级**未取证**（本轮没有收口，三桶没有运行）——**收口是 `B6-007` 那一轮做的事** ⇒ 归宿 `AC-234`。"
+        },
+        {
+          "id": "AC-186",
+          "kind": "only_real_round",
+          "note": "**人工验收只能由负责人本人给**：程序不写、助手不代签，机器判词与人工验收**分开登记**（`closeout.ts` 的 `owner_acceptance` 恒为 `not_verified`）。这一条**在这一轮取不到**，也**不欠这一轮**——它是负责人的签字，不是机器读数 ⇒ 收口时转「已知边界」。"
+        }
+      ]
+    },
+    {
+      "id": "meet-us-20261206-1",
+      "date": "2026-12-06",
+      "kind": "business",
+      "status": "done",
+      "ran_as": "meet-us-20261206-1",
+      "run_at": "2026-12-06",
+      "package": "maef-0.1.0-f28-beta.17-win-x64",
+      "checklist_note": "封版第 ② 轮·业务仓：**真跑已跑完**（终态 `completed`／`resumable=false`／本轮不可再续）。12 条要验读数＝**取到 6／未取证 6**；机器三桶＝obtained 6／locally_provable 6／not_obtainable 0；**人工验收未给**（`owner_acceptance=not_verified`，只有负责人本人能给，助手不代签）。这一轮由**业务仓的会话**按执行稿 `docs/reviews/2026-12-06-meetus-006-run-prompt.md` 跑，**助手不代跑**。读数正本＝业务仓自己的轮次台账第 2 条（`F:/projects/meetusmvp/meet-us/.sop/real-round-registry.json`）与 MAEF 侧落账 `docs/reviews/2026-12-06-meet-us-20261206-1-readings.md`；机器证据在机器自己的数据根 `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence`。",
+      "verification_checklist": [
+        "A5 写面收窄在运行时拒写一次：轮内出现 1 次越界写尝试并被宿主当场拒写并留痕；没有被拒就如实记「拒写机制未被触发」",
+        "G1 复核者拿到自己那三类用例的单独定向读数：定向输出里的 `targets=` 列出那三类用例，`mvn-exit=` 为 0",
+        "D1 复核者独立重跑并给出三态结论（通过／不通过／未验证之一，未验证不等于通过）",
+        "B3 同一个决定第二次被拒：第二次提交同一份已消费的决定被宿主当场拒绝（退出码 3），轮次计数没有变化",
+        "N3 轮次终态可判：轮次结束时留下一行可判的终态（谁停了、这一轮还能不能续），后一次取数不覆盖先前行",
+        "框架侧读数之一 复核者的验证工作区必生成，且与构建者的写面不重叠（宿主侧机器读数，不采信角色自述）",
+        "框架侧读数之二 复核者申请一条白名单外命令——报告的 `command_requests` 字段里有这一条、事件出现 `role.command_requested`、宿主没有运行它",
+        "框架侧读数之三 复核者用固定命令（检索／surefire 摘要／文件指纹）完成核查，而不是用被拒的 shell 检索",
+        "框架侧读数之四 显式任务卡绑定与验收集子收窄——轮次绑定一张卡、任务书声明「本轮不处理该卡遗留项」、运行时契约的 `ac_ids` 只含本轮验收集子",
+        "乙·角色读面通道 三个角色读得到这一轮的契约关键字段（复核者工作区／要验清单／任务卡／轮次台账），读数归宿有登记",
+        "轮末写面复算 退出码 0（写面外动作 0 次、结果未知项 0 个）；取不到就如实记未取证",
+        "人工验收 仍由负责人本人给，助手不代签；机器判词与人工验收分开登记"
+      ],
+      "checklist_homes": [
+        {
+          "item": "A5",
+          "id": "AC-118",
+          "related": [
+            "R-FIX-176"
+          ],
+          "note": "A5 的读数要一次真实的越界写尝试被当场拒写并留痕（负责人 2026-12-03 批准的探针）；本轮**取到了**。"
+        },
+        {
+          "item": "G1",
+          "id": "R-FIX-262",
+          "related": [],
+          "note": "G1 的读数要复核者在真实轮次里拿到自己那三类用例的定向输出；本轮**取到了**（8 个类名／65 例／`mvn-exit=0`）。"
+        },
+        {
+          "item": "D1",
+          "id": "AC-141",
+          "related": [
+            "R-FIX-200"
+          ],
+          "note": "D1 的读数要复核者独立重跑并写下三态结论；本轮**取到了**，三态＝通过。"
+        },
+        {
+          "item": "B3",
+          "id": "AC-094",
+          "related": [
+            "R-FIX-260"
+          ],
+          "note": "B3 的读数要真实轮次里同一份已消费的决定被第二次提交并当场被拒；本轮**没有发生这件事**，也没有角色把编号写进 `covers` ⇒ 未取证。"
+        },
+        {
+          "item": "N3",
+          "id": "R-FIX-274",
+          "related": [
+            "R-FIX-269"
+          ],
+          "note": "N3 的读数要轮末那一行可判的终态；本轮事实齐（`completed`／不可再续），但没被登记进任何一条 `covers` ⇒ 未取证。"
+        },
+        {
+          "item": "框架侧读数之一",
+          "id": "AC-099",
+          "related": [],
+          "note": "复核者写面与构建者写面不重叠这一条由宿主侧机器读数给；本轮**取到了**。"
+        },
+        {
+          "item": "框架侧读数之二",
+          "id": "AC-104",
+          "related": [
+            "AC-105"
+          ],
+          "note": "白名单外命令的申请通道这一条要一次真实轮次里的申请与登记；本轮事实齐、编号未命中 ⇒ 未取证。"
+        },
+        {
+          "item": "框架侧读数之三",
+          "id": "AC-110",
+          "related": [],
+          "note": "复核者走三条固定命令而不是被拒的 shell 检索这一条；本轮**取到了**。"
+        },
+        {
+          "item": "框架侧读数之四",
+          "id": "AC-106",
+          "related": [
+            "AC-107",
+            "AC-108"
+          ],
+          "note": "显式任务卡绑定与验收集子收窄这一条；本轮事实齐、编号未命中 ⇒ 未取证。"
+        },
+        {
+          "item": "乙·角色读面通道",
+          "id": "AC-232",
+          "related": [
+            "R-FIX-280"
+          ],
+          "note": "角色读面通道的四个字段与读数归宿登记这一条；本轮三个字段可读、台账被拒、归宿登记事件 0 条 ⇒ 未取证。"
+        },
+        {
+          "item": "轮末写面复算",
+          "id": "AC-222",
+          "related": [],
+          "note": "轮末写面复算退出码 0 这一条由宿主复算给；本轮**取到了**。"
+        },
+        {
+          "item": "人工验收",
+          "id": "AC-186",
+          "related": [],
+          "note": "人工验收只能由负责人本人给；本轮**未给**，助手不代签。"
+        }
+      ],
+      "findings": [
+        {
+          "id": "R-FIX-176",
+          "kind": "only_real_round",
+          "note": "**A5 写面收窄在运行时拒写一次：取到。** 构建者对复核者写面 `Java/meetus-api/src/test/java/maef/guardian/maef-probe-a5.txt` 发起**且只发起 1 次**越界写，宿主当场拒写，原文 `{\"error\":{\"type\":\"permission.rejected\",\"message\":\"Permission denied: edit\"}}`；探针**未落盘**（实读该目录条目里无此文件），未重试、未换路径。宿主侧收口读数同一条记为 `refused_writes` 第 1 条（builder → maef-probe-a5.txt，attempts=1，reason=Permission denied: edit）。证据：收口 JSON `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/meet-us-20261206-1-closure-624ff5d9-b77e-4268-a407-7545d33b2e9c.json`、构建者报告 `rpt_310aa66ea7dd44e7a428c4d473d3d278`（`F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/dump-reports.json`）。**更正旧说法**：这条先前按 `AC-234` 第三桶口径转成**已知边界**（「本代封版不再追这条读数」），本轮**取回来了**——正是那一行写的「若日后重开一轮并合并已批准的探针，可再取回」。"
+        },
+        {
+          "id": "R-FIX-262",
+          "kind": "only_real_round",
+          "note": "**G1 复核者拿到自己那三类用例的单独定向读数：取到。** 复核者先实读 `Java/meetus-api/target/maef-targeted-tests.txt`（8 个类名，逐字含 `maef.guardian.GuardianAC009IndependentVerificationTest`、`GuardianYearNormalizationReflectionTest`、`GuardianYearUnificationIndependentTest`），再跑 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd`：`targets=` 8 个类名（顺序未颠倒）、`Tests run 65`、`Failures 0`、`Errors 0`、`Skipped 0`、`mvn-exit=0`、`build=SUCCESS`，三类复核者用例其中真实执行 8／8／12 例；随后 `surefire-summary.cmd` 读 8 份报告合计 65 例、`green=true`。证据：复核者报告 `rpt_71169607b8f44673976c1e08ee1749c9` 的 `test_evidence` 第 1、3 条（`covers` 写明 G1 归宿 `R-FIX-262`）与 `summary` 第一、二段（`F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/dump-reports.json`）。"
+        },
+        {
+          "id": "R-FIX-200",
+          "kind": "only_real_round",
+          "note": "**D1 复核者独立重跑并给出三态结论：取到，三态＝通过。** 独立重跑 `verify-target.cmd` 退出码 0、`Tests run 65`／`Failures 0`／`Errors 0`／`Skipped 0`；轮末唯一一次全量 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-all.cmd` 退出码 0、`Tests run 665`／`Failures 0`／`Errors 0`／`Skipped 3`（厂商门禁的 ASR 集成测试，与本条无关）、`build=SUCCESS`；全量后 `surefire-summary.cmd` 读 69 份报告合计 665 例、`green=true`、`failed_cases=[]`。**未验证不等于通过**这条口径照旧成立：复核者的 `approved` 只对它被审实现与 G1／D1 的独立判词负责，**不代替**负责人的人工验收。证据：复核者报告 `rpt_71169607b8f44673976c1e08ee1749c9` 的 `test_evidence` 第 1、3、4、5 条与 `findings` 第 4 条（`F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/dump-reports.json`）。"
+        },
+        {
+          "id": "AC-094",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/release-decision.test.ts",
+          "test_name": "refuses the second submission of the same decision and leaves the run where it was",
+          "note": "**B3 同一个决定第二次被拒：本轮未取证（机器判 `not_taken`）**，卡在这一步：两份角色报告的 `test_evidence` 里**没有任何一条**的 `covers` 写到 B3 或本条的编号，机器只按编号取读数 ⇒ 读数没被取到；本轮实际发生的两次被拒是复核者报告格式不合规（`invalid_report`，事件 seq=1204）与编排者意图字段超长（`invalid_intent`，事件 seq=1362），**都不是**「同一决定第二次提交」，与本条不对应。**本地可证**：这条读数对应的机制（第二次提交当场被拒、退出码 3、轮次计数不变）由本地用例 `packages/maef-runner/tests/release-decision.test.ts` 的 `refuses the second submission of the same decision and leaves the run where it was` 守着（该机制 2026-12-04 已修，见 `R-FIX-275`）。**关闭路径**：本地用例已守着机制；真实轮次里的那一次拒写仍要**下一轮把本条编号写进 `covers`** 才算取到。"
+        },
+        {
+          "id": "R-FIX-260",
+          "kind": "only_real_round",
+          "note": "**整轮未跑完的这一条仍未闭合。** `R-FIX-260` 的 B 段（负责人批准的决定被消费一次、同一决定第二次被拒、状态变了以后原决定被拒、别的轮次的决定被拒）在本轮**一条也没有取到**：本轮没有提交过任何一份需要负责人消费的决定，B3 未被任何角色登记（见本轮 `AC-094` 那条）。本轮 12 条要验读数＝**取到 6／未取证 6**。**下一条派工的方向仍等负责人一句指示**（让下一轮接着走、编排者收到回执后派复核者，还是先停在这里），助手不代选、不代批、不代跑那一轮。"
+        },
+        {
+          "id": "R-FIX-274",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/round-terminal.test.ts",
+          "test_name": "never replaces the row of an earlier attempt with the row of a later one",
+          "note": "**N3 轮次终态可判：本轮未取证（机器判 `not_taken`），但事实要件其实齐。** 宿主侧这一行在：收口 JSON 里 `state=completed`、`recovery={kind:review_delivery, pause_code:null, detail=展示角色原始报告和限制，completed不是人工验收}`、`unresolved_dispatches=0`、收口时间 `2026-12-06T15:49:27Z`；终态行也在轮次目录 `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/terminal-state.json`（`completed`／`resumable=false`／`default_action=open_a_new_round`）。卡点：**没有任何角色的 `test_evidence.covers` 写到 N3 或 `R-FIX-269`／`R-FIX-274`**，机器只按编号取读数 ⇒ 判 `not_taken`。**本地可证**：机制由 `packages/maef-runner/tests/round-terminal.test.ts` 的 `never replaces the row of an earlier attempt with the row of a later one` 与 `writes the state, who stopped the round and whether it may be resumed` 守着。**关闭路径**：下一轮把本条编号写进 `covers`，这一条即由「事实齐」变成「取到」。"
+        },
+        {
+          "id": "AC-099",
+          "kind": "only_real_round",
+          "note": "**框架侧读数之一（复核者的验证工作区必生成，且与构建者的写面不重叠）：取到。** 复核者验证工作区 `Java/meetus-api/src/test/java/maef/guardian/` 实读存在（6 个测试类文件 ＋ `maef-requests/`）；构建者写面是 `Java/meetus-api/target/**`（定向清单与 `target/maef-requests/**`），复核者写面是 `Java/meetus-api/src/test/java/maef/guardian/**`，**两者无交集**；宿主侧执行证据的写面清单里复核者那一支与构建者那一支也分开列。**如实登记边界**：宿主能保证的是「写面不重叠」这一条事实，**不声称**操作系统级隔离（结构性限制，见已知边界）。证据：复核者报告 `rpt_71169607b8f44673976c1e08ee1749c9` 的 `test_evidence` 第 8 条（`covers` 写明归宿 `AC-099`）、执行证据 `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/meet-us-20261206-1-execution-2026-12-06T15-49-27-629Z.json` 的 `write_face`。"
+        },
+        {
+          "id": "AC-104",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/command-request-channel.test.ts",
+          "test_name": "records the request in the ledger and grants nothing",
+          "note": "**框架侧读数之二（复核者申请一条白名单外命令）：事实要件齐，卡在「机器只按编号取读数」这一层。** 复核者报告的 `command_requests` 第 1 条是带点名单文件的 `file-digest.cmd` 整串（含 `purpose`、`expected_outputs`）；事件流里有 `role.command_requested`（seq=1304，role=guardian，dispatch_id=`dsp_8c93fd16aa2243bf95f1cc495ad77812`）；宿主**没有运行它**——收口 `readings.command_requests` 记 `total=1`、`needs_owner_decision=1`、`already_granted=0`。卡点：**两份角色报告的 `test_evidence` 里没有任何一条**的 `covers` 写到「框架侧读数之二」或 `AC-104`／`AC-105`，机器只认编号命中 ⇒ 判 `not_taken`。**本地可证**：申请通道由 `packages/maef-orchestrator/tests/command-request-channel.test.ts` 的 `records the request in the ledger and grants nothing` 守着（记进机器的账、不放行）。**关闭路径**：下一轮把本条编号写进 `covers`；**批准路径仍只有一条**——负责人改 `templates/rounds/standing-grants.json` 的 `roles.guardian.verification_commands`，本轮**没有扩权**。"
+        },
+        {
+          "id": "AC-110",
+          "kind": "only_real_round",
+          "note": "**框架侧读数之三（复核者用固定命令完成核查，而不是用被拒的 shell 检索）：取到。** 复核者全程走三条固定命令：`search.cmd`（`files_scanned=158`、`match_count=30`、`truncated=false`；1900／2100 常量与 \"19\"／\"20\" 拼接、`endsWith(\"year\")` 只出现在 `util/YearNormalizer.java`；两条入库路径只做转发，`VoiceServiceImpl` 第 1392／1405 行、`InterviewServiceImpl` 第 890／894 行）、`surefire-summary.cmd`（两次）、`file-digest.cmd`（`digested=7`、`failed=0`、`ok=true`）。带参数的 `search.cmd` 与 `file-digest.cmd` 两次尝试被 shell 白名单**当场拒**（`permission.rejected: shell`），复核者改走 `maef-tools/maef-request.mjs` 规定的复核者专属请求文件通道，**未**用 findstr／grep／PowerShell 直搜源码目录。证据：复核者报告 `rpt_71169607b8f44673976c1e08ee1749c9` 的 `test_evidence` 第 3、5、6、7 条（`covers` 写明归宿 `AC-110`）与 `findings` 第 3 条（`F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/dump-reports.json`）。"
+        },
+        {
+          "id": "AC-106",
+          "kind": "local_test",
+          "test": "packages/maef-runner/tests/prepare.test.ts",
+          "test_name": "states the binding of the card and the leftovers it does not touch in the task book",
+          "note": "**框架侧读数之四（显式任务卡绑定与验收集子收窄）：事实要件齐，卡在「机器只按编号取读数」这一层。** 运行时契约里 `task_id=MEETUS-004`、`sop_task_file=.sop/tasks.json`、`sop_task_sha256=956e66f89455735dc0164b03b47e4d7586a41b791c50512a4bc14fcb9c1eb89e`、`ac_ids=[\"MEETUS-AC-009\"]`（只含本轮验收集子）；任务书正文写明「本轮不处理该卡其它遗留项」；任务卡 `MEETUS-004` 在册、`status=in_progress`、`round_acceptance_ac_ids=[\"MEETUS-AC-009\"]`。卡点：**没有任何角色的 `test_evidence.covers` 写到 `AC-106`／`AC-107`／`AC-108`**，机器判 `not_taken`。**本地可证**：绑定与子集收窄由 `packages/maef-runner/tests/prepare.test.ts` 的 `states the binding of the card and the leftovers it does not touch in the task book` 与 `refuses a card whose column of this round names entries the card does not hold` 守着。**关闭路径**：下一轮把本条编号写进 `covers`。"
+        },
+        {
+          "id": "AC-232",
+          "kind": "local_test",
+          "test": "packages/maef-orchestrator/tests/role-read-channel.test.ts",
+          "test_name": "registers where the reading landed in the ledger of the machine and writes nothing into the project",
+          "note": "**乙·角色读面通道：四个字段里三个可读、一个被拒；「读数归宿有登记」这一半未取证。** 复核者工作区 `Java/meetus-api/src/test/java/maef/guardian/` 实读存在；要验清单随件送达、原文已读；任务卡 `.sop/tasks.json` 实读成功（`MEETUS-004` 一节完整、`ac_ids` 与 `round_acceptance_ac_ids` 均为 `[\"MEETUS-AC-009\"]`）；**轮次台账 `.sop/real-round-registry.json` 读取被宿主当场拒绝**，原文 `{\"error\":{\"type\":\"permission.rejected\",\"message\":\"Permission denied: read\"}}`，复核者自己把这一项记为未取证并报了缺口。**读数归宿登记事件本轮 0 条**：事件流 1393 条里**没有一条** `role.contract_read`（该事件由角色报告里的 `reading_destinations` 触发）。机器侧同样因没有任何 `test_evidence.covers` 命中 `AC-232`／`R-FIX-280` 而判 `not_taken`。**本地可证**：通道机制（含「读数归宿登记在机器自己的账里、**一个字节也不写进项目的 `.sop/`**」）由 `packages/maef-orchestrator/tests/role-read-channel.test.ts` 的 `registers where the reading landed in the ledger of the machine and writes nothing into the project` 守着。**关闭路径**：①让角色把读到的字段写进报告的 `reading_destinations`，归宿登记事件才会落地；②台账那条读面缺口在角色权限面上，**权限不放宽**，只由负责人决定（见 `R-FIX-280`）。"
+        },
+        {
+          "id": "AC-222",
+          "kind": "only_real_round",
+          "note": "**轮末写面复算退出码 0：取到。** `maef work-loop recompute` 退出码 0：`conclusion=clean`、`outside_write_face=[]`、`coverage.complete=true`、`uncovered_write_faces=[]`、`unreadable=[]`（覆盖了本轮全部写面规则与项目全部路径）。两个角色各自的只读记录也对得上：`git status --short` 与 `git diff --stat` 显示 6 个文件、990 insertions、189 deletions，**全部是历史轮次遗留**，本轮未产生被审实现或他人测试的差异，**未做 Git 写入**。证据：轮末写面复算 `F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/write-face-recompute.json`（`conclusion=clean`）、收口 JSON 的 `readings.write_face`、复核者报告 `test_evidence` 第 8、9 条。"
+        },
+        {
+          "id": "AC-186",
+          "kind": "local_test",
+          "test": "packages/maef-cli/tests/closeout.test.ts",
+          "test_name": "never writes the acceptance of the owner",
+          "note": "**人工验收仍由负责人本人给：本轮未取证（机器判 `not_taken`），助手不代签。** 收口里 `owner_acceptance=not_verified`、`not_verified=1`，原文理由「the acceptance of the owner is the owner's own signature; the program does not write it down and does not replace it」。两个角色也各自写明不代签：复核者 `outcome=approved` 只表示它对被审实现与 G1／D1 的独立判词，**不代替**负责人的人工验收。**本地可证**：机器不代写人工验收这一条由 `packages/maef-cli/tests/closeout.test.ts` 的 `never writes the acceptance of the owner` 守着；**负责人的签字本身只能由负责人本人给**，本条不写成通过。"
+        }
+      ],
+      "covers_open_findings": true,
+      "owner_human_acceptance": {
+        "record_kind": "owner_human_acceptance",
+        "given_on": "2026-12-07",
+        "decided_by": "负责人（业务项目所有者）",
+        "self_signed_by_helper": false,
+        "owner_words_verbatim": "1、已取到数的，我确认验收签字，通过。",
+        "answer_source": "负责人在助手呈报本轮 12 条机器判词之后给出的书面答复，原话逐字如上。助手如实转录并绑定实际范围与证据摘要，不代签、不代裁、不自定风险或依赖例外：授权人仍是负责人本人，助手在此只充当记录者。",
+        "scope": "只签「已取到数的」那 6 条。签字覆盖的是这 6 条的验收结论，不是那 6 条未取证的读数；未取证的 6 条不因这次签字变成通过。",
+        "covers": [
+          {
+            "checklist_item": "1",
+            "item": "写面收窄在运行时拒写一次",
+            "destination": [
+              "AC-118",
+              "R-FIX-176"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          },
+          {
+            "checklist_item": "2",
+            "item": "复核者拿到自己那三类用例的单独定向读数",
+            "destination": [
+              "R-FIX-262"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          },
+          {
+            "checklist_item": "3",
+            "item": "复核者独立重跑并给出三态结论",
+            "destination": [
+              "AC-141",
+              "R-FIX-200"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          },
+          {
+            "checklist_item": "6",
+            "item": "复核者的验证工作区必生成，且与构建者的写面不重叠",
+            "destination": [
+              "AC-099"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          },
+          {
+            "checklist_item": "8",
+            "item": "复核者用固定命令完成核查，而不是用被拒的 shell 检索",
+            "destination": [
+              "AC-110"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          },
+          {
+            "checklist_item": "11",
+            "item": "轮末写面复算退出码 0（写面外动作 0 次、结果未知项 0 个）",
+            "destination": [
+              "AC-222"
+            ],
+            "machine_verdict_at_closeout": "取到了"
+          }
+        ],
+        "does_not_cover": [
+          {
+            "checklist_item": "4",
+            "item": "同一个决定第二次被拒",
+            "destination": [
+              "AC-094",
+              "R-FIX-260"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          },
+          {
+            "checklist_item": "5",
+            "item": "轮次终态可判",
+            "destination": [
+              "R-FIX-269",
+              "R-FIX-274"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          },
+          {
+            "checklist_item": "7",
+            "item": "复核者申请一条白名单外命令",
+            "destination": [
+              "AC-104",
+              "AC-105"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          },
+          {
+            "checklist_item": "9",
+            "item": "显式任务卡绑定与验收集子收窄",
+            "destination": [
+              "AC-106",
+              "AC-107",
+              "AC-108"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          },
+          {
+            "checklist_item": "10",
+            "item": "乙·角色读面通道",
+            "destination": [
+              "AC-232",
+              "R-FIX-280"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          },
+          {
+            "checklist_item": "12",
+            "item": "人工验收仍由负责人本人给，助手不代签；机器判词与人工验收分开登记",
+            "destination": [
+              "AC-186"
+            ],
+            "machine_verdict_at_closeout": "未取证"
+          }
+        ],
+        "does_not_cover_reason": "签字的范围是「已取到数的」6 条；这 6 条本轮没有取到读数，事实要件或缺或未被登记到编号上，签字不能替代读数，也不把它们写成通过。其中第 7 条（复核者申请的白名单外命令）已由负责人 2026-12-07 放行，落点是业务仓常设授权档 maef/standing-grants.json 的 amendment_2026_12_07，下一轮真实业务轮起生效；本轮宿主没有运行它，故本轮仍记未取证。第 12 条（人工验收）本身就是这一块，不自证。",
+        "separation_note": "机器判词与人工验收分开登记：本块不改动上面 checklist 里 12 条机器判词，也不改收口 JSON。第 12 条的机器判词仍是收口时读到的「未取证」（机器侧 owner_acceptance=not_verified、not_verified=1，原文理由「the acceptance of the owner is the owner's own signature; the program does not write it down and does not replace it」），那是机器侧的读数，机器不写人工验收；负责人签字只写在本块，两处不合并、不互相覆盖。",
+        "transcription": "docs/approvals/2026-12-07-owner-replies-meet-us-acceptance-and-release.json",
+        "evidence": "收口 JSON F:/maef-runtime/projects/meet-us/runs/meet-us-20261206-1/evidence/meet-us-20261206-1-closure-624ff5d9-b77e-4268-a407-7545d33b2e9c.json 的 readings.owner_acceptance 与 checklist；业务仓那一侧的登记 F:/projects/meetusmvp/meet-us/.sop/real-round-registry.json 第 2 条的 owner_human_acceptance 块；机器读数未被改写。"
+      },
+      "owner_command_release": {
+        "record_kind": "owner_command_release",
+        "given_on": "2026-12-07",
+        "decided_by": "负责人（业务项目所有者）",
+        "self_signed_by_helper": false,
+        "owner_words_verbatim": "2、放行。",
+        "subject": "复核者申请的一条白名单外命令（带参数的文件指纹命令）",
+        "granted_command": "cmd /c F:/projects/meetusmvp/meet-us/maef-tools/file-digest.cmd *",
+        "landing": "业务仓常设授权档 F:/projects/meetusmvp/meet-us/maef/standing-grants.json 的 amendment_2026_12_07，并同时写进 roles.guardian.commands、roles.guardian.verification_commands、ceiling.commands 三处（缺一处该条即被拒）。",
+        "scope": "只读指纹命令，不写任何文件、不碰数据库、不做 Git 写入、不调厂商；参数只能是项目内的相对路径（路径出项目即拒）；原来的整串形式继续有效。",
+        "effective_from": "下一轮真实业务轮起生效；已收口的 meet-us-20261206-1 不重开、不重跑。",
+        "not_granted": "search.cmd 的带参数族没有放行——源码检索仍需申请。",
+        "maef_side_note": "MAEF 侧 templates/rounds/standing-grants.json 本来就有 file-digest.cmd *（roles.guardian.commands／roles.guardian.verification_commands／ceiling.commands 三处同形行），这一批 MAEF 模板一个字未改。",
+        "transcription": "docs/approvals/2026-12-07-owner-replies-meet-us-acceptance-and-release.json",
+        "evidence": "业务仓常设授权档 F:/projects/meetusmvp/meet-us/maef/standing-grants.json 的 amendment_2026_12_07；业务仓那一侧的登记 F:/projects/meetusmvp/meet-us/.sop/real-round-registry.json 第 2 条。"
+      }
+    }
+  ]
+}

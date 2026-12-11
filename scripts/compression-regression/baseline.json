@@ -1,0 +1,34 @@
+{
+  "schema": "maef.compression-regression-baseline/1",
+  "questions": 20,
+  "goal_error_rate": 0.2,
+  "samples_read": 377,
+  "samples_skipped_empty": 282,
+  "groups": {
+    "3": {
+      "asked": 3,
+      "samples": 22,
+      "mean_error_rate": 0.893939393939394,
+      "median_error_rate": 1.0,
+      "max_error_rate": 1.0,
+      "mean_wrong": 2.6818181818181817
+    },
+    "11": {
+      "asked": 11,
+      "samples": 66,
+      "mean_error_rate": 0.9421487603305785,
+      "median_error_rate": 0.9090909090909091,
+      "max_error_rate": 1.0,
+      "mean_wrong": 10.363636363636363
+    },
+    "20": {
+      "asked": 20,
+      "samples": 7,
+      "mean_error_rate": 0.6,
+      "median_error_rate": 0.7,
+      "max_error_rate": 1.0,
+      "mean_wrong": 12.0
+    }
+  },
+  "note": "每一组是「当时能被问多少题」的样本。组内的平均错误率是这一组今天的红线：新的一份摘要若比本组的红线更差，就是退化；两成是目标，不是红线。空的样本（写作时二十个事实都还没成立）不计入。"
+}

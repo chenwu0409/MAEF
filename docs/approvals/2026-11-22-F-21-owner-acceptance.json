@@ -1,0 +1,99 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-AA / B1-S1-AC / B1-S1-AD",
+  "requirement_id": "F-21",
+  "run_scope": "run-36（实现轮）→ run-39（缺陷修复轮的重开轮）→ run-40（验收观察轮）→ run-44（收口轮之一）→ run-45（收口轮之二）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-22",
+  "self_signed": false,
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "answer_source": "负责人在 2026-11-22 对「F-01／F-06／F-18／F-20／F-21 的人工验收补签」的书面答复（逐字）：「F-01／F-06／F-18／F-20／F-21，补签吧」。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准，也不是助手自签验收人**：验收人仍是负责人本人，助手在此只充当记录与转录者。本文件不新增负责人的任何意见，只把「补签吧」落到 F-21 这一个需求条目上。",
+  "owner_words": "F-01／F-06／F-18／F-20／F-21，补签吧",
+  "owner_decision": "对需求 **F-21**（「Agent 之间的通信只走摘要与索引（最小面）：索引＋增量＋已发内容不重复发＋可度量字符上限」）的人工验收**通过**。落签范围＝run-36／run-39／run-40／run-44／run-45 五轮已由宿主侧独立复核成立的事实，其中**整卡收口**由 **run-45** 一轮完成（退出码 0、`state = completed`）。助手与编排者 Morgan 均未代签。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "run-36（实现轮，宿主侧逐文件核对，不采信角色自述）：F-21 的三条交付**真实落地**——`renderTaskInput` ＝ 一句话 ＋ 五要素索引表 ＋ 本轮增量；`deliveredRuleViews` 推导去重状态；`MAX_ENVELOPE_LENGTH`／`MAX_RUN_ENVELOPE_LENGTH` ＋ `checkEnvelopeLength` 超限抛错；**边界 N1–N6 全守住**；**F-10／F-02 语义未退化**（`project_rule_views[].content` 原样透传、`reports[i]` 仍是报告本身、0.2.0 空 `artifacts` 仍被逐字拒收）；`R-FIX-87`（CTB-03）是**真修**（补夹具，不是 skip／注释换绿）；该轮宿主侧独立复跑编排器套件 **338 过／1 跳过／18 文件**（run-35 基线 323 过／1 红／1 跳过 ⇒ CTB-03 收口）。**该轮定性**：退出码 1、`state = paused`、原因 `incomplete_stream`＝provider 侧流中断，**框架 fail-closed 行为正确**；且运行期效果当轮**不可验**（宿主进程载入的是轮前 `dist`）",
+      "run-39（缺陷修复轮的重开轮）：五项修复 **D1／D2／D3／D5／D6 全部成立**且逐条可度量——**D1** 上限按实测驱动取定：`MAX_ENVELOPE_LENGTH = 80_638`（＝62029×1.3 向上取整）、`MAX_RUN_ENVELOPE_LENGTH = 508_009`（＝390776×1.3 向上取整），注释写齐三个基线、倍率、算式、旧值与上界；**D2** 补**真实体量**测试（引用真实常量，**不注入**小上限，超限仍抛错停下）；**D3** 去重只把 `sent`／`acknowledged`／`completed`／`rejected` 计为已投递（`prepared`／`claimed` 不计）；**D5** 额外索引正文入口（CLI 键 `extra_index_bodies`）＋新测试文件 6 例；**D6** 索引路径读面守卫（五种情况一律 `POLICY_VIOLATION`，且在 run 建立**之前**检查）。宿主独立复跑：编排器 **18 文件 353 过／1 跳过**、CLI **7 文件 119 过**、`tsc -b` 退出码 0；报告的 **10 个 artifact 的 sha256 与磁盘字节逐字一致**。**该轮定性**：**交付成立但轮未收口**——宿主 harness 重启把整棵进程树杀掉，runner 的 `finally` 未执行",
+      "run-40（验收观察轮，宿主侧独立复核）：**O1–O8 全部成立**——实测 **5 封合计 100972**、**单封最大 31528**（≤140000／≤40000；run-39 的 40143 超限**未复现**，产品闸 80638／508009 与宿主闸 48000／160000 **都未误伤合法信封**）；**D5 运行期生效**（`body-1.md` 6994 字／`body-2.md` 8457 字，落盘副本与源文件**逐字一致**）；**D6 运行期生效**（索引 5 条路径**逐条可达**，**零** `permission.rejected: read`）；**F-10 未退化**（7 条规则视图字段齐全、`draft`／`superseded` 显式可见）；**F-02 运行期证到**（control 封 `reports[0]` 就是构建者报告本体）；写面越界 0、删除 0、禁区 0、`AGENTS.md` 逐字复原、端口释放、changed 0／removed 0；编排器 **353 过／1 跳过**、CLI **119 过**；报告正文构建者 **1360**／复核者 **2543** 字符（≤3000 ⇒ **`R-FIX-100` 未重犯**）。**该轮定性**：轮以编排者主动 `pause` 收尾（退出码 1、`state = paused`、`orchestrator_pause`）——**不是超时、不是框架失败**；编排者的 `summarize` 未发生 ⇒ 收口轮待排",
+      "run-44（收口轮之一）：**C1／C4／C5／C6 成立**（11 个写面文件 sha256 **三方逐字相同**、run-40 的 **O1–O8 在当前代码上复验成立**、派发 6／整轮 123692／单封 33876／预算 6 ≤12、报告体 3131／3107 字符按「报告体整串」读法**均超 3000** ⇒ 按**未裁决口径**记为「口径待裁」、写面恰好落内、11 个实现文件摘要逐字未变）；**C2／C3 未成立（契约内正常）**——复核者交 `outcome = defect_found`（按合同那样本轮就不收口）、编排者判 `pause` ⇒ **F-21 本轮未收口**，顺延 run-45 做最小返工。该轮报出并经宿主独立复现为真的类型缺陷（`TS2345`）**在 run-45 被最小返工修掉**",
+      "run-45（收口轮之二，F-21 整卡收口，宿主侧独立复算）：**D1–D6 全部成立**；**退出码 0**、run **`state = completed`**、`blocked_reason` 为空、**暂停 0**、**`run.completed` 事件 1 条**；派发 **5**（23752／29014／7581／32888／10922）＝整轮 **104157**（≤140000）、**单封 32888**（≤40000）、派发 **5 ≤7**、预算 12／0／5；**意图 3**，第三条为 **`decision = \"summarize\"`**；**报告 2**（构建者 `delivered` 报告体整串 **2648**、复核者 **`approved`** 报告体整串 **3284**，均 ≤4000）；**检查点表 1 行**（`ckpt_bb245f2173210225aa6237ac6e160480`，`trigger = compaction`）；卫生：写面变更全部落在写面内、**越界 0、删除 0**、禁区零变更、`AGENTS.md` **逐字复原**、两端口 **57190／57290 已释放**、该轮 **Git 写入 0**（HEAD 仍 `6358b93`、无 staged／无 commit）",
+      "F-21 的三条交付在上述五轮里各有可核对载体：信封只放「做什么＋文件索引＋必要的一句话约束＋增量」（`renderTaskInput` 的索引表＋增量）；索引带「路径＋一行摘要＋字符数＋sha256＋分段指引」；同一 run 内已发过的内容不重复发（去重状态由 `deliveredRuleViews` 推导，去重口径以 D3 的实现为准）；**可度量字符上限**（单封／整轮两个上限，且**实测值**驱动取值）"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点",
+      "**不覆盖**框架缺少「核对覆盖面」与「记录写入被拒路径」两项能力这一已知缺口（F-19 依赖项＝**L3 缺口**，归属未变，**不判为缺陷**）",
+      "**五轮里只有 run-45 一轮是 `completed` 收口**——run-36（provider 流中断）、run-39（宿主 harness 重启杀进程树）、run-40（编排者主动 `pause`）、run-44（`defect_found`＋`pause`）**都没有**以 completed 收尾；本签不把这些轮次说成「收口成功」",
+      "**不追溯认定** run-39 的复核结论**完整**——复核者的会话被截断在「准备写复核正本」的那一刻，她的结论**只有会话记录、没有落盘**；宿主**不能**代她作结论、**不能**代签",
+      "**不证明**「已发内容不重复发」在**所有轮次规模与所有任务类型**上都成立——本签覆盖的是 run-36／39／40／44／45 这五轮实测到的行为，不作推广",
+      "**不构成**对 `R-FIX-92`（runner 级 `resume` 在生产路径必被拒）、`R-FIX-96`（F-21 口径是否扩展——负责人 2026-11-21 裁决「本轮不扩」）、`R-FIX-105`（`tests/integration/**` 的 18 条红灯）、`R-FIX-107`（模型套餐额度）、`R-FIX-109`（类型检查门禁不覆盖 `tests/` 目录）、`R-FIX-116`（事件记录事务边界）的闭合或例外签发；白名单 glob 通配位（归 `B1-S1-AH`）同样不在本签范围内",
+      "**不改变任何判据结论**；台账状态的同步（`B1-S1-AA`／`B1-S1-AD` 由 `in_progress`／`pending` 改为 `done`／`passed`）是**宿主按既有证据做的记账动作**，逐条理由写在风险台账第四十四次追加与该两卡的状态说明里——**不是**本次验收放宽了判据，也不覆盖任何未闭合项",
+      "**不构成** release 复核、不构成发布／部署／生产访问授权、不扩大 release 范围、不解除任何既有禁制"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-92（runner 级 `resume` 在生产路径必被拒，`readRunOf` 默认 `async () => null`）——**仍未闭合**；宿主**没有**改数据库、**没有**换 run 编号假装续跑、**没有**手工起实例走 CLI 级 `resume-run`",
+    "R-FIX-96（F-21 口径是否扩展）——负责人 2026-11-21 裁决「**本轮不扩**」⇒ 取保守上限（单封 ≤40000／整轮 ≤140000／派发 ≤7）",
+    "R-FIX-100（曾出现报告正文超长）——在 run-40／run-45 以报告正文 ≤3000／≤4000 的口径**未再重犯**，但其根因处置**不在本签范围**",
+    "R-FIX-105（`tests/integration/**` 的 18 条红灯）——**未复测、未修**，归 `B1-S1-AE`",
+    "R-FIX-107（模型套餐额度）——**仍未闭合**；每次开跑前仍须探额度，一旦触顶如实写明并停止本组，作为需负责人决定的资源问题上交",
+    "R-FIX-109（类型检查门禁不覆盖测试目录）——**仍未闭合**，归 `B1-S1-AE`",
+    "R-FIX-116（事件记录事务边界）——**未闭合**，真实崩溃复现前不得称已闭合",
+    "白名单 glob 通配位（归 `B1-S1-AH`）——**未闭合**",
+    "F-19 依赖项（L3 缺口）——**不判为缺陷**，归属未变",
+    "F-21 三张任务卡在台账里的状态**原不一致**（`AA`／`AD` 仍 `in_progress`／`pending`，`AC` 已 `done`／`passed`）——**已在本轮同步**（`AA`／`AD` → `done`／`passed`），理由逐条留痕；**本签不因此闭合任何未闭合项**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-20-run-36-result.md",
+      "sha256": "f4f7b7661d36fb4996b32a3fc2a9f0f98ba79f24cc4bd4d171062516175d683e"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-39-result.md",
+      "sha256": "1763bcce40bbe78b48c6e66e0503f998df838c83042f75f1df2fbf6dda554605"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-40-result.md",
+      "sha256": "a0ad757b6305fcc10149eeaa2fc8ea083f7fb7e2fd18cef4855c7616ddf229f0"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-44-result.md",
+      "sha256": "d0bec9cedb5a3a88dd8cee33ebdad3b1d82d1977558a75939669ee06f7ba9311"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-45-result.md",
+      "sha256": "a790d483bbee1db68f6cc2ea6fd1922834dcab3fd56a84caaa5a24b42409fbc3"
+    },
+    {
+      "path": "docs/plans/2026-11-20-B1-S1-AA-contract.md",
+      "sha256": "c108d90cb9caef20b123c2e370f137f1542301a77f5ea044be5bdbacb9fafd9e"
+    },
+    {
+      "path": "docs/plans/2026-11-20-B1-S1-AC-contract.md",
+      "sha256": "19651c6a2dfc23e5e13935b665bcef5b04803e3cff4766507173b5bf7798c336"
+    },
+    {
+      "path": "docs/approvals/2026-11-20-run-36-owner-approval.json",
+      "sha256": "d9b665ce4cf5c75c12b5b1b33a22e0f8b40db40c5c3cf32c65181e3c55f3bc20"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-40-owner-approval.json",
+      "sha256": "1fe25326c6c34a8ab30bfee0c35c49617d0ab995d9f4476a853d2fe433747d22"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-45-owner-approval.json",
+      "sha256": "75000ba86934ac843bfa8de4b0bc95e74753a2d57c9e8a19b4326a8ece651a67"
+    },
+    {
+      "path": "build/three-role-live/run-45/run/work-loop.db",
+      "sha256": "0358b7ef7efdc0fb08e0efc7a48c4aac32174fa2be02d3cb53dca6234cf298f7"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未做 Git 写入、未发布、未部署、未生产访问",
+    "未**借**本次验收放宽任何判据；台账状态同步只涉及 F-21 的 `B1-S1-AA`／`B1-S1-AD` 两卡（`in_progress`／`pending` → `done`／`passed`），理由已逐条留痕",
+    "未因本次验收而关闭 F-30（run-53／run-55）组或任何其它需求条目"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

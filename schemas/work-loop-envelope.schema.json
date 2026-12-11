@@ -1,0 +1,1056 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.8.0/work-loop-envelope.schema.json",
+  "title": "MAEF work-loop host envelope",
+  "description": "One message the host writes to a role of a work-loop run. The host writes three kinds of messages and nothing else: the contract (the task input of a human), the control message (the reports that came before, with their content) and the assignment (the instruction the Orchestrator decided). Every envelope carries the version of this contract, the run and the task it belongs to, and the profile of the role it is written to: the identity of the normative asset that the rules come from (its id, its version and its digest), the common rules of the team, the text of that role, the material of the project rules that apply and the authoritative contract of the answer that role has to give. The rule that every kind carries its own required fields is checked by the host, which refuses an envelope whose kind does not match its fields; the fields themselves are the ones of this contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "task_ref",
+    "role_profile",
+    "contract_read_channel"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.8.0"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "contract",
+        "control",
+        "assignment"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "task_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "task_input": {
+      "description": "The task text a human wrote. The host only carries it over; it never writes a task of a role.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "dispatch_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "target_role": {
+      "type": "string",
+      "enum": [
+        "builder",
+        "guardian"
+      ]
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 5200
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "description": "本次申请的写入范围，不是待读源码清单。"
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "network": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "prior_reports": {
+      "description": "The reports of the run so far, as history.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "required_reports": {
+      "description": "The reports the next decision has to be based on.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "reports": {
+      "description": "The content of the reports that are named above. A report id without its content is not a handover: the role has to be able to read what the other role really said.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/report"
+      }
+    },
+    "note": {
+      "description": "A note of the host. It never contains the judgment of a role.",
+      "type": "string",
+      "maxLength": 4000
+    },
+    "role_profile": {
+      "description": "The rules of the role that this message is written to, as the one normative asset `policies/coding-team.json` states them. The host writes them into every message, so that a role does not have to know its own output format from anywhere else and does not depend on what it remembered from an earlier message.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "baseline_id",
+        "baseline_version",
+        "baseline_sha256",
+        "common_rules",
+        "title",
+        "duty",
+        "must_do",
+        "forbidden",
+        "minimum_delivery",
+        "project_rules",
+        "project_rule_views",
+        "output_contract"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "orchestrator",
+            "builder",
+            "guardian"
+          ]
+        },
+        "baseline_id": {
+          "description": "The id of the normative asset that the rules come from.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "baseline_version": {
+          "description": "The version of the normative content of that asset.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "baseline_sha256": {
+          "description": "The digest of the bytes of that asset: the version that the run is bound to.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "common_rules": {
+          "description": "The common bottom line of the team, with the id of every rule.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "title": {
+          "description": "The title of the role, in the words of the asset.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duty": {
+          "description": "The duty of the role, in fixed words.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "must_do": {
+          "description": "What the role has to do.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "forbidden": {
+          "description": "The things that the role may not do.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "minimum_delivery": {
+          "description": "The least that the role has to deliver.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "project_rules": {
+          "description": "The project rules that apply, by reference. They are not copied into the message.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "reference",
+              "kind",
+              "note"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "kind": {
+                "description": "The kind of the material: a document of the project or the ledger of its tasks.",
+                "type": "string",
+                "enum": [
+                  "document",
+                  "task_ledger"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "project_rule_views": {
+          "description": "The material of the project rules that apply, as the host read it inside the authorized project scope. A role that has no tool may not read the file itself, so the host delivers the content with its source and its digest.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "reference",
+              "kind",
+              "note",
+              "source",
+              "sha256",
+              "scope",
+              "content"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "task_ledger"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "source": {
+                "description": "The path of the material, relative to the root of the project.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "sha256": {
+                "description": "The digest of the delivered content.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "scope": {
+                "description": "What part of the material was delivered: the whole document or the card of the task of the run.",
+                "type": "string",
+                "enum": [
+                  "document",
+                  "task_card"
+                ]
+              },
+              "content": {
+                "description": "The delivered content, as it was read.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              }
+            }
+          }
+        },
+        "output_contract": {
+          "description": "The contract of the answer of the role, as the repository root writes it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_id",
+            "schema_version",
+            "required_fields",
+            "field_limits",
+            "enums",
+            "document"
+          ],
+          "properties": {
+            "schema_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "schema_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required_fields": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "field_limits": {
+              "description": "每个字段的生效字符上限；键是 schema 里的字段路径。",
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "enums": {
+              "description": "枚举字段的取值；键是 schema 里的字段路径。",
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "document": {
+              "description": "The schema of the answer, unchanged.",
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "read_files": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "dispatch_scope": {
+      "description": "宿主从已批准运行策略生成的派工参数说明；不是申请或批准。首次向Morgan送达，此后不重复整份。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files_meaning",
+        "read_files_meaning",
+        "instruction_target",
+        "instruction_max",
+        "network_meaning",
+        "command_request_meaning",
+        "command_request_rule",
+        "read_reference_meaning",
+        "read_reference_rule",
+        "authorization_files_meaning",
+        "authorization_files",
+        "roles"
+      ],
+      "properties": {
+        "files_meaning": {
+          "const": "write_requests_only"
+        },
+        "read_files_meaning": {
+          "const": "references_within_existing_read_grant"
+        },
+        "instruction_target": {
+          "const": 4000
+        },
+        "instruction_max": {
+          "const": 5200
+        },
+        "network_meaning": {
+          "description": "空数组表示本轮未授予任何主机；角色据此区分「未授予」与「未写」。",
+          "const": "granted_hosts_only"
+        },
+        "command_request_meaning": {
+          "description": "申请的形态：一条命令的具体整串（基线加自己的参数）。授权档里的通配形态是授权的形态，不是申请的形态。",
+          "const": "whole_command_with_its_own_arguments"
+        },
+        "command_request_rule": {
+          "description": "宿主写给编排者的申请规则原文。",
+          "type": "string",
+          "maxLength": 500
+        },
+        "read_reference_meaning": {
+          "description": "读引用的形态：必须落在被派角色自己的读面清单里。",
+          "const": "inside_the_read_list_of_the_role_that_is_dispatched"
+        },
+        "read_reference_rule": {
+          "description": "宿主写给编排者的读引用规则原文。",
+          "type": "string",
+          "maxLength": 500
+        },
+        "authorization_files_meaning": {
+          "description": "授权文件的口径：它们是轮次边界本身，任何角色都不可写。",
+          "const": "no_role_may_write_them"
+        },
+        "authorization_files": {
+          "description": "任何角色都不可写的文件（授权档、契约 schema、批准件、任务账本、轮次台账）。",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "builder",
+            "guardian"
+          ],
+          "properties": {
+            "builder": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "read",
+                "write",
+                "commands",
+                "command_baselines",
+                "network"
+              ],
+              "properties": {
+                "read": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "write": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "commands": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "command_baselines": {
+                  "description": "该角色每条命令的基线（去掉参数标记的命令本体）；申请写基线加自己的参数，写成具体整串。",
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "network": {
+                  "description": "本轮获准的主机名；空数组表示未授予任何主机。",
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 253
+                  }
+                }
+              }
+            },
+            "guardian": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "read",
+                "write",
+                "commands",
+                "command_baselines",
+                "network"
+              ],
+              "properties": {
+                "read": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "write": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "commands": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "command_baselines": {
+                  "description": "该角色每条命令的基线（去掉参数标记的命令本体）；申请写基线加自己的参数，写成具体整串。",
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2048
+                  }
+                },
+                "network": {
+                  "description": "本轮获准的主机名；空数组表示未授予任何主机。",
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 253
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contract_read_channel": {
+      "description": "本轮契约材料在哪里：复核者工作区、要验清单、任务卡所在台账、轮次台账、读面落地登记册。路径在读面之内时角色自己打开；路径在读面之外时正文随件送达。通道只是引用，不扩大任何权限。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewer_workspace",
+        "acceptance_checklist",
+        "task_card",
+        "round_registry",
+        "reading_register"
+      ],
+      "properties": {
+        "reviewer_workspace": {
+          "description": "复核者工作区的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "acceptance_checklist": {
+          "description": "要验清单的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "task_card": {
+          "description": "任务卡所在台账的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "round_registry": {
+          "description": "轮次台账的路径；本轮没有时为 null。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "reading_register": {
+          "description": "读面落地登记册的路径；它在机器自己的数据根目录里，角色不可写，正文不随件送达。",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        }
+      }
+    }
+  },
+  "$defs": {
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "role",
+        "dispatch_id",
+        "outcome",
+        "summary",
+        "artifacts",
+        "findings"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "builder",
+            "guardian"
+          ]
+        },
+        "dispatch_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "delivered",
+            "approved",
+            "defect_found",
+            "needs_rework",
+            "blocked",
+            "no_delivery_required"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "artifacts": {
+          "description": "The artifacts of the delivery, as the role wrote them: the report of the version 0.1.0 carries paths and the report of the version 0.2.0 carries objects with the kind, the path, the version and the digest of every artifact.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "minLength": 1,
+            "maxLength": 512,
+            "required": [
+              "path",
+              "kind",
+              "version"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "dir",
+                  "test",
+                  "other"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "findings": {
+          "description": "The findings of the role, as the role wrote them: the report of the version 0.1.0 and of the version 0.2.0 writes them as texts, and the report of the version 0.3.0 writes them as objects that name the version that was reviewed, the acceptance criteria the finding belongs to, how severe it is, how it may be reproduced, what is asked of the next role and where the finding stands.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "minLength": 1,
+            "maxLength": 1000,
+            "required": [
+              "summary",
+              "reviewed_version",
+              "ac_refs",
+              "severity",
+              "evidence",
+              "recommended_action",
+              "status"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "reviewed_version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "ac_refs": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "blocker",
+                  "major",
+                  "minor",
+                  "info"
+                ]
+              },
+              "evidence": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reproduction",
+                  "observed"
+                ],
+                "properties": {
+                  "reproduction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "observed": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "command": {
+                    "type": "string",
+                    "maxLength": 512
+                  }
+                }
+              },
+              "recommended_action": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "accepted",
+                  "fixed",
+                  "rejected"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "verification_plan": {
+          "description": "The verification plan of the role: the hypotheses it attacks and the routes it walks besides the ones of the round.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assumptions",
+            "routes"
+          ],
+          "properties": {
+            "assumptions": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "routes": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "purpose",
+                  "route"
+                ],
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "route": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "command": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "covers": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "command_requests": {
+          "description": "The requests of the reviewer for the commands that are not on the approved verification list, as the role wrote them: the report of the version 0.3.0 carries the field and the earlier versions do not. A request is not a grant: the host records the request for the owner, runs nothing and grants nothing.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "command",
+              "purpose"
+            ],
+            "properties": {
+              "command": {
+                "description": "The command, the whole string, as it would be run.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "purpose": {
+                "description": "Why the review needs it: the question it answers.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "expected_outputs": {
+                "description": "The paths the command would write, as the reviewer declares them.",
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        },
+        "reading_destinations": {
+          "description": "Where the readings of the role landed, as the role wrote them: the finding that the reading belongs to, the place where the reading landed, and a note of the role. The host registers every entry in the ledger of the machine itself and writes nothing into the `.sop/` of a project.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding_id",
+              "destination"
+            ],
+            "properties": {
+              "finding_id": {
+                "description": "The finding that the reading belongs to.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "destination": {
+                "description": "Where the reading landed.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "note": {
+                "description": "What the reading was, in the words of the role.",
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "ac_refs": {
+          "description": "The acceptance criteria and the requirements the delivery answers.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "test_evidence": {
+          "description": "The commands that were run, with their exit code and what every one of them covers.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": [
+              "command",
+              "exit_code"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "exit_code": {
+                "type": "integer"
+              },
+              "covers": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "limitations": {
+          "description": "What was not done, not seen and not verified.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "open_items": {
+          "description": "What is still open and who owns it.",
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "no_delivery": {
+          "description": "The declaration of a round that needs no delivery, as the Builder wrote it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "review_target",
+            "acceptance_basis"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "review_target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "acceptance_basis": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      }
+    }
+  }
+}

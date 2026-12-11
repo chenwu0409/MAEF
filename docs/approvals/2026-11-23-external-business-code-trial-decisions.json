@@ -1,0 +1,96 @@
+{
+  "record_kind": "owner_decision",
+  "record_sub_kind": "trial_target_stack_and_repository",
+  "task_id": "B1-S1-AO",
+  "requirement_id": "F-36",
+  "subject": "负责人 2026-11-23 对试跑的三条决定：① 试跑**优先 Java／小程序／Flutter**，**命令白名单可以开**（不用再问，已批准）；② 询问「**改运行器还是造适配壳的区别**」（宿主已用白话解释）；③ **可以用他自己的仓库** `F:\\projects\\meetusmvp\\meet-us`，但**「MAEF 框架运行的文件和代码，不要混在项目文档里」**。",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23",
+  "self_signed": false,
+  "owner_words": "1、试跑优先Java / 小程序 / Flutter 技术栈，可以开命令白名单（不用再问我了，我已批准）\n2、我还没明白改运行器还是造适配壳的区别，你可以告诉我吗\n3、能否直接用我自己的仓库：F:\\projects\\meetusmvp\\meet-us，注意：MAEF框架运行的文件和代码，不要混入在项目文档里。",
+  "answer_source": "负责人在当前对话中对宿主的书面答复，**原话逐字如上**（换行＝两条消息的分段）。**这是答复，不是批准一轮开跑**：第 ① 条是对**技术栈优先级**与**命令白名单**的批准；第 ② 条是**提问**（宿主已回答，见 `docs/plans/2026-11-23-external-business-code-path-a.md` 第 2.1 节）；第 ③ 条是对**试跑对象与约束**的指定。**「路径甲／甲-1／甲-2」这些编号是助手写的**，负责人的原话里没有这些词。本文件由助手如实转录，**不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复（逐字如上）⇒ ① **试跑优先 Java／小程序／Flutter 三个栈**；**「可以开命令白名单（不用再问我了，我已批准）」**——这是一项**明确的授权**；② 负责人**要求解释**「改运行器 vs 造适配壳」的区别（已用白话回答，并**据此定案**：走「改运行器」，因为第 ③ 条的约束与「造适配壳」直接冲突）；③ **试跑对象＝负责人自己的仓库** `F:\\projects\\meetusmvp\\meet-us`，**硬约束**：「MAEF 框架运行的文件和代码，不要混在项目文档里」。",
+  "what_this_confirms": [
+    "**试跑栈优先级＝Java／小程序／Flutter**（负责人原话「试跑优先Java / 小程序 / Flutter 技术栈」）。",
+    "**一项明确授权**：负责人原话「可以开命令白名单（不用再问我了，我已批准）」。**如实告知的读码更正**：**角色命令本来就是每轮逐条批准的清单，不是代码写死的工具白名单** ⇒ **这项授权实际不需要动用**（已登记为 `R-F30-36`，评估底稿原文保留并加更正块）。**真正被代码硬拒的是「网络」**，而第一轮可全程离线（本机依赖缓存已齐）⇒ 连网络策略也暂不动。",
+    "**试跑对象＝`F:\\projects\\meetusmvp\\meet-us`**（负责人自己的仓库；本轮只做了**只读勘察**，**一条命令都没在那个仓库里执行过**）。",
+    "**硬约束**：业务项目里**不得混入 MAEF 框架运行的文件和代码** ⇒ MAEF 的程序、每轮产物、证据、会话账本**全部留在** `F:\\projects\\MAEF`；业务项目里**只允许多那 3 个三件套文件**（`.sop/docs/constitution.md`、`.sop/tasks.json`、`docs/facts.json`，属项目自己的文件且是框架硬性要求）⇒ 对应 **AC-054**。",
+    "**路线定案**：走「**改运行器**」（`B1-S1-AO`），不走「造适配壳」——后者要把 MAEF 的程序与每轮产物塞进业务仓库，**与第 ③ 条直接冲突**。"
+  ],
+  "what_stays_unchanged": [
+    "**试跑那一轮仍未获批准开跑**：仍需负责人**另行书面批准**并换新轮次号（`R-F30-23` 已被 run-57 用掉）。",
+    "**发布／部署／生产访问／Git 推送／读取凭据值**——仍然禁止；对业务仓库额外禁止 `git commit`／`push`／`checkout`／`reset`／`clean` 与删除文件。",
+    "**三件套的开跑前提不变**：目标项目必须自带项目宪法、任务账本、事实清单，缺一即拒绝开跑。",
+    "**F-35 的现行口径不变**；**F-28 独立发布包**仍是 v1.0 前必须项。"
+  ],
+  "what_this_does_NOT_cover": [
+    "**不构成**对「两个根」框架改造（改 `packages/maef-runner/src/round-spec.ts`、`packages/maef-runner/src/run.ts`、`schemas/round-spec.schema.json`、`scripts/validate-kit.py`，共 5 处）的**授权**——负责人本轮批准的是「开命令白名单」，**不是**这一项；**这一项仍待负责人点头**（`B1-S1-AO` 仍 `planned`／`pending`）。",
+    "**不构成**开跑任何轮次的批准。",
+    "**不构成**对业务仓库里那 3 个三件套文件的最终确认（**待负责人回答**「能不能接受」）。",
+    "**不构成**对第一轮试跑栈与任务的选定（**待负责人定**；方案建议先小程序）。",
+    "**不证明** `F:\\projects\\meetusmvp\\meet-us` 能离线跑（**推断，未实测**）；**不证明** MAEF 能开发外部业务代码（那一轮未开跑）；**不证明**代码质量更好；**不证明**「没有别的缺陷」。",
+    "**不撤销**任何既有禁制，**不扩大** release 范围，**不代签**、**不自签**、**不签发**风险例外。"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未改任何实现代码（`packages/**`／`schemas/**`／`scripts/**` 本轮零改动）",
+    "未在 `F:\\projects\\meetusmvp\\meet-us` 里创建、修改、删除任何文件；未在该仓库执行任何构建或测试命令；未做任何 Git 写入",
+    "未开跑任何轮次（未派发、未消耗轮次身份）",
+    "未发布、未部署、未生产访问、未读凭据值"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-23-meet-us-trial-target-survey.md",
+      "role": "目标仓库只读勘察正本（17 593 文件、五个栈、CI 命令、本机工具与缓存）",
+      "sha256": "78fb97a9bf45fc6b0f721d47ce56b21c290199f0b5483f101effd80e65cd8a2f"
+    },
+    {
+      "path": "docs/plans/2026-11-23-external-business-code-path-a.md",
+      "role": "路径甲方案 v2（第 2.1 节＝两条路线的白话解释；第 7 节＝两个根改造的 5 处改动清单）",
+      "sha256": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228"
+    },
+    {
+      "path": "docs/reviews/2026-11-23-external-business-code-readiness-assessment.md",
+      "role": "现状评估（已加更正块 §〇之二：命令白名单口径有误）",
+      "sha256": "a0ad4193ec5586cbeb5d8803a09c4ce20634046886ee0d596000668dc239e5d1"
+    },
+    {
+      "path": "docs/requirements/MAEF-followup-backlog.md",
+      "role": "需求池（F-36 追加节 ＋ 更新记录）",
+      "sha256": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca"
+    },
+    {
+      "path": ".sop/docs/requirements.md",
+      "role": "AC 唯一真相源（新增 AC-054…AC-057）",
+      "sha256": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01"
+    },
+    {
+      "path": ".sop/tasks.json",
+      "role": "唯一任务账本（新增 `B1-S1-AO`；扩写 `B1-S1-AN`）",
+      "sha256": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "role": "状态正本（顶部块）",
+      "sha256": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472"
+    },
+    {
+      "path": ".sop/docs/risk.md",
+      "role": "风险台账（第五十二次追加）",
+      "sha256": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/reviews/2026-11-23-meet-us-trial-target-survey.md": "78fb97a9bf45fc6b0f721d47ce56b21c290199f0b5483f101effd80e65cd8a2f",
+    "docs/plans/2026-11-23-external-business-code-path-a.md": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228",
+    "docs/reviews/2026-11-23-external-business-code-readiness-assessment.md": "a0ad4193ec5586cbeb5d8803a09c4ce20634046886ee0d596000668dc239e5d1",
+    "docs/requirements/MAEF-followup-backlog.md": "ae3aa787b130f9009cdb76959813b0b55db78fbe354cd4ce3d6ec11d7023f2ca",
+    ".sop/docs/requirements.md": "e47789b208836f3d6f5190528a7663db9dbe5a2bdf87a339880fd5234f182b01",
+    ".sop/tasks.json": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3",
+    "docs/PROJECT_STATUS.md": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472",
+    ".sop/docs/risk.md": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+  },
+  "bound_artifacts_sha256_note": "上面是**本轮落档完成后**的实测 sha256。**负责人答复原文与决定内容一字不动**；若某份准备文档在落档之后又被更新，宿主会**追加更正说明并刷新绑定值**（刷新用脚本迭代到收敛，因为多份批准记录互绑）。",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**"
+}

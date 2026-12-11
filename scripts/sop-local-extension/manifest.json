@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "extension_id": "MAEF-SOP-LOCAL-EXT-1",
+  "what": "The local, append-only extension this project adds to the pinned SOP runtime so that the fixed gate also checks the project's own canonical books. It is written down here as data so it can be replayed onto a fresh copy of the pinned runtime and verified byte for byte.",
+  "pinned": {
+    "package": "vibe-coding-sop",
+    "version": "0.3.7",
+    "commit": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "file": "sop.py",
+    "sha256": "81dd5f17d3e1f21a2a1da767d5a4e6b8b83b20523e0fdf74e8d6614e00d76bce"
+  },
+  "runtime": {
+    "path": ".sop/runtime/sop.py",
+    "sha256": "33f3fcb23331cb1aff32d4f49667f741175a5b820b8ee5960bc6331e5328baad"
+  },
+  "blocks": {
+    "checked_documents": "blocks/checked_documents.py"
+  },
+  "operations": [
+    {
+      "id": "block",
+      "kind": "insert_before",
+      "anchor_line": "def review_scope(root, config, spec, name):",
+      "block": "checked_documents",
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "release_scope_digest",
+      "kind": "replace_line",
+      "anchor_line": "                   \"platform_flows\": sha(flows_path) if flows_path.is_file() else None}",
+      "lines": [
+        "                   \"platform_flows\": sha(flows_path) if flows_path.is_file() else None,",
+        "                   \"project_documents\": project_document_digest(",
+        "                       root, checked_documents(root))}"
+      ],
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "check_call",
+      "kind": "insert_after",
+      "anchor_line": "        blockers.extend(document_issues(root, name))",
+      "lines": [
+        "    blockers.extend(project_document_issues(root, checked_documents(root), stage))"
+      ],
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "sync_call",
+      "kind": "insert_after",
+      "anchor_line": "            issues.extend(document_issues(root, name))",
+      "lines": [
+        "    issues.extend(project_document_issues(root, checked_documents(root), stage))"
+      ],
+      "occurrences_in_base": 1
+    },
+    {
+      "id": "narrow_placeholder",
+      "kind": "replace_line",
+      "anchor_line": "PLACEHOLDER = re.compile(r\"\\bTODO\\b|\\bTBD\\b|NEEDS CLARIFICATION|\\{\\{[^}]+\\}\\}\", re.I)",
+      "lines": [
+        "PLACEHOLDER = re.compile(r\"(?<![\\w./／])(TODO|TBD|NEEDS CLARIFICATION)(?![\\w/／])|\\{\\{[^}]+\\}\\}\", re.I)"
+      ],
+      "occurrences_in_base": 1,
+      "what": "The pinned rule counted a method name such as `.todo` and a word in a list such as `skip／todo` as a document that is not written yet. It now only counts a placeholder that stands on its own: the token is not preceded by a word character, a dot or a solidus, and is not followed by a word character or a solidus. The `{{...}}` form is unchanged and is still caught. The upstream file is untouched: this is one line of the local extension, and it can be taken off again.",
+      "owner_decision": "The owner said on 2026-12-02: 「按你的建议」 (the third way: narrow the rule in the local, replayable patch; do not rewrite the four historical sentences; do not touch the upstream file)."
+    }
+  ]
+}

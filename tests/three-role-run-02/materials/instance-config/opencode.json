@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "minimax-cn-coding-plan-go": {
+      "name": "MiniMax Token Plan-GO",
+      "canonical": "minimax-cn-coding-plan",
+      "env": [
+        "MINIMAX_API_KEY_GO"
+      ],
+      "settings": {
+        "apiKey": "{env:MINIMAX_API_KEY_GO}"
+      },
+      "models": {
+        "MiniMax-M2.7-highspeed": {}
+      }
+    }
+  }
+}

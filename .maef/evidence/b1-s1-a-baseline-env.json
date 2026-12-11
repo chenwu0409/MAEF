@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-16",
+  "task": "B1-S1-A",
+  "git": {
+    "branch": "b1-dev",
+    "head": "d348c31c8080895be4832a10d1a8afdf684256f1",
+    "remote": "https://github.com/chenwu0409/MAEF",
+    "remote_head": "ff551e87610cd467838c52e6abc396985e2757f0",
+    "remote_tree": [
+      "LICENSE"
+    ],
+    "baseline_registered": true
+  },
+  "sop": {
+    "version": "0.3.7",
+    "source_commit": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "source_path": "F:/projects/vibe-coding-sop",
+    "staging_path": ".maef/work/b1-sop-staging",
+    "merged_without_overwrite": true,
+    "guard_L0": "blocked (constitution review pending; sync pending)",
+    "check_L0": "not ready (constitution review pending)",
+    "doctor": "git_baseline passed; quality_commands failed (no app code yet)"
+  },
+  "dependencies": {
+    "node": "v24.13.0",
+    "pnpm": "9.15.9",
+    "package_manager": "pnpm",
+    "lock_file": "pnpm-lock.yaml",
+    "lock_sha256": "bfc14636fe5045045e62897c1c1065c1e4370b43ac09e8bb3e03e846bdba9911",
+    "package_json_sha256": "298bec8855802916e704590afcae54c249c42ddf87d75a819542a89f8a6f4fe3",
+    "clean_install_dir": ".maef/work/b1-clean-install",
+    "clean_install_command": "pnpm install --frozen-lockfile",
+    "clean_install_result": "success (lockfile up to date, 3 packages added)",
+    "node_sqlite_check": "node:sqlite import ok (experimental warning) on v24.13.0",
+    "typescript": "5.9.3",
+    "types_node": "24.19.2"
+  },
+  "validation": {
+    "validate_kit_py": "PASS (8 task cards, 14 required ACs)"
+  },
+  "unverified": [
+    "constitution review (human)",
+    "sync (blocked by constitution review)",
+    "quality_commands (no app code yet)",
+    "OpenCode service identity / adapter (B1-S1 product ACs)",
+    "Core process lifecycle, SQLite recovery"
+  ],
+  "next_segment_scope": "Minimal Core/Adapter/GUI/CLI implementation per B1-S1 ACs; requires separate authorization"
+}

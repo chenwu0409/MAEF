@@ -1,0 +1,78 @@
+{
+  "record_kind": "owner_human_acceptance",
+  "scope": "owner-acceptance-and-decisions-2026-12-04",
+  "status": "recorded",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-04",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": true,
+  "owner_words_verbatim": "1、你建议哪张卡，不接受例外风险\n2、明天再来测试\n3、按你的建议值\n4、按你的建议\n5、验收",
+  "answer_source": "负责人在当前对话中对《2026-12-04 等负责人回话的一页纸》（`docs/reviews/2026-12-04-owner-decision-sheet.md`）五问的逐条答复。**本文件由助手如实转录，不代签、不代裁、不代拟预算**：验收人仍为负责人本人，助手只当记录者。",
+  "how_to_read_this_record": "**「验收」＝负责人认可该范围内呈现的技术结论与证据。**「验收」≠「读数已取到」：只能由真实轮次取得的读数仍然是「未取证」，助手没有把未取证写成已取证。凡本记录写「仍未取证」的，就是仍未取证。",
+  "decisions": [
+    {
+      "id": "D-1",
+      "topic": "业务仓那一轮绑定哪张卡、接受哪些例外",
+      "owner_words": "1、你建议哪张卡，不接受例外风险",
+      "assistant_answer": "卡片用 `MEETUS-004`（状态 open、带验收条目；`MEETUS-005` 要 App 端到端、要调厂商，与该轮「不调厂商」的边界冲突，故不选）。本轮**不接受任何风险例外、不接受任何依赖例外**：`--accepted-risks none`、`--accepted-dependency-exception none`。",
+      "effect": "已写进给业务仓的补充（`docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md` 末节）。**冻结摘要的批准仍不在这一回里**——等那一轮第三段冻结后拿到 `package_digest`，负责人看过再批准。"
+    },
+    {
+      "id": "D-2",
+      "topic": "业务仓那一轮什么时候跑",
+      "owner_words": "2、明天再来测试",
+      "assistant_answer": "定在 **2026-12-05**（负责人说「明天」的次日）。",
+      "effect": "本会话不代跑那一轮。读数回来后由本会话落账、重算入口指纹、跑全套门禁，再交负责人；**人工验收仍由负责人签**。"
+    },
+    {
+      "id": "D-3",
+      "topic": "阶段四演示轮的预算额度",
+      "owner_words": "3、按你的建议值",
+      "assistant_answer": "派发预算 **12 次**（三角色合计）、墙钟上限 **90 分钟**、单次请求超时 **10 分钟**。派发预算是**逻辑派发次数**，不等于 token 或套餐扣量。",
+      "effect": "已写进发行请求 `docs/releases/2026-11-27-f28-windows-x64-beta/RUN-REQUEST.md` 第五节；台账 `R-FIX-266` 一栏据此更新（**仍在等待**：批准开跑演示轮与轮末人工验收签字）。"
+    },
+    {
+      "id": "D-4",
+      "topic": "两条「要不要另立一批」的裁定",
+      "owner_words": "4、按你的建议",
+      "assistant_answer": "两条都**继续作为公开登记的已知差异，不扩写面**：`packages/maef-gui/**`（桌面看板读运行目录的口径）与 `packages/maef-adapter-opencode/**`（命令面拒绝层目前是黑名单）都不进本批写面。",
+      "effect": "台账 `R-FIX-197`／`R-FIX-186` 两栏已如实记下负责人原话与残余；两条仍是**待修**（`fix_owed`），不声称闭合。"
+    },
+    {
+      "id": "D-5",
+      "topic": "人工验收",
+      "owner_words": "5、验收",
+      "assistant_answer": "负责人对下面三项给出验收：①**清单卡 `B1-S1-CY` 的新增内容**（12 条要验清单已在开跑前冻结，每条带归宿）；②**本轮那三条新能力**（底层入口从外面被拒、发布提示词换新入口链并出 beta.14、业务仓改名只备 prompt）；③**切包这一半**（新实现确实进了 beta.14 包）。",
+      "effect": "三处均已在本文件如实记录（`self_signed=false`）。**其中只能由真实轮次取得的读数仍然未取证**（业务仓那一轮 2026-12-05 才跑），已逐条写明。"
+    }
+  ],
+  "accepted_items": [
+    {
+      "item": "清单卡 `B1-S1-CY` 的新增内容",
+      "owner_conclusion": "验收",
+      "what_the_pass_covers": "认可本卡新增内容：12 条要验读数在开跑前冻结，每条带归宿（哪条验收条目、哪条欠修编号），清单本身与轮次台账 `.sop/real-round-registry.json` 的登记一致。",
+      "what_is_still_open_or_unverified": "**这 12 条读数一条都还没取证**——它们要整合轮真跑才取得到（批次真跑卡 `B1-S1-DL`）。本卡验收的是「清单冻结得对」，不是「读数取到了」。",
+      "next_action": "整合轮真跑时按这张清单逐条取读数；未取到的一条仍如实记为未取证。",
+      "ledger_status_after_this_round": "in_progress"
+    },
+    {
+      "item": "本轮三条新能力（`AC-203`／`AC-204`／`AC-205`）",
+      "owner_conclusion": "验收",
+      "what_the_pass_covers": "①底层入口从外面调用**真的被拒**（`package`／`prepare`／`start --config`／`resume-run` 退出码 3，标准错误指向 `maef work-loop round-start` 与 `maef harness contract`；定向用例 5 例＋契约用例 5 例；beta.14 包内实测同样被拒）；②两份发布提示词已换成新入口链并出了 beta.14（8,332,873 字节，SHA-256 `b1adeeb6b736b9795db5a5752cc9c77d704203b33d8c32e5bc3252311b973797`，搬迁验证 50/50）；③业务仓复核者目录改名**只备了 prompt、MAEF 侧一个字没动**（`docs/reviews/2026-12-03-business-repo-reviewer-directory-rename-prompt.md`）。",
+      "what_is_still_open_or_unverified": "①**业务仓那一轮的真跑读数仍未取证**（负责人 2026-12-04 定在 2026-12-05 跑）；②业务仓那件改名**由业务仓自己执行**，MAEF 侧只出了可转交的 prompt，改没改完看业务仓回话。",
+      "next_action": "2026-12-05 业务仓那一轮跑完后，读数由本会话落账并交负责人复核；业务仓改名的回话到了再收口。",
+      "ledger_status_after_this_round": "in_progress"
+    },
+    {
+      "item": "切包这一半（新实现确实进了 beta.14 包）",
+      "owner_conclusion": "验收",
+      "what_the_pass_covers": "认可读数：包内 `maef-cli/dist/cli.js` 命中 `refuseLowLevelEntry` 5 处、`maef-runner/dist/lib/contract.js` 命中 `MAEF_FRAMEWORK_INTERNAL`、`maef-cli/dist/harness-contract.js` 命中「从外面调用会被拒绝」5 处；且包内调底层入口实得退出码 3、新入口链三段式在真机上跑通到冻结。**同时认可一处机制更正**：包里装的是编译产物 `dist`，「`packages/*/src` 整树纳入」指的是**构建输入清单**，不是把源码拷进包里。",
+      "what_is_still_open_or_unverified": "**阶段四演示轮的真跑仍未跑**（预算已由负责人 2026-12-04 给定，等批准开跑）；演示轮的验收结论因此还没有。",
+      "next_action": "批准开跑演示轮后取读数；跑完再交负责人签字。",
+      "ledger_status_after_this_round": "in_progress"
+    }
+  ],
+  "human_acceptance_by": "负责人本人（MAEF 项目负责人）",
+  "signed_by_assistant": false
+}

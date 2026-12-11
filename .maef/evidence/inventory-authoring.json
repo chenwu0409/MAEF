@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "collected_at": "2026-11-15T10:38:49.492213+00:00",
+  "os": "Windows 11",
+  "architecture": "AMD64",
+  "tools": {
+    "python": {
+      "path": "C:\\Python314\\python.EXE",
+      "status": "OBSERVED",
+      "exit_code": 0,
+      "output": "Python 3.14.2"
+    },
+    "node": {
+      "path": "C:\\Program Files\\nodejs\\node.EXE",
+      "status": "OBSERVED",
+      "exit_code": 0,
+      "output": "v24.13.0"
+    },
+    "pnpm": {
+      "status": "MANUAL_REQUIRED",
+      "path": "C:\\Users\\<user>\\AppData\\Roaming\\npm\\pnpm.CMD",
+      "reason": "Shell shim not executed; run version manually in isolated environment"
+    },
+    "git": {
+      "path": "F:\\program files\\Git\\bin\\git.EXE",
+      "status": "OBSERVED",
+      "exit_code": 0,
+      "output": "git version 2.53.0.windows.2"
+    },
+    "opencode": {
+      "status": "MISSING"
+    }
+  },
+  "secret_values_collected": false,
+  "repository_mutations": false,
+  "compatibility": "NOT_RUN"
+}

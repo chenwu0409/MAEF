@@ -1,0 +1,38 @@
+# Proposed protocol semantics and conformance plan
+
+All seven schemas are MAEF-owned 0.1.0. JSON Schema 2020-12 is structural only. Runtime rules below are mandatory future implementation requirements, unimplemented in this kit.
+
+## Identity, path and evidence
+Validate supported version before processing; reject unknown fields and types. Resolve every project-relative path against the canonical root, reject drive/UNC/absolute/traversal, follow realpaths and reject symlink/junction escape. Use allowlisted file descriptors/OS boundaries against TOCTOU. Validate project/task/role/workspace/session equality before resume, dispatch, event ingestion or handoff. Task contract references current SOP task digest; stale contract is CONFLICT and requires rebuilding, not updating status silently. Verify actual artifact SHA256 and current source/config scope; schema-legal example digests are never evidence.
+
+## State machines
+SOP: planned→in_progress→done; in_progress→blocked; blocked→in_progress. verification=pending/partial/passed/blocked separately; use pinned CLI transitions, done requires passed plus actual paths/tests/evidence. Run: queued→running/cancelled; running→waiting_approval/succeeded/failed/cancelled/timed_out; waiting_approval→running/failed/cancelled/timed_out. Terminal states immutable. Interrupt accepted is not cancellation complete: wait for native terminal observation; timeout without confirmation leaves reconciliation required and quarantines the workspace. Never infer SOP task success from run terminal success.
+
+Handoff: pending→accepted/rejected. Receiver must independently validate bindings, contract/SOP digests and artifacts, then record receiver run ID, reason and evidence. Reject same producer/receiver run, cross-project transfer, missing or altered artifact and stale source. Rejection creates a new bounded remediation run; original record remains immutable. Guardian result is review evidence, not human approval.
+
+Approval: pending→approved/rejected/expired; approved→revoked/expired. Only authenticated independent humans may decide. Verify expires_at>now, decided_at within validity, requester differs from approver, subject digest/action/environment match current request, and record integrity before consuming. Any subject change invalidates approval. A JSON actor_type=human is a claim, not identity authentication. Future_release is reserved and never executable in this phase. Hard preparation bans override all approval records.
+
+Finding: open→triaged→remediated→verified; triaged→false_positive (with reviewed evidence) or risk_accepted (valid human security_exception). Reopening creates audit history; changed affected scope invalidates prior remediation/exception. Critical/high findings block dependent implementation until resolved or explicit human exception with expiry and controls; exceptions cannot authorize prohibited actions.
+
+## Events and idempotency
+MAEF event sequence is per project and assigned at persistence, monotonically increasing; not native OpenCode order. Unique (project_id,event_id) and (project_id,producer,idempotency_key). Store event and derived run transition atomically, acknowledge after commit; same key/same digest is duplicate no-op, same key/different digest is CONFLICT. Use causation/correlation for traceability, not authorization. Deduplicate dispatch by (project_id, task_id, contract_sha256, idempotency_key); do not submit a second prompt after unknown timeout until native session state is reconciled. Retry only classified transient failures, max per contract, exponential backoff with budget; POLICY_DENIED/APPROVAL_REQUIRED/BINDING_MISMATCH are not automatic retries.
+
+Native event stream is live/volatile and cross-location. On disconnect mark view stale, reconnect explicitly, query authoritative native session/message/status data for bound sessions and reconcile. No exactly-once or generic replay promise. Native session log, if supported in the pinned version, is optional and cannot prove full event coverage. Persist only redacted summaries/digests; raw prompts, secrets and arbitrary native payloads are excluded. Schema event discriminators reject mismatched payloads.
+
+## Adapter capability map
+health→documented /api/info; createSession/sendTask→client.session.create/prompt; subscribe→client.event.subscribe; interrupt→pinned native interrupt endpoint. getRunStatus, durable events, requestApproval, handoff, getUsage normalization, workspaces and SOP transitions are MAEF responsibilities. Validate exact shape against snapshot/declarations; optional capability absent→CAPABILITY_UNAVAILABLE, incompatible version→VERSION_MISMATCH, denial→POLICY_DENIED, stale hashes→CONFLICT, unknown runtime error→RUNTIME_FAILURE with redacted message. Never fabricate a native method from a MAEF interface name.
+
+## Required future semantic tests
+Cross-project session and event rejection; root/junction escape and race; hash tamper/stale task; duplicate dispatch no second side effect; native prompt timeout reconciliation; concurrent same-file writer lock; max active default=2/hard=3; child permission independently denied; interrupt races; event duplicate/conflict/gap/crash recovery; unknown schema version; forged/expired/reused/self-issued approval; finding closure without evidence; run success leaving SOP task unchanged. Each must include failure observation and no unauthorized side effect. These tests are a specification, not implemented MAEF behavior.
+
+## 2026-11-24 派工参数明确化（负责人授权）
+
+权威格式是根intent/envelope schema：instruction目标4000、硬5200，报告summary等其他字段上限不变。files申请写入；read_files引用既有读面，不发明权限。只读复核可files=[]并携带read_files。首次dispatch_scope由已保存策略生成，交付实际分角色read/write/commands及字段用途，以后不重复整份。读写混淆可在原授权内有界补正，真正越权仍拒绝。Build规范只引用policies/build-assistant.md；未知结果不自动释放、旧冻结运行不静默升级。实现与限制见docs/reviews/2026-11-24-thin-host-fix-result.md。
+## 2026-12-01 status correction (appended; the text above is unchanged)
+
+The first paragraph above is a 2026-11-15 proposal snapshot. Two statements in it no longer hold:
+
+1. **"All seven schemas are MAEF-owned 0.1.0"** — the repository now holds **17** schemas under `schemas/`: `agent-run`, `approval`, `batch-approval`, `batch-plan`, `budget-grant`, `coding-team-baseline`, `control-api`, `event-envelope`, `handoff`, `project-manifest`, `round-spec`, `security-finding`, `task-contract`, `work-loop-envelope`, `work-loop-intent`, `work-loop-report`, `work-loop-run`. Their versions are 0.1.0, 0.2.0, 0.3.0, 0.6.0 and 1.0.0 (`work-loop-envelope` 0.6.0, `task-contract` 0.3.0, `work-loop-report` 0.3.0, `coding-team-baseline` 0.2.0, `batch-plan` / `batch-approval` 1.0.0; `work-loop-intent` and `work-loop-report` carry no `schema_version` const yet). The seven proposals are kept as the baseline of this file.
+2. **"unimplemented in this kit"** — a substantial part of the runtime rules listed above **is implemented today**: rejection of unknown fields with own-property semantics, path and command-scope boundaries, budgets that do not reset across restarts, idempotent report landing per `dispatch_id`, the binding guard on the resume path, the stage rule with its rework cap, and the derived-track rule for source files inside the write face. The implementation and its readings are in `.sop/docs/design.md` and `.sop/docs/risk.md`.
+
+What **still does not hold** is operating-system-level execution isolation (there is no container or sandbox on this machine): the command whitelist is a program-level guard, not an OS boundary, and the real write footprint of a whitelisted command cannot be observed by the host. The same is true for the proof of native persistent data instance identity (BR-08): it remains "not proven".

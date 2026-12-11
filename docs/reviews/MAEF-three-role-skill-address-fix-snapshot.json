@@ -1,0 +1,33 @@
+{
+  "package_digest": "20680cb3c960318548fa92e638e9b668329c63699a97b8fa57132192a7d769b0",
+  "files": [
+    {
+      "sha256": "1998b14f5db533b8b6e0420bd1acc8e4a37d42639668927c28f09382fff26519",
+      "path": "packages/maef-adapter-opencode/src/instruction-sources.ts"
+    },
+    {
+      "sha256": "441feaee93ecf0fe9a8d291e09e555b9e8cc11bbd80830886627818c3c1041f2",
+      "path": "packages/maef-adapter-opencode/src/team-gateway.ts"
+    },
+    {
+      "sha256": "2503d6353f9faf5b8e2b48b9634756b0d621f822ad133d7596f821ffcfff681c",
+      "path": "packages/maef-cli/src/work-loop-commands.ts"
+    },
+    {
+      "sha256": "18890f23c97ec433b5e48285be838745b98e3c22971b18bb1cd44a3173e4f5ab",
+      "path": "packages/maef-adapter-opencode/tests/instruction-attribution.test.ts"
+    },
+    {
+      "sha256": "e18ab7bafc929a0907e4f179378ede2d60d85ef5615133c4a5b2a480154a3827",
+      "path": "packages/maef-adapter-opencode/tests/instruction-contract.test.ts"
+    },
+    {
+      "sha256": "dcc147a37436327f9ab78d1f43c0a41f4dcd8f7b735355d246976263e73a9e8b",
+      "path": "tests/integration/work-loop-cli.test.ts"
+    }
+  ],
+  "head": "6358b93",
+  "run_id": "run-02r1",
+  "date": "2026-11-18",
+  "note": "The digests of the three source files differ from docs/reviews/MAEF-three-role-environment-fix-final-snapshot.json: this snapshot records the root-cause repair (native skill address built from id, not from the display name). The package digest is unchanged because it covers the material package only."
+}

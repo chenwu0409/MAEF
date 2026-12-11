@@ -1,0 +1,51 @@
+{
+  "frozen_at": "2026-11-22T03:49:15.660Z",
+  "note": "两套任务材料在两轮开跑前同时写好并冻结；此后未再改。",
+  "files": {
+    "build/three-role-live/run-52/tasks/task-input.md": {
+      "chars": 803,
+      "sha256": "97da4e56fa5eb4aba4c3b0cc5b156cbc79c703590072fda9c87f18aac5c3fcfa",
+      "mtime": "2026-11-22T03:48:25.638Z"
+    },
+    "build/three-role-live/run-52/core/run-52-core.md": {
+      "chars": 6194,
+      "sha256": "aa00790cbe7aabad7c9a5667af3b5d6b6902143071bda6ada7c55035c6edab97",
+      "mtime": "2026-11-22T03:48:25.640Z"
+    },
+    "build/three-role-live/run-52/plan/run-52-execution-plan.md": {
+      "chars": 1434,
+      "sha256": "ee7591654e40ed1e079c4a03a1b09d3acc074b22f54a1e4cd1c761c30e00c3f4",
+      "mtime": "2026-11-22T03:48:25.640Z"
+    },
+    "build/three-role-live/run-53/tasks/task-input.md": {
+      "chars": 2020,
+      "sha256": "3d5223b55b3ccba684f1dcb6b781413da4e481cc08fe1560f17b0198cd2ffbc7",
+      "mtime": "2026-11-22T03:48:25.644Z"
+    },
+    "build/three-role-live/run-53/core/run-53-core.md": {
+      "chars": 6143,
+      "sha256": "11931876e3d2396021904d537d023ad1c6f8b88c55ccf38f28bd26088b8b3979",
+      "mtime": "2026-11-22T03:48:25.644Z"
+    },
+    "build/three-role-live/run-53/plan/run-53-execution-plan.md": {
+      "chars": 1434,
+      "sha256": "5267e3ad7dbf9f9e2eda97255a207a4f6cfc333f3d459b7813b7f9e11d3c9872",
+      "mtime": "2026-11-22T03:48:25.645Z"
+    },
+    "docs/compatibility-tests.md": {
+      "chars": 3164,
+      "sha256": "06ea44d308093b83ada6904ecc9a4a1d3b251562be89e14fc5df1d55faab0fd4",
+      "mtime": "2026-11-15T10:40:13.761Z"
+    },
+    "docs/human-reporting-rules.md": {
+      "chars": 3041,
+      "sha256": "75a74a70e96abfbb08f06aa61e08f7b078e4c6fb91c2a0410517dd0768e59ec1",
+      "mtime": "2026-11-22T03:43:07.486Z"
+    },
+    "docs/plans/2026-11-22-F-30-comparison-contract.md": {
+      "chars": 9259,
+      "sha256": "7d7ff9cba99d17893d32745722cdf51c1cd712ecdf502e6771c023042f54b8be",
+      "mtime": "2026-11-22T03:40:56.755Z"
+    }
+  }
+}

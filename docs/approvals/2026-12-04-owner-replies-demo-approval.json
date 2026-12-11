@@ -1,0 +1,119 @@
+{
+  "record_kind": "owner_human_acceptance",
+  "scope": "owner-replies-demo-approval-2026-12-04",
+  "status": "recorded",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-04",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": true,
+  "owner_words_verbatim": "1、批准\n2、批准开跑阶段四演示轮\n3、明天再说\n外加：提交",
+  "owner_words_verbatim_2026_12_04_second": "放行 `node --test test/calc.test.js`，重开一轮跑出全绿\n放行两条只读 git 命令（status / diff）, 放行 certutil 摘要命令, 把两份判据原文纳入角色读面\n批准，按这份摘要开跑",
+  "owner_words_verbatim_2026_12_04_third": "接受并接续这一轮",
+  "owner_words_verbatim_2026_12_04_fourth": "1、验收\n2、面板暂时不动\n3、今天可以做断网操作\n4、你写一段prompt，我发给业务仓",
+  "answer_source": "负责人在当前对话中先后五批答复（逐字）。**本文件由助手如实转录，不代签、不代裁**：批准仍是负责人本人给的，助手只当记录者。",
+  "how_to_read_this_record": "**「批准」＝负责人同意那件事往下走**，不等于读数已取到。凡只能由真实轮次取得的读数，本记录写「仍未取证」的就仍是未取证。",
+  "decisions": [
+    {
+      "id": "D-6",
+      "topic": "业务仓那一轮的冻结摘要",
+      "owner_words": "1、批准",
+      "assistant_answer": "业务仓那一轮的冻结摘要已获批准。**这一份批准只对业务仓那一轮有效**：那一轮第三段冻结后拿到的 `package_digest` 由业务仓贴回来，助手按负责人的这句话转录成批准记录（逐字「批准」），然后走 approval / run。",
+      "effect": "写进给业务仓的补充段（`docs/reviews/2026-12-03-meetus-verify-maef-entry-chain-prompt.md` 末节）；业务仓那一轮定在 2026-12-05 跑。"
+    },
+    {
+      "id": "D-7",
+      "topic": "阶段四演示轮能不能开跑",
+      "owner_words": "2、批准开跑阶段四演示轮",
+      "assistant_answer": "**批准开跑**，按发行请求第五节的预算执行：三角色合计 **12 次**派发、墙钟 **90 分钟**、单次请求超时 **10 分钟**。演示设计里的**一次受控暂停与接续**在批准范围内（负责人 2026-12-04 批准时按演示设计读）。",
+      "effect": "演示轮在 **beta.15** 包上跑（新出的包：包内说明与包内程序一致，见第五十七次读数）。轮末的**人工验收签字仍由负责人签**，助手不代签。"
+    },
+    {
+      "id": "D-8",
+      "topic": "手工断网窗口",
+      "owner_words": "3、明天再说",
+      "assistant_answer": "**明天（2026-12-05）再约**断网窗口。助手只在轮内通知时机，不代做断网。**（2026-12-04 第四批已改：负责人回话「今天可以做断网操作」——断网窗口改到今天，见 `D-16`。）**",
+      "effect": "整合轮 C 段的三条读数仍未取证，等负责人安排窗口。"
+    },
+    {
+      "id": "D-9",
+      "topic": "MAEF 仓的提交",
+      "owner_words": "外加：提交",
+      "assistant_answer": "已提交：**105 个文件**，提交号 `cfc6eb9`（`feat(harness): 请求侧只留一条入口链…`），分支 `b1-dev`，工作区已干净。**没有推送**。",
+      "effect": "Git 写入获授权并已执行一次；推送未获授权，仍未推送。"
+    },
+    {
+      "id": "D-10",
+      "topic": "演示轮验证命令的写法",
+      "owner_words": "放行 `node --test test/calc.test.js`，重开一轮跑出全绿",
+      "assistant_answer": "放行 `node --test test/calc.test.js`，并重开一轮跑出全绿。**背景（更正旧说法）**：上一轮说「唯一授权的验证命令是 `node --test test/`」并据此判「自测全绿」未验证——这条命令本身在 Node v24.13.0 上会把 `test/` 当成待加载的入口模块而报「找不到模块」，测试文件从未被加载，所以取不到全绿不是代码的问题，是命令写法的问题。宿主实测：`node --test test/calc.test.js` 与 `node --test` 都是 3 条用例全绿、退出码 0；`node --test test` 与 `node --test test/` 都失败。",
+      "effect": "演示项目授权档、任务卡、宪法、范围与验证说明、发行目录里的判据原文一律改用 `node --test test/calc.test.js`；演示轮重开为 `demo-project-20261204-3`。"
+    },
+    {
+      "id": "D-11",
+      "topic": "复核者申请的三项命令与读面",
+      "owner_words": "放行两条只读 git 命令（status / diff）, 放行 certutil 摘要命令, 把两份判据原文纳入角色读面",
+      "assistant_answer": "三条里两条落地、一条机器上做不到，如实登记：**①放行 `git status`、`git diff` 两条只读命令**给复核者（它自己复算改动面）；**②判据原文纳入读面**——12 条要验清单与暂停接续六条、清理核对十二条的原文复制进演示项目的 `docs/criteria/`，随已有的 `docs/**` 读面进三个角色的读面；**③certutil 摘要命令放不了**：该程序不在框架的只读命令白名单（cat/dir/echo/git/ls/pwd/rg/type/where）内，写进授权档会被程序拒。摘要改由宿主在轮末复算，复核者的写面复算结论以宿主读数为准。",
+      "effect": "演示项目授权档 `maef/standing-grants.json` 增加两条只读 git 命令与 `docs/criteria/`；certutil 登记为「授权档放不了、宿主侧复算」的差异。"
+    },
+    {
+      "id": "D-12",
+      "topic": "演示轮第三轮的冻结摘要",
+      "owner_words": "批准，按这份摘要开跑",
+      "assistant_answer": "批准。批准记录逐字转录为「批准，按这份摘要开跑」，绑定冻结摘要 `86d6a1baf44f45aef595fd1abba939b0f13df0fd144fad5e82739eb1a782c92f`（轮次 `demo-project-20261204-3`，实例端口 45104／内核端口 45105）。相对上一轮，摘要里的变化只有 D-10 与 D-11 裁定的三处；写面、预算（派发 12 次／墙钟 90 分钟／单次请求超时 10 分钟）、三角色模型（minimax-cn-coding-plan-go／MiniMax-M2.7-highspeed）都不变。",
+      "effect": "轮次 `demo-project-20261204-3` 已 plan、已取额度读数（available），已开跑。轮末人工验收签字仍由负责人本人签，助手不代签。"
+    },
+    {
+      "id": "D-13",
+      "topic": "演示轮第三轮那条「结果不知道」的派工",
+      "owner_words": "接受并接续这一轮",
+      "assistant_answer": "接受这次未知结果并接续同一轮。**背景（更正旧说法）**：先前说「第三轮的第一条派工是网络故障」只是表象；实读是隔离实例在开跑后 18 秒对模型目录的请求返回 503，消息没有写进实例的会话记录（实例库 `session_message` 0 条，第二轮同库 66 条），所以这条派工的结果是「不知道」，框架按规矩停住不许自动重发或释放。事后核查：两份实例配置逐字节相同，厂商两个接口带凭据现均返回 200，模型目录站与 npm 正常，实例库自开跑后没有再写入——判定为开跑瞬间的上游瞬时故障，不是配置差异。",
+      "effect": "用负责人这句原话释放该派工（`--release dsp_acb641c285a24eb0927373bd68f67590`）并接续同一轮：轮次号 `demo-project-20261204-3` 与冻结摘要 `86d6a1ba…c92f` 不变、预算不重置、编排者拿到完整任务书重走第一步。**注**：接续需要 45104／45105 两个端口空闲，而业务仓那一轮正在占用同样这两个端口，等它收尾后再接续；若届时本轮墙钟已过（程序给的时限到 UTC 02:00），再向负责人要一次延时的授权。"
+    },
+    {
+      "id": "D-14",
+      "topic": "阶段四演示轮的人工验收",
+      "owner_words": "1、验收",
+      "assistant_answer": "负责人 2026-12-04 逐字「验收」——**这一轮的人工验收结论由负责人给出**。助手只把这句原话逐字转录进 `docs/releases/2026-11-27-f28-windows-x64-beta/DEMO-ACCEPTANCE.md` 第五节签字栏，**不代签、不代裁三档**。**如实登记**：负责人原话只有「验收」二字，没有写明「通过／不通过／部分通过」三档中的哪一档；助手按「验收＝认可本轮」登记。**这次验收不把机器读数改写成全部通过**：3.1 节那 12 条仍是通过 7／部分成立 2／未取证 1／未验证 1，第 11 条下 2 行清理判据仍有差异，第 9 条仍未取证、第 12 条仍未验证。若负责人本意是「部分通过」或「不通过」，请补一句，助手按补句改。",
+      "effect": "签字栏按原话与日期填好（助手只是记录者）；`R-FIX-266` 里「等负责人签字」这一半闭合；演示轮的机器判词一个字未改。"
+    },
+    {
+      "id": "D-15",
+      "topic": "面板插件（全局插件注册后在真实 Desktop 里加载一次）",
+      "owner_words": "2、面板暂时不动",
+      "assistant_answer": "**面板暂时不动**：助手不加载、不代批、也不排这一步。**更正旧说法**：先前把这一块写成「全局插件注册已获批准、只差在真实 Desktop 里加载一次」——按负责人这一句，**注册与加载整块都按暂缓处理**，不是「待执行」。",
+      "effect": "面板加载读数从「待执行」改为「负责人暂缓」，单列为 `R-FIX-273`（分类 `owner_decision`）；演示轮 3.1 第 12 条仍记「未验证」，不写成通过。"
+    },
+    {
+      "id": "D-16",
+      "topic": "手工断网窗口",
+      "owner_words": "3、今天可以做断网操作",
+      "assistant_answer": "**今天（2026-12-04）可以安排手工断网窗口**（此前记的是「明天再说」，现按今天办）。断网仍由**负责人本人手工操作**：只断外网、不断回环、断约一分钟、在角色等模型回话时断；助手只在这个窗口到达时发一条通知，**不代做、不自选方式**。",
+      "effect": "业务仓那一轮今天可跑（12 条要验清单里 C 段三条要一次真的断网）；具体时点等负责人定。"
+    },
+    {
+      "id": "D-17",
+      "topic": "给业务仓的 prompt",
+      "owner_words": "4、你写一段prompt，我发给业务仓",
+      "assistant_answer": "已产出一段可直接粘贴的正文：`docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`。内容含：beta.15 包（`F:\\projects\\MAEF\\build\\release\\maef-0.1.0-f28-beta.15-win-x64.zip`、8,332,283 字节、SHA-256 `cab164f8…c6214`、搬迁验证 50/50）；卡 `MEETUS-004`；`--accepted-risks none --accepted-dependency-exception none`；三角色模型（minimax-cn-coding-plan-go／MiniMax-M2.7-highspeed）；冻结摘要的 `package_digest` 贴回来后按负责人原话「批准」落批准记录；断网窗口今天可安排（负责人手工断，助手只通知）；12 条要验清单与归宿对照 `docs/reviews/2026-12-03-meetus-004-r9-verification-checklist.md`。**助手不代跑、不代签、不代批**。",
+      "effect": "业务仓侧跑那一轮，MAEF 侧只等读数回来落账；演示轮的读数**不顶替**业务仓这一轮的读数。"
+    },
+    {
+      "id": "D-18",
+      "topic": "复核者那三类用例怎么进定向清单",
+      "owner_words": "1、按甲路：构建者在轮内写进定向清单文件",
+      "assistant_answer": "**走甲路**：不动业务仓的常设授权档 `maef/standing-grants.json`（负责人的文件），由**构建者在轮内**把复核者那三类用例（`GuardianAC009IndependentVerificationTest`、`GuardianYearNormalizationReflectionTest`、`GuardianYearUnificationIndependentTest`）写进定向清单文件 `Java/meetus-api/target/maef-targeted-tests.txt`；复核者随后用**已经在白名单里**的 `cmd /c F:/projects/meetusmvp/meet-us/maef-tools/verify-target.cmd` 重跑定向，按输出里的 `targets=` 自己核对。**该清单文件在构建者的写面里（`Java/meetus-api/target/**`），也必须在复核者的读面里**；备料阶段的自检会一次性上交读面缺口，缺了就报回来，不绕过去。**助手不代改业务仓任何文件**：这一条由业务仓侧那个会话在轮内完成。",
+      "effect": "已写进给业务仓的 prompt（`docs/reviews/2026-12-04-meetus-004-r9-run-prompt.md`）：请求稿里点名这一条、执行计划的**第三条硬要求**、G1 那一条的归宿、以及边界段（不走乙路、不加白名单外命令、不改授权档）。`R-FIX-262` 的分类从「等负责人裁定」改为「按甲路待取证」。"
+    },
+    {
+      "id": "D-19",
+      "topic": "演示轮查出的两个框架真缺陷",
+      "owner_words": "2、修，并入当前批次的小修",
+      "assistant_answer": "**修，并入当前批次的小修**。两个缺陷都是框架自己的代码（业务仓 `F:/projects/meetusmvp/meet-us` 至今一个字未改）：①**端口占用表跨项目不互认**——占用表原来按项目各读各的，一个项目的轮次能取走另一个项目仍在跑的轮次的端口，演示轮接不上正是这个原因；②**故障分类缺「运行实例自身不可用」这一类**——隔离实例自己的接口返回 5xx 被归成网络故障，把人引到错的日志里，根因只在实例侧日志里。修法：占用表按**机器**读（跨全部项目），取不到端口时报错**点名是谁占着**；故障分类新增「运行实例自身不可用」一类，状态码随读数进证据，原消息由实例侧报出时按实例侧故障归类（上游报出的同类回答仍是网络故障）。",
+      "effect": "改在 `packages/maef-cli/src/round-identity.ts`、`packages/maef-cli/src/free-port.ts`、`packages/maef-orchestrator/src/model-failure.ts`、`packages/maef-orchestrator/src/service.ts`（**如实登记**：实例侧那一份原本改在 `packages/maef-adapter-opencode/**`，但该目录**不在本批批准写面内**（`docs/plans/batches/EB-2026-12-03-01.approval.json` 的 `scope.files`），因此那份改动已撤销，实例侧的故障分类改由编排者侧承担）；新增定向用例 `packages/maef-cli/tests/cross-project-port-claims.test.ts`（4 条）与 `packages/maef-orchestrator/tests/model-failure.test.ts`（新增 3 条）。`R-FIX-271` 与 `R-FIX-272` 改判闭合，读数记在 `.sop/docs/validation.md` 第六十节（读数来自本地定向用例与本地全量用例，**不是**一轮真跑的读数）。"
+    }
+  ],
+  "human_acceptance_by": "负责人本人（MAEF 项目负责人）",
+  "signed_by_assistant": false,
+  "owner_words_verbatim_2026_12_04_fifth": "1、按甲路：构建者在轮内写进定向清单文件\n2、修，并入当前批次的小修"
+}

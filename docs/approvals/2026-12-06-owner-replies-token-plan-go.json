@@ -1,0 +1,32 @@
+{
+  "record_kind": "owner_reply_transcription",
+  "scope": "owner-token-plan-go-2026-12-06",
+  "status": "recorded",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-12-06",
+  "self_signed": false,
+  "runtime_approval": false,
+  "human_acceptance": false,
+  "owner_words_verbatim": "我给你切换了MiniMax Token Plan - GO，你转换一下；用GO接着跑",
+  "answer_source": "负责人在当前对话中的书面答复（逐字两句）。**本文件由助手如实转录该答复，不是助手自行批准，也不是助手自签授权人**：授权人仍是负责人本人，助手在此只充当记录者。",
+  "items": [
+    {
+      "id": "1",
+      "topic": "框架仓三个角色的模型路线：换成 MiniMax Token Plan - GO",
+      "owner_words": "我给你切换了MiniMax Token Plan - GO，你转换一下",
+      "decision": "**框架仓（MAEF 本仓）三个角色改用 MiniMax Token Plan - GO 套餐**：provider `minimax-cn-coding-plan-go`、model `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_GO`（该套餐的凭据与 START 套餐的 `MINIMAX_API_KEY_STARTER` 是两把不同的钥匙，运行时按路线取自己那一把）。这是对 2026-11-27 那次「三个角色都用历史先例套餐」（START）的**更换**，不是延续。",
+      "ledger_change": "机器的项目偏好文件（`F:\\maef-runtime\\core\\preferences\\models\\10ec2d11….json`）由 START 套餐改写为 GO 套餐，三个角色同一条路线，`reuse` 保持 `\"project\"`（负责人明说「转换一下」，路线随项目走，不再每轮临时点名）；`source` 记负责人 2026-12-06 的原话。框架仓常设授权档 `templates/rounds/standing-grants-maef.json` 的 `approval_source` **只追加**一条 2026-12-06 的换套餐说明（原 2026-11-27 那条原样保留，作为历史事实，不改写、不删除）。",
+      "not_doing": "助手没有替负责人另选模型或套餐、没有把这一句扩写成「批准真实模型运行／批准厂商调用／批准任何预算／批准任何额度」，也没有改协议里的消息总量上限常量。**这一句不是**一次真实轮次的运行批准，**不是**预算授权，**不是**人工验收。"
+    },
+    {
+      "id": "2",
+      "topic": "封版批次的第 ① 轮接着跑",
+      "owner_words": "用GO接着跑",
+      "decision": "**封版批次（`EB-2026-12-05-04`）的第 ① 轮（`B6-005`）用 GO 套餐接着跑**：模型路线真变了，属于「丙·默认续跑同一轮次」里允许新开一轮的三种情况之一，所以另起一轮新轮次（轮次号与旧轮不同），旧轮 `round-20261206-1` 如实登记为「部分取证的实况记录」，不并入新轮。新轮的任务书与要验清单逐条相同（15 条），不重放旧轮已发的消息。",
+      "ledger_change": "轮次台账 `.sop/real-round-registry.json` 与任务账本 `.sop/tasks.json` 在新轮跑完后按实况回写；本条只授权「用 GO 另开一轮接着跑」，**授权范围仍以批次批准 `EB-2026-12-05-04.approval.json` 为准**，本句不扩大写面、命令面、网络面与预算面。",
+      "not_doing": "助手没有把「用 GO 接着跑」读成负责人对任何具体读数的签收、没有代签人工验收、没有放宽角色权限、没有把业务仓那一轮（`B6-006`）揽到自己身上代跑。"
+    }
+  ],
+  "what_this_record_does_not_do": "这份记录**只转录**负责人的书面答复，并说明它落成什么。它**不是**任何一次真实轮次的运行批准，**不是**预算授权或额度授权，**不是**厂商调用的许可，**不是**人工验收；它也**不改变**「机器判词不是人工验收」这条规矩。",
+  "transcribed_by": "宿主（OpenCode，助手侧）逐字转录"
+}

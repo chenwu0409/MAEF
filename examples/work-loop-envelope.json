@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.8.0",
+  "contract_read_channel": {
+    "reviewer_workspace": null,
+    "acceptance_checklist": null,
+    "task_card": ".sop/tasks.json",
+    "round_registry": ".sop/real-round-registry.json",
+    "reading_register": null
+  },
+  "kind": "control",
+  "run_id": "run_example",
+  "task_ref": "task_example",
+  "task_input": "Add the missing check to the parser and keep the existing behaviour.",
+  "prior_reports": [
+    "rpt_builder_one"
+  ],
+  "required_reports": [
+    "rpt_builder_one"
+  ],
+  "reports": [
+    {
+      "report_id": "rpt_builder_one",
+      "role": "builder",
+      "dispatch_id": "dsp_builder_one",
+      "outcome": "delivered",
+      "summary": "The check is added in packages/maef-orchestrator/src and the target tests pass.",
+      "artifacts": [
+        {
+          "kind": "file",
+          "path": "packages/maef-orchestrator/src/contracts.ts",
+          "version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "digest": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ],
+      "findings": [
+        {
+          "summary": "The check of the parser is added, and the case of the empty file is still missing.",
+          "reviewed_version": "0.2.0",
+          "ac_refs": [
+            "AC-013"
+          ],
+          "severity": "minor",
+          "evidence": {
+            "reproduction": "Run the tests of the package.",
+            "observed": "The tests pass, and no test writes an empty file.",
+            "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts"
+          },
+          "recommended_action": "Add the case of the empty file to the tests.",
+          "status": "open"
+        }
+      ],
+      "ac_refs": [
+        "AC-013"
+      ],
+      "test_evidence": [
+        {
+          "command": "pnpm exec vitest run packages/maef-orchestrator/tests/contract.test.ts",
+          "exit_code": 0,
+          "covers": [
+            "AC-013"
+          ]
+        }
+      ],
+      "limitations": [],
+      "open_items": []
+    }
+  ],
+  "role_profile": {
+    "role": "orchestrator",
+    "baseline_id": "maef.coding-team",
+    "baseline_version": "0.3.0",
+    "baseline_sha256": "e705c90a67b636006f5db984eb6b9e11207ee7b20c7249b414e72b1554144387",
+    "common_rules": [
+      {
+        "id": "BASE-01",
+        "title": "示例标题：只在已批准范围内工作",
+        "text": "示例文本：遵循目标、文件、工具、网络、数据、预算和期限。"
+      }
+    ],
+    "title": "示例标题：Orchestrator：分析、组织与决策",
+    "duty": "示例文本：围绕人类目标组织一张可验证任务，拆分工作、安排依赖、选择已获准角色、传递真实成果。",
+    "must_do": [
+      "示例文本：开始时识别目标、AC、输入、约束和真实缺口。"
+    ],
+    "forbidden": [
+      "示例文本：代替Builder做被派发实现",
+      "示例文本：代写Guardian审查结论"
+    ],
+    "minimum_delivery": "示例文本：明确的分工决定及依据；结束时列明满足/未满足哪些AC。",
+    "project_rules": [
+      {
+        "id": "maef-project-constitution",
+        "reference": ".sop/docs/constitution.md",
+        "kind": "document",
+        "note": "示例文本：MAEF 项目宪法 0.2 的唯一正文。"
+      }
+    ],
+    "project_rule_views": [
+      {
+        "id": "maef-project-constitution",
+        "reference": ".sop/docs/constitution.md",
+        "kind": "document",
+        "note": "示例文本：MAEF 项目宪法 0.2 的唯一正文。",
+        "source": ".sop/docs/constitution.md",
+        "sha256": "5a22298090ee80f582ddc85bb227ee402af0a98b39f4f7ac024b36a904131f25",
+        "scope": "document",
+        "content": "示例文本：这是投递到角色的项目规则内容视图：宪法与任务账本的材料由宿主在授权项目范围内读取后送达。"
+      }
+    ],
+    "output_contract": {
+      "schema_id": "https://maef.invalid/schemas/0.1.0/work-loop-intent.schema.json",
+      "schema_version": "0.1.0",
+      "required_fields": [
+        "schema_version",
+        "run_id",
+        "task_ref",
+        "decision"
+      ],
+      "field_limits": {},
+      "enums": {},
+      "document": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://maef.invalid/schemas/0.1.0/work-loop-intent.schema.json",
+        "title": "MAEF work-loop role intent",
+        "type": "object",
+        "required": [
+          "schema_version",
+          "run_id",
+          "task_ref",
+          "decision"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "0.1.0"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "task_ref": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

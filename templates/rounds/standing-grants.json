@@ -1,0 +1,400 @@
+{
+  "profile_id": "meetus-verify-rhythm-v1",
+  "schema_version": "0.1.0",
+  "title": "meet-us 常设授权档：根因证据读面与快验证节奏",
+  "status": "approved",
+  "decided_on": "2026-11-25",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-25T13:56:23Z",
+  "approval_record": "docs/plans/2026-11-24-verification-rhythm-and-standing-grants.md",
+  "approval_source": "负责人 2026-11-24 原话「批准这批权限」：批准根因证据读面、四条常设固定命令与 run-61 用过的业务探针命令（原样），写面不变；ASR 与上传、tags/analyze/report、DDL、Git 写入、删除、凭据读取、业务仓库三件套仍不授予。同轮另定：不动 DDL，改代码规范入库值；先修框架缺陷，再给 run-61 收尾。｜2026-11-26 追加（待裁定第 5 条）：负责人原话「A 改命令直接收命令行参数（建议）」，两条只读固定命令改为带参数形态，见 amendments 的最后一条。｜2026-11-27 追加（待裁定第 1 项）：负责人原话「好」，批准把厂商承载命令换成计数包装命令；两条触达厂商的命令只经 vendor-call.cmd 触达，原厂命令移出所有命令面，次数上限不变，见 amendments 的最后一条。｜2026-11-25 追加（批次 G）：负责人原话「都批准」，对应提案 `docs/proposals/2026-11-25-standing-grant-batch-g-amendment.md` 的 §1.1（白名单新增三条固定命令）与 §1.2（写面 `Java/meetus-api/target/**`）；§1.3 未生效（选项互斥，且甲／乙与 D1(b)／D4 冲突）；不扩大网络面、不改复核者验证根与源码写面，`not_granted` 全部保持。",
+  "amendments": [
+    {
+      "amended_on": "2026-11-24",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "⑥ 修改钉住顶层 status=success 的既有单测：ceiling 的写面扩到业务仓测试包 Java/meetus-api/src/test/java/com/meetus/**；本档给到角色的写面先落在 service/** 与 config/InternalDetailLeakGuardTest.java，具体文件由下一轮构建者定位后如实登记（见 known_gaps）。【2026-11-25 已被负责人撤回，见 amendments 的第二条】",
+        "⑦ report 探针：chain-probe.mjs report 每轮至多 1 次，计入 builder 的 vendor_bearing_commands。",
+        "⑧ llm-capture 离线重解析：不调厂商，用真实 Java 解析器重解析厂商已经给出的响应，固定命令 reparse-llm-capture.cmd，构建者与复核者都可跑。",
+        "④ 补「单列跳过→其余入库」合成单测：写面 Java/meetus-api/src/test/java/com/meetus/service/**。"
+      ],
+      "source": "负责人 2026-11-24 对 Morgan 五条待裁定事项的点选：报告子条件用 report 探针、离线重解析归因 98 vs 124、授权改 status 断言测试、授权补合成单测。"
+    },
+    {
+      "amended_on": "2026-11-25",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "顶层 status 语义：维持现状，不动语义——顶层 status 保持 success，失败信息走 remark 字段；③「改 status 断言测试」的预期撤回，写面里为它专设的 config/InternalDetailLeakGuardTest.java 一并撤回；下一轮不再去找那条钉住顶层 status 的用例，也不新写一条 status 断言单测。④ 的写面（service/** 合成单测）不受影响。",
+        "全局 lint：授权清理 packages/maef-orchestrator/tests 下既存的 6 条报错（unused var／prefer-const／any／非空断言可选链），只改静态写法，不改断言语义。",
+        "diagnosis_year：维持「不授权 DDL」，只走代码归一化；该列类型不一致作为遗留继续登记。",
+        "下一轮业务轮（run-62）的授权范围：沿用本常设档，并用 report 探针补齐 AC-005 的报告子条件。"
+      ],
+      "source": "负责人 2026-11-25 对四项待决事项的点选（给选项点选）；另确认：Build 自身已换用 MiniMax M3.1，MAEF 三角色团队的模型配置不变。"
+    },
+    {
+      "amended_on": "2026-11-25",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "App 端真实上传路径：本档新增授权「Android 模拟器上由 Flutter App 真实完成上传录音」这一条验证路径（不含 ASR）。落地形态为业务仓既有集成用例 Flutter/integration_test/upload_test.dart 在模拟器 emulator-5554 上真跑：真实登录 → 真 multipart 上传 POST /voices/upload → 真 POST /interviews/upload → 回查落库 → 撤回。",
+        "该路径的厂商调用数必须为 0：上传本身不调厂商（POST /interviews/upload 对音频置 status=pending，ASR 只在 POST /interviews/parse 触发，本轮不调）。not_granted 第 1 条「ASR 与任何上传/录音转译路径」按本条收窄为：ASR 与录音转译仍不授予，仅本条列明的 App 端上传链路获授权。",
+        "本条授权产生的写面（负责人开发库 meetus，datadir F:/devenvironment/mysql-8.0.33-winx64/data）：新增 elder_interview 行（created_by_user_id=6）、新增 sys_voice_resource 行（owner_user_id=6）、uploads/ 目录下新增音频文件；第 7 步撤回为逻辑删除（deleted=1），不物理删除既有数据。",
+        "用例参数裁定一：upload_test.dart 的 _elderId 由硬编码 93b5eb34-1b57-4908-a19d-58504adbfd7d 改为 deec907b-6b2a-4a96-ba64-241c3af5029a——maef_e2e(id=6) 仅对后者有 primary 归属，原值不在其可写范围，直跑必 403。",
+        "用例参数裁定二：upload_test.dart 第 7 步撤回的硬编码密码 '123456' 改为 String.fromEnvironment('E2E_PASSWORD') 注入；密钥值仍由宿主侧 runner 从仓库外 secrets.cmd 读取并传入，不打印、不入库、不进入仓库。",
+        "本条授权不含：真实麦克风录音（模拟器保持 -no-audio）、新增 integration_test 用例文件、ASR/parse、Git 写入、DDL、凭据值读取。覆盖层级只到 upload_test 一条用例。",
+        "业务仓写面：仅限 Flutter/integration_test/upload_test.dart 的上述两处参数改动；改后不得提交（本轮无 Git 写入授权）。"
+      ],
+      "source": "负责人 2026-11-25 对「App 端真实上传」四项待裁定事项的点选：①授权并登记 amendment；②_elderId 改为 deec907b-6b2a-4a96-ba64-241c3af5029a；③撤回密码改 dart-define 注入并由宿主 runner 取值；④本轮只跑 upload_test 一条（合成 WAV），不加真实麦克风录音、不新增用例。"
+    },
+    {
+      "amended_on": "2026-11-25",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "复核者的执行器形态＝受限 shell 白名单（裁定 D1）：复核者保留自出挑刺路线的权利，但它只能跑本档 roles.guardian.verification_commands 里逐条列明的验证命令；每条命令必须声明写面（output_paths）。宿主能保证的是：复核者的文件写面在验证根内且与构建者写面不相交、命令逐条在清单内、网络为空。宿主不能保证的是：命令的写足迹——那是负责人的声明，不是宿主验证的事实，因此声明逐条落进轮次事实供审计。",
+        "复核者的独占验证根＝仓内业务仓测试目录（裁定 D4）：Java/meetus-api/src/test/java/com/meetus/guardian。该路径不在构建者写面内，构建者对同目录只有读面。",
+        "本条不扩大任何角色的写面、命令面、网络面：复核者此前已有的 8 条命令全部保留（只登记写面声明），没有新增命令；构建者与编排者的授权不变。",
+        "宿主侧配套（2026-11-25 六条原则整改批次 A）：prepare 阶段的程序从本档派生复核者验证根与验证命令清单并写进轮次配置；轮次配置给了复核者写面却未声明验证根时，配置不可用（拒绝），不再静默跳过写面检查。"
+      ],
+      "source": "负责人 2026-11-25 对六条核心原则整改施工单 `docs/plans/2026-11-25-six-principles-remediation.md` §11 的四项点选：D1=(b) 受限 shell 白名单；D2=(b) 登记并注入；D3=(c) 卡上定模式＋薄入口按模式开放；D4=仓内业务仓测试目录。"
+    },
+    {
+      "amended_on": "2026-11-25",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "白名单外命令的申请通道＝复核者报告的 command_requests 字段（裁定①，2026-11-25 第二轮）：复核者遇到不在 roles.guardian.verification_commands 上的命令时，不得运行、也不得被静默吞掉，而是在自己的报告里写一条申请（command＝命令整串，purpose＝这次运行要回答的问题，expected_outputs＝声明的写面）。宿主只做三件事：校验申请、把它记进轮次事件（role.command_requested）、把它交给负责人看；宿主不运行申请的命令、不因申请写任何权限规则、不因申请把轮次当作已批准。",
+        "批准的路径只有一条：负责人修改本档 roles.guardian.verification_commands（连同 output_paths 声明），下一轮才生效；轮次本身不扩权。宿主侧对白名单外命令的拒绝文本同时写明申请通道，拒绝不再是死路。",
+        "本条不扩大任何角色的写面、命令面、网络面：申请通道只是记录与呈报，不是放行；本档的 8 条验证命令与复核者的验证根不变。"
+      ],
+      "source": "负责人 2026-11-25 第二轮裁定①「复核者可申请超权限 shell 执行权——不应该为了限制而限制」：白名单外命令须有一条申请通道，不得静默吞掉，也不得自动放行。"
+    },
+    {
+      "amended_on": "2026-11-25",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "白名单新增三条常设固定命令（提案 §1.1）：`cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd`、`cmd /c F:/projects/MAEF/templates/rounds/helpers/surefire-summary.cmd`、`cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd`。三条同时进 `ceiling.commands`、`roles.builder.commands` 与 `roles.guardian.commands`，并同步进 `roles.guardian.verification_commands`（`output_paths` 为空：三条命令只读不写，请求文件由角色用自己的文件工具写在自己的写面里——构建者 `Java/meetus-api/target/maef-requests/<name>.json`、复核者 `Java/meetus-api/src/test/java/com/meetus/guardian/maef-requests/<name>.json`）。参数走请求文件通道，命令整串不变，因此白名单每条能力只需一条命令。",
+        "写面修正（提案 §1.2）：`Java/meetus-api/target`（裸路径＝仅该路径本身）改为 `Java/meetus-api/target/**`（子树），在 `ceiling.files` 与 `roles.builder.write` 两处同时改。构建者本来就产出该目录下的 class／jar／surefire 报告，这是授权档的表达错误，不是越界。",
+        "本条只改白名单与写面：不扩大网络面（各角色 `network` 仍为空）、不改复核者的验证根、不改复核者的源码写面、不新增任何角色自带参数的检索命令、`not_granted` 全部保持原样。",
+        "提案 §1.3（复核者定向验证能力，甲／乙／丙）**未生效**：三个选项互斥，负责人原话未点名具体选项；且甲、乙都要把复核者的写面放到它的验证根之外，与 2026-11-25 负责人裁定 D1(b)／D4（复核者写面限于自己的验证根）冲突，程序会拒绝该轮次。丙（改 `verify-target.cmd` 读复核者验证根内的目标清单）仍可用，等待负责人点名。助手不代选、不扩大写面。"
+      ],
+      "source": "负责人 2026-11-25 对 `docs/proposals/2026-11-25-standing-grant-batch-g-amendment.md` 的原话「都批准」；助手逐字登记，未代签、未代批、未扩大提案之外的面。"
+    },
+    {
+      "amended_on": "2026-11-26",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "白名单里的两条常设固定命令改为**带参数形态**：`cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd *` 与 `cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *`。原来的整串白名单要求「每个检索模式一行授权」，实际做不到：真实轮次 run-67 的读数＝检索命令退出码 1、`error=request_file_absent`，角色拿不到检索结果；取指纹命令只有带路径参数时才退出码 0。",
+        "带参数形态的语义：**一条授权覆盖那一条命令的全部参数**，不是模式授权。宿主侧对参数单独做形状检查（不得串接命令、不得重定向、不得展开变量、不得带引号、不得指向项目之外的路径），并且在授权清单里按「允许在前、拒绝在后」的次序加一层拒绝裁决：命令里出现 `&`、`|`、`;`、`>`、`<`、`$`、反引号或换行即被拒绝，即使命令本身在清单内。这样「检索命令可以带参数」与「角色不能串接命令」两件事同时成立。",
+        "命令本身的用法：`search.cmd --root <目录> --pattern <文本> [--ignore-case] [--regex] [--include .java] [--max-results <n>]`；`file-digest.cmd <路径> [<路径>…]`。两条命令仍然只读、不写文件、不调厂商；请求文件通道保留（`maef-requests/search.json`、`maef-requests/digest.json`），不再是唯一入口。",
+        "本条**不放宽任何写面、命令面、网络面**：受影响的只有这两条只读固定命令的**参数**；各角色 `network` 仍为空，`not_granted` 全部保持；复核者的验证根与其源码写面不变。",
+        "本条的授权来源：负责人 2026-11-26 在「7 条待裁定风险逐条清单」中对第 5 条（R-FIX-169）的原话「A 改命令直接收命令行参数（建议）」；助手逐字登记，未代签、未代批、未扩大提案之外的面。"
+      ],
+      "source": "负责人 2026-11-26 对 `docs/reviews/2026-11-26-owner-decision-seven-pending-risks.md` 第 5 条的点选：A 改命令直接收命令行参数。"
+    },
+    {
+      "amended_on": "2026-11-27",
+      "decided_by": "负责人（MAEF 项目所有者）",
+      "items": [
+        "触达厂商的命令改为计数包装命令：本档里两条触达厂商的命令（chain-probe.mjs parse、chain-probe.mjs report）不再以原样命令出现在任何命令面里，改为只经 `cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key <key>` 触达。包装命令自己计数：每条命令每轮至多 1 次，用满即拒绝，且被拒绝的调用不会发起任何厂商调用。",
+        "计数台账：本轮账本文件由环境变量 MAEF_VENDOR_CALL_LEDGER 指名；未指名的轮次写在本轮隔离家目录的 maef-vendor-calls.json。台账里逐次记录时间、退出码与被拒绝的调用，是审计这次计数的凭据；台账读不出来时调用被拒绝，计数不被重置。",
+        "原始命令从 `ceiling.commands` 与 `roles.builder.commands` 中移除，避免绕过计数直接调用厂商；原始命令只作为 `vendor_command` 留在本档的 vendor_bearing_commands 里，供包装命令执行与审计。",
+        "本条不放宽任何面：每轮次数上限不变（parse 1 次、report 1 次），各角色写面、网络面、复核者的验证根与验证命令清单全部保持原样；新增的只有这一条计数包装命令的授权。"
+      ],
+      "source": "负责人 2026-11-27 对四项待裁定事项第 ① 项的答复原话「好」：批准把厂商承载命令换成计数包装命令。"
+    },
+    {
+      "amended_on": "2026-12-02",
+      "decided_by": "负责人（MAEF 项目所有者）—— 2026-12-02 站立授权：低风险既定工作自行推进，偏离须说明",
+      "items": [
+        "命令面模式授权补上授权来源（R-FIX-187）：本档 `ceiling.commands` 与 `roles.builder.commands`、`roles.guardian.commands` 各新增三条模式授权 —— `git status*`、`rg*`、`echo*`。形态与 2026-11-27 负责人对第 ④ 项的裁定一致（程序本身＋行末通配，参数按各自形状单独校验：不链式、不重定向、不越项目）。**写法更正（2026-12-02）**：先前写成 `cmd /c git status *`、`cmd /c rg *`、`cmd /c echo *`，而运行时自己的规则拒绝这种写法——`cmd` 是「跑另一个程序」的解释器，带参数的授权必须点名它要跑的那个文件，`cmd /c git status *` 没有点名文件，等于授权了机器上的每一条命令；被接受的形式是直接点名只读程序（`git status*`、`rg*`、`echo*`）。现按运行时规则改正。",
+        "编排者仍然零命令、零写入，保持它的设计不变；`cmd /c git status --short` 这一条逐字形态原样保留，新增的三条是它的上位形态。",
+        "本条不放宽任何写面、网络面或次数上限：`not_granted` 全部保持原样，厂商计数包装命令的每轮次数上限不变（parse 1 次、report 1 次）。",
+        "这一轮起，角色手上的命令面里有了模式授权的**授权来源**（此前只有实现侧就绪）；「已经放开了命令面」与「角色真的用起了 shell」之间那一层，由本条补上。",
+        "适用范围：本档是 MAEF 侧的这一份。业务仓（meet-us）那份 `maef/standing-grants.json` 是负责人的文件，本轮**没有**改；业务轮要用这三条模式授权，需要负责人本人改那份文件或另行授权。"
+      ],
+      "source": "负责人 2026-12-02 原话「你给出建议方案来，不违背核心目标和架构设计以及计划任务的前提下，我一般都会批准，除非有违背的例外，要告诉我」与「本轮预算按你的估算……以后也不要问我」；逐字转录见 `docs/approvals/2026-12-02-owner-standing-authorization.json`，建议与依据见 `docs/reviews/2026-12-02-owner-decision-recommendation.md` 第 5 条。"
+    }
+  ],
+  "purpose": "把 run-61 实测出来的提速点固化成常设默认：后续轮次默认用这一组读面与命令，不再逐轮重新申请同一组权限。",
+  "rationale": {
+    "measured_source": "build/three-role-live/run-61/evidence/ 与 plan/leo-tool-timeline.mjs",
+    "findings": [
+      "一次 builder 轮次用掉 92 分钟：工具调用 191 次，其中 25 次被拒；工具时间 58.6 分钟，模型时间 23.3 分钟。",
+      "restart-backend.cmd 调 19 次共 27.3 分钟，verify-backend-all.cmd 调 21 次共 25.5 分钟，build-backend.cmd 调 16 次共 4.0 分钟。",
+      "读面不含运行日志、初始化脚本和测试报告，25 次被拒的读取来自定位根因所需的面。",
+      "重新打包时后端仍在运行，jar 被占用，构建失败被误当成源码有问题。"
+    ]
+  },
+  "applies_to": {
+    "project_id": "meet-us",
+    "project_root": "F:/projects/meetusmvp/meet-us",
+    "helper_dir": "F:/projects/MAEF/templates/rounds/helpers",
+    "trial_dir": "C:/Users/Public/maef-trial",
+    "backend_port": 8082
+  },
+  "verification_rhythm": {
+    "during_change": "只跑定向用例：cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-target.cmd",
+    "once_at_the_end": "全量测试只跑一次：cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-all.cmd",
+    "restart": "每处代码改动后只重启一次：cmd /c F:/projects/MAEF/templates/rounds/helpers/build-and-restart.cmd",
+    "evidence_first": "判定失败前先读证据：运行日志（tail-backend-log.cmd）、初始化/建表脚本（SQL/**）、测试报告（target/surefire-reports/**）。读不到证据才作推断，并如实写出缺的面。",
+    "no_ad_hoc_scripts": "构建、定向测试、全量测试、日志读取都用上面这些固定命令；轮次内不复制历史轮次的脚本，也不另造临时脚本。",
+    "offline_attribution": "厂商响应的归因不重新调厂商：cmd /c F:/projects/MAEF/templates/rounds/helpers/reparse-llm-capture.cmd 用真实 Java 解析器重解析 llm-capture 里厂商已经给出的响应，输出每个文件的条数与字段集合差异。"
+  },
+  "known_gaps": [
+    "「钉住顶层 status=success 的既有单测」在 2026-11-25 的全树检索中未能定位：业务仓 Java/meetus-api/src/test 下 70 个测试文件里没有一条断言解析/提交响应的顶层 status；唯一对主源码改动敏感的守卫是 config/InternalDetailLeakGuardTest.java（扫描主源码里的裸 throw new RuntimeException）。负责人 2026-11-25 已在 amendments 第二条裁定：维持顶层 status=success + remark 的现状语义，撤回「改 status 断言测试」的预期，本条不再是下一轮的待办；下一轮也不得为此编造一条用例。",
+    "run-61 记录的「改顶层 status → 586/1」其失败用例名未被任何留存物记录（全量单测的 surefire 报告是最后一次全绿那次，覆盖了更早的失败报告），不得当作已定位的事实引用。",
+    "elder_health.diagnosis_year 仍是 MySQL YEAR 列，与代码归一化后的入库值形态不一致；负责人 2026-11-25 再次确认不授权 DDL，只走代码归一化，因此该不一致作为遗留登记，不在本档的处理范围内。"
+  ],
+  "note_on_read_grants": "读面必须是业务项目内的相对路径（程序只认相对路径）；业务项目之外的材料（后端日志、供应商抓包）用已授权的固定命令去读，不能写成读面。",
+  "ceiling": {
+    "files": [
+      ".sop/docs/constitution.md",
+      ".sop/tasks.json",
+      "docs/facts.json",
+      "SQL/README.md",
+      "SQL/**",
+      "Java/meetus-api/pom.xml",
+      "Java/meetus-api/src/main/java/**",
+      "Java/meetus-api/src/main/resources/**",
+      "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+      "Java/meetus-api/src/test/java/com/meetus/**",
+      "Java/meetus-api/src/test/java/com/meetus/guardian/**",
+      "Java/meetus-api/target/surefire-reports/**",
+      "Java/meetus-api/target/classes/**",
+      "Java/meetus-api/target/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/build-and-restart.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-target.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-all.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/tail-backend-log.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/reparse-llm-capture.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd *",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/surefire-summary.cmd",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.parse",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.report",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+      "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+      "cmd /c git status --short",
+      "git status*",
+      "rg*",
+      "echo*"
+    ],
+    "network": []
+  },
+  "roles": {
+    "orchestrator": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/facts.json",
+        "SQL/README.md",
+        "SQL/**",
+        "Java/meetus-api/pom.xml",
+        "Java/meetus-api/src/main/java/**"
+      ],
+      "write": [],
+      "commands": [],
+      "network": [],
+      "note": "编排者零写入、零命令；它把证据缺口一次性写进 reason 或交给负责人。"
+    },
+    "builder": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/facts.json",
+        "SQL/README.md",
+        "SQL/**",
+        "Java/meetus-api/pom.xml",
+        "Java/meetus-api/src/main/java/**",
+        "Java/meetus-api/src/main/resources/**",
+        "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+        "Java/meetus-api/src/test/java/com/meetus/**",
+        "Java/meetus-api/target/surefire-reports/**",
+        "Java/meetus-api/target/classes/**"
+      ],
+      "write": [
+        "Java/meetus-api/src/main/java/com/meetus/llm/LlmResponseParser.java",
+        "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+        "Java/meetus-api/src/main/java/com/meetus/service/impl/PortraitServiceImpl.java",
+        "Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+        "Java/meetus-api/src/test/java/com/meetus/service/**",
+        "Java/meetus-api/target/**"
+      ],
+      "commands": [
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/build-and-restart.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-target.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-all.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/tail-backend-log.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/reparse-llm-capture.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/surefire-summary.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs login",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.parse",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.report",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/file-digest.mjs Java/meetus-api/src/main/java/com/meetus/service/impl/VoiceServiceImpl.java",
+        "cmd /c git status --short",
+        "git status*",
+        "rg*",
+        "echo*"
+      ],
+      "network": [],
+      "vendor_bearing_commands": [
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.parse",
+          "key": "chain-probe.parse",
+          "vendor_command": "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs parse",
+          "max_calls_per_round": 1,
+          "note": "一次供应商解析；只经计数包装命令可达（原始命令不在任何命令面里），调用次数写进报告。"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/vendor-call.cmd --grant F:/projects/MAEF/templates/rounds/standing-grants.json --role builder --key chain-probe.report",
+          "key": "chain-probe.report",
+          "vendor_command": "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs report",
+          "max_calls_per_round": 1,
+          "note": "一次报告生成（会真实调一次 LLM 厂商）；用于 AC-005 的报告子条件；只经计数包装命令可达，调用次数写进报告。"
+        }
+      ]
+    },
+    "guardian": {
+      "read": [
+        ".sop/docs/constitution.md",
+        ".sop/tasks.json",
+        "docs/facts.json",
+        "SQL/README.md",
+        "SQL/**",
+        "Java/meetus-api/pom.xml",
+        "Java/meetus-api/src/main/java/**",
+        "Java/meetus-api/src/test/java/com/meetus/llm/LlmResponseParserTest.java",
+        "Java/meetus-api/src/test/java/com/meetus/**",
+        "Java/meetus-api/src/test/java/com/meetus/guardian/**",
+        "Java/meetus-api/target/surefire-reports/**",
+        "Java/meetus-api/target/classes/**"
+      ],
+      "write": [
+        "Java/meetus-api/src/test/java/com/meetus/guardian/**"
+      ],
+      "commands": [
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-target.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-all.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/tail-backend-log.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/reparse-llm-capture.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/surefire-summary.cmd",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+        "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+        "cmd /c git status --short",
+        "git status*",
+        "rg*",
+        "echo*"
+      ],
+      "network": [],
+      "verification_root": "Java/meetus-api/src/test/java/com/meetus/guardian",
+      "verification_commands": [
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-target.cmd",
+          "output_paths": [
+            "Java/meetus-api/target",
+            "C:/Users/Public/maef-trial/logs/verify-target.log"
+          ],
+          "note": "定向用例：写共享构建产物目录与轮次日志目录；不写复核者自己的验证根"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/verify-all.cmd",
+          "output_paths": [
+            "Java/meetus-api/target",
+            "C:/Users/Public/maef-trial/logs/verify-all.log"
+          ],
+          "note": "全量用例：写共享构建产物目录与轮次日志目录；每轮只跑一次"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/tail-backend-log.cmd",
+          "output_paths": [],
+          "note": "只读命令：打印后端日志尾部，不写文件"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/reparse-llm-capture.cmd",
+          "output_paths": [
+            "C:/Users/Public/maef-trial/logs/reparse-llm-capture.log"
+          ],
+          "note": "离线重解析：不调厂商，只读既有响应，输出只进轮次日志目录"
+        },
+        {
+          "command": "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs readback",
+          "output_paths": [],
+          "note": "只读回查：读既有抓包与状态，不写业务库"
+        },
+        {
+          "command": "cmd /c node C:/Users/Public/maef-trial/run-59/chain-probe.mjs state",
+          "output_paths": [],
+          "note": "只读状态查询：不写业务库"
+        },
+        {
+          "command": "cmd /c node C:/Users/Public/maef-trial/run-59/db-check.mjs all",
+          "output_paths": [],
+          "note": "只读落库回查：不写业务库"
+        },
+        {
+          "command": "cmd /c git status --short",
+          "output_paths": [],
+          "note": "只读工作区状态：不写 Git"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/search.cmd *",
+          "output_paths": [],
+          "note": "只读检索：参数可以直接写在命令行上（--root 与 --pattern），也可以来自复核者自己写在自己验证根里的请求文件（maef-requests/search.json）；命令本身不写任何文件、不调厂商"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/surefire-summary.cmd",
+          "output_paths": [],
+          "note": "只读 surefire 报告摘要：不写任何文件"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/file-digest.cmd *",
+          "output_paths": [],
+          "note": "只读文件指纹：路径可以直接写在命令行上，也可以来自请求文件；只出 sha256／字节数／行数，绝不打印文件内容；不写任何文件"
+        },
+        {
+          "command": "git status*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 git 的只读子命令 status，参数按各自形状校验（不链式、不重定向、不越项目）。"
+        },
+        {
+          "command": "rg*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 rg，参数按各自形状校验（不链式、不重定向、不越项目）。"
+        },
+        {
+          "command": "echo*",
+          "output_paths": [],
+          "note": "模式授权：只读程序 echo，参数按各自形状校验（不链式、不重定向、不越项目）。"
+        }
+      ],
+      "note": "监督者不重复供应商调用：没有 parse/upload/interview/report 一类命令。离线重解析命令不调厂商，复核者可以自己跑一遍独立核对条数。复核者写面限于自己的验证根；它的命令限于上面的验证命令清单（2026-11-25 负责人裁定 D1(b) 受限 shell 白名单），每条命令写到哪里由本档声明，宿主不声称已验证命令的写足迹。"
+    }
+  },
+  "not_granted": [
+    "ASR 与任何上传/录音转译路径（本轮 ASR 计数必须为 0）",
+    "tags 与 analyze 命令：每轮 0 次，仍不授予",
+    "report 探针每轮至多 1 次：已获授权一次，见 roles.builder.vendor_bearing_commands；超出一次即违规（由计数包装命令当场拒绝，原厂命令不在命令面里，绕不过去）",
+    "任何 DDL 或建表改动（含 elder_health.diagnosis_year 的 YEAR→VARCHAR）：2026-11-24 负责人已定「不要动 DDL，而是改代码，规范入库值」，该列的类型不因此变更",
+    "Git 写入（add/commit/push/checkout/reset/clean）",
+    "删除操作",
+    "凭据值的读取与打印",
+    "业务仓库 .sop/tasks.json 与三件套的改动",
+    "供应商抓包目录的读面（只按固定命令计数，不新增读面；离线重解析命令是这条规则下的固定命令）"
+  ],
+  "prerequisites": [
+    "C:/Users/Public/maef-trial/secrets.cmd 存在（宿主持有，仓库外）：后端启动需要其中的签名密钥与盐；没有它时后端以用户域环境变量启动。",
+    "业务抓包与探针材料仍在 C:/Users/Public/maef-trial/run-59/：常设档里的业务命令逐字指向它，材料目录一旦移动就是本轮差异项。"
+  ],
+  "usage": "下一轮的草案 spec 与 work-loop 配置直接取本档的 ceiling/roles；prepare 冻结后仍按固定入口 plan/run，每轮只把与本档的差异逐条上报负责人。"
+}

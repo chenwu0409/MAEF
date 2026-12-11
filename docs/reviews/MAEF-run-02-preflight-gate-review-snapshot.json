@@ -1,0 +1,26 @@
+[
+  {
+    "path": "packages/maef-adapter-opencode/src/instruction-sources.ts",
+    "sha256": "87E77E0D3336C8D5808666E35E73732A8CBAE2352899193462AFD4B1617A5821"
+  },
+  {
+    "path": "packages/maef-adapter-opencode/src/team-gateway.ts",
+    "sha256": "09147F4A507298BE089D01AA6B34CFB2FCED60A3425547F32000026F2A17DB8A"
+  },
+  {
+    "path": "packages/maef-cli/src/work-loop-commands.ts",
+    "sha256": "D482E4C3B6D099BB39F1CEF13DAABB6D1B1D7A830F66DFCF33E993630DA7F1DD"
+  },
+  {
+    "path": "packages/maef-cli/tests/instruction-sources.test.ts",
+    "sha256": "2281C079C1E033A509F4B3AED9591972278E75B69EC1715C2720B4B01B625CAC"
+  },
+  {
+    "path": "tests/fixtures/native-service.ts",
+    "sha256": "D3207E7CA980206E6C599B2D25FF70366873B33D3CDF4B2DFF34C05ACE37DFA1"
+  },
+  {
+    "path": "tests/integration/work-loop-cli.test.ts",
+    "sha256": "EF6166114AC7C32D5D8A38838B26047EC20E2CC93A71455F76C5F1504DB28CEB"
+  }
+]

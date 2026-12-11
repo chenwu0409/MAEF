@@ -1,0 +1,35 @@
+{
+  "scope": "run-02",
+  "status": "approved",
+  "approved_by": "用户（MAEF项目负责人）",
+  "approved_at": "2026-11-18T07:41:20.000Z",
+  "expires_at": "2026-11-19T07:41:20.000Z",
+  "answer_source": "负责人在当前对话的明确书面答复；本文件由助手如实转录，不是助手自行批准。",
+  "owner_decision": "批准按当前复核材料执行一次 run-02，有效期24小时，并接受上述三项限定风险；不新增付费，失败暂停交回。",
+  "package_digest": "20f171110dfb5fc7f8a1cec9fdbb6881acfde2592a1d4ccfb5b2a8b20033ff19",
+  "scope_facts": {
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "budget": 9,
+    "wall_clock_ms": 900000,
+    "request_timeout_ms": 60000,
+    "deny_all": true,
+    "allowed_instruction_sources": "empty",
+    "instruction_sources": [],
+    "host": "127.0.0.1",
+    "instance_port": 52021,
+    "core_port": 52111,
+    "approved_temp_root": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-02",
+    "project_dir": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-02\\project",
+    "instance_data_dir": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-02\\instance-data",
+    "provider_config_path": "c:\\users\\<user>\\appdata\\local\\temp\\opencode\\maef-run-02\\instance-data\\config\\opencode\\opencode.json",
+    "native_binary": "c:\\users\\<user>\\appdata\\roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe",
+    "native_binary_sha256": "38153a142354634c82b5cfe6c00b19df15a71e6cf8c17ef5f5c1a4cc684a6917",
+    "accepted_dependency_exception": "R-FIX-04"
+  },
+  "accepted_risks": [
+    "R-FIX-01",
+    "R-FIX-08"
+  ],
+  "accepted_dependency_exception": "R-FIX-04"
+}

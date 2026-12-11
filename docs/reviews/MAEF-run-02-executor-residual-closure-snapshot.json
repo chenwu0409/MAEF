@@ -1,0 +1,47 @@
+{
+  "package_digest": "20f171110dfb5fc7f8a1cec9fdbb6881acfde2592a1d4ccfb5b2a8b20033ff19",
+  "files": [
+    {
+      "sha256": "6016cbfa06dbdf620aa5f6f90df8540a13c628f4a3f9433176a8877c7fd8c711",
+      "path": "scripts/three-role-run-02/run-02.mjs"
+    },
+    {
+      "sha256": "d6b0e9fc379733578aa4a54b99b363a213793cb57b89c5d2fe8387032694aa1b",
+      "path": "scripts/three-role-run-02/lib/contract.mjs"
+    },
+    {
+      "sha256": "80c18cced58f4b219d6d9bceb605c686306d1203129caefc5522c99b2a19efb3",
+      "path": "scripts/three-role-run-02/lib/env.mjs"
+    },
+    {
+      "sha256": "8c30ddc09246709fb0e4bf06480f1cfeb0553d97e58cc8458b1dcf071e294dfe",
+      "path": "scripts/three-role-run-02/lib/lifecycle.mjs"
+    },
+    {
+      "sha256": "89eda8fd99c30951790c8e04aa1494eae3ee72a3bfacfa6e551ba792143df3fb",
+      "path": "scripts/three-role-run-02/lib/readiness.mjs"
+    },
+    {
+      "sha256": "97a4bdd3115603993e4fe3a68339ede3e526b00d2cf022ea4e7ad4ad68518ed8",
+      "path": "scripts/three-role-run-02/lib/redact.mjs"
+    },
+    {
+      "sha256": "aa1099d778a5023e8cfbbeb0e1495dd5cd854842247ac0a3ebbfbc1cf569fa0e",
+      "path": "scripts/three-role-run-02/lib/workspace.mjs"
+    },
+    {
+      "sha256": "809da1e7d83736c19376358a03c92690c88503d3fb5e05365fc59e533dcafecc",
+      "path": "scripts/three-role-run-02/lib/run-02-runner.mjs"
+    },
+    {
+      "sha256": "89ea703444d7141f25af866850e3c4c241c7e8d6e151d1035a1ab760c3a97251",
+      "path": "tests/three-role-run-02/run-02-runner.test.ts"
+    },
+    {
+      "sha256": "25f5728a884474b399627de789330b2d5ad84975acaceb29fc44c67797323a2b",
+      "path": "tests/three-role-run-02/run-02-residual-fix.test.ts"
+    }
+  ],
+  "date": "2026-11-18",
+  "head": "6358b93"
+}

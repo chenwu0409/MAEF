@@ -1,0 +1,76 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-O",
+  "run_scope": "run-04",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-19T01:31:44.833096Z",
+  "answer_source": "负责人在当前对话中的明确书面答复（原话：「你帮我注册插件并签署，不用启动MAEF，你自己做即可。做完后，我们做个测试，我应该如何打开面板。」）。该答复把两件事明确交给助手执行：①把 MAEF 桌面面板插件注册进用户的 OpenCode 配置；②对 run-04 的交付做人工验收签署。本文件由助手如实转录并绑定实际范围与证据摘要，不是助手自行批准，也不是助手自签 reviewer：reviewer 仍是负责人本人，助手在此只充当记录与执行者。",
+  "owner_decision": "接受 run-04 的交付为 B1-S1-O 的验收对象，并授权助手代为执行两项此前保留给人工的动作：（1）把 F:/projects/MAEF/plugins/maef-desktop-panel 注册进 ~/.config/opencode/opencode.json 的 plugins 数组；（2）对本次交付签署人工验收。负责人同时明确本轮不用启动 MAEF（即不再启动 Core、不再发起新的三角色运行），验收与注册完成后再做一次“如何打开面板”的使用测试。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "run-04 的真实运行事实：退出码 0、23/23 步 ok、工作循环 state=completed、pauses=0、预算消耗 5/16、5 次派发全部 completed",
+      "Builder 交付 rpt_4b72c69276c643d2b35faa7e1de3d6fb（outcome=delivered，artifacts 恰为 18 个批准文件）",
+      "Guardian 独立复核 rpt_9e6630cf58b645bfa176aee9a8408b34（outcome=approved，五条业务事实逐条给依据）",
+      "宿主侧独立复核：改动文件恰好 18 个且全在批准清单内、越界 0；AGENTS.md 逐字复原；端口 52054/52154 已释放、用户日常服务 28894 未受影响；七条允许命令独立复跑真实退出码全部为 0",
+      "端到端渲染一致性：以真实 run-04 账本离线补验，CLI 渲染与面板渲染两份文本逐字相同（true）",
+      "插件注册：把 F:/projects/MAEF/plugins/maef-desktop-panel 加入 ~/.config/opencode/opencode.json 的 plugins（保留原有 b0b-gui-probe 条目不动）"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "不声称「看板已在真实 Desktop 中运行并被观察到」——插件注册在本次登记时才完成，用户尚未重启 Desktop、尚未在界面上看过面板",
+      "不声称「advance → 写快照 → 面板读快照」这条链曾在一次真实运行中被走通——run-04 期间宿主进程加载的是旧构建（见 R-FIX-29）",
+      "不声称依赖审计已转绿（R-FIX-04 依赖例外仍红）、不声称 R-FIX-01/R-FIX-08/TOCTOU/R-FIX-25/26 的既有残余已消除",
+      "不构成 release 复核、不构成发布/部署/生产访问授权、不扩大 release 范围"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-29（端到端快照路径未在真实运行中执行过）——负责人接受该残余为已知未验证面，不因此签发新的运行批准",
+    "R-FIX-01、R-FIX-04（依赖审计仍红）、R-FIX-08、TOCTOU(R-8)、R-FIX-25、R-FIX-26",
+    "run-04 的单次尝试已消费且不重置：若要再跑一轮带快照的真实运行，须新标识 + 负责人新的书面批准"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "build/three-role-live/run-04/evidence/run-04-execution-2026-11-18T23-26-18-102Z.json",
+      "sha256": "890798337034259e039441c559491b071a23307b4f9729be4ace7272d6a6e621"
+    },
+    {
+      "path": "build/three-role-live/run-04/run/work-loop.db",
+      "sha256": "2318c816e03246dab917848145597fff317aff9f7bd73a6e8d3e0178528e50b9"
+    },
+    {
+      "path": "docs/approvals/2026-11-19-run-04-owner-approval.json",
+      "sha256": "994a40e9ab3707a07c2a21c80a7a45433563bac5d93b1bdd95af80c4224b66ec"
+    },
+    {
+      "path": "plugins/maef-desktop-panel/dist/gui-experimental.cjs",
+      "sha256": "c131ecf03a2a964bc22c6f90b27b35aedf2d46206330f15deb115c9ed21249de"
+    },
+    {
+      "path": "packages/maef-gui/src/progress-view.ts",
+      "sha256": "a1f38443e8a741f4d4b002386e69241a48f199e9e9d458dbf15ec6f5646efe2f"
+    },
+    {
+      "path": "packages/maef-gui/src/render-progress.ts",
+      "sha256": "b030645a6881d749349635366b6d3793a8b5c0bd7bb10543cb61af15afe944c5"
+    },
+    {
+      "path": "packages/maef-cli/src/work-loop-commands.ts",
+      "sha256": "ec597de14b3fad138d687ad629b4eb9250e2dc0c06896cc6deb09697842dcf8b"
+    }
+  ],
+  "actions_executed_by_assistant_under_this_decision": [
+    {
+      "action": "注册桌面面板插件",
+      "detail": "在 ~/.config/opencode/opencode.json 的 plugins 数组追加 \"F:/projects/MAEF/plugins/maef-desktop-panel\"；原条目 \"F:/projects/MAEF-lab/plugins/b0b-gui-probe\" 未改；修改前的文件已备份为 opencode.json.bak-2026-11-19-maef-panel"
+    },
+    {
+      "action": "重建插件 GUI bundle",
+      "detail": "dist/gui-experimental.cjs 此前是 2026-11-17 的旧构建（早于 run-04 对 src/ 的改动，bundle 内没有看板代码）；本轮执行 npm --prefix plugins/maef-desktop-panel run build 重建，产物 27 196 字节，摘要见 bound_artifacts"
+    }
+  ],
+  "not_done": [
+    "未启动 MAEF Core、未发起新的三角色运行、未调用模型、未读取凭据、未写 ~/.maef/panel-scope.json（该文件仍是人工授权文件，本次未写、未读）",
+    "未做 Git 写入（全部改动仍未提交，HEAD 6358b939c08f15df5e0faa82a622ef220e121594，分支 b1-dev）",
+    "未发布、未部署、未生产访问；未修改用户的其他 OpenCode 配置项"
+  ]
+}

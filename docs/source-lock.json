@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-11-15",
+  "timezone": "Asia/Shanghai",
+  "vibe_sop": {
+    "repository": "https://github.com/chenwu0409/vibe-coding-sop",
+    "selected_ref": "main",
+    "version": "0.3.7",
+    "commit": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "branch_comparison": {
+      "ref": "codex/sop-0.3.4-story-gates",
+      "version": "0.3.4",
+      "commit": "91e5703aeb8e853a727324fa5707a6dd6eb377f3",
+      "compare_status": "diverged",
+      "main_ahead_by": 2,
+      "main_behind_by": 18
+    },
+    "local_source": "F:/projects/vibe-coding-sop",
+    "local_head_from_ref": "f70a8d66c0faa4f02762f6e6d4f734957f16aa45",
+    "local_sop_py_sha256": "81dd5f17d3e1f21a2a1da767d5a4e6b8b83b20523e0fdf74e8d6614e00d76bce",
+    "local_worktree_clean": "UNVERIFIED: git read-only status denied; no mutation attempted"
+  },
+  "maef": {
+    "repository": "https://github.com/chenwu0409/MAEF",
+    "main_commit": "ff551e87610cd467838c52e6abc396985e2757f0",
+    "remote_files": [
+      "LICENSE"
+    ],
+    "local_path": "F:/projects/MAEF",
+    "local_observation": "empty directory; read only"
+  },
+  "opencode": {
+    "official_latest_documented": "2.3.0",
+    "release_date": "2026-11-13",
+    "installed_version": "NOT_RUN",
+    "runtime_tests": "NOT_RUN",
+    "network_package": "@opencode/client",
+    "embedded_package": "@opencode/sdk"
+  },
+  "attachments": {
+    "original": "UNAVAILABLE in thread response",
+    "branch_copy": "UNAVAILABLE in thread response",
+    "substitute": "User supplied repository URLs and local path; compared pinned repository sources, not uploaded bytes"
+  },
+  "conversation": {
+    "id": "6af90828-e5f8-83e8-aa1b-5c59b743a16b",
+    "build_draft": "bounded preview 20000 chars, incomplete after Phase 4",
+    "attachments_returned": 0
+  }
+}

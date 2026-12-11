@@ -1,0 +1,10 @@
+{
+  "name": "maef-demo-project",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small, independent and reversible project for the acceptance of a MAEF release package.",
+  "scripts": {
+    "test": "node --test test/calc.test.js"
+  }
+}

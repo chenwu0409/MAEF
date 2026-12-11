@@ -1,0 +1,94 @@
+{
+  "schema_version": "0.1.0",
+  "status": "NOT_RUN",
+  "binary": {
+    "version": null,
+    "path": null,
+    "help_sha256": null
+  },
+  "packages": {
+    "@opencode/client": null,
+    "@opencode/sdk": null
+  },
+  "snapshots": {
+    "openapi_sha256": null,
+    "config_schema_sha256": null
+  },
+  "effective_config_origins": [],
+  "cases": [
+    {
+      "id": "C01",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C02",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C03",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C04",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C05",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C06",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C07",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C08",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C09",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    },
+    {
+      "id": "C10",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "owner": "human-environment-owner",
+      "next_action": "Execute docs/compatibility-tests.md in isolated synthetic fixture"
+    }
+  ],
+  "limitations": [
+    "No runtime validation performed",
+    "Cloud/GUI not exercised"
+  ]
+}

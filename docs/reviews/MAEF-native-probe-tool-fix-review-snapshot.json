@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-17",
+  "head": "ea65e438f4471e2ed972761e00bb12cb83e0542c",
+  "scope_sha256": "74a4b6871e71d61116d0ee2ea28e518afbfceecbb59ccf0bddd4f2fe503bec2a",
+  "files": [
+    {
+      "path": "scripts/native-message-probe.mjs",
+      "sha256": "7582aae437e4375d8e4167a1efae9b8109fc29d1cb3f1f0a911cb29bf0fa3eeb"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/budget.mjs",
+      "sha256": "f9bebfbada4f72e6f5d079705139dbb0cd7352ddc357da05e5341a2ba0b07a5b"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/client.mjs",
+      "sha256": "3bbdbe4fc51f870527418ed668df1fac24d19c90eb8fbed2d9e7b4870f7c8a8f"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/example-manifest.json",
+      "sha256": "8b00dcb17525394d27ec2de54b35ecaa94439090588063650b9e954b7ccac885"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/http.mjs",
+      "sha256": "0820eec7eaf1ebba54224a0ba3da2b49cbbb9157beea3fe4363f29134786c199"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/manifest.mjs",
+      "sha256": "788b1207f9ac875814d946e00d468c993606a2bfcf608a55bf070cbc2f322515"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/observe.mjs",
+      "sha256": "20905a8d5a866cdf04147f154347170d7ee4644c330aa0176ca83b61331aad6e"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/paths.mjs",
+      "sha256": "5279fe7ce5a83691392e8461d73acc197238e1863b6a3d38e7fd392e813bb810"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/plan.mjs",
+      "sha256": "0e7375355a7cf57e7667d6aea033da1f865a18be18d5c2b1c959792e2c6b47c2"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/protocol.mjs",
+      "sha256": "6aea436a0df223dda7c1a158ce95a979dc2919ef69b8ada980ea736fb31ede3e"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/redact.mjs",
+      "sha256": "fa4f964d87e072c1f0b036effa48c2d1b343dc2cecebc5158a83066c8fd29a7d"
+    },
+    {
+      "path": "scripts/lib/native-message-probe/run.mjs",
+      "sha256": "f194f9f04063ac97729ff1d4950ac1b814c5a6cea0a4c9bdf46f89d1f814b7c1"
+    },
+    {
+      "path": "tests/native-message-probe/probe-tool.test.ts",
+      "sha256": "fe752841669865c59fa00ece2b400066ead04251747d370962e795113f54d3df"
+    },
+    {
+      "path": "docs/reviews/MAEF-native-probe-tool-fix-result.md",
+      "sha256": "ad359ae9a5ff271c168c21b282c585aaae32dc4d76b0c0af6eb283de92f713a7"
+    },
+    {
+      "path": "docs/reviews/MAEF-native-probe-tool-fix-scenarios.md",
+      "sha256": "b7140900c5ce76ce3a8e5251555175ee45bf8dc96bbdfbde05adc183b345f1f5"
+    },
+    {
+      "path": "docs/tasks/MAEF-native-message-probe-draft.md",
+      "sha256": "b4cc10f6a522e8ab7dd83aecac4509b596f8e3a5a333f28b5c08da515966c924"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "0.1.0",
+  "facts": [
+    {
+      "id": "<本项目内唯一的编号，例如 app-decision-stack>",
+      "class": "decision",
+      "source": "<项目内真实存在、且是这条事实权威的文件路径；相对于项目根>",
+      "status": "current",
+      "version": "<这份权威的版本标识，例如 ADR-0001 或 2026-11-23>",
+      "note": "<一句话说明这份文件是什么、引用前要注意什么>"
+    },
+    {
+      "id": "<本项目内唯一的编号，例如 app-req-core>",
+      "class": "requirement",
+      "source": "<项目内真实存在、且是这条事实权威的文件路径>",
+      "status": "current",
+      "version": "<版本标识>",
+      "note": "<一句话说明>"
+    },
+    {
+      "id": "<本项目内唯一的编号，例如 app-guide-style>",
+      "class": "guide",
+      "source": "<项目内真实存在、且是这条事实权威的文件路径>",
+      "status": "current",
+      "version": "<版本标识>",
+      "note": "<一句话说明>"
+    }
+  ]
+}

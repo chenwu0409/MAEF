@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maef.invalid/schemas/0.4.0/work-loop-report.schema.json",
+  "title": "MAEF work-loop role report",
+  "description": "The report one role hands back after it did its part. The role in the report must be the role of the session that produced it. The contract declares four versions: the report of the version 0.1.0 carries the six fields and nothing more, the report of the version 0.2.0 carries those six and the five fields that make a delivery verifiable, the report of the version 0.3.0 carries those six and those five as well, writes every finding as an object that names the version it reviewed, the acceptance criteria it belongs to, how severe it is, how it may be reproduced, what is asked of the next role and where it stands, and may carry the requests of the reviewer for the commands that are not on the approved verification list, and the report of the version 0.4.0 carries the same fields as the version 0.3.0 and adds the one form of a round that needs no delivery: the outcome of the Builder may be written as no_delivery_required, and a report that writes it carries the declaration of the round instead of an artifact. The fields that a version asks for are decided by the host, which reads the version out of the report itself, because the validator of the host knows one set of keywords and not the conditional ones.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "dispatch_id", "role", "outcome", "summary"],
+  "properties": {
+    "schema_version": {
+      "enum": ["0.1.0", "0.2.0", "0.3.0", "0.4.0"]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "dispatch_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,127}$"
+    },
+    "role": {
+      "type": "string",
+      "enum": ["orchestrator", "builder", "guardian"]
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "outcome": {
+      "description": "What the role did. The version 0.4.0 adds the one outcome of a round that needs no delivery: the Builder writes no_delivery_required and carries the declaration of the round in the field no_delivery, and a report of an earlier version may not write it.",
+      "type": "string",
+      "enum": ["delivered", "approved", "defect_found", "needs_rework", "blocked", "no_delivery_required"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "no_delivery": {
+      "description": "The declaration of a round that needs no delivery. The report of the version 0.4.0 carries it when the outcome is no_delivery_required, and no report of another version and no report with another outcome carries it. The declaration names why the round needs no delivery, what the reviewer is to look at, and how the acceptance entries of the round are judged; it is the object of the review, so the review of the round is not a review of nothing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "review_target", "acceptance_basis"],
+      "properties": {
+        "reason": {
+          "description": "Why this round needs no delivery.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "review_target": {
+          "description": "What the reviewer is to look at: the object of the review of this round.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "acceptance_basis": {
+          "description": "How the acceptance entries of the round are judged when there is no delivery.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "artifacts": {
+      "description": "The artifacts of the delivery. The report of the version 0.1.0 carries paths, and the report of the version 0.2.0 carries objects with the kind, the path, the version and the digest of every artifact. The two shapes live in one list, because the version of the report decides which one of them is written.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": ["string", "object"],
+        "minLength": 1,
+        "maxLength": 512,
+        "required": ["path", "kind", "version"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["file", "dir", "test", "other"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "findings": {
+      "description": "The findings of the role. The report of the version 0.1.0 and of the version 0.2.0 writes them as texts, and the report of the version 0.3.0 writes them as objects that name the version that was reviewed, the acceptance criteria the finding belongs to, how severe the finding is, how it may be reproduced, what is asked of the next role and where the finding stands. The two shapes live in one list, because the version of the report decides which one of them is written.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": ["string", "object"],
+        "minLength": 1,
+        "maxLength": 1000,
+        "required": [
+          "summary",
+          "reviewed_version",
+          "ac_refs",
+          "severity",
+          "evidence",
+          "recommended_action",
+          "status"
+        ],
+        "properties": {
+          "summary": {
+            "description": "The finding in the words of the role.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "reviewed_version": {
+            "description": "The version of the delivery that the finding is about.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ac_refs": {
+            "description": "The acceptance criteria and the requirements the finding belongs to.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "severity": {
+            "description": "How severe the finding is.",
+            "type": "string",
+            "enum": ["blocker", "major", "minor", "info"]
+          },
+          "evidence": {
+            "description": "How the finding may be reproduced and what was observed.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["reproduction", "observed"],
+            "properties": {
+              "reproduction": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "observed": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "command": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          },
+          "recommended_action": {
+            "description": "What is asked of the next role because of this finding.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "status": {
+            "description": "Where the finding stands.",
+            "type": "string",
+            "enum": ["open", "accepted", "fixed", "rejected"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "verification_plan": {
+      "description": "The verification plan of the role: the hypotheses it attacks and the routes it walks besides the ones of the round. The schema does not ask for it, and the host may ask for it: the report of the version 0.3.0 of the Guardian carries it, and the report of the version 0.3.0 of the Builder may carry it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assumptions", "routes"],
+      "properties": {
+        "assumptions": {
+          "description": "The hypotheses the role attacks.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "routes": {
+          "description": "The routes of the verification, one entry per route.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["purpose", "route"],
+            "properties": {
+              "purpose": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "route": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "command": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "covers": {
+                "type": "array",
+                "maxItems": 64,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "command_requests": {
+      "description": "The requests of the reviewer for the commands that are not on the approved verification list. The report of the version 0.3.0 carries the field; the earlier versions do not, and a report of one of them that carries it is refused. A request is not a grant: the host records the request for the owner, runs nothing and grants nothing, and only the owner decides, by amending the grant of the round.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "purpose"],
+        "properties": {
+          "command": {
+            "description": "The command, the whole string, as it would be run.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "purpose": {
+            "description": "Why the review needs it: the question it answers.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "expected_outputs": {
+            "description": "The paths the command would write, as the reviewer declares them.",
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    },
+    "ac_refs": {
+      "description": "The acceptance criteria and the requirements the delivery answers. The report of the version 0.2.0 carries at least one of them.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "test_evidence": {
+      "description": "The commands that were run, with their exit code and what every one of them covers. The report of the version 0.2.0 carries the field itself; the list may be empty when there is nothing to run again.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["command", "exit_code"],
+        "properties": {
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "covers": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "description": "What was not done, not seen and not verified. The report of the version 0.2.0 carries the field itself; the list may be empty when there is no limitation.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "open_items": {
+      "description": "What is still open and who owns it. The report of the version 0.2.0 carries the field itself; the list may be empty when nothing is open.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1000
+      }
+    },
+    "reading_destinations": {
+      "description": "Where the readings of the role landed, as the role wrote them: the finding that the reading belongs to, the place where the reading landed, and a note of the role. The field is optional in every version of the report, and a report that carries no reading carries no key. The host registers every entry in the ledger of the machine itself and writes nothing into the `.sop/` of a project.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_id",
+          "destination"
+        ],
+        "properties": {
+          "finding_id": {
+            "description": "The finding that the reading belongs to.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "destination": {
+            "description": "Where the reading landed.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "note": {
+            "description": "What the reading was, in the words of the role.",
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "The versions before 0.4.0 keep the outcome they always had: the value of a round that needs no delivery belongs to the version 0.4.0 alone.",
+      "if": {
+        "required": ["schema_version"],
+        "properties": {
+          "schema_version": { "enum": ["0.1.0", "0.2.0", "0.3.0"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "enum": ["delivered", "approved", "defect_found", "needs_rework", "blocked"]
+          }
+        }
+      }
+    },
+    {
+      "description": "A report that writes the outcome of a round that needs no delivery carries the declaration of the round and names no artifact; a report with any other outcome carries no declaration.",
+      "if": {
+        "required": ["outcome"],
+        "properties": {
+          "outcome": { "const": "no_delivery_required" }
+        }
+      },
+      "then": {
+        "required": ["no_delivery"],
+        "properties": {
+          "artifacts": { "maxItems": 0 }
+        }
+      },
+      "else": {
+        "not": {
+          "required": ["no_delivery"]
+        }
+      }
+    }
+  ]
+}

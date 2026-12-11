@@ -1,0 +1,114 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-V",
+  "requirement_id": "F-02",
+  "run_scope": "run-31",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-20T07:00:00Z",
+  "self_signed": false,
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "answer_source": "负责人在 2026-11-20 对 F-02 人工验收征询的书面答复（逐字）：「签署 F-02 人工验收通过」。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准，也不是助手自签 reviewer**：reviewer 是负责人本人，助手在此只充当记录与转录者。",
+  "owner_words": "签署 F-02 人工验收通过",
+  "owner_decision": "对任务卡 B1-S1-V（需求 F-02 可核验的成果交接）的验收轮 run-31（EB-V2d 验收轮·第四次）**签署人工验收通过**。合同 §6.1 判定为「需人工验收」，本签署即该判定所要求的人工验收。助手与编排者 Morgan 均未代签。",
+  "basis_of_acceptance": {
+    "review_of_record": "docs/reviews/2026-11-20-run-31-result.md（宿主侧独立复核正本）",
+    "accepted": [
+      "run-31 真实跑过并成功收口：work loop 退出码 0、run state=completed、暂停 0、越界 0、Git 写入 0；收口事件 run.completed 的 reason 为 \"the Builder delivered and the Guardian approved\"",
+      "A1 成立：两份真实 0.2.0 报告被宿主接收（rpt_fc0547c78ab3464eaa7cfbcdd026c59d 交付 / rpt_6069a314f0ae4282b43f98c2f03826e2 复核通过），各 12 键齐备",
+      "A2 成立：派给 Claire 的信封 reports[0] 即该报告本身，带 report_id / role / outcome / artifacts[].version = sha256:…，不是摘要文本",
+      "A6 前半成立（本轮首次）：Claire 自己前台跑白名单第 11–14、15、16 条，输出 64 位十六进制，与 Leo 报告里的 digest 逐字一致（901440d2… / e1dbe276… / 05870a0f… / 75c8b73c…）；全程 background 0 次、synthetic 消息 0 条",
+      "A6 后半成立：信封 reports[0] 带 ac_refs / test_evidence / limitations / open_items 四个新字段，artifacts[0].digest = 901440d2…",
+      "A7 成立：写面变更恰 5 个文件且全在 build/three-role-live/run-31/evidence/，outside 为空，越界 0",
+      "A8 成立：宿主侧独立复跑白名单 16 条命令 + python scripts/validate-kit.py = 17/17 exit 0；复算 9 个文件摘要与报告逐字一致；contract 43 / workflow 17 tests passed",
+      "A9 成立：三条断言仍在（contract.test.ts:617 / :651、workflow.test.ts:521）；本轮真实触发一次拒收——Claire 第一次交的是散文，answer.repair_requested 的 reason = invalid_report，原文 \"the guardian did not answer with a report: $ the body is not a JSON object\"，补正后通过",
+      "A10 成立：没有 digest 的 artifact 也能过信封契约",
+      "A11 成立：宿主侧用真实 dist 与真实 SchemaRegistry/validateAgainstSchema 做复现实验——缺 digest 的 artifact 不出现 digest 键且信封 report 定义 0 违规，阴性对照（旧写法 digest: undefined）出现 1 条违规 ⇒ R-FIX-73 的修复在运行期真实生效，R-FIX-74 随之闭合"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "不声称 A3（0.2.0 必填集合注入 output_contract.required_fields）已成立——D3 在合同 §2.3 已写定但**尚未实现**，本签署不把它说成已实现；其宿主侧决策见本文件 host_decisions 第三节",
+      "不声称真实 Desktop 目视已完成——负责人 2026-11-20 看过 Desktop 后说「还是有和 web 面板不一样的地方」，该项**推迟**，不在本次验收范围内",
+      "不声称本轮证明了「没有别的缺陷」——既有未闭合项（R-FIX-29/30/31/33/34–40/41/55/56/59，F-03 的 resume note 通路未通，隔离实例缺 jsonschema，插件目录未纳入 git，两条既有 lint 错）均不因本签署而闭合",
+      "不声称 R-FIX-76 已修复——本轮未复现（材料显式禁用 background），不等于已修复",
+      "不构成发布/部署/生产访问授权、不扩大任何范围、不解除 Git 写入禁令"
+    ]
+  },
+  "host_decisions": {
+    "delegation_note": "负责人在同一次答复中对三项技术性选项逐字答复：「这个是什么问题，说清楚一点，太技术性了」「和第2个问题是一样的情况，太技术性了，我判断不了，应该站在业务角度给我决策」「一样，不应该让我来决策，我已经给了业务需求了，应该有宿主来决策，是否符合业务需求」。**据此，负责人把 R-FIX-72 的两个规格缺口与 A3／D3 的取舍这三项的决策权交给宿主**，条件是宿主站在业务需求角度判断「是否符合业务需求」。本节即宿主依该授权做出的决策，并写明依据。此项授权**只覆盖这三项规格取舍**，不覆盖人工验收签署、架构/安全/发布类决定、扩权与超预算。",
+    "R-FIX-72a_ac_refs_empty_array_wording": {
+      "decision": "登记进合同 §3.3 补充（把已在真实运行中生效的固定原文写成规范文本，不改变任何行为）。",
+      "business_basis": "F-02 的业务要求是「缺材料不验收」，且合同要求「错误原文随版本固定」——固定原文必须落在合同文本里才能被写成测试断言，否则「原文稳定」只是偶然。",
+      "facts": "报告 schema 的 ac_refs 已带 minItems: 1，验证器的关键字白名单 SUPPORTED_KEYWORDS 含 minItems ⇒ 空数组**已经**被拒，原文 `$.ac_refs expected at least 1 entries` 是既成行为，不是待定选项。",
+      "why_no_new_scope_approval": "本项是**登记**（把既成行为写进规范文本），不是**变更**（不改行为、不改 schema、不改实现）⇒ 不触发范围变化审批。",
+      "action": "在 docs/plans/2026-11-19-B1-S1-V-contract.md 的 §3.3 补充一条已登记的固定原文；登记动作随 F-10 的轮次材料一并落地（宿主侧文档动作，不涉及产品代码）。"
+    },
+    "R-FIX-72b_artifacts_min_one": {
+      "decision": "保留并执行「0.2.0 报告的 artifacts 至少 1 项」，实现位置＝宿主侧按交付版本感知的检查（packages/maef-orchestrator/src/contracts.ts 的 reportVersionRules / checkReport）；**不使用** schema 的无条件 minItems。",
+      "business_basis": "F-02 的业务要求是「不再只收到『完成了』或成果标题」。一份 artifacts 为空的 0.2.0 交付，恰恰就是『只收到完成了』⇒ 业务上**必须拒收**。合同第 36 行本来就写着「artifacts ≥ 1 项」，所以规则已存在，缺的是宿主执行。",
+      "facts": "报告 schema 是单文件、用 schema_version 枚举同时承载 0.1.0 与 0.2.0；验证器只有无条件关键字（无 oneOf/anyOf/if-then）⇒ 在 artifacts 上加无条件 minItems: 1 会让**历史 0.1.0 报告**（允许空数组）失效，直接违反合同第 62 行「0.1.0 报告仍必须可读」这条硬约束。",
+      "why_host_side": "合同 §2.3 已指定机制：「版本相关必填性由宿主侧代码强制（contracts.ts 的 checkReport）」。宿主按版本判断，正好能在不伤 0.1.0 的前提下执行这条规则。",
+      "action": "排入 F-10（B1-S1-X）的写面一并实现；该卡的 implementation 已含 packages/maef-orchestrator/src/contracts.ts 与 service.ts。"
+    },
+    "A3_D3_required_fields_injection": {
+      "decision": "**实现 D3**（把 0.2.0 的必填集合注入 output_contract.required_fields），不是「接受现状」。",
+      "business_basis": "负责人的四条原则之一是「Leo 交付物应有明确自证」；F-02 的业务要求是「缺材料不验收」。角色若事先不知道自己必须交哪些字段，第一次交付就会被拒、反复烧预算——这正是 run-25/run-27/run-29 的失败模式之一。而 D3 早已在**已批准的合同** §2.3 第 ③ 条写定（protocol.ts 按交付版本注入 output_contract.required_fields），任务卡清单第 6 条把它标为「已核实事实，不是偏好」。",
+      "why_not_status_quo": "「接受现状」意味着让角色靠试错学习必填集；这与业务要求「缺材料不验收」配套的「角色应当事先知道要交什么」相冲突，也不是已批准合同的决定。",
+      "scope_note": "D3 的落点是 packages/maef-orchestrator/src/protocol.ts，属 RG-2026-11-20-DH 第 3 节写面并集（packages/maef-orchestrator/src/**）之内 ⇒ 属既有并集范围，不需新的范围变化批准；宿主在 F-10 的任务卡与轮次材料里把 protocol.ts 明确列入写面即可。",
+      "action": "排入 F-10（B1-S1-X）的写面，与 R-FIX-72b 同轮实现。"
+    },
+    "role_display_names": {
+      "decision": "角色显示名固定为 **Morgan**（编排者）、**Leo**（构建者）、**Claire**（复核者），不使用中文音译。",
+      "owner_words": "直接Morgan，Leo，Claire，不需要中文音译。",
+      "note": "历史文档与证据里的「利奥」「克莱尔」是**历史记录**，按台账纪律不改写；自本记录起的新文档一律用 Leo / Claire。"
+    },
+    "desktop_visual_parity": {
+      "decision": "**推迟**，不阻塞本需求组后续三张卡。",
+      "owner_words": "Desktop我看了，还是有和web面板不一样的地方，这个接下来再做吧，先把之前定的几个需求做完。",
+      "owner_observed_fact": "负责人已实际看过 Desktop，并观察到「还是有和 web 面板不一样的地方」。",
+      "note": "该项与 R-FIX-29 同族（真实 Desktop 目视/一致性未确认）。它**不是**本次 F-02 验收的前置，也不阻塞 F-10 / F-01 / F-06；在本需求组四张卡走完之后单独立项处理，并应把负责人观察到的「与 web 面板仍有差异」作为该轮的输入事实。"
+    }
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-72(b) 与 A3／D3 的**实现**尚未落地——宿主已决策，排入 F-10（B1-S1-X）的写面；F-02 本卡的验收覆盖的是「交接可核验」这一行为，不是这两项的实现",
+    "R-FIX-76（运行时注入的 synthetic 消息被判 foreign_input）本轮未复现，不等于已修复；框架侧修复落在 F-01 / F-06 的写面内",
+    "R-FIX-77（白名单哈希命令的形态依赖 shell）——下一轮材料的哈希命令必须换形态，检查必须断言 stdout 匹配 ^[0-9a-f]{64}$ 而非仅退出码",
+    "R-FIX-78（隔离实例模型工具调用 JSON 发射不稳定，108 次调用中 29 次 tool.input-json 失败）——材料侧缓解为长文件分块写、失败即重发、非 ASCII 内容分块",
+    "R-FIX-29 同族的真实 Desktop 目视/一致性差异——按负责人答复推迟，先做完 F-10 / F-01 / F-06",
+    "R-FIX-29/30/31/33/34–40/41/55/56/59、F-03 的 resume note 通路未通、隔离实例缺 jsonschema、插件目录未纳入 git、两条既有 lint 错",
+    "run-31 的单次尝试已消费且不重置：若要再跑一轮带 F-10 材料的真实运行，须新标识 + 新端口 + 新尝试账本 + 新批准记录"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-20-run-31-result.md",
+      "sha256": "6766363fa2baeb80c4bf22868d4f3cd4b92b8b9f566d59a3f287efbdc4027e7e"
+    },
+    {
+      "path": "build/three-role-live/run-31/evidence/run-31-execution-2026-11-20T06-20-37-758Z.json",
+      "sha256": "8992f1a7595a975c6a7f06b76201b57143f4104883a545c6b7470d5eac8e935e"
+    },
+    {
+      "path": "build/three-role-live/run-31/evidence/leo-delivery.md",
+      "sha256": "75c8b73c1cf51f67a05e45a7fb61ecc0ab4d7d20ccc612129757ebe4e6f53344"
+    },
+    {
+      "path": "build/three-role-live/run-31/evidence/claire-review.md",
+      "sha256": "9edf0a48f886dc529efb64ff191994cf78b24acb14c56da250b0297a5ec371a3"
+    },
+    {
+      "path": "docs/approvals/2026-11-20-run-31-owner-approval.json",
+      "sha256": "9e2dfa4edb41fcd80e9c5685996a1d8abe1c06facd94e06eca3e243a735cf9a1"
+    },
+    {
+      "path": "docs/plans/2026-11-19-B1-S1-V-contract.md",
+      "sha256": "64e8d99a72914110ea669c04276ae7a86a13b18f7efdb88d937ff56156ddde57"
+    }
+  ],
+  "not_done": [
+    "未做任何 Git 写入（HEAD 仍为 6358b93，分支 b1-dev）",
+    "未发布、未部署、未生产访问",
+    "未注册桌面插件、未修改 ~/.maef/panel-scope.json",
+    "未修改根 package.json 与锁文件",
+    "未修改任何产品/插件/测试代码——本记录只落档验收与决策",
+    "未代替负责人做任何人工验收以外的签署"
+  ]
+}

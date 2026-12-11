@@ -1,0 +1,29 @@
+{
+  "schema_version": "0.1.0-fixture",
+  "fixture": true,
+  "note": "合成账本（FIXTURE — 非正式工程）。只为一次隔离的真实三角色无工具协作演练提供一张任务卡，供当前项目规则读取器读取。它不是 MAEF 项目的正式账本（正式账本是仓库根 .sop/tasks.json），不记录任何真实工程状态，不构成任何验收或发布依据。",
+  "tasks": [
+    {
+      "id": "three-role-live-02r2",
+      "title": "合成只读任务：把三条初始化语义整理成可核验场景，并由 Guardian 逐条核对原文覆盖与越界",
+      "phase": 0,
+      "status": "ready",
+      "verification": "planned",
+      "ac_ids": [
+        "FIX-AC-01",
+        "FIX-AC-02",
+        "FIX-AC-03",
+        "FIX-AC-04"
+      ],
+      "depends_on": [],
+      "owner": "合成演练（fixture owner）/ 负责人复核",
+      "implementation": [],
+      "tests": [],
+      "evidence": [
+        "build/three-role-live/run-02r2/fixture/.sop/docs/constitution.md",
+        "build/three-role-live/run-02r2/fixture/.sop/tasks.json"
+      ],
+      "fixture_note": "本卡片是合成材料。ac_ids 为 FIX-* 前缀，不对应任何真实工程的验收编号。"
+    }
+  ]
+}

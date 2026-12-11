@@ -1,0 +1,90 @@
+{
+  "record_kind": "owner_acceptance",
+  "task_id": "B1-S1-Y",
+  "requirement_id": "F-01",
+  "run_scope": "run-42（实现轮）→ run-44（运行期观察）→ run-45（回归与整卡收口）",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-22",
+  "self_signed": false,
+  "transcribed_by": "需求/规格/证据协作方（助手）",
+  "answer_source": "负责人在 2026-11-22 对「F-01／F-06／F-18／F-20／F-21 的人工验收补签」的书面答复（逐字）：「F-01／F-06／F-18／F-20／F-21，补签吧」。**本文件由助手如实转录上述负责人的书面答复，不是助手自行批准，也不是助手自签验收人**：验收人仍是负责人本人，助手在此只充当记录与转录者。本文件不新增负责人的任何意见，只把「补签吧」落到 F-01 这一个需求条目上。",
+  "owner_words": "F-01／F-06／F-18／F-20／F-21，补签吧",
+  "owner_decision": "对任务卡 `B1-S1-Y`（需求 F-01「任务粒度、检查点与汇报频率（最小面）」）的人工验收**通过**。落签范围＝run-42（实现轮）＋ run-44（运行期观察）＋ run-45（回归与整卡收口）三轮已由宿主侧独立复核成立的事实。助手与编排者 Morgan 均未代签。",
+  "scope_of_acceptance": {
+    "accepted": [
+      "run-42（F-01 实现轮，宿主侧独立复核）：进度通知通道交付成立——A1（认定纯函数＋正反例）、A3（快照 `progress` 键可见）、A4（三类消息分开·回归）、A5（形态送达·回归）、A6（`R-FIX-104` 确定性修复）、A7（套件与卫生）、A8（自证三方摘要逐字一致）**成立**；A2（恰好一条／不花代价／去重）**在实现轮只能给代码与单测层面的证据**，运行期不可验（宿主进程在开跑前载入的是轮前 `dist`）",
+      "run-44（F-01 运行期观察 R1–R5，宿主侧独立复算）：**R1–R5 全部成立**——`progress.notified` 恰好 1 条且带 `role`／`dispatch_id`／`message_id`／`channel`／`summary`／`checkpoint`；通知**未新建派发**；**未占预算**（`budget_consumed = 6` 恰等于派发行数 6）；**未发往编排者**；轮次快照 `.maef/work/rounds/run_852cb24632944deb97f622e502c82b18.json` **有 `progress` 键**且同 `dispatch_id`＋`message_id` **去重成立**",
+      "run-45（F-21 收口轮 ＋ F-01／F-06 整卡收口，宿主侧独立复算）：F-01 的回归判据 **R1′–R5′ 全部成立**（`progress.notified` 恰好 1 条、含 `checkpoint` 字段逐字「上下文到检查点：交接包八项的来源说明」；5 行派发无一由通知产生；`budget_consumed = 5` ＝ 派发行数 5 ⇒ 通知未另计预算；通知未发往编排者；快照 `progress` 与 `checkpoints` 两键齐全且账本只记 1 次）；同轮 **D1–D6 全部成立**",
+      "run-45 的运行与卫生事实：退出码 **0**、run `state = completed`、`blocked_reason` 为空、**暂停 0**、`run.completed` 事件 1 条；派发 **5**（整轮 **104157** ≤140000、单封最大 **32888** ≤40000、派发 5 ≤7）、预算 12／0／5；**意图 3**（第三条为 `decision = \"summarize\"`）、**报告 2**（构建者 `delivered` 报告体整串 **2648**、复核者 **`approved`** 报告体整串 **3284**，均 ≤4000）；写面变更全部落在写面内、**越界 0、删除 0**、禁区零变更、仓库根 `AGENTS.md` **逐字复原**（sha `51080ea9…`）、两端口 **57190／57290 已释放**、该轮 **Git 写入 0**（HEAD 仍 `6358b93`、无 staged／无 commit）",
+      "需求条目正文所要求的三项能力，在 run-42／44／45 上**各有可核对载体**：进度通知**不需每次调用编排者模型**（通知不新建派发、不占预算）；**进度／阻塞／交付三类消息分开**（四个 work-loop schema 本轮零变更，`pause` 与 report 仍走既有通道）；**完成条件可核对**（构建者与复核者各交一份带 `artifacts` 摘要的报告，复核者结论为 `approved`）"
+    ],
+    "not_claimed_by_this_acceptance": [
+      "**不能证明这个系统没有别的缺陷**——任何一轮都证明不了这一点",
+      "**不覆盖**框架缺少「核对覆盖面」与「记录写入被拒路径」两项能力这一已知缺口（F-19 依赖项＝**L3 缺口**，归属未变，**不判为缺陷**）",
+      "**不证明**「任务粒度／检查点／汇报频率」在**所有任务类型**上都能自主工作——只证明在 run-42／run-44／run-45 这一个小切片上的行为；不构成对「Builder 接一个完整小切片即可自主设计、编码、自测后交付」的普遍性结论",
+      "**不构成**对 `R-FIX-107`（模型套餐额度）、`R-FIX-109`（类型检查门禁不覆盖 `tests/` 目录）、`R-FIX-105`（`tests/integration/**` 的 18 条红灯，本组未复测未修）、`R-FIX-116`（事件记录事务边界）的闭合或例外签发；白名单 glob 通配位（归 `B1-S1-AH`）同样不在本签范围内",
+      "**不追溯认定** run-42／run-43 当时的运行期缺口：A2 的运行期效果在实现轮本身**不可验**，是由**后续轮次（run-44／run-45）补证**成立的，不是实现轮当场就验过",
+      "**不把** run-42 的 `stage_violation` 暂停说成被审实现的缺陷（宿主侧复现：那是**流程顺序问题**——最新交付已被复核时不得再派监督者）；该轮的实现侧交付在宿主侧成立",
+      "**不构成** release 复核、不构成发布／部署／生产访问授权、不扩大 release 范围、不解除任何既有禁制"
+    ]
+  },
+  "residuals_accepted_as_open": [
+    "R-FIX-107（模型套餐额度）——**仍未闭合**；每次开跑前仍须探额度，一旦触顶如实写明并停止本组，作为需负责人决定的资源问题上交",
+    "R-FIX-109（类型检查门禁不覆盖测试目录）——**仍未闭合**，归 `B1-S1-AE`；`checkpoint.test.ts` 的类型正确性至今未经任何类型门禁证明",
+    "R-FIX-105（`tests/integration/**` 的 18 条红灯）——**未复测、未修**，归 `B1-S1-AE`",
+    "R-FIX-116（事件记录事务边界）——**未闭合**，真实崩溃复现前不得称已闭合",
+    "白名单 glob 通配位（归 `B1-S1-AH`）——**未闭合**",
+    "F-19 依赖项（L3 缺口）——**不判为缺陷**，归属未变",
+    "`plain` 分支缺少针对性断言——run-45 把三处 `checkpointScript(false)` 改为 `checkpointScript(\"plain\")` 后首次真正走 plain 分支，但合同禁止改断言 ⇒ **该覆盖度仍未补上**"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/reviews/2026-11-21-run-42-result.md",
+      "sha256": "8e17e2665a32b84738e10605ee459fd8c829b79a9950d2bac7997533007bcc6c"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-43-result.md",
+      "sha256": "2ce55a72cf151ca183c8bf6ba9bdf13727b2965c6478b1aee69138c30fda839e"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-44-result.md",
+      "sha256": "d0bec9cedb5a3a88dd8cee33ebdad3b1d82d1977558a75939669ee06f7ba9311"
+    },
+    {
+      "path": "docs/reviews/2026-11-21-run-45-result.md",
+      "sha256": "a790d483bbee1db68f6cc2ea6fd1922834dcab3fd56a84caaa5a24b42409fbc3"
+    },
+    {
+      "path": "docs/plans/2026-11-21-B1-S1-Y-contract.md",
+      "sha256": "72b6608782bbfebb21a5df60b5ffd69e95013b0246d41a4f2a86801a4e891cfc"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-42-owner-approval.json",
+      "sha256": "9e82be56f99720cf51ac7547a8e3e83336a4578c37c77f503c64a24e3fb9d9f8"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-43-owner-approval.json",
+      "sha256": "6b6ae46bbed6ce843d50f5d1b1d5d0453a0a7967e19cf59a574395443cbd3a14"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-44-owner-approval.json",
+      "sha256": "b1e4be1ec1b2afb7d495e7d3c80cdc4da9101db6774207224694079b255ebe71"
+    },
+    {
+      "path": "docs/approvals/2026-11-21-run-45-owner-approval.json",
+      "sha256": "75000ba86934ac843bfa8de4b0bc95e74753a2d57c9e8a19b4326a8ece651a67"
+    },
+    {
+      "path": "build/three-role-live/run-45/run/work-loop.db",
+      "sha256": "0358b7ef7efdc0fb08e0efc7a48c4aac32174fa2be02d3cb53dca6234cf298f7"
+    }
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未做 Git 写入、未发布、未部署、未生产访问",
+    "未因本次验收而改写任何任务卡的 `status`／`verification`（台账状态一律以 `.sop/tasks.json` 为准）",
+    "未因本次验收而关闭 F-30（run-53／run-55）组或任何其它需求条目"
+  ],
+  "note_on_digest_field": "bound_artifacts 各行的 sha256 均为**转录时实测值**。"
+}

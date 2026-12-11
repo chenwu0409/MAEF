@@ -1,0 +1,33 @@
+{
+  "kind": "owner_approval",
+  "date": "2026-11-27",
+  "scope": "one real upstream quota probe",
+  "status": "approved",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-27T02:30:00Z",
+  "owner_words": "3件事我都批准，你继续做",
+  "answer_source": "负责人 2026-11-27 在本轮对话中对助手呈上的三件待批准事项的答复（三件事都批准）。第三件事原文：③「一次真实厂商的额度探测：本轮一次也没向真实厂商发过探测请求，替身回答的是替身自己的问题。」",
+  "approved_change_scope": {
+    "what": "对真实厂商发一次额度探测请求，读一次「此刻能不能用」",
+    "how_many_requests": 1,
+    "endpoint": "https://api.minimax.cn/v1/chat/completions",
+    "provider_id": "minimax-cn-coding-plan-go",
+    "model_id": "MiniMax-M2.7-highspeed",
+    "credential_env": "MINIMAX_API_KEY_GO",
+    "credential_handling": "只走环境变量名；不读凭据文件、不打印凭据值、不把凭据写进台账",
+    "request_shape": "一次最小的 chat completion（max_tokens=8）",
+    "ledger": "build/quota-probe-real.jsonl",
+    "cost": "一次最小请求的费用，由负责人本轮批准"
+  },
+  "not_authorised_by_this_record": [
+    "第二次探测请求",
+    "厂商的业务接口（解析／报告／上传等）",
+    "写入业务库",
+    "把凭据写进任何文件或日志"
+  ],
+  "runtime_approval": false,
+  "security_exception": false,
+  "human_acceptance": false,
+  "self_signed": false,
+  "transcribed_by": "助手（如实转录负责人答复，未自签）"
+}

@@ -1,0 +1,33 @@
+{
+  "source_dir": "assets/team-avatars/cartoon-v1",
+  "size": [
+    96,
+    96
+  ],
+  "files": [
+    {
+      "role": "morgan",
+      "source": "assets/team-avatars/cartoon-v1/morgan.png",
+      "source_sha256": "9eb4e0b0772ab40f8eb34d476ea9b3cf811a188a9a700c98fef041b7a71aa772",
+      "thumbnail": "assets/team-avatars/cartoon-v1/panel/morgan.png",
+      "thumbnail_sha256": "d4a62729e5e937ff7bb81952ef7f4ecf3abdc1b592cb57535b067ad2da36b3a3",
+      "thumbnail_bytes": 17066
+    },
+    {
+      "role": "leo",
+      "source": "assets/team-avatars/cartoon-v1/leo.png",
+      "source_sha256": "251672ecc5fe72ea8a93378959bebcd0617dc9b5972841df588ef6d8bdc3f5cb",
+      "thumbnail": "assets/team-avatars/cartoon-v1/panel/leo.png",
+      "thumbnail_sha256": "00ce3dca173a96e8c8bd16e935eade0874a36e6ec5c144d531f2f9b35a404f00",
+      "thumbnail_bytes": 15687
+    },
+    {
+      "role": "claire",
+      "source": "assets/team-avatars/cartoon-v1/claire.png",
+      "source_sha256": "7ef0b7904e5becbca8696203147b18e5898bea92e01cd12dc542ebb8b4f4f0e6",
+      "thumbnail": "assets/team-avatars/cartoon-v1/panel/claire.png",
+      "thumbnail_sha256": "5cf8aeeabe3542d23e1856e294673b997126b5076adc0c2fa8d4e07839311864",
+      "thumbnail_bytes": 16978
+    }
+  ]
+}

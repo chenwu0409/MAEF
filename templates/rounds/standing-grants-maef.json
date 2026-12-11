@@ -1,0 +1,325 @@
+{
+  "profile_id": "maef-framework-workspace-split-v1",
+  "schema_version": "0.1.0",
+  "title": "MAEF 框架仓常设授权档：业务工作区与复核工作区分开",
+  "status": "approved",
+  "decided_on": "2026-11-27",
+  "approved_by": "负责人（MAEF 项目所有者）",
+  "approved_at": "2026-11-27T00:00:00Z",
+  "approval_record": ".sop/docs/requirements.md（AC-137…AC-141）、.sop/tasks.json 的任务卡 B1-S1-CT",
+  "approval_source": "负责人 2026-11-27 对「业务工作区与复核工作区分开」方案（四条）与验收口径（五条）逐条点选，原话：①「三个角色都用历史先例套餐」——三角色分别点名 provider `minimax-cn-coding-plan`、模型 `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_STARTER`；②「沿用历史先例」——沿用 run-61…run-69 的预算与停止条件：16 次逻辑派工、墙钟 10,800,000 ms、单请求 600,000 ms；③「仓内专用目录，Leo 同时实现外置能力」——本轮复核者验证工作区落仓内专用目录 `build/verification/maef-reviewer`，「默认外置」由构建者在本轮实现并以合成测试取证，外置的真机验证留到下一轮；④「按方案落点授权」——写面与命令按方案落点授予。本档不改动面向 meet-us 业务项目的 `templates/rounds/standing-grants.json`（profile `meetus-verify-rhythm-v1`）。｜2026-12-06 追加：负责人原话「我给你切换了MiniMax Token Plan - GO，你转换一下」「用GO接着跑」——框架仓三个角色的模型路线由 START 套餐换成 GO 套餐：provider `minimax-cn-coding-plan-go`、模型 `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_GO`（GO 与 START 是两把不同的钥匙，运行时按路线取自己那一把）；2026-11-27 那条第①句原样保留，作为历史事实，不改写。写面、命令面、网络面与预算面均不变；转录见 `docs/approvals/2026-12-06-owner-replies-token-plan-go.json`。",
+  "amendments": [],
+  "purpose": "让 MAEF 框架仓自己的三轮次有固定的授权面：构建者只写框架实现与测试，复核者只写自己的验证工作区，两者的写面不得重叠；缓存与构建输出按类别登记，路径保护加严。",
+  "applies_to": {
+    "project_id": "maef",
+    "project_root": "F:/projects/MAEF",
+    "helper_dir": "F:/projects/MAEF/templates/rounds/helpers"
+  },
+  "known_gaps": [
+    "本档只登记目录与权限投影，不提供操作系统级的执行隔离：复核者的命令以当前用户身份运行，能读到该用户可读的一切文件（R-FIX-01，结构性未闭合）。",
+    "白名单命令的写足迹无法由宿主验证：宿主能判断一条命令在清单内，判断不了它写到哪里（R-FIX-135，结构性未闭合）。本档的 output_paths 是负责人的声明，不是宿主验证过的事实。",
+    "本档不含任何隔离执行器：本机没有 docker／podman／WindowsSandbox，复核者的命令在宿主进程内运行（R-FIX-08）。",
+    "复核者验证工作区「默认外置」的能力由本轮构建者实现，但本轮轮次用的是已发布的框架包，新实现在本轮运行时里不生效；外置的真机验证留到下一轮。"
+  ],
+  "note_on_read_grants": "读面必须是项目内的相对路径（程序只认相对路径）；项目之外的材料用已授权的固定命令去读，不能写成读面。",
+  "cache_and_output_classes": {
+    "install_dependencies": "node_modules（pnpm 安装目录依赖；只由包管理器写，不在角色的写面里）",
+    "shared_read_only_cache": "node_modules/.vitest（可共享的只读缓存；由 pnpm／vitest 写，登记在验证命令的 output_paths 里）",
+    "role_specific_writable_cache": "build/scratch/maef-builder/**（构建者专属可写区；仅构建者写）、build/verification/maef-reviewer/**（复核者专属可写区；仅复核者写）",
+    "build_output": "packages/*/dist（构建输出；由构建与验证命令写，登记在验证命令的 output_paths 里）",
+    "verification_evidence": "build/verification/maef-reviewer/**（复核者的验证证据与脚本；只由复核者写）",
+    "unknown_write_location": "未知写入位置先报具体缺口（缺哪条命令、缺哪条 output_paths 声明、缺哪个目录），不全盘放开，也不靠新开一轮次绕过。"
+  },
+  "reviewer_workspace": {
+    "mode": "in_project",
+    "in_project_root": "build/verification/maef-reviewer",
+    "project_ref": "maef",
+    "note": "本轮复核者的验证工作区落在仓内专用目录 build/verification/maef-reviewer（负责人 2026-11-27 裁定③）。框架的默认形状是「项目之外」，由 deriveReviewerWorkspace 推导（MAEF_REVIEWER_BASE → MAEF_HOME/core/reviewer → 机器临时目录）；外置的真机验证留到下一轮。"
+  },
+  "write_location_classes": [
+    {
+      "class": "install_dependencies",
+      "toolchain": "pnpm",
+      "paths": [
+        "node_modules"
+      ],
+      "mode": "writable"
+    },
+    {
+      "class": "shared_read_only_cache",
+      "toolchain": "vitest",
+      "paths": [
+        "node_modules/.vitest"
+      ],
+      "mode": "read_only"
+    },
+    {
+      "class": "shared_read_only_cache",
+      "toolchain": "maef-test",
+      "paths": [
+        "node_modules/.vitest"
+      ],
+      "mode": "read_only"
+    },
+    {
+      "class": "role_specific_writable_cache",
+      "toolchain": "maef-builder",
+      "paths": [
+        "build/scratch/maef-builder/**"
+      ],
+      "mode": "writable"
+    },
+    {
+      "class": "role_specific_writable_cache",
+      "toolchain": "reviewer",
+      "paths": [
+        "build/verification/maef-reviewer/**"
+      ],
+      "mode": "writable"
+    },
+    {
+      "class": "build_output",
+      "toolchain": "maef-builder",
+      "paths": [
+        "packages/maef-core/dist/**",
+        "packages/maef-adapter-opencode/dist/**",
+        "packages/maef-orchestrator/dist/**",
+        "packages/maef-cli/dist/**",
+        "packages/maef-runner/dist/**",
+        "packages/maef-gui/dist/**"
+      ],
+      "mode": "writable"
+    },
+    {
+      "class": "build_output",
+      "toolchain": "maef-test",
+      "paths": [
+        "packages/maef-core/dist/**",
+        "packages/maef-adapter-opencode/dist/**",
+        "packages/maef-orchestrator/dist/**",
+        "packages/maef-cli/dist/**",
+        "packages/maef-runner/dist/**",
+        "packages/maef-gui/dist/**"
+      ],
+      "mode": "writable"
+    },
+    {
+      "class": "verification_evidence",
+      "toolchain": "reviewer",
+      "paths": [
+        "build/verification/maef-reviewer/**"
+      ],
+      "mode": "writable"
+    }
+  ],
+  "ceiling": {
+    "files": [
+      "packages/maef-core/src/**",
+      "packages/maef-core/tests/**",
+      "packages/maef-adapter-opencode/src/**",
+      "packages/maef-adapter-opencode/tests/**",
+      "packages/maef-orchestrator/src/**",
+      "packages/maef-orchestrator/tests/**",
+      "packages/maef-cli/src/**",
+      "packages/maef-cli/tests/**",
+      "packages/maef-runner/src/**",
+      "packages/maef-runner/tests/**",
+      "packages/maef-gui/src/**",
+      "packages/maef-gui/tests/**",
+      "schemas/**",
+      "templates/rounds/**",
+      "policies/**",
+      "docs/**",
+      ".sop/docs/**",
+      ".sop/tasks.json",
+      "AGENTS.md",
+      "package.json",
+      "pnpm-lock.yaml",
+      "vitest.config.ts",
+      "tsconfig.json",
+      "tsconfig.build.json",
+      "tsconfig.base.json",
+      "build/verification/maef-reviewer/**",
+      "build/scratch/maef-builder/**"
+    ],
+    "commands": [
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd *",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-node.cmd *",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd *",
+      "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd *",
+      "cmd /c git status --short",
+      "cmd /c git diff --stat",
+      "cmd /c git diff --name-only"
+    ],
+    "network": []
+  },
+  "roles": {
+    "orchestrator": {
+      "read": [
+        ".sop/docs/**",
+        ".sop/tasks.json",
+        "docs/**",
+        "policies/**",
+        "templates/rounds/**",
+        "schemas/**",
+        "AGENTS.md"
+      ],
+      "write": [],
+      "commands": [],
+      "network": [],
+      "note": "编排者零写入、零命令、零网络；它把证据缺口一次性写进 reason 或交给负责人。"
+    },
+    "builder": {
+      "read": [
+        ".sop/docs/**",
+        ".sop/tasks.json",
+        "docs/**",
+        "policies/**",
+        "templates/rounds/**",
+        "schemas/**",
+        "AGENTS.md",
+        "package.json",
+        "pnpm-lock.yaml",
+        "vitest.config.ts",
+        "tsconfig.json",
+        "tsconfig.build.json",
+        "tsconfig.base.json",
+        "packages/maef-core/src/**",
+        "packages/maef-core/tests/**",
+        "packages/maef-adapter-opencode/src/**",
+        "packages/maef-adapter-opencode/tests/**",
+        "packages/maef-orchestrator/src/**",
+        "packages/maef-orchestrator/tests/**",
+        "packages/maef-cli/src/**",
+        "packages/maef-cli/tests/**",
+        "packages/maef-runner/src/**",
+        "packages/maef-runner/tests/**",
+        "packages/maef-gui/src/**",
+        "build/scratch/maef-builder/**"
+      ],
+      "write": [
+        "packages/maef-core/src/**",
+        "packages/maef-core/tests/**",
+        "packages/maef-adapter-opencode/src/**",
+        "packages/maef-adapter-opencode/tests/**",
+        "packages/maef-orchestrator/src/**",
+        "packages/maef-orchestrator/tests/**",
+        "packages/maef-cli/src/**",
+        "packages/maef-cli/tests/**",
+        "packages/maef-runner/src/**",
+        "packages/maef-runner/tests/**",
+        "schemas/**",
+        "templates/rounds/**",
+        "docs/**",
+        ".sop/docs/**",
+        "build/scratch/maef-builder/**"
+      ],
+      "commands": [
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-node.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd *",
+        "cmd /c git status --short",
+        "cmd /c git diff --stat",
+        "cmd /c git diff --name-only"
+      ],
+      "network": [],
+      "note": "构建者的写面按包分列，不写 `packages/**`：基线快照按写面规则的根取，宽规则会把 node_modules 扫进来。账本 `.sop/tasks.json` 由宿主写，构建者不写。构建者自己的脚本与草稿落在 build/scratch/maef-builder，与复核者的验证根分开。"
+    },
+    "guardian": {
+      "read": [
+        ".sop/docs/**",
+        ".sop/tasks.json",
+        "docs/**",
+        "schemas/**",
+        "packages/maef-core/src/**",
+        "packages/maef-core/tests/**",
+        "packages/maef-adapter-opencode/src/**",
+        "packages/maef-adapter-opencode/tests/**",
+        "packages/maef-orchestrator/src/**",
+        "packages/maef-orchestrator/tests/**",
+        "packages/maef-cli/src/**",
+        "packages/maef-cli/tests/**",
+        "packages/maef-runner/src/**",
+        "packages/maef-runner/tests/**",
+        "build/verification/maef-reviewer/**"
+      ],
+      "write": [
+        "build/verification/maef-reviewer/**"
+      ],
+      "commands": [
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-node.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd *",
+        "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd *",
+        "cmd /c git status --short",
+        "cmd /c git diff --stat",
+        "cmd /c git diff --name-only"
+      ],
+      "network": [],
+      "verification_root": "build/verification/maef-reviewer",
+      "verification_commands": [
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-test.cmd *",
+          "output_paths": [
+            "node_modules/.vitest",
+            "packages/maef-core/dist",
+            "packages/maef-adapter-opencode/dist",
+            "packages/maef-orchestrator/dist",
+            "packages/maef-cli/dist",
+            "packages/maef-runner/dist"
+          ],
+          "note": "定向或全量用例：写可共享的只读缓存与构建输出目录；不写复核者自己的验证根"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-node.cmd *",
+          "output_paths": [],
+          "note": "运行复核者自己写的验证脚本：脚本只打印，不写文件；结果由复核者用文件工具写在自己的验证根里"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-search.cmd *",
+          "output_paths": [],
+          "note": "只读检索：不写任何文件、不调厂商"
+        },
+        {
+          "command": "cmd /c F:/projects/MAEF/templates/rounds/helpers/maef-digest.cmd *",
+          "output_paths": [],
+          "note": "只读文件指纹：只出 sha256／字节数／行数，绝不打印文件内容；不写任何文件"
+        },
+        {
+          "command": "cmd /c git status --short",
+          "output_paths": [],
+          "note": "只读工作区状态：不写 Git"
+        },
+        {
+          "command": "cmd /c git diff --stat",
+          "output_paths": [],
+          "note": "只读改动统计：不写 Git"
+        },
+        {
+          "command": "cmd /c git diff --name-only",
+          "output_paths": [],
+          "note": "只读改动文件名清单：不写 Git"
+        }
+      ],
+      "note": "复核者只写自己的验证根，不写原交付；它的命令限于上面逐条声明写面的验证命令清单（2026-11-25 负责人裁定 D1(b) 受限 shell 白名单）。本轮复核者验证根在仓内 `build/verification/maef-reviewer`，与构建者写面不重叠。"
+    }
+  },
+  "not_granted": [
+    "Git 写入（add/commit/push/checkout/reset/clean/stash）与任何分支操作",
+    "删除操作（文件或目录的删除、改名、覆盖既有交付）",
+    "凭据值的读取与打印（凭据只由宿主注入，不进入命令面、报告与仓库）",
+    "角色规范正文的改动（policies/coding-team.json）",
+    "业务代码的改动（业务项目仓库不在本档授权面内）",
+    "外部接口与网络访问（各角色 network 均为空；厂商调用只经计数包装命令）",
+    "发布、部署与生产访问",
+    "新增依赖、改锁文件、改包管理配置",
+    "复核者改原交付（复核者的写面只在自己的验证根内）",
+    "构建者写复核者的验证工作区（构建者的写面里没有 build/verification/maef-reviewer）"
+  ],
+  "prerequisites": [
+    "pnpm 9.15.9 与 node v24.13.0 可用；固定入口 templates/rounds/helpers/maef-test.cmd 与 maef-node.cmd 已在仓内落地并实测通过。",
+    "凭据由宿主经 MINIMAX_API_KEY_STARTER 注入，不写进命令、报告与仓库。"
+  ],
+  "usage": "下一轮的草案 spec 与 work-loop 配置直接取本档的 ceiling/roles；prepare 冻结后仍按固定入口 plan/run，每轮只把与本档的差异逐条上报负责人。"
+}

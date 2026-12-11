@@ -1,0 +1,146 @@
+{
+  "record_kind": "owner_approval",
+  "record_sub_kind": "implementation_change_two_roots",
+  "task_id": "B1-S1-AO",
+  "requirement_id": "F-36",
+  "subject": "负责人 2026-11-23 批准「改运行器方案」：允许 OpenCode 为「两个根」（框架根 `F:\\projects\\MAEF` ＋ 业务项目根）**修改实现代码**——涉及 `packages/**`、`schemas/**`、`scripts/**`。",
+  "state": "approved",
+  "approved_by": "用户（MAEF 项目负责人）",
+  "approved_at": "2026-11-23",
+  "self_signed": false,
+  "owner_words": "同意改运行器方案",
+  "answer_source": "负责人在当前对话中对宿主的书面答复，**原话逐字如上**。**这是对「改运行器方案」的批准，不是对某一份具体清单逐条点的批准，也不是对开跑某一轮的批准**；批准前，宿主已经把两条路线（**改运行器** vs **造适配壳**）的区别、以及改运行器要动的清单向负责人讲清（见 `docs/plans/2026-11-23-external-business-code-path-a.md` 第 2.1 节与第 7 节）。本文件由助手如实转录，**不是助手自行批准，也不是助手自签**：决定权仍是负责人本人，助手在此只充当记录者。",
+  "owner_decision": "负责人书面答复（逐字如上）⇒ **批准走「甲-1 改运行器」路线**，允许在 `F:\\projects\\MAEF` 内**修改实现代码**，把「框架根 ＋ 业务项目根」两个位置分开。⇒ 落地为 `B1-S1-AO`（框架侧改造）的授权。**试跑那一轮仍未获开跑批准**（见 `what_this_does_NOT_cover`）。",
+  "what_this_confirms": [
+    "**「改运行器」路线获批**（负责人原话「同意改运行器方案」）⇒ 造适配壳路线（把 MAEF 的程序与产物放进业务仓库）**作废**——它与负责人 2026-11-23 的原话「MAEF 框架运行的文件和代码，不要混入在项目文档里」直接冲突。",
+    "**允许修改实现代码**：`packages/maef-runner/src/round-spec.ts`、`packages/maef-runner/src/run.ts`、`schemas/round-spec.schema.json`、`scripts/validate-kit.py`，以及实施中查出并经负责人同路线追认的**第 6、7 处**（`packages/maef-cli/src/work-loop-commands.ts`、`packages/maef-orchestrator/src/{store,types,service}.ts`、`packages/maef-orchestrator/src/team.ts`）。",
+    "**实现口径**：项目目录（`project_dir`）＝业务项目根（角色会话工作目录、写面、守望范围、`--allowed-root`、readiness `directory` 都取它）；**框架根**（`framework_root`，新增可选）＝MAEF 根（运行器程序、每轮产物、证据目录取它）；**运行时状态目录**（`state_dir`，新增可选）＝团队租约、进度快照、工作循环账本落 `<state_dir>/.maef/`。",
+    "**缺省值＝旧行为**：`framework_root`／`state_dir` 不写时与改造前**逐字一致**（一轮一个根）；`scopeFactsOf` **只在**规格写了 `framework_root` 时才加入该字段 ⇒ 55 份历史批准记录的范围事实**逐字不变**。",
+    "**本轮改造已完成并实测**（实施记录见方案 v2 的 **§7.1**）：`npx vitest run packages` ⇒ **62 文件／888 通过／1 跳过全绿**（基线 60／881／1）；`python scripts/validate-kit.py` ⇒ 退出码 **0**（14 schema／14 正例／125 负例被拒／46 张任务卡／17 条必需 AC／依赖无环），与改造前**逐项相同**。"
+  ],
+  "what_stays_unchanged": [
+    "**发布／部署／生产访问／Git 推送／读取凭据值**——仍然禁止；**F-28 独立发布包**仍是 v1.0 前必须项。",
+    "**不签发任何风险例外**；`release.required_ac_ids`（AC-015–031 共 17 条）**未动**。",
+    "**任务账本的唯一性不变**：`.sop/tasks.json` 仍是唯一任务账本；`.maef` 仍只记录未来的运行／事件／交接。",
+    "**业务仓库的额外红线不变**：不许 `git commit`／`push`／`checkout`／`reset`／`clean`，不许删文件，写面只限任务卡点名的目录，轮前轮后各留一份文件清单与摘要。",
+    "**三件套上限不变**：业务仓库里除 `.sop/docs/constitution.md`、`.sop/tasks.json`、`docs/facts.json` 三个文件外，**不许有 MAEF 的文件**。"
+  ],
+  "what_this_does_NOT_cover": [
+    "**不授权开跑任何轮次**——**试跑那一轮仍未获批准**，需负责人**另行书面批准**并换新轮次号（`R-F30-23` 已被 run-57 用掉）。",
+    "**不授权**在 `F:\\projects\\meetusmvp\\meet-us` 里创建／修改／删除任何文件（本轮该仓库**零文件改动**），**不授权**在其中执行构建或测试命令。",
+    "**不授权**扩命令白名单——读码后已确认：**命令本来就是每轮由人逐条批准的清单**，真正被代码硬拒的是**网络**；第一轮可全程离线 ⇒ **网络策略不动**。",
+    "**不授权**改 `policies/coding-team.json`、**不授权**改 `packages/maef-gui/src/progress-view.ts`（桌面面板按项目根读快照这一条**已知未改**，试跑走 CLI／终端路径，不阻塞）。",
+    "**不证明**试跑可行——数据库未起、凭据未注入（`DB_PASSWORD`／`MEETUS_JWT_SECRET`／`MEETUS_LOGIN_PASSWORD_SALT` 无值，**本轮未读凭据值**），「一轮内跑起 DB ＋ 登录接口」**尚未确认**，可能须拆两轮。",
+    "**不证明**非 JavaScript/TypeScript 栈能端到端跑通；**不证明**发布包可用（**它还不存在**）；**不证明**「MAEF 改的代码质量更好」（**一条对照轮都没有**）。"
+  ],
+  "not_done": [
+    "未代签、未自签批准、未签发风险例外、未扩权",
+    "未开跑任何轮次（未派发、未消耗轮次身份）",
+    "未在 `F:\\projects\\meetusmvp\\meet-us` 里创建、修改、删除任何文件；未在该仓库执行任何构建或测试命令；未做任何 Git 写入",
+    "未发布、未部署、未生产访问、未读凭据值",
+    "未修 `tests/integration` 现有 **18 条失败**（**改造前即红**，本轮如实披露、不修不隐瞒）",
+    "未修 `packages/maef-orchestrator/src/service.ts:102` 的未使用导入（`eslint` 1 个错，**改造前就存在**）"
+  ],
+  "bound_artifacts": [
+    {
+      "path": "docs/plans/2026-11-23-external-business-code-path-a.md",
+      "role": "路径甲方 v2（§2.1 ＝ 两条路线的白话解释；§7 ＝ 两个根改造的改动清单；**§7.1 ＝ 实施记录**：逐条改动 ＋ 实测 ＋ 未动项 ＋ 集成测试未过的如实说明）",
+      "sha256": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228"
+    },
+    {
+      "path": "docs/reviews/2026-11-23-meet-us-trial-target-survey.md",
+      "role": "目标仓库只读勘察正本（17 593 文件、五个栈、CI 命令、本机工具与缓存）",
+      "sha256": "78fb97a9bf45fc6b0f721d47ce56b21c290199f0b5483f101effd80e65cd8a2f"
+    },
+    {
+      "path": "packages/maef-runner/src/round-spec.ts",
+      "role": "改造第 1–3 处：`RoundSpec.framework_root?`、`RoundPaths.frameworkRoot`、`resolveRoundPaths`（`packageRoot`／`cliFile` 取框架根）、`checkScopeFacts`（证据须在框架根内）、`scopeFactsOf`（条件加入 `framework_root`）",
+      "sha256": "378112b7e6c786901103f03e411916f3307b983ef5561b4c3186336579ed4acb"
+    },
+    {
+      "path": "schemas/round-spec.schema.json",
+      "role": "改造第 4 处：新增可选 `framework_root`",
+      "sha256": "46daf87064d44586f9ac2d4905a5cca2e203249c589ebb78df23238b48778892"
+    },
+    {
+      "path": "scripts/validate-kit.py",
+      "role": "改造第 5 处：证据目录的语义检查与负例文案同步为「not inside the framework directory」",
+      "sha256": "b65959fe42a1ffe7ac4ef9f92faf1a80fc26fb8df4011f241670c63614b3fdcb"
+    },
+    {
+      "path": "packages/maef-cli/src/work-loop-commands.ts",
+      "role": "改造第 6 处：新增可选 `state_dir`（租约／进度快照／账本目录），`statusWorkLoopText` 按运行记录的 `state_dir` 找快照",
+      "sha256": "ec597de14b3fad138d687ad629b4eb9250e2dc0c06896cc6deb09697842dcf8b"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/store.ts",
+      "role": "改造第 6 处：运行记录新增 `state_dir` 列（含 `addColumnIfMissing` 迁移）",
+      "sha256": "b50058b38458148aeb67eba48b48e8e65e6eaac15525dce4a70d7e1a00762a3b"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/types.ts",
+      "role": "改造第 6 处：`WorkLoopStartInput.stateDir?` 与运行记录的 `stateDir`",
+      "sha256": "b96d520acb26754a5e758b985fe74266ec23df78ab583aa40695f7706ea9be5d"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/service.ts",
+      "role": "改造第 6 处：运行创建时把 `stateDir` 写进运行记录（缺省＝项目目录）",
+      "sha256": "128423e29343ad96f42965d908a38bfa6bd7bb59787c34db6669c1de2e746106"
+    },
+    {
+      "path": "packages/maef-orchestrator/src/team.ts",
+      "role": "改造第 7 处：只改说明（租约按「运行时状态目录」定位）",
+      "sha256": "9714d7d9bd854c242e97eebd340740eb901bec6fb1c2a8340845ab4e433cf7fe"
+    },
+    {
+      "path": "packages/maef-runner/tests/two-roots.test.ts",
+      "role": "新增测试（5 条）：两个根的路径来源／证据必须在框架根内／范围事实绑框架根／一个根的老轮次逐字不变",
+      "sha256": "7a1d821b7f4007e1b0671b1e283cfe1fc3b29a126eccd288fa311f1c3bc077a8"
+    },
+    {
+      "path": "packages/maef-cli/tests/state-dir.test.ts",
+      "role": "新增测试（2 条）：状态落状态目录且业务仓库干净／不写 `state_dir` 时老位置不变",
+      "sha256": "019a2e01c3c0b9559638a470fa8957dce8c8d3f07019da098f2744355a49b6d2"
+    },
+    {
+      "path": "packages/maef-runner/tests/helpers.ts",
+      "role": "测试夹具支持两个根（`twoRoots` 选项 ＋ `frameworkDir`）",
+      "sha256": "199e3ce2c3e892090a2bfe6b3ed8299f9c5eaaeb6620262e75032857e999fdb9"
+    },
+    {
+      "path": ".sop/tasks.json",
+      "role": "唯一任务账本（`B1-S1-AO` → `in_progress`／`partial`；`B1-S1-AN` 判据扩写）",
+      "sha256": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3"
+    },
+    {
+      "path": "docs/PROJECT_STATUS.md",
+      "role": "状态正本（顶部块）",
+      "sha256": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472"
+    },
+    {
+      "path": ".sop/docs/risk.md",
+      "role": "风险台账（第五十三次追加）",
+      "sha256": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+    }
+  ],
+  "bound_artifacts_sha256": {
+    "docs/plans/2026-11-23-external-business-code-path-a.md": "49a130345bf2b9b219dfb3387e5d555895fd36b5c8389924fa3c15eddd497228",
+    "docs/reviews/2026-11-23-meet-us-trial-target-survey.md": "78fb97a9bf45fc6b0f721d47ce56b21c290199f0b5483f101effd80e65cd8a2f",
+    "packages/maef-runner/src/round-spec.ts": "378112b7e6c786901103f03e411916f3307b983ef5561b4c3186336579ed4acb",
+    "schemas/round-spec.schema.json": "46daf87064d44586f9ac2d4905a5cca2e203249c589ebb78df23238b48778892",
+    "scripts/validate-kit.py": "b65959fe42a1ffe7ac4ef9f92faf1a80fc26fb8df4011f241670c63614b3fdcb",
+    "packages/maef-cli/src/work-loop-commands.ts": "ec597de14b3fad138d687ad629b4eb9250e2dc0c06896cc6deb09697842dcf8b",
+    "packages/maef-orchestrator/src/store.ts": "b50058b38458148aeb67eba48b48e8e65e6eaac15525dce4a70d7e1a00762a3b",
+    "packages/maef-orchestrator/src/types.ts": "b96d520acb26754a5e758b985fe74266ec23df78ab583aa40695f7706ea9be5d",
+    "packages/maef-orchestrator/src/service.ts": "128423e29343ad96f42965d908a38bfa6bd7bb59787c34db6669c1de2e746106",
+    "packages/maef-orchestrator/src/team.ts": "9714d7d9bd854c242e97eebd340740eb901bec6fb1c2a8340845ab4e433cf7fe",
+    "packages/maef-runner/tests/two-roots.test.ts": "7a1d821b7f4007e1b0671b1e283cfe1fc3b29a126eccd288fa311f1c3bc077a8",
+    "packages/maef-cli/tests/state-dir.test.ts": "019a2e01c3c0b9559638a470fa8957dce8c8d3f07019da098f2744355a49b6d2",
+    "packages/maef-runner/tests/helpers.ts": "199e3ce2c3e892090a2bfe6b3ed8299f9c5eaaeb6620262e75032857e999fdb9",
+    ".sop/tasks.json": "0165ae8c7e6cfbae256324ed9804df7a4a810bf333ac947e64bd348af04173f3",
+    "docs/PROJECT_STATUS.md": "265fe48476a5b92edcb010084a2d1b1ca5c70bcd3931ce5c3cffc9b7565bc472",
+    ".sop/docs/risk.md": "555e5729dda28f79c27e963eefa89bb209429be0c9736d5c69df21cebf46f922"
+  },
+  "bound_artifacts_sha256_note": "上面是**本轮落档完成后**的实测 sha256。**负责人答复原文与决定内容一字不动**；若某份文件在落档之后又被更新，宿主会**追加更正说明并刷新绑定值**（刷新用脚本迭代到收敛，因为多份批准记录互绑）。",
+  "transcribed_by": "OpenCode（宿主）／**只转录，未代签、未自签**"
+}
