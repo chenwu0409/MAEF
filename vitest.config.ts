@@ -1,5 +1,14 @@
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+// The cases of this repository are heavy: many of them start a real process,
+// write to the disk and read a package. When every worker runs at once, the
+// machine runs out of room and a case fails for a reason that has nothing to
+// do with the program. The cap keeps the local run and the runner run on the
+// same footing: at most six workers, always one core less than the machine
+// has, and never fewer than two.
+const maxWorkers = Math.max(2, Math.min(6, availableParallelism() - 1));
 
 const coreSrc = fileURLToPath(new URL("./packages/maef-core/src/index.ts", import.meta.url));
 const adapterSrc = fileURLToPath(
@@ -43,6 +52,7 @@ export default defineConfig({
     globalSetup: ["./tests/helpers/temp-cleanup.ts"],
     testTimeout: 60_000,
     hookTimeout: 60_000,
+    maxWorkers,
     reporters: ["default"],
   },
 });
