@@ -377,62 +377,77 @@ export class WorkLoopStore {
     }
     if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
     this.db = new Database(file);
-    this.db.pragma("journal_mode = WAL");
-    this.db.pragma("busy_timeout = 5000");
-    this.db.pragma("foreign_keys = ON");
-    this.db.exec(SCHEMA);
     try {
+      this.db.pragma("journal_mode = WAL");
+      this.db.pragma("busy_timeout = 5000");
+      this.db.pragma("foreign_keys = ON");
+      this.db.exec(SCHEMA);
+      try {
+        this.db.exec(
+          `CREATE UNIQUE INDEX IF NOT EXISTS work_loop_one_report_per_dispatch
+             ON work_loop_reports(dispatch_id)`,
+        );
+      } catch {
+        // An older file may hold two reports of one dispatch; the service
+        // refuses to write a second one anyway.
+      }
+      this.addColumnIfMissing("work_loop_runs", "started_at", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_runs", "deadline_at", "TEXT NOT NULL DEFAULT ''");
+      // The task text of the human is kept with the run: every later
+      // message of the host carries it over to the role that needs it.
+      this.addColumnIfMissing("work_loop_runs", "task_input", "TEXT NOT NULL DEFAULT ''");
+      // The binding of the normative asset: a run remembers the version
+      // and the digest of the asset that its roles were given.
+      this.addColumnIfMissing("work_loop_runs", "baseline_id", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_runs", "baseline_version", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_runs", "baseline_sha256", "TEXT NOT NULL DEFAULT ''");
+      // The directory of the project that a human authorized: the host
+      // reads the project rules of the run inside it.
+      this.addColumnIfMissing("work_loop_runs", "project_dir", "TEXT NOT NULL DEFAULT ''");
+      // The directory of the state of the runtime: the lease of the team,
+      // the progress snapshot and the file of the work loop live in it. A
+      // run of an older version keeps the state in the project directory.
+      this.addColumnIfMissing("work_loop_runs", "state_dir", "TEXT NOT NULL DEFAULT ''");
+      // The paths of the contract material of the round: the channel of the
+      // run is written from them, and a host that restarts writes the same
+      // channel as the host that started the run.
+      this.addColumnIfMissing("work_loop_runs", "contract_read_paths", "TEXT NOT NULL DEFAULT ''");
+      // The two tracks of the view of a role: the rules that the run was
+      // bound to and the material that the implementation derives from
+      // them. A file of an older version holds no track: the run of such a
+      // file may not be continued, because the rules it was given may not
+      // be told apart from the material that was derived from them.
+      this.addColumnIfMissing("work_loop_role_views", "rule_sha256", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_role_views", "rule_json", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_role_views", "derived_sha256", "TEXT NOT NULL DEFAULT ''");
+      this.addColumnIfMissing("work_loop_role_views", "derived_json", "TEXT NOT NULL DEFAULT ''");
+      // The reason of a rejected dispatch. A file of an older version holds
+      // no reason: the dispatch of such a file was rejected without a
+      // reason, and that is what it says.
+      this.addColumnIfMissing("work_loop_dispatches", "reject_reason", "TEXT");
+      // The index of the open dispatches is written again: a file of an
+      // older version does not know the state "claimed", and a dispatch
+      // that was claimed may already have reached its role.
+      this.db.exec("DROP INDEX IF EXISTS work_loop_one_open_dispatch_per_session");
       this.db.exec(
-        `CREATE UNIQUE INDEX IF NOT EXISTS work_loop_one_report_per_dispatch
-           ON work_loop_reports(dispatch_id)`,
+        `CREATE UNIQUE INDEX work_loop_one_open_dispatch_per_session
+           ON work_loop_dispatches(target_session_id)
+           WHERE status IN ('prepared', 'claimed', 'sent', 'acknowledged', 'unknown')`,
       );
-    } catch {
-      // An older file may hold two reports of one dispatch; the service
-      // refuses to write a second one anyway.
+    } catch (error) {
+      // A file that is not a database, or a file of an older structure that
+      // cannot be read, leaves the handle of the file open. The handle is
+      // closed here: an open handle keeps the file of the run alive on
+      // Windows, and the host that reads the failure has to be able to
+      // remove the file it was given.
+      try {
+        this.db.close();
+      } catch {
+        // The handle is already gone; the original failure is the one that
+        // matters.
+      }
+      throw error;
     }
-    this.addColumnIfMissing("work_loop_runs", "started_at", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_runs", "deadline_at", "TEXT NOT NULL DEFAULT ''");
-    // The task text of the human is kept with the run: every later
-    // message of the host carries it over to the role that needs it.
-    this.addColumnIfMissing("work_loop_runs", "task_input", "TEXT NOT NULL DEFAULT ''");
-    // The binding of the normative asset: a run remembers the version
-    // and the digest of the asset that its roles were given.
-    this.addColumnIfMissing("work_loop_runs", "baseline_id", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_runs", "baseline_version", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_runs", "baseline_sha256", "TEXT NOT NULL DEFAULT ''");
-    // The directory of the project that a human authorized: the host
-    // reads the project rules of the run inside it.
-    this.addColumnIfMissing("work_loop_runs", "project_dir", "TEXT NOT NULL DEFAULT ''");
-    // The directory of the state of the runtime: the lease of the team,
-    // the progress snapshot and the file of the work loop live in it. A
-    // run of an older version keeps the state in the project directory.
-    this.addColumnIfMissing("work_loop_runs", "state_dir", "TEXT NOT NULL DEFAULT ''");
-    // The paths of the contract material of the round: the channel of the
-    // run is written from them, and a host that restarts writes the same
-    // channel as the host that started the run.
-    this.addColumnIfMissing("work_loop_runs", "contract_read_paths", "TEXT NOT NULL DEFAULT ''");
-    // The two tracks of the view of a role: the rules that the run was
-    // bound to and the material that the implementation derives from
-    // them. A file of an older version holds no track: the run of such a
-    // file may not be continued, because the rules it was given may not
-    // be told apart from the material that was derived from them.
-    this.addColumnIfMissing("work_loop_role_views", "rule_sha256", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_role_views", "rule_json", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_role_views", "derived_sha256", "TEXT NOT NULL DEFAULT ''");
-    this.addColumnIfMissing("work_loop_role_views", "derived_json", "TEXT NOT NULL DEFAULT ''");
-    // The reason of a rejected dispatch. A file of an older version holds
-    // no reason: the dispatch of such a file was rejected without a
-    // reason, and that is what it says.
-    this.addColumnIfMissing("work_loop_dispatches", "reject_reason", "TEXT");
-    // The index of the open dispatches is written again: a file of an
-    // older version does not know the state "claimed", and a dispatch
-    // that was claimed may already have reached its role.
-    this.db.exec("DROP INDEX IF EXISTS work_loop_one_open_dispatch_per_session");
-    this.db.exec(
-      `CREATE UNIQUE INDEX work_loop_one_open_dispatch_per_session
-         ON work_loop_dispatches(target_session_id)
-         WHERE status IN ('prepared', 'claimed', 'sent', 'acknowledged', 'unknown')`,
-    );
   }
 
   /**

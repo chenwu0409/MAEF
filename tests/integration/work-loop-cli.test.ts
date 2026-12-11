@@ -325,9 +325,11 @@ afterEach(async () => {
     process.env[PROVIDER_VARIABLE] = previousProviderCredential;
   }
   await service.close();
-  rmSync(directory, { recursive: true, force: true });
-  rmSync(runDir, { recursive: true, force: true });
-  rmSync(globalConfigDir, { recursive: true, force: true });
+  // A handle that a child process still holds is released a moment after
+  // the child is gone: the removal waits for it instead of failing.
+  rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  rmSync(runDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  rmSync(globalConfigDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe("the entry point of a run", () => {
@@ -1181,7 +1183,21 @@ describe("the ownership of a team", () => {
       expect(service.creates).toBe(0);
       expect(service.prompts).toHaveLength(0);
     } finally {
+      // The child holds the lease of the team. The handle of the file is
+      // released when the child is gone, so the test waits for the exit
+      // instead of leaving a file that the next step cannot remove.
       child.kill();
+      await new Promise<void>((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) {
+          resolve();
+          return;
+        }
+        const timer = setTimeout(resolve, 5_000);
+        child.once("exit", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
     }
   });
 

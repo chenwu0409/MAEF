@@ -105,7 +105,7 @@
 | `AC-023` | 查询既有绑定返回真实 Session 状态；不存在 → reconciliation_required | 同上（查询返回真实状态；reconcile 报问题转 `reconciliation_required`；状态派生时 `reconciliation_required` 优先于 `partial`） |
 | `AC-026` | 非目标／未注册项目清空旧数据、不查询 | `plugins/maef-desktop-panel/src/core-access.ts`（对未注册目录返回 `unregistered` 且不发团队状态请求） |
 | `AC-027` | 新项目注册流程：用户确认允许目录后才注册／创建 | `packages/maef-core/tests/core.test.ts`（注册绝对项目根且幂等） |
-| `AC-028` | 绝对路径作为项目根目录合法，经 realpath／授权校验 | 同上（`canonicalize` 用 `realpathSync.native`，跟随 junction） |
+| `AC-028` | 绝对路径作为项目根目录合法，经 realpath／授权校验 | 同上（`canonicalize` 跟随 junction；Windows 的 8.3 短名与长名是同一处，短名不被展开成另一处） |
 | `AC-029` | 错误目录／越权根目录／junction 逃逸被拒绝，无 Session 创建 | 同上（拒收相对根、`allowedRoot` 越界根、不存在的根） |
 | `AC-030` | 模式冲突返回 MODE_CONFLICT，保持原实例 | 同上（异 mode → MODE_CONFLICT，原实例保留） |
 | `AC-031` | Core 独立进程可发现／认证；Desktop 关闭后 CLI 可查询，重启核对持久身份；错误服务／令牌被拒 | `tests/integration/cli-process.test.ts`（1 条）、`tests/integration/core-http.test.ts`（3 条）、`.sop/evidence/b1-session-binding/2026-11-16T08-39-33-849Z-37fcd1.json`（`d368b031…`，20 条实测全过：原生 2.3.0、simple／team 各一条持久 session、Core 重启换 epoch 后按持久 id 重新接上且不新增 session、另一数据域同 id 返回 404 且 listLength=0） |

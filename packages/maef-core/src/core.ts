@@ -106,7 +106,9 @@ export class Core {
   private checkProjectRoot(project: Project): void {
     let valid = false;
     try {
-      valid = realpathSync.native(project.root) === project.root && statSync(project.root).isDirectory();
+      // The registered root has to still name the same place: a root that
+      // was replaced by a link points somewhere else now.
+      valid = samePlace(canonicalize(project.root), project.root) && statSync(project.root).isDirectory();
     } catch { /* a removed or replaced project is not authorized */ }
     if (!valid || (this.allowedRoot && !isWithin(project.root, this.allowedRoot))) {
       throw new MaefError("BINDING_MISMATCH", "registered project root changed or is no longer allowed");
@@ -1107,25 +1109,55 @@ export function deriveStatus(operation: InitializationOperation): OperationStatu
   return "pending";
 }
 
-/** Canonicalize a path, following symlinks and junctions to the real path. */
+/**
+ * Canonicalize a path, following symlinks and junctions to the real path.
+ *
+ * Windows gives a directory two names: the long one (`C:\Users\runneradmin`)
+ * and the short one (`C:\Users\RUNNER~1`). Both name the same place. The
+ * native resolver expands the short name into the long one, so the same
+ * directory would look like two different ones and a project that was
+ * registered under one name would look like it had moved. The resolver that
+ * follows the links and keeps the name as the caller wrote it is used
+ * instead: a junction is still resolved, a short name is still the same
+ * place.
+ */
 export function canonicalize(path: string): string {
   const absolute = resolve(path);
   try {
-    return realpathSync.native(absolute);
+    return realpathSync(absolute);
   } catch {
     return absolute;
   }
 }
 
-/** True when `child` is inside `parent` (canonical paths, no prefix tricks). */
+/** True when two paths name the same place on a file system without case. */
+function samePlace(left: string, right: string): boolean {
+  return left === right || left.toLowerCase() === right.toLowerCase();
+}
+
+/**
+ * True when `child` is inside `parent` (canonical paths, no prefix tricks).
+ *
+ * Both paths are canonicalized first: the short name and the long name of a
+ * Windows directory are the same place, and a child that was written with
+ * one of them is inside a parent that was written with the other one.
+ */
 export function isWithin(child: string, parent: string): boolean {
-  const normalizedChild = child.endsWith("\\") || child.endsWith("/") ? child.slice(0, -1) : child;
-  const normalizedParent = parent.endsWith("\\") || parent.endsWith("/") ? parent.slice(0, -1) : parent;
-  if (normalizedChild === normalizedParent) return true;
+  const normalizedChild = trimSeparator(canonicalize(child));
+  const normalizedParent = trimSeparator(canonicalize(parent));
+  if (samePlace(normalizedChild, normalizedParent)) return true;
   const prefix = normalizedParent.endsWith("\\") || normalizedParent.endsWith("/")
     ? normalizedParent
     : `${normalizedParent}\\`;
-  return normalizedChild.startsWith(prefix) || normalizedChild.startsWith(`${normalizedParent}/`);
+  const lowerChild = normalizedChild.toLowerCase();
+  const lowerPrefix = prefix.toLowerCase();
+  const lowerParent = normalizedParent.toLowerCase();
+  return lowerChild.startsWith(lowerPrefix) || lowerChild.startsWith(`${lowerParent}/`);
+}
+
+/** Remove the separator at the end of a path, when there is one. */
+function trimSeparator(path: string): string {
+  return path.endsWith("\\") || path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
 /** Strip obvious secret material from messages before persisting. */

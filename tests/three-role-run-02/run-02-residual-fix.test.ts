@@ -67,7 +67,6 @@ import {
   fixedScopeFacts,
   packageDigest,
   readApproval,
-  resolveRunPaths,
   runChildToCompletion,
   safeReason,
   validatePackage,
@@ -77,9 +76,10 @@ import {
   verifyLedgerTarget,
   writeEvidenceFile,
 } from "../../scripts/three-role-run-02/lib/workspace.mjs";
+import { runPathsWithMaterials } from "./materialize.js";
 
 const REPO_ROOT = resolve(__dirname, "..", "..");
-const RUN_PATHS = resolveRunPaths(REPO_ROOT);
+const RUN_PATHS = runPathsWithMaterials(REPO_ROOT);
 const PACKAGE_CONFIG = JSON.parse(readFileSync(RUN_PATHS.configFile, "utf8"));
 const PACKAGE_DIGEST = packageDigest(RUN_PATHS);
 const SCOPE_FACTS = fixedScopeFacts(RUN_PATHS, PACKAGE_CONFIG);
@@ -732,14 +732,21 @@ describe("E1: the installation of the runtime is verified before the first start
     expect(fake.calls.length).toBe(0);
   });
 
-  it("verifies the real installation of this machine against the digest of the contract", async () => {
-    const verdict = verifyNativeInstallation({
-      path: NATIVE_BINARY,
-      expectedSha256: NATIVE_BINARY_SHA256,
-    });
-    expect(verdict.ok).toBe(true);
-    expect(verdict.digest).toBe(NATIVE_BINARY_SHA256);
-  });
+  // The installation of the runtime of this machine is checked against the
+  // digest of the contract. A machine that does not have that installation
+  // (a build machine, a runner) cannot show that the bytes are the ones of
+  // the round: the case is skipped there, and it is not a failure.
+  it.skipIf(!existsSync(NATIVE_BINARY))(
+    "verifies the real installation of this machine against the digest of the contract",
+    async () => {
+      const verdict = verifyNativeInstallation({
+        path: NATIVE_BINARY,
+        expectedSha256: NATIVE_BINARY_SHA256,
+      });
+      expect(verdict.ok).toBe(true);
+      expect(verdict.digest).toBe(NATIVE_BINARY_SHA256);
+    },
+  );
 });
 
 describe("E5: a failure never repeats the text that caused it", () => {

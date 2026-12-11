@@ -37,7 +37,6 @@ import {
   packageDigest,
   planRun,
   readApproval,
-  resolveRunPaths,
   validatePackage,
 } from "../../scripts/three-role-run-02/lib/run-02-runner.mjs";
 import {
@@ -48,9 +47,10 @@ import {
   verifyWritableTarget,
   writeEvidenceFile,
 } from "../../scripts/three-role-run-02/lib/workspace.mjs";
+import { runPathsWithMaterials } from "./materialize.js";
 
 const REPO_ROOT = resolve(__dirname, "..", "..");
-const RUN_PATHS = resolveRunPaths(REPO_ROOT);
+const RUN_PATHS = runPathsWithMaterials(REPO_ROOT);
 const PACKAGE_CONFIG = JSON.parse(readFileSync(RUN_PATHS.configFile, "utf8"));
 const PACKAGE_DIGEST = packageDigest(RUN_PATHS);
 const SCOPE_FACTS = fixedScopeFacts(RUN_PATHS, PACKAGE_CONFIG);
