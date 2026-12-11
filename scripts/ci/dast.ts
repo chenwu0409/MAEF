@@ -124,7 +124,7 @@ async function main(): Promise<number> {
 
     // 2. The surface is closed with a wrong token.
     {
-      const answer = await call(baseUrl, { method: "GET", path: "/v1/info", token: "not-the-token" });
+      const answer = await call(baseUrl, { method: "GET", path: "/v1/info", token: "<wrong-token>" });
       record(
         "auth-wrong",
         "a request with a wrong token is refused",
