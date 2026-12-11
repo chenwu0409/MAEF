@@ -167,7 +167,11 @@ function projectPathOf(
   if (token === "" || token === "*" || token.includes("*")) return null;
   if (token.startsWith("-") || token.startsWith("/")) return null;
   if (token.includes("://")) return null;
-  if (token.includes("~")) return null;
+  // `~` at the start of a token is the home of the user (`~/x`): it is
+  // not a path of the project. A `~` inside a name is not that: Windows
+  // writes the short name of a directory with a `~` in it
+  // (`C:\Users\RUNNER~1\...`), and that is an ordinary path.
+  if (token === "~" || token.startsWith("~/") || token.startsWith("~\\")) return null;
   if (token.includes("=")) {
     // An assignment is not a path by itself, but the value of it may
     // be one: `set "LIST=%MEETUS_PROJECT_ROOT%\target\list.txt"` names
