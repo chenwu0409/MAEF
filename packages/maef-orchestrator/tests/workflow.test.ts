@@ -2183,7 +2183,7 @@ describe("the count of the reworks of a round comes out of the ledger", () => {
           pending["target_role"] === "builder" &&
           cited.includes(newestReview?.reportId ?? "") &&
           before.events.filter((event) => event.kind === "rework.dispatched").length === 2;
-        if (reached) {
+        if (reached && last !== null) {
           pendingDispatchId = last.dispatchId;
           break;
         }
@@ -2457,7 +2457,7 @@ describe("the rebuild of a dispatch writes the rework in the ledger", () => {
           defect !== undefined &&
           cited.includes(defect.reportId) &&
           before.events.filter((event) => event.kind === "rework.dispatched").length === 0;
-        if (reached) {
+        if (reached && last !== null && defect !== undefined) {
           pendingDispatchId = last.dispatchId;
           guardianReportId = defect.reportId;
           break;

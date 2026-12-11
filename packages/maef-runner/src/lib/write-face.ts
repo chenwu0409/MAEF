@@ -344,6 +344,106 @@ export function compareRepository(
   return { modified, added, removed, breaches };
 }
 
+/**
+ * One write of the round, with the moment of it and the writer of it.
+ *
+ * The layer of a write is the fact that a round has to be able to say
+ * about itself: "this round added no functionality" is a claim about the
+ * **writes of this round**, and a claim about the whole repository is a
+ * claim about something else. A file that the host changed before the round
+ * began is not a write of the round, and a file that a role changed inside
+ * the round is.
+ *
+ * The layer answers two questions for every changed file: *when* was it
+ * written (the moment of the file itself, not the moment of the check),
+ * and *who* may be named as its writer (the role whose write surface
+ * covers it). A file that no write surface covers has no writer that may
+ * be named, and the host says so in words instead of guessing.
+ */
+export interface WriteLayer {
+  /** The path of the file, relative to the root of the repository. */
+  readonly path: string;
+  /** The moment of the last write of the file, when the file may be read. */
+  readonly modifiedAt: string | null;
+  /** Whether the file was written inside the window of the round. */
+  readonly writtenInWindow: boolean;
+  /** The role whose write surface covers the file, when one covers it. */
+  readonly writer: string | null;
+  /** What may be said about the write, in words. */
+  readonly attribution: string;
+}
+
+/** The write surface of one role of the round. */
+export interface RoleWriteFace {
+  /** The name of the role. */
+  readonly role: string;
+  /** The rules of the paths that the role may write, relative to the root. */
+  readonly rules: readonly string[];
+}
+
+/**
+ * The moment of the last write of a file.
+ *
+ * The moment is the moment of the **file**: it says when the file was
+ * written and not when the host looked at it. A file that cannot be read
+ * has no moment, and the host writes `null` for it rather than a moment of
+ * the check.
+ */
+export function modificationTimeOf(root: string, relativePath: string): number | null {
+  try {
+    return statSync(resolve(root, relativePath)).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The layers of the writes of the round.
+ *
+ * The window of the round is the moment the baseline of the write face was
+ * taken: everything that was written after that moment is a write of this
+ * round, and everything that was written before it is not. The layers say
+ * which of the two every changed file is, and they name the writer when a
+ * write surface names one.
+ */
+export function layersOfWrites({
+  root,
+  changed,
+  windowStartMs,
+  roleWriteFaces = [],
+}: {
+  root: string;
+  /** Every file of the tracked set whose content changed. */
+  changed: readonly string[];
+  /** The moment the baseline of the round was taken. */
+  windowStartMs: number;
+  /** The write surface of every role of the round. */
+  roleWriteFaces?: readonly RoleWriteFace[];
+}): WriteLayer[] {
+  const layers: WriteLayer[] = [];
+  for (const file of [...changed].sort()) {
+    const moment = modificationTimeOf(root, file);
+    const modifiedAt = moment === null ? null : new Date(moment).toISOString();
+    const writtenInWindow = moment !== null && moment >= windowStartMs;
+    const covering = roleWriteFaces.filter((face) => isUnderAnyRule(file, face.rules));
+    const writer = covering.length === 1 ? (covering[0]!.role) : null;
+    let attribution: string;
+    if (moment === null) {
+      attribution = "文件读不出来，写入时刻不可归因；内容未被角色核验";
+    } else if (!writtenInWindow) {
+      attribution = "这一轮开始之前就已被改过，不计为本轮写入";
+    } else if (writer !== null) {
+      attribution = `本轮窗口内的写入，写者＝${writer}（按写面归口）`;
+    } else if (covering.length > 1) {
+      attribution = `本轮窗口内的写入，写者不可归因（${covering.map((face) => face.role).join("、")} 的写面都覆盖它），内容未被角色核验`;
+    } else {
+      attribution = "本轮窗口内的写入，写者不可归因、内容未被角色核验";
+    }
+    layers.push({ path: file, modifiedAt, writtenInWindow, writer, attribution });
+  }
+  return layers;
+}
+
 /** The result of the comparison of the two baselines of the write face. */
 export interface WriteFaceComparison {
   /** Every file of the tracked set whose content changed. */

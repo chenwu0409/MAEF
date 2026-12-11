@@ -1,4 +1,4 @@
-import type { DispatchScope } from "./dispatch-scope.js";
+import { emptyContractReadPathMap, type ContractReadPathMap, type DispatchScope } from "./dispatch-scope.js";
 /**
  * What the host sends to a role.
  *
@@ -61,12 +61,19 @@ import { resolveSchemaDir, SchemaRegistry, validateAgainstSchema } from "./schem
 import { WorkLoopError } from "./errors.js";
 import type { WorkLoopRole } from "./types.js";
 import { intentVersionRules, reportVersionRules } from "./contracts.js";
-import type { ReportArtifact, ReportCommandRequest, ReportFinding, ReportNoDelivery, ReportTestEvidence, ReportVerificationPlan } from "./contracts.js";
+import type { ReportArtifact, ReportCommandRequest, ReportFinding, ReportNoDelivery, ReportReadingDestination, ReportTestEvidence, ReportVerificationPlan } from "./contracts.js";
 import { roleBaselineView, type CodingTeamBaseline, type RoleBaselineView } from "./baseline.js";
 import type { ProjectRuleView } from "./project-rules.js";
 
 /**
  * The version of the contract of the envelopes of the host.
+ *
+ * The version `0.8.0` gives every message of the run the **channel of
+ * the contract material of the round**: the paths of the workspace of the
+ * reviewer, of the checklist of the round, of the card of the task and of
+ * the ledger of the rounds. The channel travels with every message and
+ * not only with the first one, and it grants nothing: a path that lies
+ * outside the read face of the role is carried in the message itself.
  *
  * The version `0.7.0` gives the projection of the scope the form of a
  * request: it says how a command request has to be written (a whole
@@ -85,7 +92,7 @@ import type { ProjectRuleView } from "./project-rules.js";
  * handover carries the structured artifacts of the version 0.2.0, and the
  * version `0.4.0` carried the artifacts as paths only.
  */
-export const ENVELOPE_SCHEMA_VERSION = "0.7.0";
+export const ENVELOPE_SCHEMA_VERSION = "0.8.0";
 
 /**
  * The length of the note of a message of the host.
@@ -458,10 +465,33 @@ export interface ReportContent {
    * delivery carries it, and every other report carries no key.
    */
   readonly no_delivery?: ReportNoDelivery;
+  /**
+   * Where the readings of the role landed, as the role wrote them.
+   *
+   * The key is written when the report carries it: a role that read
+   * nothing of the contract material of the round writes no key at all.
+   * The host registers every entry in the ledger of the machine itself and
+   * writes nothing into the `.sop/` of a project.
+   */
+  readonly reading_destinations?: readonly ReportReadingDestination[];
 }
 
 export interface ContractEnvelope {
   readonly dispatch_scope?: DispatchScope;
+  /**
+   * Where the material of the contract of the round is.
+   *
+   * The channel travels with every message of the run and not only with
+   * the first one: a role that reads one message of the run has to know
+   * where the checklist of the round and the workspace of the reviewer
+   * are, and it must not have to ask a question to find out.
+   *
+   * A path in the channel is a reference and not a grant: a path that
+   * lies outside the read face of the role that reads the message is
+   * carried in the message itself, and the read face of the role is not
+   * widened by the channel.
+   */
+  readonly contract_read_channel?: ContractReadPathMap;
   readonly read_files?: readonly string[];
   readonly schema_version: string;
   readonly kind: "contract";
@@ -489,6 +519,8 @@ export interface ContractEnvelope {
 
 export interface ControlEnvelope {
   readonly dispatch_scope?: DispatchScope;
+  /** Where the material of the contract of the round is; see the contract. */
+  readonly contract_read_channel?: ContractReadPathMap;
   readonly read_files?: readonly string[];
   readonly schema_version: string;
   readonly kind: "control";
@@ -534,6 +566,8 @@ export interface ControlEnvelope {
 
 export interface AssignmentEnvelope {
   readonly dispatch_scope?: DispatchScope;
+  /** Where the material of the contract of the round is; see the contract. */
+  readonly contract_read_channel?: ContractReadPathMap;
   readonly read_files?: readonly string[];
   readonly schema_version: string;
   readonly kind: "assignment";
@@ -611,6 +645,7 @@ export function checkEnvelopeContract(
       run_id: "run_probe",
       task_ref: input.taskRef,
       task_input: input.taskInput,
+      contract_read_channel: emptyContractReadPathMap(),
       role_profile: profile("orchestrator"),
     },
     {
@@ -622,6 +657,7 @@ export function checkEnvelopeContract(
       prior_reports: [],
       required_reports: [],
       reports: [],
+      contract_read_channel: emptyContractReadPathMap(),
       role_profile: profile("orchestrator"),
     },
     {
@@ -638,6 +674,7 @@ export function checkEnvelopeContract(
       prior_reports: [],
       task_input: input.taskInput,
       reports: [],
+      contract_read_channel: emptyContractReadPathMap(),
       role_profile: profile("builder"),
     },
   ];

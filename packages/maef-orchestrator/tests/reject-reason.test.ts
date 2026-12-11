@@ -70,7 +70,7 @@ function makeInput(overrides: Partial<WorkLoopStartInput> = {}): WorkLoopStartIn
 
 /** The Orchestrator names a fact that the run may not use, and then one that it may. */
 const reasonScript: FakeScript = {
-  name: "knowledge_reference_invalid",
+  name: "illegal_intent",
   faultInjection: false,
   description: "the Orchestrator names knowledge that the run may not use",
   turns: {

@@ -387,6 +387,18 @@ export interface TaskInputRenderOptions {
    * has no reading, and it is written only for the role that decides.
    */
   readonly stageReading?: string;
+  /**
+   * The counts of the machine's own decisions, as the host read them.
+   *
+   * The section carries the four counts of the stage five (how many times
+   * the machine decided on its own, how many times it stopped and asked the
+   * owner, how many times it decided outside the list of the owner and how
+   * many times the fallback rule really stopped the run). They live in the
+   * ledger of the machine, and a role may not open that ledger: the host
+   * therefore projects the numbers into the message, so that a role reads
+   * a number and not a permission error.
+   */
+  readonly machineReading?: string;
 }
 
 /**
@@ -456,6 +468,11 @@ export function renderTaskInput(options: TaskInputRenderOptions): string {
     lines.push("");
     lines.push("--- 阶段读数（宿主自有读数）---");
     lines.push(options.stageReading);
+  }
+  if (options.machineReading !== undefined && options.machineReading.trim() !== "") {
+    lines.push("");
+    lines.push("--- 机器读数（宿主自有读数）---");
+    lines.push(options.machineReading);
   }
   const text = lines.join("\n");
   if (text.length > MAX_TASK_INPUT_LENGTH) {

@@ -14,6 +14,7 @@
 
 export * from "./errors.js";
 export * from "./approval.js";
+export * from "./continuation.js";
 export * from "./digest.js";
 export * from "./json-schema.js";
 export * from "./plan.js";

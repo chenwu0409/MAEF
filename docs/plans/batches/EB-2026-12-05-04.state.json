@@ -1,0 +1,14 @@
+{
+  "batch_id": "EB-2026-12-05-04",
+  "updated_at": "2026-12-06T03:39:55.951Z",
+  "tasks": {
+    "B6-005": {
+      "status": "paused",
+      "rework_count": 0,
+      "dispatches_used": 8,
+      "unknown_effects": [],
+      "out_of_scope_actions": 0,
+      "human_accepted": false
+    }
+  }
+}

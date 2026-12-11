@@ -23,14 +23,37 @@
  *     process is gone, or it has passed its deadline, or it has written
  *     nothing for a long time — is called out as suspected stuck, with
  *     the moment of its last activity and how long ago that was. It is
- *     not silently left as "running".
+ *     not silently left as "running";
+ *   - a round that wrote a **terminal row** of its own is over, whatever
+ *     the ledger says. The ledger has no column for the end of a round:
+ *     a round that ended with its process lost kept the state `active`
+ *     there, and the panel called such a round suspected stuck while it
+ *     had ended long ago. A row that is older than the last record of
+ *     the round belongs to an earlier attempt of it, and says nothing
+ *     about the round now.
  *
  * The counting lives here, apart from the file that reads the disk, so
  * that a test can check it instead of a look at the page.
  */
 
+/**
+ * The states the ledger of a round may hold that mean the round is over.
+ */
+export const LEDGER_TERMINAL_STATES = ["completed", "paused", "failed", "aborted", "cancelled"];
+
+/**
+ * The states a terminal row of a round may hold.
+ *
+ * These are the words of the runner (`packages/maef-runner/src/round-terminal.ts`),
+ * which writes the rows. A round that ended with its process lost says
+ * `lost` here, and that word is not a state the ledger knows — so a
+ * panel that read only the ledger called such a round "suspected
+ * stuck" while it had ended long ago.
+ */
+export const ROUND_TERMINAL_STATES = ["completed", "failed", "refused", "lost"];
+
 /** The states of a round that mean it is over. */
-export const TERMINAL_STATES = new Set(["completed", "paused", "failed", "aborted", "cancelled"]);
+export const TERMINAL_STATES = new Set([...LEDGER_TERMINAL_STATES, ...ROUND_TERMINAL_STATES]);
 
 /** How long a running round may say nothing before the panel calls it stuck. */
 export const DEFAULT_STALE_AFTER_MS = 30 * 60 * 1000;
@@ -42,6 +65,8 @@ const LABELS = {
   failed: "失败",
   aborted: "已中止",
   cancelled: "已取消",
+  refused: "已拒绝",
+  lost: "已中断（可续）",
   active: "进行中",
   stuck: "疑似卡住",
 };
@@ -76,6 +101,11 @@ export function pickDataRoot(root, hasProjectsDirectory) {
  * `input`:
  *
  *   - `state`: the state the ledger holds (`active`, `completed`, …);
+ *   - `terminalRow`: the last terminal row of the round, when the round
+ *     wrote one — `{ state, endedAt, resumable, reason, detail }`. A row
+ *     that is **older than the last record of the round** is a row of an
+ *     earlier attempt: the round went on after it, so the row says
+ *     nothing about the round now;
  *   - `startedAt`: when the round started;
  *   - `deadlineAt`: when the round was due to be over;
  *   - `lastEventAt`: when the round wrote its last record;
@@ -87,11 +117,23 @@ export function judgeRound(input = {}, options = {}) {
   const now = typeof options.now === "number" ? options.now : Date.now();
   const staleAfterMs =
     typeof options.staleAfterMs === "number" ? options.staleAfterMs : DEFAULT_STALE_AFTER_MS;
-  const state = input.state ?? null;
+  const ledgerState = input.state ?? null;
   const startedAt = parseTime(input.startedAt);
   const deadlineAt = parseTime(input.deadlineAt);
   const lastActivityAt = parseTime(input.lastEventAt);
   const alive = input.alive === undefined ? null : input.alive;
+
+  // The terminal row of the round is the machine's own word about the
+  // end of the round. It wins over the ledger when it is not older than
+  // the last record of the round: a row that is older belongs to an
+  // earlier attempt of the same round, and the round went on after it.
+  const row = input.terminalRow ?? null;
+  const rowAt = row ? parseTime(row.endedAt ?? null) : null;
+  const rowState = row ? (row.state ?? null) : null;
+  const rowIsCurrent =
+    rowState !== null && rowAt !== null && (lastActivityAt === null || rowAt >= lastActivityAt);
+
+  const state = rowIsCurrent ? rowState : ledgerState;
   const terminal = TERMINAL_STATES.has(state);
 
   const limitMs =
@@ -104,8 +146,9 @@ export function judgeRound(input = {}, options = {}) {
   if (terminal) {
     // The round is over: the last record of the round is where its time
     // stops. There is no later evidence, and the clock of the panel is
-    // not evidence.
-    endAt = lastActivityAt ?? now;
+    // not evidence. A round that wrote a terminal row ended at the
+    // moment of that row.
+    endAt = (rowIsCurrent ? rowAt : null) ?? lastActivityAt ?? now;
   } else {
     if (deadlineAt !== null && now > deadlineAt) reasons.push("期限已过");
     if (alive === false) reasons.push("实例进程已经不在");
@@ -133,9 +176,15 @@ export function judgeRound(input = {}, options = {}) {
 
   return {
     state,
+    ledgerState,
     status,
     label: status === "unknown" ? "状态未知" : (LABELS[status] ?? (status ?? "状态未知")),
     terminal,
+    terminalState: rowIsCurrent ? rowState : null,
+    resumable: rowIsCurrent ? row.resumable === true : false,
+    terminalReason: rowIsCurrent ? (row.reason ?? null) : null,
+    terminalDetail: rowIsCurrent ? (row.detail ?? null) : null,
+    terminalEndedAt: rowIsCurrent ? rowAt : null,
     startedAt,
     deadlineAt,
     lastActivityAt,
@@ -171,6 +220,11 @@ export function judgeSentence(judgement) {
   }
   if (judgement.status === "paused") return "这一轮被宿主按契约停下，用时停在暂停的那一刻。";
   if (judgement.status === "failed") return "这一轮失败，用时停在最后一条记录上。";
+  if (judgement.status === "refused") return "这一轮被拒绝，用时停在最后一条记录上。";
+  if (judgement.status === "lost") {
+    const resumable = judgement.resumable ? "它可以接着跑。" : "它不能接着跑。";
+    return "这一轮的进程丢了，用时停在它自己写下的终态上；" + resumable;
+  }
   if (judgement.overDeadline) {
     return "还在跑，但已超过期限 " + Math.floor(judgement.overtimeMs / 60000) + " 分钟。";
   }

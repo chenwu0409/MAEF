@@ -58,8 +58,10 @@ import {
 } from "./lib/lifecycle.js";
 import { holdInstructionFile, restoreInstructionFile } from "./lib/instruction-file.js";
 import { leaks, redactDeep } from "./lib/redact.js";
+import { readContinuationOf } from "./continuation.js";
+import { decideResume } from "./resume-policy.js";
 import { resolveRoundCredential } from "./round-credential.js";
-import { writeTerminalRow } from "./round-terminal.js";
+import { ROUND_TERMINAL_UPSTREAM_FAULT_REASON, writeTerminalRow } from "./round-terminal.js";
 import { RuntimeReadOnlyGuard } from "./lib/runtime-guard.js";
 import { waitForModelReadiness } from "./lib/readiness.js";
 import {
@@ -73,8 +75,10 @@ import {
   compareWriteFace,
   isDerivedArtifact,
   isUnderAnyRule,
+  layersOfWrites,
   snapshotRepository,
   snapshotScope,
+  type RoleWriteFace,
 } from "./lib/write-face.js";
 import { resolveRoundPaths, RoundPaths, RoundSpec, readRoundSpec, scopeFactsOf } from "./round-spec.js";
 
@@ -222,6 +226,21 @@ export interface RunOutcome {
   failures: CapturedFailure[];
   violations: ReturnType<RuntimeReadOnlyGuard["violations"]>;
   exitCode: number;
+  /**
+   * Whether the round may go on where it stopped.
+   *
+   * It is true for a round that stopped on an upstream fault: the work
+   * of the round is not wrong and the round is not gone.
+   */
+  readonly resumable?: boolean;
+  /**
+   * The action that follows by default.
+   *
+   * It names the action of the machine: `continue_the_same_round` when
+   * the round goes on, `open_a_new_round` when one of the three
+   * situations allows a new round.
+   */
+  readonly default_action?: string | null;
 }
 
 function resolveDeps(deps: RunDeps = {}): ResolvedDeps {
@@ -773,6 +792,7 @@ export async function executeRound({
     resumable: boolean,
     reason: string | null,
     detail: string,
+    defaultAction?: string,
   ) => void = () => {};
 
   const refuse = (
@@ -781,7 +801,17 @@ export async function executeRound({
     extra: { code?: string; resumable?: boolean } = {},
   ): RunOutcome => {
     record(name, false, reason);
-    writeTerminal("refused", "the host", extra.resumable ?? false, extra.code ?? null, reason);
+    // The attempt was refused. A refused attempt that may be resumed
+    // goes on in the same round; a refused attempt that may not be
+    // resumed is the third situation of the rule: the next round is a
+    // new one.
+    const resumable = extra.resumable ?? false;
+    const decision = decideResume({
+      owner_says_restart: false,
+      bound_thing_changed: false,
+      terminal_state_cannot_continue: !resumable,
+    });
+    writeTerminal("refused", "the host", resumable, extra.code ?? null, reason, decision.action);
     return {
       ok: false,
       refused: true,
@@ -797,6 +827,8 @@ export async function executeRound({
       failures: redactDeep(failures, secrets),
       violations: [],
       exitCode: 3,
+      resumable,
+      default_action: decision.action,
     };
   };
 
@@ -820,6 +852,7 @@ export async function executeRound({
     resumable: boolean,
     reason: string | null,
     detail: string,
+    defaultAction?: string,
   ): void => {
     try {
       writeTerminalRow(paths.roundRoot, {
@@ -833,6 +866,10 @@ export async function executeRound({
         // The attempt that wrote this row. A round that ran twice has two
         // rows, and the reader needs to tell them apart.
         source: mode,
+        // What follows by default. The row carries it only when the
+        // machine has a claim: a row without it says nothing about the
+        // round that comes next.
+        ...(defaultAction ? { default_action: defaultAction } : {}),
       });
     } catch {
       // The row is a reading for a human. A round that cannot write it
@@ -1120,6 +1157,13 @@ export async function executeRound({
   // a promise that nobody checks.
   const readOnlyPrefixes = relativePrefixes(paths.repoRoot, readOnlyPrefixesOf(spec));
   const trackedPrefixes = [...new Set([...writeFacePrefixes, ...readOnlyPrefixes])];
+  // The moment of the baseline is the **window of the round**: every write
+  // that happened after it is a write of this round, and every write that
+  // happened before it is not. The self-verification of the round is made
+  // against this window and not against the state of the repository, so
+  // that a file that the host changed before the round began is never
+  // counted as a write of the round.
+  const windowStartMs = deps.now();
   const before = snapshotScope(paths.repoRoot, { prefixes: trackedPrefixes });
   const repoBefore = snapshotRepository(paths.repoRoot);
 
@@ -1303,6 +1347,34 @@ export async function executeRound({
       ? `every file that changed is inside the write face of the round (${face.insideWriteFace.length} file(s) in the write face, ${derivedChanged.length} file(s) are products of a build)`
       : `the files of the write face that were deleted: ${deletedInsideFace.join(", ")}`,
   );
+  // The layers of the writes: when every changed file was written, and
+  // who may be named as its writer.
+  //
+  // The claim of a round that it added no functionality is a claim about
+  // the **writes of this round**. A comparison against the state of the
+  // repository would also count the files that the host changed before the
+  // round began, and a reader could not tell the two apart. The layers
+  // say which is which, one file per row, with the moment of the write
+  // and the writer that a write surface names — and they say in words
+  // when no writer may be named.
+  const roleWriteFaces: RoleWriteFace[] = (["orchestrator", "builder", "guardian"] as const).map(
+    (role) => ({ role, rules: relativePrefixes(paths.repoRoot, spec.roles[role].write) }),
+  );
+  const writeLayers = layersOfWrites({
+    root: paths.repoRoot,
+    changed: face.changed,
+    windowStartMs,
+    roleWriteFaces,
+  });
+  const inRoundWrites = writeLayers.filter((layer) => layer.writtenInWindow);
+  const unattributedWrites = inRoundWrites.filter((layer) => layer.writer === null);
+  record(
+    "verify_write_layers",
+    true,
+    inRoundWrites.length === 0
+      ? `no file was written inside the window of the round (${writeLayers.length} file(s) changed, all of them before the round began)`
+      : `${inRoundWrites.length} file(s) were written inside the window of the round; ${unattributedWrites.length} of them have no writer that may be named: ${unattributedWrites.map((layer) => layer.path).join(", ")}`,
+  );
   // The narrowing of the round: a change under a path that this round
   // declared read-only is a breach of that declaration, and the round
   // fails on it. It is not a fact about the machine: the path was in the
@@ -1377,6 +1449,15 @@ export async function executeRound({
       derived_output_paths: derivedOutputPathsOf(spec),
       derived_note:
         "the files under a path of the list are products of a build; their deletion or rewrite is recorded here and it is not a breach of the write face",
+      // The layers of the writes of this round: the moment of every write
+      // and the writer that may be named. The window of the round is the
+      // moment the baseline was taken, so a file that was changed before
+      // the round began is never counted as a write of the round.
+      time_layers: writeLayers,
+      in_round_writes: inRoundWrites,
+      window_started_at: new Date(windowStartMs).toISOString(),
+      time_layers_note:
+        "every changed file of the tracked set, with the moment of its last write and the writer that a write surface names; a file with no named writer says so, and its content was not verified by a role",
     },
     // The narrowing of the round and what happened under it.
     read_only_face: {
@@ -1491,25 +1572,86 @@ export async function executeRound({
   } catch {
     runState = null;
   }
-  const lost = !ok && !refused && runState === "active";
+  // What the answer of the work loop says about the run that stopped.
+  //
+  // A round that stopped on an upstream fault — a network fault of the
+  // machine or an exhausted quota of the plan — is not a round that is
+  // gone: the work of the round is not wrong and the round may go on
+  // where it stopped. The next round continues THIS round: the same
+  // round number, the same ledger, the original message is not sent
+  // again.
+  const continuation = readContinuationOf(phase.workLoop);
+  const upstreamFault = continuation?.upstream_fault ?? null;
+  // A round that ends while its run is still active has lost its run,
+  // and the terminal row says so instead of leaving the reader with
+  // nothing.
+  //
+  // A round that stopped on an upstream fault has **not** lost its run:
+  // the world outside the round broke, the run of the ledger is still
+  // there and the round may go on where it stopped. Such a round is
+  // written down as "failed and resumable" and never as "lost", because
+  // a lost round is a round that is gone and this one is not.
+  const lost = !ok && !refused && upstreamFault === null && runState === "active";
+  // The state of the round, as the terminal row writes it.
+  const terminalState: "completed" | "failed" | "refused" | "lost" = refused
+    ? "refused"
+    : lost
+      ? "lost"
+      : ok
+        ? "completed"
+        : "failed";
+  // Whether the round may go on where it stopped.
+  //
+  // A round that a gate refused may not be continued: the resume runs the
+  // same guard and is refused as well. A round that ended is a round that
+  // is done. Every other round — the one that stopped on an upstream
+  // fault above all — may go on where it stopped.
+  const resumable = refused ? false : !ok;
+  // The three situations in which a new round may be opened, read out of
+  // the one copy that the machine and the host share.
+  const decision = decideResume({
+    // The runner never opens a round on its own, and it never claims
+    // that the binding of the round changed: the guard of the binding
+    // is the one that says that.
+    owner_says_restart: false,
+    bound_thing_changed: false,
+    // A round that may not go on is the third situation: the next round
+    // is a new one.
+    terminal_state_cannot_continue: !resumable,
+  });
+  // The default action of the round that comes next.
+  //
+  // A round that stopped on an upstream fault goes on: the default is to
+  // continue this round. A round that a gate refused may not go on: that
+  // is the third situation of the rule, and the default is a new round.
+  // Every other round that did not finish may go on too, and the default
+  // says the same thing.
+  const defaultAction = decision.action;
   writeTerminal(
-    refused ? "refused" : lost ? "lost" : ok ? "completed" : "failed",
-    refused
-      ? "the guard of the binding of the run"
-      : lost
-        ? "the process of the round was lost"
-        : ok
-          ? "the work loop of the round"
-          : "the host",
-    refused ? false : !ok,
-    failure?.code ?? null,
-    refused
-      ? "this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed"
-      : lost
-        ? "the run of the round was still active when the round ended; the round may be resumed with the same credential"
-        : failure === null
-          ? "the round ended with every step in order"
-          : String(failure.message),
+    terminalState,
+    upstreamFault !== null
+      ? "the upstream of the model"
+      : refused
+        ? "the guard of the binding of the run"
+        : lost
+          ? "the process of the round was lost"
+          : ok
+            ? "the work loop of the round"
+            : "the host",
+    resumable,
+    upstreamFault !== null
+      ? ROUND_TERMINAL_UPSTREAM_FAULT_REASON
+      : failure?.code ?? null,
+    upstreamFault !== null
+      ? `the round stopped on an upstream fault (${upstreamFault}${failure === null || failure.code === null ? "" : `, ${failure.code}`}); this round may go on: the next round continues THIS round (the same round number, the same ledger, the original message is not sent again)`
+      : refused
+        ? "this run may not be continued: the resume runs the same guard of the binding and is refused as well; a new run and a decision of a human are needed"
+        : lost
+          ? "the run of the round was still active when the round ended; the round may be resumed with the same credential"
+          : failure === null
+            ? "the round ended with every step in order"
+            : String(failure.message),
+    defaultAction,
   );
   // The handover note of the round is written by the entry of the round
   // (the CLI), because the shape of the note belongs to the package of
@@ -1529,6 +1671,8 @@ export async function executeRound({
     failures: redactDeep(failures, secrets),
     violations: guard.violations(),
     exitCode: refused ? RUNNER_EXIT.refused : ok ? 0 : 1,
+    resumable,
+    default_action: defaultAction,
   };
 }
 

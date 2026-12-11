@@ -7,7 +7,7 @@
   "approved_by": "负责人（MAEF 项目所有者）",
   "approved_at": "2026-11-27T00:00:00Z",
   "approval_record": ".sop/docs/requirements.md（AC-137…AC-141）、.sop/tasks.json 的任务卡 B1-S1-CT",
-  "approval_source": "负责人 2026-11-27 对「业务工作区与复核工作区分开」方案（四条）与验收口径（五条）逐条点选，原话：①「三个角色都用历史先例套餐」——三角色分别点名 provider `minimax-cn-coding-plan`、模型 `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_STARTER`；②「沿用历史先例」——沿用 run-61…run-69 的预算与停止条件：16 次逻辑派工、墙钟 10,800,000 ms、单请求 600,000 ms；③「仓内专用目录，Leo 同时实现外置能力」——本轮复核者验证工作区落仓内专用目录 `build/verification/maef-reviewer`，「默认外置」由构建者在本轮实现并以合成测试取证，外置的真机验证留到下一轮；④「按方案落点授权」——写面与命令按方案落点授予。本档不改动面向 meet-us 业务项目的 `templates/rounds/standing-grants.json`（profile `meetus-verify-rhythm-v1`）。",
+  "approval_source": "负责人 2026-11-27 对「业务工作区与复核工作区分开」方案（四条）与验收口径（五条）逐条点选，原话：①「三个角色都用历史先例套餐」——三角色分别点名 provider `minimax-cn-coding-plan`、模型 `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_STARTER`；②「沿用历史先例」——沿用 run-61…run-69 的预算与停止条件：16 次逻辑派工、墙钟 10,800,000 ms、单请求 600,000 ms；③「仓内专用目录，Leo 同时实现外置能力」——本轮复核者验证工作区落仓内专用目录 `build/verification/maef-reviewer`，「默认外置」由构建者在本轮实现并以合成测试取证，外置的真机验证留到下一轮；④「按方案落点授权」——写面与命令按方案落点授予。本档不改动面向 meet-us 业务项目的 `templates/rounds/standing-grants.json`（profile `meetus-verify-rhythm-v1`）。｜2026-12-06 追加：负责人原话「我给你切换了MiniMax Token Plan - GO，你转换一下」「用GO接着跑」——框架仓三个角色的模型路线由 START 套餐换成 GO 套餐：provider `minimax-cn-coding-plan-go`、模型 `MiniMax-M2.7-highspeed`、凭据变量 `MINIMAX_API_KEY_GO`（GO 与 START 是两把不同的钥匙，运行时按路线取自己那一把）；2026-11-27 那条第①句原样保留，作为历史事实，不改写。写面、命令面、网络面与预算面均不变；转录见 `docs/approvals/2026-12-06-owner-replies-token-plan-go.json`。",
   "amendments": [],
   "purpose": "让 MAEF 框架仓自己的三轮次有固定的授权面：构建者只写框架实现与测试，复核者只写自己的验证工作区，两者的写面不得重叠；缓存与构建输出按类别登记，路径保护加严。",
   "applies_to": {

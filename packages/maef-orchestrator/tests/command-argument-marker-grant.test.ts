@@ -65,7 +65,7 @@ describe("the grant of a command that carries the marker of its arguments", () =
   it("still refuses a chained command", () => {
     const violations = validateTaskPolicy(policyWith([HELPER + " * && echo x"]) as never);
     expect(violations.map((violation) => violation.field)).toEqual(["commands"]);
-    expect(violations[0].reason).toBe("the request chains other commands");
+    expect(violations[0]?.reason).toBe("the request chains other commands");
   });
 
   it("leaves the request path of the runtime as it was", () => {

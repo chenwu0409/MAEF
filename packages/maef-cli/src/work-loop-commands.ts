@@ -40,7 +40,7 @@ import {
   renderProgressBoard,
   renderProgressUnavailable,
 } from "@maef/gui";
-import { loadCodingTeamBaseline, WORK_LOOP_ROLES, type CodingTeamBaseline } from "@maef/orchestrator";
+import { loadCodingTeamBaseline, upstreamFaultOf, WORK_LOOP_ROLES, type CodingTeamBaseline } from "@maef/orchestrator";
 import {
   checkEnvelopeContract,
   checkStartFacts,
@@ -97,6 +97,76 @@ import {
   type RoleGrants,
   type WriteLocationRegistry,
 } from "@maef/adapter-opencode";
+import { mayOpenNewRound, NEW_ROUND_CASES } from "../../maef-runner/dist/index.js";
+
+/**
+ * What the host is to do with a run that stopped.
+ *
+ * A run that stopped on an upstream fault — a network fault of the
+ * machine or an exhausted quota of the plan — is not lost: it may go
+ * on where it stopped, and the next round continues **this** run (the
+ * same run id, the same ledger, the original message is not sent
+ * again). The exit code of the command stays 1 — the run did not
+ * finish — and the answer says what the run is waiting for.
+ *
+ * The three cases in which a new round may be opened are read out of
+ * the copy that the machine uses, so that the host and the machine
+ * never read two different rules.
+ */
+export interface WorkLoopContinuation {
+  /** Whether the run may go on where it stopped. */
+  readonly resumable: boolean;
+  /**
+   * The action that follows by default.
+   *
+   * It is `continue_this_round` when the run may go on, and null when
+   * the machine has no claim about the run that comes next.
+   */
+  readonly default_action: string | null;
+  /** The fault of the upstream that stopped the run, when there was one. */
+  readonly upstream_fault: string | null;
+  /** The three cases in which a new round may be opened. */
+  readonly new_round_cases: readonly { readonly id: string; readonly wording: string }[];
+}
+
+/**
+ * The continuation of a run, read out of the ledger of the run.
+ *
+ * The ledger holds the events of the run, and the last fault of the
+ * run is one of them. A run that stopped on an upstream fault says so
+ * here; every other run says nothing about the round that comes next
+ * and keeps the behaviour of today.
+ *
+ * The answer and the terminal row of the round say the **same** thing:
+ * a run that is over is not resumable, a run that the guard of the
+ * binding refused is not resumable, and every other run may go on
+ * where it stopped.
+ */
+function continuationOf(status: WorkLoopRunStatus): WorkLoopContinuation {
+  const upstreamFault = upstreamFaultOf(status.events);
+  // The refusal of the guard of the binding is the third case: such a
+  // run may not be continued, and a new round is the action that
+  // follows.
+  const refused = status.blockedReason === "baseline_version_mismatch";
+  const decision = mayOpenNewRound({
+    // The work loop does not know the words of the owner and it does not
+    // compare the binding of the round: the three cases are the ones of
+    // the machine, and the runner is the one that reads them.
+    owner_says_reopen: false,
+    binding_really_changed: false,
+    terminal_never_continues: refused,
+  });
+  return {
+    resumable: status.run.state !== "completed" && !refused,
+    default_action:
+      upstreamFault === null && !refused ? null : decision.default_action,
+    upstream_fault: upstreamFault,
+    new_round_cases: NEW_ROUND_CASES.map((entry) => ({
+      id: entry.id,
+      wording: entry.wording,
+    })),
+  };
+}
 
 /** The scope that a human approved for one run. */
 export interface WorkLoopScope {
@@ -203,6 +273,19 @@ export interface WorkLoopConfig {
    * behaviour it had: an old configuration is never migrated.
    */
   readonly reviewer_workspace?: ReviewerWorkspace;
+  /**
+   * The checklist that this round has to verify.
+   *
+   * The field is the path of the file that the preparation wrote next to
+   * the other materials of the round. The host writes it into the channel
+   * of the read face of the roles: a role that may open the file opens it
+   * itself, and a role that may not finds its text in the message.
+   *
+   * The field is optional: a configuration of an older round carries none
+   * of it, and the channel of such a round keeps saying that there is no
+   * checklist file. An old configuration is never migrated.
+   */
+  readonly acceptance_checklist_path?: string;
   /**
    * The five classes of the write locations of the round.
    *
@@ -346,6 +429,8 @@ export interface WorkLoopStartResult {
   readonly run_id: string;
   readonly state: string;
   readonly blocked_reason: string | null;
+  /** What the host is to do with a run that stopped. */
+  readonly continuation: WorkLoopContinuation;
   /**
    * The normative asset that the roles of the run were given.
    *
@@ -464,6 +549,14 @@ export function readWorkLoopConfig(path: string): WorkLoopConfig {
   const projectRef = need("project_ref");
   const taskInput = need("task_input");
   const providerConfigPath = need("provider_config_path");
+  // The path of the checklist of the round: when the configuration names
+  // one, it names a path. A field of another type is refused instead of
+  // being dropped, because a silently dropped field leaves the cell of
+  // the read channel empty without saying why.
+  if (record["acceptance_checklist_path"] !== undefined
+    && typeof record["acceptance_checklist_path"] !== "string") {
+    problems.push("the path of the checklist of the round is not a path");
+  }
 
   const scopeRaw = record["scope"];
   if (scopeRaw === null || typeof scopeRaw !== "object" || Array.isArray(scopeRaw)) {
@@ -655,6 +748,9 @@ export function readWorkLoopConfig(path: string): WorkLoopConfig {
     ...(typeof guardianRoot === "string" ? { guardian_verification_root: guardianRoot } : {}),
     ...(guardianCommands.length > 0 ? { guardian_verification_commands: guardianCommands } : {}),
     ...(workspace === null ? {} : { reviewer_workspace: workspace }),
+    ...(optionalString("acceptance_checklist_path")
+      ? { acceptance_checklist_path: optionalString("acceptance_checklist_path") }
+      : {}),
     ...(writeLocations === null ? {} : { write_location_classes: writeLocations }),
     ...(optionalString("state_dir") ? { state_dir: optionalString("state_dir") } : {}),
     ...(roleModels ? { role_models: roleModels } : {}),
@@ -1807,6 +1903,28 @@ export async function startWorkLoopCommand(
         taskInput: config.task_input,
         roles: team.bindings as readonly RoleBinding[],
         policy,
+        // The channel of the read face of the roles: the workspace of the
+        // reviewer and the checklist of the round are the material of the
+        // contract of the round that the configuration of the run names.
+        // The ledger of the tasks and the ledger of the rounds are the
+        // ledgers of the project, and the host names them itself.
+        //
+        // The checklist is named here because the host wrote a file for it
+        // at the preparation: a cell of the channel that is empty because
+        // nobody wrote the file is a cell that says nothing to the role
+        // that reads it.
+        ...(config.reviewer_workspace === undefined && config.acceptance_checklist_path === undefined
+          ? {}
+          : {
+              contractReadPaths: {
+                ...(config.reviewer_workspace === undefined
+                  ? {}
+                  : { reviewer_workspace: config.reviewer_workspace.path }),
+                ...(config.acceptance_checklist_path === undefined
+                  ? {}
+                  : { acceptance_checklist: config.acceptance_checklist_path }),
+              },
+            }),
         ...(config.extra_index_bodies !== undefined
           ? { extraIndexBodies: config.extra_index_bodies }
           : {}),
@@ -1860,6 +1978,9 @@ export async function startWorkLoopCommand(
         run_id: finished.run.runId,
         state: finished.run.state,
         blocked_reason: finished.blockedReason,
+        // What the host is to do with this run: a run that stopped on
+        // an upstream fault goes on, and the answer says so.
+        continuation: continuationOf(finished),
         // The version and the digest of the normative asset that the
         // roles of this run were given. The rules of the run are the
         // rules of that version.
@@ -1968,6 +2089,8 @@ export interface WorkLoopResumeResult {
   readonly run_id: string;
   readonly state: string;
   readonly blocked_reason: string | null;
+  /** What the host is to do with a run that stopped. */
+  readonly continuation: WorkLoopContinuation;
   /**
    * The reason of the pause that this resume answered.
    *
@@ -2229,6 +2352,9 @@ export async function resumeWorkLoopCommand(
         run_id: finished.run.runId,
         state: finished.run.state,
         blocked_reason: finished.blockedReason,
+        // What the host is to do with this run: a run that stopped on
+        // an upstream fault goes on, and the answer says so.
+        continuation: continuationOf(finished),
         resumed_from: lastPause?.reason ?? null,
         baseline: {
           id: finished.run.baselineId,

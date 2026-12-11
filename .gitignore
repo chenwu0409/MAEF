@@ -33,3 +33,22 @@ out[0-9]*.txt
 note-dump.txt
 Microsoft/
 scripts/tmp-list-checks.mjs
+
+# Certificates and keys (never publish)
+*.p12
+*.pfx
+*.crt
+*.cer
+*.keystore
+*.jks
+
+# Test / coverage output (generated)
+coverage/
+.nyc_output/
+
+# Local environment and shell secrets
+.envrc
+secrets.cmd
+*.defines.json
+local.settings.json
+.maef/run/

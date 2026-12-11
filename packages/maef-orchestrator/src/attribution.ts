@@ -37,6 +37,7 @@
  */
 
 import { deadlineSpent, remainingMs, withDeadlineAt, type DeadlineBudget, type DeadlineResult } from "./deadline.js";
+import { isUpstreamFaultKind, MODEL_FAILURE_REASON_PREFIX } from "./model-failure.js";
 import { isOutputKind, isRuntimeRecordKind, type PortMessage, type WorkLoopPort } from "./port.js";
 import { decodeEnvelope } from "./protocol.js";
 import type { ProgressNotification, WorkLoopRole } from "./types.js";
@@ -71,7 +72,48 @@ export type AttributionResult =
        */
       readonly attempts?: number;
     }
-  | { readonly kind: "blocked"; readonly reason: string; readonly detail: string; readonly evidence: readonly string[]; readonly terminalFailure?: boolean };
+  | {
+      readonly kind: "blocked";
+      readonly reason: string;
+      readonly detail: string;
+      readonly evidence: readonly string[];
+      /**
+       * Whether the fault ends the round.
+       *
+       * A fault of the world outside the round — a network fault of the
+       * machine, an exhausted quota of the plan — is not a terminal
+       * failure: the round goes on where it stopped. Every other class
+       * of fault ends the round.
+       */
+      readonly terminalFailure?: boolean;
+      /**
+       * Whether the round may go on where it stopped.
+       *
+       * A network fault of the machine and an exhausted quota of the
+       * plan are faults of the world outside the round: the work of the
+       * round is not wrong, the round is not lost and it may go on. The
+       * other faults keep the behaviour of today.
+       */
+      readonly resumable?: boolean;
+    };
+
+/**
+ * Whether the class of a fault is a fault of the world outside the round.
+ *
+ * A network fault of the machine and an exhausted quota of the plan are
+ * faults of the world outside the round: the work of the round is not
+ * wrong, the round is not lost and it may go on where it stopped. Every
+ * other class — a rate limit, an instance that cannot serve, a context
+ * that does not fit, a broken credential — is the business of the round
+ * itself and keeps the behaviour of today.
+ *
+ * The place that reported the fault does not decide it: a network that
+ * breaks is a network that breaks, and a plan whose quota is gone is a
+ * plan whose quota is gone. What decides it is the class of the fault.
+ */
+export function isUpstreamFault(category: string): boolean {
+  return isUpstreamFaultKind(category);
+}
 
 export interface AttributionOptions {
   readonly sessionId: string;
@@ -696,8 +738,34 @@ async function decide(
       detail: `the boundary of the session changed while the answer was observed (${before.version} became ${after.version})`,
     };
   }
-  if (last.failure) return { kind: "blocked", reason: `model_${last.failure.category}`, detail: last.failure.description,
-    evidence: [JSON.stringify(last.failure)], terminalFailure: true };
+  if (last.failure) {
+    // A network fault of the machine and an exhausted quota of the plan
+    // are faults of the world outside the round. The work of the round
+    // is not wrong and the round is not lost: it may go on where it
+    // stopped, and the next round continues **this** round — the same
+    // round number, the same ledger, the original message is not sent
+    // again.
+    //
+    // Such a fault is therefore **not** a terminal failure: it does not
+    // end the round, and the reading that travels with it says so. The
+    // dispatch itself is over — the host saw the whole answer of the
+    // role and the model failed in it — and the host closes it and
+    // pauses the run; what does not happen is the end of the round.
+    //
+    // Every other class of fault keeps the behaviour of today: it ends
+    // the round, and the round is not resumable.
+    const resumable = isUpstreamFault(last.failure.category);
+    return {
+      kind: "blocked",
+      reason: `${MODEL_FAILURE_REASON_PREFIX}${last.failure.category}`,
+      detail: resumable
+        ? `${last.failure.description}；这是上游的故障，不是这一轮做错了什么：这一轮可以续跑，下一轮默认续同一轮次（同一个轮次号、同一本账、不重发原消息）`
+        : last.failure.description,
+      evidence: [JSON.stringify(last.failure)],
+      resumable,
+      terminalFailure: !resumable,
+    };
+  }
   return { kind: "completed", message: last, intermediates: collected.slice(0, collected.length - 1) };
 }
 

@@ -22,7 +22,7 @@ import {
   intentVersionRules,
   reportVersionRules,
 } from "./contracts.js";
-import { COMMAND_ARGUMENTS_MARKER, parseCommandRule } from "./policy.js";
+import { COMMAND_ARGUMENTS_MARKER, parseCommandRule, parseScriptWildcard } from "./policy.js";
 import type { JsonSchema } from "./schema.js";
 import type { TaskPolicy } from "./types.js";
 
@@ -145,14 +145,41 @@ export function answerShapeNote(context: AnswerShapeContext): string {
  * says "this command with its arguments". The host cannot know the
  * arguments, so it does not invent them: it gives the base of the command
  * and the rule of the request, and the role writes the whole string.
+ *
+ * A **script wildcard** is not a base: it names the scripts of a
+ * directory, and the request is one script of it with its own name. It is
+ * left out of the list of the bases, because a role that copies a wildcard
+ * into a request asks for a family of commands instead of one script, and
+ * that is the mistake the rule of the request is written against.
  */
 export function commandBaselinesOf(commands: readonly string[]): readonly string[] {
   const baselines: string[] = [];
   for (const command of commands) {
+    if (parseScriptWildcard(command) !== null) continue;
     const parsed = parseCommandRule(command);
     baselines.push(parsed === null ? command.trim() : parsed.base);
   }
   return baselines;
+}
+
+/**
+ * The script wildcards of a face, in the form a request may take.
+ *
+ * The form is the grant with the wildcard of the name replaced by a
+ * placeholder: the role writes the name of its own script in place of the
+ * placeholder, and the request is a whole string that the runtime can
+ * match.
+ */
+export function scriptWildcardFormsOf(commands: readonly string[]): readonly string[] {
+  const forms: string[] = [];
+  for (const command of commands) {
+    const parsed = parseScriptWildcard(command);
+    if (parsed === null) continue;
+    forms.push(
+      `${parsed.interpreter} ${parsed.directory}/${parsed.name.replaceAll("*", "<文件名>")}${parsed.extension}`,
+    );
+  }
+  return forms;
 }
 
 /**
@@ -170,11 +197,17 @@ export function scopeChecklist(policy: TaskPolicy, role: "builder" | "guardian")
   const write = policy.roleWrites?.[role] ?? policy.files;
   const commands = policy.roleCommands?.[role] ?? policy.commands;
   const baselines = commandBaselinesOf(commands);
+  const scripts = scriptWildcardFormsOf(commands);
   return [
     `可抄清单：下面是 ${role} 本轮的授权面，申请时逐条照抄，不要写 \`*\`。`,
     `读面（read_files 的每一条都要落在里面）：${listOf(read)}`,
     `写面（files 的每一条都要落在里面）：${listOf(write)}`,
     `命令（写成具体整串：基线 + 自己的参数，不要带 \`*\`）：${listOf(baselines.map((base) => `${base} <参数>`))}`,
+    ...(scripts.length === 0
+      ? []
+      : [
+          `命令通配位（自己写具体文件名，把 \`<文件名>\` 换成你自己的文件名，不要带 \`*\`）：${listOf(scripts)}`,
+        ]),
   ].join("\n");
 }
 

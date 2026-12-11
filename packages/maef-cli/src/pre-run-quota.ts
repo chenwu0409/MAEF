@@ -16,10 +16,15 @@
  *   when the plan is exhausted;
  * - it prints one line, so that the host sees it without opening a file.
  *
- * What it does **not** do: it does not gate the round. The reading is a
- * reading and not a permission, and a round that is refused by a
- * provider is the owner's decision and not the program's. The exit codes
- * of the round are the exit codes they were.
+ * What it does **not** do: it does not read the value of a credential,
+ * and it does not guess an address of a provider it does not know.
+ *
+ * The reading **can** stop a round, and it stops it in one case only:
+ * the provider says that the plan has no room left. That is the case
+ * the gate of the round refuses (`MAEFGATE-QUOTA-001`), because a round
+ * that starts into a plan that has no room spends its whole budget on
+ * the first dispatch. A reading that could not be taken is a missing
+ * reading and not a refusal: the round goes on and carries the reason.
  */
 
 import { join } from "node:path";
@@ -161,8 +166,8 @@ export async function probeQuotaBeforeRound(
 /** The one line that the host sees. */
 export function renderPreRunQuota(result: PreRunQuotaReading): string {
   if (!result.taken || result.reading === null) {
-    return `上游额度读数未取得：${result.reason ?? "未知"}。读数缺失不是开跑闸门。`;
+    return `上游额度读数未取得：${result.reason ?? "未知"}。读数缺失不挡这一轮，只有额度触顶才挡路。`;
   }
   const reading = result.reading;
-  return `上游额度读数（不作为开跑闸门）：${reading.state}；分类 ${reading.failure_category ?? "无"}。`;
+  return `上游额度读数（额度触顶才挡开跑）：${reading.state}；分类 ${reading.failure_category ?? "无"}。`;
 }

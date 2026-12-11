@@ -66,21 +66,21 @@ class BusyBuilderPort implements WorkLoopPort {
     return this.inner.send(request);
   }
 
-  findInput(sessionId: string, messageKey: string, signal?: AbortSignal): Promise<PortMessage | null> {
-    return this.inner.findInput(sessionId, messageKey, signal);
+  findInput(sessionId: string, messageKey: string, _signal?: AbortSignal): Promise<PortMessage | null> {
+    return this.inner.findInput(sessionId, messageKey);
   }
 
   readMessages(sessionId: string, options: PortReadOptions): Promise<PortPage> {
     return this.inner.readMessages(sessionId, options);
   }
 
-  async executionState(sessionId: string, signal?: AbortSignal): Promise<PortExecutionState> {
+  async executionState(sessionId: string, _signal?: AbortSignal): Promise<PortExecutionState> {
     if (sessionId === "synthetic-session-builder") {
       this.reads += 1;
       if (this.reads <= this.busyReads) return { state: "running" };
       return { state: "idle" };
     }
-    return this.inner.executionState(sessionId, signal);
+    return this.inner.executionState(sessionId);
   }
 }
 

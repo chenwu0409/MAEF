@@ -1,6 +1,23 @@
 /** Model faults are observations, never permission to replay or switch providers. */
 export type ModelFailureKind = "quota_exhausted" | "rate_limited" | "network_error" | "instance_unavailable" | "context_overflow" | "authentication" | "output_format" | "unknown";
-export interface ModelFailure { readonly category: ModelFailureKind; readonly description: string; readonly retryAt: string | null; readonly actions: readonly string[]; readonly status_code?: number }
+export interface ModelFailure { readonly category: ModelFailureKind; readonly description: string; readonly retryAt: string | null; readonly actions: readonly string[]; readonly status_code?: number
+  /**
+   * Where the fault was reported from.
+   *
+   * The reading travels with the fault: a reader of the ledger has to
+   * be able to tell a fault that the provider reported from a fault
+   * that the local instance of the round reported.
+   */
+  readonly origin?: ModelFailureOrigin }
+
+/**
+ * The prefix of the reason of a model fault.
+ *
+ * The reason of a fault is the fixed code that the ledger and the host
+ * read: `model_<category>`. The code is written here, once, so that the
+ * place that writes it and the place that reads it never drift apart.
+ */
+export const MODEL_FAILURE_REASON_PREFIX = "model_";
 const DESCRIPTIONS: Record<ModelFailureKind, string> = {
   quota_exhausted: "模型套餐或额度不足；恢复时间未知，等待可信额度信息或负责人决定",
   rate_limited: "模型请求触发速率限制；不循环试探，不自动重发",
@@ -73,5 +90,84 @@ export function classifyModelFailure(error: unknown, options: { now?: number; re
     ? new Date((options.now ?? Date.now()) + seconds * 1000).toISOString() : null;
   return { category, description: DESCRIPTIONS[category], retryAt,
     ...(status !== undefined ? { status_code: status } : {}),
+    // The place that reported the fault travels with the reading. The
+    // default is the provider of the model: a fault that nobody names
+    // as the fault of the instance is the fault of the upstream.
+    origin: options.origin ?? "upstream",
     actions: ["等待可信恢复信号或负责人决定", "按原 session/message 键只读核对后显式恢复；不自动重发或换模型"] };
+}
+
+/**
+ * The kinds of a fault that belong to the world outside the round.
+ *
+ * A network fault and an exhausted quota of the plan are not faults of
+ * the round: the work of the round is not wrong and the round may go on
+ * where it stopped. The other kinds keep the behaviour of today: a rate
+ * limit, an instance that cannot serve, a context that does not fit and
+ * a broken credential are the round's own business.
+ *
+ * The list is written here, once: the machine that classifies a fault
+ * and the host that reads the ledger read this same copy.
+ */
+export const UPSTREAM_FAULT_KINDS = ["network_error", "quota_exhausted"] as const;
+
+/** The kinds of a fault that belong to the world outside the round. */
+export type UpstreamFaultKind = (typeof UPSTREAM_FAULT_KINDS)[number];
+
+/**
+ * Whether the class of a fault is a class of the world outside the round.
+ *
+ * The place that reported the fault does not decide it: a network that
+ * breaks is a network that breaks, and a plan whose quota is gone is a
+ * plan whose quota is gone. What decides it is the class of the fault.
+ *
+ * The name of this function carries the class and not the fault: the
+ * public name of the question — `isUpstreamFault(category)` — belongs to
+ * `attribution.ts`, which is where the round is read.
+ */
+export function isUpstreamFaultKind(category: string): boolean {
+  return (UPSTREAM_FAULT_KINDS as readonly string[]).includes(category);
+}
+
+/**
+ * The upstream fault that stopped a run, read out of the events of it.
+ *
+ * The events of the run are the ledger's own record of what happened,
+ * and they carry the fault in two shapes: the send that failed writes
+ * the class of the fault itself, and the answer that failed writes the
+ * fixed code of the reason. Both are read here, so that the host does
+ * not have to know which of the two paths a run took.
+ *
+ * The answer is null when the last fault of the run was not an upstream
+ * fault: a run that stopped for another reason keeps the behaviour of
+ * today.
+ */
+export function upstreamFaultOf(
+  events: readonly { readonly kind: string; readonly detail: Record<string, unknown> }[],
+): UpstreamFaultKind | null {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index]!;
+    if (event.kind !== "model.failure") continue;
+    const category = categoryOfFailureEvent(event.detail);
+    if (category === null) return null;
+    return isUpstreamFaultKind(category) ? (category as UpstreamFaultKind) : null;
+  }
+  return null;
+}
+
+/**
+ * The class of the fault that a `model.failure` event carries.
+ *
+ * The event writes the class itself when the send of the message
+ * failed, and it writes the fixed code of the reason when the answer
+ * of the role carried the fault.
+ */
+function categoryOfFailureEvent(detail: Record<string, unknown>): ModelFailureKind | null {
+  const category = detail["category"];
+  if (typeof category === "string") return category as ModelFailureKind;
+  const reason = detail["reason"];
+  if (typeof reason === "string" && reason.startsWith(MODEL_FAILURE_REASON_PREFIX)) {
+    return reason.slice(MODEL_FAILURE_REASON_PREFIX.length) as ModelFailureKind;
+  }
+  return null;
 }

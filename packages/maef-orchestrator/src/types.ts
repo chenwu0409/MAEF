@@ -173,6 +173,34 @@ export interface BindingRecord {
 }
 
 
+/**
+ * The paths of the contract material of one round.
+ *
+ * The material of the contract of a round is not inside the project of the
+ * round: the workspace of the reviewer and the checklist of the round are
+ * files of the machine, and the ledger of the tasks and the ledger of the
+ * rounds are files of the project that the read face of a role does not
+ * cover. A path that is not there is a field that does not exist for the
+ * round, and the host writes `null` for it.
+ *
+ * The paths are absolute paths or paths relative to the project. The host
+ * writes them into the channel of the run in the form a role may open them
+ * in: a path inside the project is written relative to the project, and a
+ * path outside it is written as it is.
+ */
+export interface ContractReadPaths {
+  /** The workspace of the reviewer of the round. */
+  readonly reviewer_workspace?: string;
+  /** The checklist that the round has to verify. */
+  readonly acceptance_checklist?: string;
+  /** The ledger of the tasks of the project, which holds the card of the task. */
+  readonly task_card?: string;
+  /** The ledger of the real rounds of the project. */
+  readonly round_registry?: string;
+  /** The register of the readings, in the data root of the machine. */
+  readonly reading_register?: string;
+}
+
 export interface WorkLoopStartInput {
   /** The task contract a human provided. */
   readonly taskRef: string;
@@ -217,6 +245,19 @@ export interface WorkLoopStartInput {
    * refused: the host writes no body it may not hand out.
    */
   readonly extraIndexBodies?: readonly string[];
+  /**
+   * The paths of the contract material of the round.
+   *
+   * The host writes them into the channel of the run, and the channel
+   * travels with every message of the run: a role that reads one message
+   * knows where the material of the contract of the round is, and it does
+   * not have to ask for it.
+   *
+   * The paths grant nothing: a path that lies outside the read face of a
+   * role is carried in the message itself, and the read face of the role
+   * is not widened by it.
+   */
+  readonly contractReadPaths?: ContractReadPaths;
 }
 
 export interface RunRecord {
@@ -256,6 +297,14 @@ export interface RunRecord {
   readonly coreEpoch: string;
   /** The scope a human granted to this task. */
   readonly policy: TaskPolicy;
+  /**
+   * The paths of the contract material of the round.
+   *
+   * They are kept with the run, so that a host that restarts writes the
+   * same channel as the host that started the run. A run of an older file
+   * carries none of them, and its channel is empty.
+   */
+  readonly contractReadPaths?: ContractReadPaths;
   readonly state: RunState;
   readonly budgetTotal: number;
   readonly budgetReserved: number;

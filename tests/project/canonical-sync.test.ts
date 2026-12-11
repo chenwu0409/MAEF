@@ -47,7 +47,7 @@ function sha256(path: string): string {
 }
 
 interface Ledger {
-  tasks: { id: string; status: string }[];
+  tasks: { id: string; status: string; ac_ids?: string[] }[];
 }
 
 function readLedger(): Ledger {
@@ -169,6 +169,38 @@ describe("the canonical documents and the ledger are the same generation", () =>
     expect(Number(triage![2])).toBe(kinds.rule_closed ?? 0);
     expect(Number(triage![3])).toBe(kinds.fix_owed ?? 0);
     expect(Number(triage![4])).toBe(kinds.owner_decision ?? 0);
+  });
+
+  it("the coverage of the acceptance entries in the view is the one the ledger gives", () => {
+    const view = readText(BACKLOG);
+    const ledger = readLedger();
+
+    // The view states the coverage of the acceptance entries; it is a number
+    // a reader relies on, so it is recomputed from the ledger instead of
+    // being trusted. The rule is the one the view states: an entry belongs to
+    // the card that holds it, and when several cards hold it, to the first
+    // one in the order done, in progress, blocked, planned.
+    const stated = /\*\*(\d+) 条\*\*由已完结的卡覆盖；\*\*(\d+) 条\*\*只由进行中的卡覆盖（做完即转已完结）；\*\*(\d+) 条\*\*只由受阻的卡覆盖；\*\*(\d+) 条\*\*只由计划中的卡覆盖/.exec(view);
+    expect(stated, "the view does not state the coverage of the acceptance entries").not.toBeNull();
+
+    const order = { done: 0, in_progress: 1, blocked: 2, planned: 3 } as Record<string, number>;
+    const holders = new Map<string, string[]>();
+    for (const task of ledger.tasks) {
+      for (const entry of task.ac_ids ?? []) {
+        holders.set(entry, [...(holders.get(entry) ?? []), task.status]);
+      }
+    }
+    const counted = { done: 0, in_progress: 0, blocked: 0, planned: 0 } as Record<string, number>;
+    for (const statuses of holders.values()) {
+      const first = [...statuses].sort((a, b) => (order[a] ?? 9) - (order[b] ?? 9))[0]!;
+      counted[first] = (counted[first] ?? 0) + 1;
+    }
+    expect(stated!.slice(1, 5).map(Number)).toEqual([
+      counted.done ?? 0,
+      counted.in_progress ?? 0,
+      counted.blocked ?? 0,
+      counted.planned ?? 0,
+    ]);
   });
 
   it("the entry tells the reader to check the generation before reading on", () => {

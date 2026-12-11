@@ -38,10 +38,17 @@ import {
   type StepRecord,
 } from "../../maef-runner/dist/index.js";
 import { renderHandoverNote } from "@maef/orchestrator";
+import { readLatestTerminalRow } from "../../maef-runner/dist/round-terminal.js";
+import { continuationOfTerminalRow, type RoundContinuation } from "./round-continuation.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { guardianConfigProblemsOf } from "./guardian-config-problems.js";
 import { instructionConfigProblemsOf } from "./instruction-config-problems.js";
+import {
+  PRE_RUN_GATE_QUOTA_CODE,
+  runPreRunGate,
+  type PreRunGateResult,
+} from "./pre-run-gate.js";
 
 /** 命令行用错了的退出码：它不是拒绝，也不是没有完成。 */
 export const ROUND_USAGE_EXIT = 2;
@@ -111,6 +118,22 @@ export interface RunCommandAnswer {
   readonly failures: readonly CapturedFailure[];
   readonly violations: readonly RuntimeViolation[];
   readonly closure?: RoundClosure;
+  /**
+   * 开跑前闸门的读数。
+   *
+   * 闸门在运行器之前跑：七项全绿才开跑，缺一项当场拒。这个字段把闸门
+   * 的读数带进答案，负责人看得见是哪一项缺了。
+   */
+  readonly pre_run_gate?: PreRunGateResult;
+  /**
+   * 这一轮停了之后，下一轮是什么。
+   *
+   * 默认是**续同一轮次**（同一个轮次号、同一本账、不重发原消息）：一轮
+   * 因为上游网络故障或上游额度触顶停下来时，它不是「这一轮没了」。
+   * 只有三种情况允许新开一轮：负责人明说重开、这一轮绑着的东西真变了、
+   * 终态确实不可续。判断读的是终态行，规则只有一份。
+   */
+  readonly continuation?: RoundContinuation;
 }
 
 /** 命令行用错了时候的答案。 */
@@ -289,16 +312,25 @@ export function planRoundCommand({
  * run 命令：一次尝试。
  *
  * 退出码是运行器的退出码，一个字都不改：成功是 0，没有完成是 1，
- * 拒绝是 3。
+ * 拒绝是 3。唯一由这一层发明的是闸门的那一条：额度触顶是 4，因为
+ * 「上游额度触顶」与「这一轮被拒」是两件事，负责人要能一眼分出来。
  */
 export async function runRoundCommand({
   specFile,
   approvalFile,
   env = {},
+  fetchImpl,
 }: {
   specFile: string;
   approvalFile: string;
   env?: Record<string, string | undefined>;
+  /**
+   * 闸门问上游额度时用的通道。
+   *
+   * 它是一个参数，好让测试不真的去问厂商；不给它的时候闸门用机器上
+   * 自己的通道。
+   */
+  fetchImpl?: typeof fetch;
 }): Promise<RoundCommandResult<RunCommandAnswer>> {
   if (!checkManagedRound(specFile)) {
     return {
@@ -311,8 +343,17 @@ export async function runRoundCommand({
       },
     };
   }
+  // 开跑前闸门：七项全绿才开跑。闸门在运行器之前，所以被闸门挡下的
+  // 轮次一次尝试都没有消费。
+  const gate = await runPreRunGate({
+    specFile,
+    env,
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  });
+  const refused = gateRefusalOf(gate, "run");
+  if (refused !== null) return refused;
   const outcome = await runRound({ specFile, approvalFile, env });
-  return roundAnswerWithClosure(outcome, specFile);
+  return roundAnswerWithClosure(outcome, specFile, gate);
 }
 
 /**
@@ -328,6 +369,7 @@ export async function resumeRoundCommand({
   env = {},
   budgetGrantFile = null,
   releaseDispatchId = null,
+  fetchImpl,
 }: {
   specFile: string;
   approvalFile: string;
@@ -346,7 +388,23 @@ export async function resumeRoundCommand({
    * 未知副作用只能由人决定，宿主不替人接受。
    */
   releaseDispatchId?: string | null;
+  /**
+   * 闸门问上游额度时用的通道。
+   *
+   * 它是一个参数，好让测试不真的去问厂商；不给它的时候闸门用机器上
+   * 自己的通道。
+   */
+  fetchImpl?: typeof fetch;
 }): Promise<RoundCommandResult<RunCommandAnswer>> {
+  // 续跑同样先过闸门：续跑花的是同一轮的一次尝试，闸门挡住它的时候
+  // 这一次尝试也没有被消费。
+  const gate = await runPreRunGate({
+    specFile,
+    env,
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  });
+  const refused = gateRefusalOf(gate, "resume");
+  if (refused !== null) return refused;
   const outcome = await resumeRound({
     specFile,
     approvalFile,
@@ -355,7 +413,49 @@ export async function resumeRoundCommand({
     budgetGrantFile,
     releaseDispatchId,
   });
-  return roundAnswerWithClosure(outcome, specFile);
+  return roundAnswerWithClosure(outcome, specFile, gate);
+}
+
+/**
+ * 闸门挡住一轮时的答案；闸门放行时是 null。
+ *
+ * 退出码：额度触顶是 4，其余的缺件是 3（拒绝）。理由是中文的，而且
+ * 写清楚缺的是哪一样——一个不说缺什么的拒绝，负责人接不住。
+ */
+function gateRefusalOf(
+  gate: PreRunGateResult,
+  mode: "run" | "resume",
+): RoundCommandResult<RunCommandAnswer> | null {
+  if (gate.ok) return null;
+  const exitCode = gate.code === PRE_RUN_GATE_QUOTA_CODE ? 4 : RUNNER_EXIT.refused;
+  return {
+    exitCode,
+    answer: {
+      command: mode,
+      ok: false,
+      refused: true,
+      reason: `开跑前闸门挡住了这一轮：${gate.problems.join("；")}`,
+      code: gate.code,
+      mode,
+      run_id: null,
+      package_digest: null,
+      steps: gateStepsOf(gate),
+      evidence_file: null,
+      dumps: [],
+      failures: [],
+      violations: [],
+      pre_run_gate: gate,
+    },
+  };
+}
+
+/** 闸门读数在答案里留下的步子：七项，一项一条。 */
+function gateStepsOf(gate: PreRunGateResult): StepRecord[] {
+  return gate.items.map((item) => ({
+    name: `开跑前闸门·${item.id}`,
+    ok: item.ok,
+    detail: item.detail,
+  }));
 }
 
 /**
@@ -397,7 +497,9 @@ function writeHandoverNoteOfRound(outcome: RunOutcome, specFile: string): void {
         ? "the orchestrator or the owner decides the next step"
         : outcome.refused
           ? "this round was refused and may not be continued: the resume runs the same gate and is refused as well; a new run and a decision of a human are needed"
-          : "this round did not run through: fix the blockers above and start the same round again (the credential stays in the directory of the round)",
+          : outcome.default_action === "continue_the_same_round"
+            ? "this round did not run through, but it may go on where it stopped: the next round continues THIS round (the same round number, the same ledger, the original message is not sent again)"
+            : "this round did not run through: fix the blockers above and start the same round again (the credential stays in the directory of the round)",
       pending_decisions: [],
     });
     writeFileSync(join(paths.roundRoot, "handover.md"), `${note.text}\n`, "utf8");
@@ -407,19 +509,48 @@ function writeHandoverNoteOfRound(outcome: RunOutcome, specFile: string): void {
   }
 }
 
-function roundAnswerWithClosure(outcome: RunOutcome, specFile: string): RoundCommandResult<RunCommandAnswer> {
-  const answer = answerOfOutcome(outcome);
+/**
+ * The directory of the round of a spec.
+ *
+ * The terminal row of the round lives in it, and the reading of "what
+ * follows this round" comes out of that row.
+ */
+function roundRootOf(specFile: string): string {
+  try {
+    return resolveRoundPaths(readRoundSpec(specFile)).roundRoot;
+  } catch {
+    return "";
+  }
+}
+
+function roundAnswerWithClosure(
+  outcome: RunOutcome,
+  specFile: string,
+  gate: PreRunGateResult,
+): RoundCommandResult<RunCommandAnswer> {
+  const answer = answerOfOutcome(outcome, gate);
   // The handover note of the round: a round that ends without a note
   // loses its state, and the next session reads everything again. The
   // note is written next to the terminal row of the round, in the
   // directory of the round.
   writeHandoverNoteOfRound(outcome, specFile);
+  // What follows this round, read out of the terminal row the machine
+  // wrote. The default is to continue THIS round: the same round number,
+  // the same ledger, the original message is not sent again.
+  const continuation = continuationOfTerminalRow(readLatestTerminalRow(roundRootOf(specFile)));
+  const answerWithContinuation: RunCommandAnswer = { ...answer, continuation };
   // A pre-start refusal must not create a closure file or hide the refusal reason.
-  if (outcome.refused || outcome.file === null) return { exitCode: outcome.exitCode, answer };
+  if (outcome.refused || outcome.file === null) {
+    return { exitCode: outcome.exitCode, answer: answerWithContinuation };
+  }
   const closure = writeRoundClosure(specFile, outcome.package_digest);
   return {
     exitCode: outcome.exitCode === 0 && (!closure.report.ok || closure.problem !== null) ? 1 : outcome.exitCode,
-    answer: { ...answer, ok: answer.ok && closure.report.ok && closure.problem === null, closure },
+    answer: {
+      ...answerWithContinuation,
+      ok: answer.ok && closure.report.ok && closure.problem === null,
+      closure,
+    },
   };
 }
 
@@ -429,7 +560,7 @@ function roundAnswerWithClosure(outcome: RunOutcome, specFile: string): RoundCom
  * 证据的正文不写在这里：它已经在证据文件里，写出来只会把一份文件
  * 复制到终端上。凭据从来不在答案里：运行器已经把它洗掉了。
  */
-function answerOfOutcome(outcome: RunOutcome): RunCommandAnswer {
+function answerOfOutcome(outcome: RunOutcome, gate: PreRunGateResult): RunCommandAnswer {
   return {
     command: outcome.mode,
     ok: outcome.ok,
@@ -444,5 +575,6 @@ function answerOfOutcome(outcome: RunOutcome): RunCommandAnswer {
     dumps: [...outcome.dumps],
     failures: [...outcome.failures],
     violations: [...outcome.violations],
+    pre_run_gate: gate,
   };
 }

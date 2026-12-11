@@ -8,10 +8,16 @@
 #
 #   powershell -File write-e2e-defines.ps1 -OutFile <path>
 #
+# The backend address the App talks to may be given with -ApiBase (or the
+# MAEF_E2E_API_BASE environment variable). It is written into the define
+# file as API_BASE, which is the name the client reads. When it is not
+# given, nothing is added: the client keeps its own default.
+#
 # Exit codes: 0 ok, 2 secrets file missing, 3 keys missing.
 param(
   [string]$SecretsFile = 'C:\Users\Public\maef-trial\run-59\secrets.cmd',
-  [string]$OutFile = ''
+  [string]$OutFile = '',
+  [string]$ApiBase = ''
 )
 $ErrorActionPreference = 'Stop'
 if (-not $OutFile) {
@@ -31,7 +37,10 @@ if (-not $user -or -not $pass) {
   Write-Output 'missing-keys=MAEF_E2E_USERNAME|MAEF_E2E_PASSWORD'
   exit 3
 }
-$json = @{ E2E_USERNAME = $user; E2E_PASSWORD = $pass } | ConvertTo-Json -Compress
+$defines = @{ E2E_USERNAME = $user; E2E_PASSWORD = $pass }
+if (-not $ApiBase) { $ApiBase = $env:MAEF_E2E_API_BASE }
+if ($ApiBase) { $defines['API_BASE'] = $ApiBase }
+$json = $defines | ConvertTo-Json -Compress
 # UTF-8 without BOM: the flutter tool reads this file as a JSON object and a
 # BOM would turn it into an unparsable env file.
 [System.IO.File]::WriteAllText($OutFile, $json, (New-Object System.Text.UTF8Encoding($false)))

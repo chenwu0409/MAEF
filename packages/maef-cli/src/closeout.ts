@@ -16,6 +16,23 @@
  * Every reading that the round did not produce is written as
  * `not_verified`, with the reason why. A missing reading is never
  * reported as a passed one.
+ *
+ * The items of the list of what the round has to prove are judged into
+ * **three buckets**:
+ *
+ * 1. **取到** (`obtained`) — the round really produced the reading. A
+ *    reading that failed was still taken, so it is `obtained` too.
+ * 2. **本地可证** (`locally_provable`) — the round did not take the
+ *    reading, but a local test on this machine can prove it. It stays
+ *    owed, and it names the local test that proves it.
+ * 3. **明确不可取** (`not_obtainable`) — the reading cannot be taken
+ *    here at all: it needs something this machine does not have (a
+ *    sandbox, a vendor call that is not permitted, a decision only the
+ *    owner can make). It is not owed any more: it becomes a **已知边界**
+ *    and stops occupying "待修".
+ *
+ * The three buckets are the point of the closeout, so they are printed,
+ * not only carried in a field.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -43,6 +60,48 @@ export interface CloseoutReading {
   readonly reason: string | null;
 }
 
+/**
+ * The bucket an item of the list of what the round has to prove falls into.
+ *
+ * - `obtained` — the round really produced the reading. A reading that
+ *   failed was still taken.
+ * - `locally_provable` — the round did not take the reading, but a local
+ *   test on this machine can prove it. It stays owed.
+ * - `not_obtainable` — the reading cannot be taken here at all. It is not
+ *   owed any more: it becomes a known boundary.
+ */
+export type ChecklistBucket = "obtained" | "locally_provable" | "not_obtainable";
+
+/** Where one item of the list stands, and why it stands there. */
+export interface ChecklistDisposition {
+  /** The bucket the item falls into. */
+  readonly bucket: ChecklistBucket;
+  /**
+   * Why the item is in this bucket.
+   *
+   * It is required for `not_obtainable`, and it is the plain statement
+   * that nobody named a local test when the item is `locally_provable`
+   * and names none.
+   */
+  readonly reason: string | null;
+  /** The local test that proves the item, when the item is locally provable. */
+  readonly local_test: string | null;
+  /**
+   * The entry of the registry of the real rounds that says so.
+   *
+   * It is the finding that closes the item, and it is the finding that
+   * turns the item into a known boundary.
+   */
+  readonly finding_id: string | null;
+}
+
+/** How many items of the list fall into each bucket. */
+export interface ChecklistBucketCounts {
+  readonly obtained: number;
+  readonly locally_provable: number;
+  readonly not_obtainable: number;
+}
+
 /** One item of the list of what the round has to prove. */
 export interface ChecklistReading {
   /** The number of the item, when it carries one. */
@@ -55,6 +114,18 @@ export interface ChecklistReading {
   readonly evidence: readonly string[];
   /** Where the reading of this item lands, when the round is registered. */
   readonly home: string | null;
+  /** The bucket the item falls into. */
+  readonly disposition: ChecklistDisposition;
+}
+
+/** One item that is not owed any more: a known boundary. */
+export interface KnownBoundary {
+  /** The number of the item of the list, when it carries one. */
+  readonly id: string | null;
+  /** The entry the item lands in, when the round is registered. */
+  readonly finding_id: string | null;
+  /** Why the reading cannot be obtained here. */
+  readonly reason: string;
 }
 
 /** The whole closeout of a round. */
@@ -68,6 +139,10 @@ export interface RoundCloseout {
   readonly not_verified: number;
   /** The acceptance of the owner: always `not_verified` here. */
   readonly owner_acceptance: "not_verified";
+  /** How many items of the list fall into each of the three buckets. */
+  readonly buckets: ChecklistBucketCounts;
+  /** The items that are not owed any more. */
+  readonly known_boundaries: readonly KnownBoundary[];
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -78,10 +153,302 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-/** The number of an item of the list, when the item carries one. */
+/** The strings of a list of a JSON file, when it is a list of strings. */
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is string => typeof entry === "string");
+}
+
+/** One finding of the registry of the real rounds. */
+interface RegistryFinding {
+  readonly id: string;
+  readonly kind: string;
+  readonly test: string | null;
+  readonly test_name: string | null;
+  readonly file: string | null;
+  readonly contains: string | null;
+  readonly command: string | null;
+  readonly note: string | null;
+}
+
+/** Where one item of the list of a registered round goes. */
+interface RegistryHome {
+  readonly item: string;
+  readonly id: string;
+  readonly related: readonly string[];
+  readonly note: string | null;
+}
+
+/** One round of the registry of the real rounds. */
+interface RegistryRound {
+  readonly id: string;
+  readonly date: string;
+  /** The round this entry ran as, when the round carries another name. */
+  readonly ran_as: string;
+  readonly checklist: readonly string[];
+  readonly checklist_homes: readonly RegistryHome[];
+  readonly findings: readonly RegistryFinding[];
+}
+
+/** The findings of one round of the registry, read without judging them. */
+function registryFindings(value: unknown): RegistryFinding[] {
+  if (!Array.isArray(value)) return [];
+  const findings: RegistryFinding[] = [];
+  for (const raw of value) {
+    const record = asRecord(raw);
+    const id = asString(record["id"]);
+    if (id === null) continue;
+    findings.push({
+      id,
+      kind: asString(record["kind"]) ?? "",
+      test: asString(record["test"]),
+      test_name: asString(record["test_name"]),
+      file: asString(record["file"]),
+      contains: asString(record["contains"]),
+      command: asString(record["command"]),
+      note: asString(record["note"]),
+    });
+  }
+  return findings;
+}
+
+/** The homes of one round of the registry, read without judging them. */
+function registryHomes(value: unknown): RegistryHome[] {
+  if (!Array.isArray(value)) return [];
+  const homes: RegistryHome[] = [];
+  for (const raw of value) {
+    const record = asRecord(raw);
+    const item = asString(record["item"]);
+    const id = asString(record["id"]);
+    if (item === null || id === null) continue;
+    homes.push({
+      item,
+      id,
+      related: stringList(record["related"]),
+      note: asString(record["note"]),
+    });
+  }
+  return homes;
+}
+
+/**
+ * The rounds of the registry of the real rounds, read without judging them.
+ *
+ * The registry is the place where every round says where its list goes and
+ * where every finding says how it can be closed: a local test, a local
+ * check, a local command, or the plain statement that only a real round can
+ * verify it. It is read only: the closeout writes nothing into it.
+ */
+export function readRealRoundRegistry(installRoot: string): RegistryRound[] {
+  const file = realRoundRegistryFile(installRoot);
+  if (!existsSync(file)) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return [];
+  }
+  const rounds = asRecord(parsed)["rounds"];
+  if (!Array.isArray(rounds)) return [];
+  const result: RegistryRound[] = [];
+  for (const raw of rounds) {
+    const record = asRecord(raw);
+    const id = asString(record["id"]);
+    if (id === null) continue;
+    result.push({
+      id,
+      date: asString(record["date"]) ?? "",
+      ran_as: asString(record["ran_as"]) ?? "",
+      checklist: stringList(record["verification_checklist"]),
+      checklist_homes: registryHomes(record["checklist_homes"]),
+      findings: registryFindings(record["findings"]),
+    });
+  }
+  return result;
+}
+
+/**
+ * Whether the home of an item of a round is the home of this item.
+ *
+ * The registry keeps a short prefix of the item, and the prefix ends where
+ * the words of the item go on, so the prefix has to end on a boundary of a
+ * word: `B2` is the home of `B2 的读数`, and it is not the home of `B2x`.
+ */
+function homeMatchesItem(homeItem: string, item: string): boolean {
+  const head = homeItem.trim();
+  const text = item.trim();
+  if (head === "" || text === "") return false;
+  if (!text.startsWith(head)) return false;
+  const next = text.slice(head.length, head.length + 1);
+  return next === "" || !/[A-Za-z0-9]/.test(next);
+}
+
+/**
+ * Whether two items of a list are the same item, seen from either side.
+ *
+ * The registry keeps a copy of the list of the round, and the copy and the
+ * list of the task book are not always cut at the same place, so the two
+ * are the same item when one of them starts the other.
+ */
+function sameItem(left: string, right: string): boolean {
+  const a = left.trim();
+  const b = right.trim();
+  if (a === "" || b === "") return false;
+  if (a === b) return true;
+  if (a.startsWith(b)) return true;
+  if (b.startsWith(a)) return true;
+  return false;
+}
+
+/**
+ * The round of the registry that this round is.
+ *
+ * The registry names the rounds by their own ids and not by the run id of
+ * the round, so the round is found by the list it carries: the round whose
+ * list is this list is the round of this round. When two entries carry the
+ * same list, the later one is the round of this round: the registry keeps
+ * the rounds in the order they were opened.
+ */
+function matchRegistryRound(
+  rounds: readonly RegistryRound[],
+  runId: string | null,
+  items: readonly string[],
+): RegistryRound | null {
+  if (runId !== null) {
+    for (const round of rounds) {
+      if (round.id === runId || round.ran_as === runId) return round;
+    }
+  }
+  let best: RegistryRound | null = null;
+  let bestScore = 0;
+  for (const round of rounds) {
+    let score = 0;
+    for (const item of items) {
+      if (round.checklist.some((entry) => sameItem(entry, item))) score += 2;
+      else if (round.checklist_homes.some((home) => homeMatchesItem(home.item, item))) score += 1;
+    }
+    if (score >= bestScore) {
+      bestScore = score;
+      best = round;
+    }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+/** The home of one item of the list, when the round is registered. */
+function homeOfItem(round: RegistryRound | null, item: string): RegistryHome | null {
+  if (round === null) return null;
+  let best: RegistryHome | null = null;
+  for (const home of round.checklist_homes) {
+    if (!homeMatchesItem(home.item, item)) continue;
+    if (best === null || home.item.trim().length > best.item.trim().length) best = home;
+  }
+  return best;
+}
+
+/** The findings that the home of an item names. */
+function findingsOfHome(round: RegistryRound | null, home: RegistryHome | null): RegistryFinding[] {
+  if (round === null || home === null) return [];
+  const ids = new Set<string>([home.id, ...home.related]);
+  return round.findings.filter((finding) => ids.has(finding.id));
+}
+
+/**
+ * The bucket of one item of the list, and the reason of that bucket.
+ *
+ * A reading that the round really took is `obtained`, whether it passed or
+ * failed: a reading that failed was still taken.
+ *
+ * A reading that the round did not take is judged by what the item itself
+ * declares, and the declaration is read out of the registry of the real
+ * rounds: the home of the item names the findings that close it, and a
+ * finding that names a local test, a local check or a local command makes
+ * the item **locally provable** (it stays owed, and the local test is
+ * named). A finding that says that only a real round can verify it, and
+ * says why, makes the item **not obtainable** (it is not owed any more: it
+ * becomes a known boundary).
+ *
+ * An item that declares neither is **locally provable** with no local test
+ * named, and the closeout says plainly that nobody named one: it is never
+ * released into the third bucket without a reason, and it is never given a
+ * local test that nobody wrote.
+ */
+function judgeItem(
+  verdict: ChecklistReading["verdict"],
+  findings: readonly RegistryFinding[],
+): ChecklistDisposition {
+  if (verdict !== "not_taken") {
+    return { bucket: "obtained", reason: null, local_test: null, finding_id: null };
+  }
+  const test = findings.find((finding) => finding.kind === "local_test" && finding.test !== null && finding.test_name !== null);
+  if (test !== undefined) {
+    return {
+      bucket: "locally_provable",
+      reason: null,
+      local_test: `${test.test} › ${test.test_name}`,
+      finding_id: test.id,
+    };
+  }
+  const check = findings.find((finding) => finding.kind === "local_check" && finding.file !== null);
+  if (check !== undefined) {
+    return {
+      bucket: "locally_provable",
+      reason: null,
+      local_test: `${check.file} contains ${check.contains ?? ""}`.trim(),
+      finding_id: check.id,
+    };
+  }
+  const command = findings.find((finding) => finding.kind === "local_command" && finding.command !== null);
+  if (command !== undefined) {
+    return {
+      bucket: "locally_provable",
+      reason: null,
+      local_test: command.command,
+      finding_id: command.id,
+    };
+  }
+  const pending = findings.find((finding) => finding.kind === "local_test_pending");
+  if (pending !== undefined) {
+    return {
+      bucket: "locally_provable",
+      reason: pending.note ?? "本地用例还欠着，关闭路径没有写下来",
+      local_test: null,
+      finding_id: pending.id,
+    };
+  }
+  const onlyRealRound = findings.find((finding) => finding.kind === "only_real_round" && finding.note !== null);
+  if (onlyRealRound !== undefined) {
+    return {
+      bucket: "not_obtainable",
+      reason: onlyRealRound.note,
+      local_test: null,
+      finding_id: onlyRealRound.id,
+    };
+  }
+  return {
+    bucket: "locally_provable",
+    reason: "没有人指明本地用例，也没有写明为什么取不到",
+    local_test: null,
+    finding_id: null,
+  };
+}
+
+/**
+ * The number of an item of the list, when the item carries one.
+ *
+ * Two shapes are read. The first is the number at the head of the item
+ * (`A1 第一次读数`). The second is the number of the acceptance entry the
+ * item lands in, which the list of a Chinese round writes inside the item
+ * itself (`……（归宿 `AC-223`）`): the round of the framework writes its
+ * list that way, so a report that names the acceptance entry in its
+ * evidence has to be recognised as covering the item.
+ */
 function idOfItem(item: string): string | null {
-  const match = /^([A-Za-z]{1,4}[-_]?\d{1,4})\b/.exec(item.trim());
-  return match === null ? null : match[1]!;
+  const text = item.trim();
+  const match = /^([A-Za-z]{1,4}[-_]?\d{1,4})\b/.exec(text);
+  if (match !== null) return match[1]!;
+  const home = /归宿\s*[「『"'`]?\s*`?([A-Za-z]{1,4}[-_]?\d{1,4})`?/.exec(text);
+  return home === null ? null : home[1]!;
 }
 
 /**
@@ -96,8 +463,18 @@ function coversItem(covers: readonly string[], id: string | null, item: string):
   return covers.some((cover) => {
     const text = cover.trim();
     if (text === "") return false;
-    if (id !== null && (text === id || text.startsWith(`${id} `) || text.startsWith(`${id}：`) || text.startsWith(`${id}:`))) {
-      return true;
+    if (id !== null) {
+      if (text === id || text.startsWith(`${id} `) || text.startsWith(`${id}：`) || text.startsWith(`${id}:`)) {
+        return true;
+      }
+      // The number may sit inside the sentence of the evidence
+      // (`归宿 AC-223：形状句随首条消息送达`): that is a naming too, as
+      // long as it is not the prefix of a longer number.
+      const at = text.indexOf(id);
+      if (at >= 0) {
+        const after = text.slice(at + id.length);
+        if (after === "" || !/[0-9]/.test(after[0]!)) return true;
+      }
     }
     return head !== "" && (text.includes(head) || head.includes(text));
   });
@@ -177,6 +554,8 @@ export function readRoundCloseout(options: {
       checklist: [],
       not_verified: 0,
       owner_acceptance: "not_verified",
+      buckets: { obtained: 0, locally_provable: 0, not_obtainable: 0 },
+      known_boundaries: [],
     };
   }
 
@@ -224,7 +603,13 @@ export function readRoundCloseout(options: {
   });
 
   // 3. The list of what the round has to prove, item by item.
-  const checklist = readChecklist(spec.materials.task_input, paths.dbFile, evidence);
+  const checklistItems = checklistItemsOf(spec.materials.task_input);
+  const registry = matchRegistryRound(
+    readRealRoundRegistry(paths.installRoot),
+    roundId,
+    checklistItems,
+  );
+  const checklist = readChecklist(checklistItems, paths.dbFile, evidence, registry);
   readings.push({
     id: "verification_checklist",
     title: "the items of the list of what the round has to prove",
@@ -310,6 +695,8 @@ export function readRoundCloseout(options: {
     checklist,
     not_verified: notVerified,
     owner_acceptance: "not_verified",
+    buckets: countBuckets(checklist),
+    known_boundaries: knownBoundariesOf(checklist),
   };
 }
 
@@ -325,25 +712,40 @@ function readFactsOf(planFile: string): Record<string, unknown> | null {
 }
 
 /**
- * The list of what the round has to prove, with the reading of every item.
+ * The list of what the round has to prove, read out of the task book.
  *
- * The list is read out of the task book that was frozen for the round, and
- * the reading of every item is taken out of the evidence of the reports:
- * an item that a report covered and that the runtime confirms is
- * `passed`, an item that a report covered and that the runtime contradicts
- * is `failed`, and an item that nobody covered is `not_taken`.
+ * The list is frozen with the materials of the round, so the closeout reads
+ * the same list that the round was asked to prove.
  */
-function readChecklist(
-  taskInputFile: string,
-  dbFile: string,
-  evidence: ReturnType<typeof readRoundEvidence>,
-): ChecklistReading[] {
-  let items: string[] = [];
+function checklistItemsOf(taskInputFile: string): string[] {
   try {
-    items = readVerificationChecklist(readFileSync(taskInputFile, "utf8"));
+    return readVerificationChecklist(readFileSync(taskInputFile, "utf8"));
   } catch {
     return [];
   }
+}
+
+/**
+ * The list of what the round has to prove, with the reading of every item.
+ *
+ * The reading of every item is taken out of the evidence of the reports:
+ * an item that a report covered and that the runtime confirms is
+ * `passed`, an item that a report covered and that the runtime contradicts
+ * is `failed`, and an item that nobody covered is `not_taken`.
+ *
+ * Every item is then judged into one of the three buckets. The judgement
+ * reads the **declaration** of the item out of the registry of the real
+ * rounds: the home of the item names the findings that close it, and a
+ * finding says how it is closed — with a local test, with a local check,
+ * with a local command, or with the plain statement that only a real round
+ * can verify it and why.
+ */
+function readChecklist(
+  items: readonly string[],
+  dbFile: string,
+  evidence: ReturnType<typeof readRoundEvidence>,
+  registry: RegistryRound | null,
+): ChecklistReading[] {
   if (items.length === 0) return [];
   const reports = readReportEvidence(dbFile);
   const result: ChecklistReading[] = [];
@@ -364,15 +766,59 @@ function readChecklist(
       if (verdicts.includes("exit_mismatch")) verdict = "failed";
       else if (verdicts.includes("confirmed")) verdict = "passed";
     }
+    const home = homeOfItem(registry, item);
+    const disposition = judgeItem(verdict, findingsOfHome(registry, home));
     result.push({
       id,
       item: item.length > 300 ? `${item.slice(0, 300)}…` : item,
       verdict,
       evidence: commands,
-      home: null,
+      home: home === null ? null : home.id,
+      disposition,
     });
   }
   return result;
+}
+
+/** How many items of the list fall into each of the three buckets. */
+function countBuckets(checklist: readonly ChecklistReading[]): ChecklistBucketCounts {
+  let obtained = 0;
+  let locallyProvable = 0;
+  let notObtainable = 0;
+  for (const item of checklist) {
+    if (item.disposition.bucket === "obtained") obtained += 1;
+    else if (item.disposition.bucket === "locally_provable") locallyProvable += 1;
+    else notObtainable += 1;
+  }
+  return { obtained, locally_provable: locallyProvable, not_obtainable: notObtainable };
+}
+
+/**
+ * The items that are not owed any more: the known boundaries.
+ *
+ * A known boundary is an item that cannot be read here at all: it needs
+ * something this machine does not have. It stops occupying "待修", and the
+ * closeout says so out loud. The closeout **prints** it and writes it
+ * nowhere: no ledger of the round is touched by the reading.
+ */
+function knownBoundariesOf(checklist: readonly ChecklistReading[]): KnownBoundary[] {
+  const boundaries: KnownBoundary[] = [];
+  for (const item of checklist) {
+    if (item.disposition.bucket !== "not_obtainable") continue;
+    boundaries.push({
+      id: item.id,
+      finding_id: item.home,
+      reason: item.disposition.reason ?? "没有写明为什么取不到",
+    });
+  }
+  return boundaries;
+}
+
+/** The Chinese name of a bucket. */
+function labelOfBucket(bucket: ChecklistBucket): string {
+  if (bucket === "obtained") return "取到";
+  if (bucket === "locally_provable") return "本地可证";
+  return "明确不可取";
 }
 
 /** A short human reading of the closeout. */
@@ -394,6 +840,29 @@ export function renderRoundCloseout(closeout: RoundCloseout): string {
     for (const item of closeout.checklist) {
       const label = item.verdict === "passed" ? "通过" : item.verdict === "failed" ? "不通过" : "未取证";
       lines.push(`  ${item.id ?? "（无编号）"} ${label}：${item.item}`);
+    }
+    // The three buckets are the point of the closeout, so they are printed.
+    lines.push(
+      `三桶判定：取到 ${closeout.buckets.obtained}；本地可证 ${closeout.buckets.locally_provable}；明确不可取 ${closeout.buckets.not_obtainable}。`,
+    );
+    for (const item of closeout.checklist) {
+      const bucket = item.disposition.bucket;
+      if (bucket === "obtained") continue;
+      const detail =
+        bucket === "locally_provable"
+          ? item.disposition.local_test !== null
+            ? `本地用例：${item.disposition.local_test}`
+            : item.disposition.reason ?? "没有人指明本地用例"
+          : item.disposition.reason ?? "没有写明为什么取不到";
+      lines.push(`  ${item.id ?? "（无编号）"} ${labelOfBucket(bucket)}：${detail}`);
+    }
+  }
+  if (closeout.known_boundaries.length > 0) {
+    lines.push("已知边界（当场转成已知边界，不再欠修）：");
+    for (const boundary of closeout.known_boundaries) {
+      lines.push(
+        `  ${boundary.id ?? "（无编号）"}${boundary.finding_id === null ? "" : `（${boundary.finding_id}）`}：${boundary.reason}`,
+      );
     }
   }
   lines.push("人工验收由负责人给出，本命令不代签。");

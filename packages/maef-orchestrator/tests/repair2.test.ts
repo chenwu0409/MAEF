@@ -12,8 +12,6 @@ import {
   toolThenFinalScript,
   type FakeScript,
 } from "../src/fakes/scripts";
-import { WorkLoopService } from "../src/service";
-import { WorkLoopStore } from "../src/store";
 import type {
   PortExecutionState,
   PortMessage,
@@ -21,9 +19,13 @@ import type {
   PortReadOptions,
   PortSendRequest,
   PortSendResult,
+  WorkLoopPort,
+} from "../src/port";
+import { WorkLoopService } from "../src/service";
+import { WorkLoopStore } from "../src/store";
+import type {
   RoleBinding,
   RunRecord,
-  WorkLoopPort,
   WorkLoopStartInput,
 } from "../src/types";
 
@@ -212,6 +214,11 @@ describe("the initial budget of a run (S7)", () => {
         taskRef: "task_budget",
         projectRef: "project_budget",
         projectDir,
+        stateDir: join(workspace, "state"),
+        baselineId: "maef.coding-team",
+        baselineVersion: "0.1.0",
+        baselineSha256: "0".repeat(64),
+        taskInput: "Deliver the agreed change inside the granted scope and review it.",
         coreStoreId: "store_test",
         coreEpoch: "epoch_core",
         policy: POLICY,
@@ -229,6 +236,7 @@ describe("the initial budget of a run (S7)", () => {
           run,
           roles: [{ sessionId: "synthetic-session-orchestrator", role: "orchestrator" }],
           roleViews: [],
+          factViews: [],
           initialDispatch: {
             dispatchId: "dsp_budget",
             source: "contract",

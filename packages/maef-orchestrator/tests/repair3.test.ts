@@ -6,7 +6,6 @@ import { attributeOutput } from "../src/attribution";
 import { FakeWorkLoopPort, roleMapOf } from "../src/fakes/fake-port";
 import { writeFixtureProject } from "../src/fakes/project-fixture";
 import { directPassScript, toolThenFinalScript } from "../src/fakes/scripts";
-import { WorkLoopService } from "../src/service";
 import type {
   PortExecutionState,
   PortMessage,
@@ -14,8 +13,11 @@ import type {
   PortReadOptions,
   PortSendRequest,
   PortSendResult,
-  RoleBinding,
   WorkLoopPort,
+} from "../src/port";
+import { WorkLoopService } from "../src/service";
+import type {
+  RoleBinding,
   WorkLoopStartInput,
 } from "../src/types";
 

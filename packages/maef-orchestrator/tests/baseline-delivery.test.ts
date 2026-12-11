@@ -101,7 +101,7 @@ describe("what every role really receives", () => {
     for (const [role, envelopes] of byRole) {
       const text = baseline.roles[role];
       for (const envelope of envelopes) {
-        const profile = envelope.role_profile;
+        const profile = envelope!.role_profile;
         // The identity of the asset that the rules come from.
         expect(profile.baseline_id).toBe(baseline.baselineId);
         expect(profile.baseline_version).toBe(baseline.version);
