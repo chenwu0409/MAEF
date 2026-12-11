@@ -43,6 +43,9 @@
  * approvals, their databases, their sessions and their evidence are
  * evidence and are never overwritten and never deleted.
  */
+
+import { homedir } from "node:os";
+import { join } from "node:path";
 export const RUN_ID = "run-13";
 
 /**
@@ -55,7 +58,7 @@ export const RUN_ID = "run-13";
  * runner never deletes anything there.
  */
 export const APPROVED_TEMP_ROOT =
-  `C:\\Users\\<user>\\AppData\\Local\\Temp\\opencode\\maef-${RUN_ID}`;
+  join(homedir(), "AppData", "Local", "Temp", "opencode", `maef-${RUN_ID}`);
 
 /** The name of the ledger of the attempts of this round. */
 export const ATTEMPT_LEDGER_NAME = `${RUN_ID}-attempt.json`;
@@ -105,7 +108,7 @@ export const MODEL_ID = "MiniMax-M2.7-highspeed";
 
 /** The installation of the runtime that the run may start. */
 export const NATIVE_BINARY =
-  "C:\\Users\\<user>\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe";
+  join(homedir(), "AppData", "Roaming", "npm", "node_modules", "@opencode", "cli", "bin", "opencode.exe");
 
 /** The digest of that installation, as written down in the run configuration. */
 export const NATIVE_BINARY_SHA256 =

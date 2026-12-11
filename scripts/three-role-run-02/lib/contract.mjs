@@ -14,6 +14,9 @@
  *   approval record of the owner, and it stops everything it started.
  */
 
+import { homedir } from "node:os";
+import { join } from "node:path";
+
 /**
  * The identifier of this round of the exercise.
  *
@@ -37,7 +40,7 @@ export const RUN_ID = "run-02r2";
  * root, and nothing may be deleted that is not verified to be inside it.
  */
 export const APPROVED_TEMP_ROOT =
-  `C:\\Users\\<user>\\AppData\\Local\\Temp\\opencode\\maef-${RUN_ID}`;
+  join(homedir(), "AppData", "Local", "Temp", "opencode", `maef-${RUN_ID}`);
 
 /**
  * The name of the ledger of the attempts of this round.
@@ -95,7 +98,7 @@ export const MODEL_ID = "MiniMax-M2.7-highspeed";
 
 /** The installation of the runtime that the run may start. */
 export const NATIVE_BINARY =
-  "C:\\Users\\<user>\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe";
+  join(homedir(), "AppData", "Roaming", "npm", "node_modules", "@opencode", "cli", "bin", "opencode.exe");
 
 /** The digest of that installation, as written down in the run configuration. */
 export const NATIVE_BINARY_SHA256 =
